@@ -69,6 +69,7 @@
       "doneTitle": "Reserva hecha",
       "doneText": "{services} el {date} a las {time}.",
       "addToCalendar": "Añadir al calendario",
+      "noCalendar": "Este dispositivo no tiene una aplicación de calendario donde añadir la cita.",
       "remindMe": "Recordármelo antes de la cita",
       "remindersOn": "La aplicación te lo recordará antes de tu cita.",
       "remindersOff": "Para recibir recordatorios, permite las notificaciones de esta aplicación en Ajustes.",
@@ -161,7 +162,8 @@
     },
     "reminders": {
       "title": "Reserva en {shop}",
-      "body": "{services} el {date} a las {time}."
+      "body": "{services} el {date} a las {time}.",
+      "channel": "Recordatorios de citas"
     }
   }
 }

@@ -69,6 +69,7 @@
       "doneTitle": "You are booked",
       "doneText": "{services} on {date} at {time}.",
       "addToCalendar": "Add to calendar",
+      "noCalendar": "This device has no calendar app to add the booking to.",
       "remindMe": "Remind me before my booking",
       "remindersOn": "The app will remind you before your booking.",
       "remindersOff": "To get reminders, allow notifications for this app in Settings.",
@@ -161,7 +162,8 @@
     },
     "reminders": {
       "title": "Booking at {shop}",
-      "body": "{services} on {date} at {time}."
+      "body": "{services} on {date} at {time}.",
+      "channel": "Booking reminders"
     }
   }
 }

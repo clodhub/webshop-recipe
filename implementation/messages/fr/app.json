@@ -69,6 +69,7 @@
       "doneTitle": "Votre rendez-vous est réservé",
       "doneText": "{services} le {date} à {time}.",
       "addToCalendar": "Ajouter au calendrier",
+      "noCalendar": "Cet appareil n'a pas d'application de calendrier où ajouter le rendez-vous.",
       "remindMe": "Me le rappeler avant le rendez-vous",
       "remindersOn": "L'application vous le rappellera avant votre rendez-vous.",
       "remindersOff": "Pour recevoir des rappels, autorisez les notifications de cette application dans Réglages.",
@@ -161,7 +162,8 @@
     },
     "reminders": {
       "title": "Rendez-vous chez {shop}",
-      "body": "{services} le {date} à {time}."
+      "body": "{services} le {date} à {time}.",
+      "channel": "Rappels de rendez-vous"
     }
   }
 }

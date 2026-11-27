@@ -159,7 +159,7 @@ test("a page's line whose shop detail is empty is left out, with a heading left 
 });
 
 test("components are imported only by the feature adapters and the build files", () => {
-  const allowed = /^implementation\/(src\/features\/|scripts\/|next\.config\.mjs$|tailwind\.config\.ts$|apple\/generate-project\.ts$)/;
+  const allowed = /^implementation\/(src\/features\/|scripts\/|next\.config\.mjs$|tailwind\.config\.ts$|apple\/generate-project\.ts$|android\/generate-project\.ts$)/;
   for (const path of walk(app).filter((path) => /\.(ts|tsx|mjs)$/.test(path))) {
     const text = read(path);
     if (/from ['"][./]*components\//.test(text)) assert.match(path, allowed, `${path} imports a component directly`);

@@ -69,6 +69,7 @@
       "doneTitle": "Ihr Termin ist gebucht",
       "doneText": "{services} am {date} um {time}.",
       "addToCalendar": "Zum Kalender hinzufügen",
+      "noCalendar": "Auf diesem Gerät gibt es keine Kalender-App, in die der Termin eingetragen werden kann.",
       "remindMe": "Vor dem Termin erinnern",
       "remindersOn": "Die App erinnert Sie vor Ihrem Termin.",
       "remindersOff": "Erlauben Sie Mitteilungen für diese App in den Einstellungen, um Erinnerungen zu erhalten.",
@@ -161,7 +162,8 @@
     },
     "reminders": {
       "title": "Termin bei {shop}",
-      "body": "{services} am {date} um {time}."
+      "body": "{services} am {date} um {time}.",
+      "channel": "Terminerinnerungen"
     }
   }
 }
