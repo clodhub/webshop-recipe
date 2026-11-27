@@ -639,6 +639,19 @@ The website version is live on clodhub.com as 0.1.0: https://clodhub.com/recipes
 - Every 0.1.0 problem was gone except the booking by hand, which the agent skipped again.
 - With no one to give a map position, the agent answered home visits off, as directed; the refusal of home visits without a position is still untested by a clean run.
 
+### Changes queued for the next component versions (from the app slices, 27 November)
+Published components change only with new versions, so these wait to be batched with round C's class changes:
+- **booking-calendar:** the views take the theme's fonts (today `.font(.headline)` and the like are fixed); weekday names centred over their columns and kept on one line at large text; `BookingTimesView` takes a label per time, so the app formats times by the device's clock.
+- **site-theme:** Swift and Kotlin token outputs (the apps generate them in their `generate-project.ts` today), each font file's PostScript name, font files outside `web/`, Android-valid font resource names, and the mapping of the web type scale to iOS text styles.
+- **customer-wallet:** an `@Observable` store for iOS 17; a neutral name for the Keychain store, which the app also uses for the staff session.
+- **booking-reminders:** a stand-in point in Kotlin, as Swift's `ReminderCenter`, so the scheduling can be unit-tested.
+- **device-calendar:** the app passes the shop's product id, so the file matches the server's; the blank editor right after the notification question (seen twice on iOS) needs a look.
+- **staff-access:** a client part for Apple and Android (the session, the device marks and `Retry-After`), written in each app today.
+- **gift-cards API:** `Redemption` returns the updated `StaffGiftCard` (status, `redeemedAt`).
+- **opening-hours in `GET /shop`:** each schedule's days, so the owner sees them before switching; `openingHours.text` on the device's clock, or the windows only.
+- **The simulated payment's answer** gains `url`, as the checkout's has.
+- **The test shops:** `assemble_local.py` takes the features' answers, so member pricing and promotions can be on.
+
 ### Phases
 1. The website on ClodHub's renamed round: done 26 November (components, classes and the recipe migrated; all nine answer sets pass the install proof; `drafts/` removed).
 2. The shop API v1 with fixtures (in the recipe since 26 November, commit 9d025c8); the component changes it needs ("Component changes for the apps"); each feature's routes moved into its class and component as `<x>-http`. The website moves its interactive parts onto the API.
