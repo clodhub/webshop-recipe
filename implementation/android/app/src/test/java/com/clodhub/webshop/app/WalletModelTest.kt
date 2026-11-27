@@ -75,6 +75,21 @@ class WalletModelTest : ShopTest() {
     }
 
     @Test
+    fun remindersWaitForTheShopsNameAndCarryIt(): Unit = runBlocking {
+        transport.queue("reservations/booking-get.confirmed")
+        val fetched = client.get(ReservationsHTTP.Operation.BOOKING_GET.route, Booking.serializer(), path = mapOf("id" to "6a1f00000000000000000006"),
+            query = mapOf("token" to "00000000-0000-4000-8000-000000000004"))
+        wallet.keepBooking(fetched, "00000000-0000-4000-8000-000000000004")
+        // The app opened again: the wallet is read before the shop has answered.
+        val later = FakeReminders { now }
+        val reopened = WalletModel(wallet.wallet, client, later)
+        assertTrue("no reminder is scheduled before the shop's name is known", later.scheduled.isEmpty())
+        reopened.shopName = "Example Studio"
+        assertEquals(2, later.scheduled.size)
+        assertTrue(later.scheduled.all { it.second.title == "Booking at Example Studio" })
+    }
+
+    @Test
     fun withNoConnectionTheWalletKeepsItsItems(): Unit = runBlocking {
         transport.queue("shop/wallet-import.items")
         wallet.importItems("token")

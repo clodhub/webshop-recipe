@@ -29,11 +29,12 @@ sealed interface CatalogueRoute {
     data class Item(val slug: String) : CatalogueRoute
 }
 
-// The app's state: the shop as GET /shop describes it, the catalogue, the promotions on now and the wallet, and where the
-// customer is: the tab, the services they opened, a booking or a wallet import in progress.
-class AppModel(val client: ShopClient?, wallet: CustomerWallet, reminders: ReminderScheduling) {
+// The app's state: the shop as GET /shop describes it, the catalogue, the promotions on now, the wallet and staff mode, and
+// where the customer is: the tab, the services they opened, a booking, a wallet import or staff mode in progress.
+class AppModel(val client: ShopClient?, wallet: CustomerWallet, reminders: ReminderScheduling, staffVault: StaffVault) {
     val walletModel: WalletModel? = client?.let { WalletModel(wallet, it, reminders) }
     val catalogue: CatalogueModel? = client?.let { CatalogueModel(it) }
+    val staff: StaffModel? = client?.let { StaffModel(it, staffVault) }
     var shop by mutableStateOf<Shop?>(null)
     var offline by mutableStateOf(false)
     var failure by mutableStateOf<String?>(null)
@@ -43,6 +44,11 @@ class AppModel(val client: ShopClient?, wallet: CustomerWallet, reminders: Remin
     var booking by mutableStateOf<BookingModel?>(null)
     var importing by mutableStateOf<EmailVerificationModel?>(null)
     var giftCards by mutableStateOf<GiftCardModel?>(null)
+    var staffOpen by mutableStateOf(false)
+
+    init {
+        staff?.hours?.reload = { loadShop() }
+    }
 
     suspend fun start() {
         if (client == null) return
@@ -108,7 +114,7 @@ class AppModel(val client: ShopClient?, wallet: CustomerWallet, reminders: Remin
         fun live(context: Context, reminders: ReminderScheduling): AppModel {
             val address = BuildConfig.SERVER_URL.takeIf { it.isNotBlank() }
             val client = address?.let { ShopClient(it, ConnectionTransport(), ResponseCache(File(context.filesDir, "shop-answers")), Texts.language) }
-            return AppModel(client, CustomerWallet(EncryptedFileWalletStorage(context)), reminders)
+            return AppModel(client, CustomerWallet(EncryptedFileWalletStorage(context)), reminders, StaffVault.device(context))
         }
     }
 }

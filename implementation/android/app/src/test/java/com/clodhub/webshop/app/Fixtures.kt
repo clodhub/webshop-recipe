@@ -47,6 +47,13 @@ class FixtureTransport : ShopTransport {
             return Answer(request.getValue("method").jsonPrimitive.content, path ?: request.getValue("path").jsonPrimitive.content, fixture.getValue("status").jsonPrimitive.int, body)
         }
 
+        // A fixture's answer with some of its fields changed (a JSON object's text), for a case no fixture holds, and with headers.
+        fun changing(name: String, fields: String = "{}", path: String? = null, headers: Map<String, String> = emptyMap()): Answer {
+            val answer = answer(name, path)
+            val changed = JsonObject(Json.parseToJsonElement(answer.body.decodeToString()).jsonObject + Json.parseToJsonElement(fields).jsonObject)
+            return Answer(answer.method, answer.path, answer.status, Json.encodeToString(JsonElement.serializer(), changed).toByteArray(), headers)
+        }
+
         // The fixture's answer decoded, as a test's starting data.
         fun <T> value(name: String, serializer: KSerializer<T>): T = shopJson.decodeFromString(serializer, answer(name).body.decodeToString())
     }

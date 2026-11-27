@@ -3,6 +3,7 @@ package com.clodhub.webshop.app
 import android.Manifest
 import android.graphics.Color
 import android.os.Build
+import android.text.format.DateFormat
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -37,6 +38,7 @@ class MainActivity : ShellActivity() {
         val bars = if (ShopTheme.DARK) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
         Texts.lookup = ResourceTexts(applicationContext)
+        Dates.hour24 = { DateFormat.is24HourFormat(applicationContext) }
         holder = ViewModelProvider(this)[AppHolder::class.java]
         if (holder.model == null) {
             Texts.language = Texts.deviceLanguage(this)

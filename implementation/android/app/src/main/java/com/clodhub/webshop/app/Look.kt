@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -58,6 +59,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -200,13 +203,24 @@ fun SecondaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolea
 
 // A label and its amount, the amount as the shop wrote it, read as one.
 @Composable
-fun AmountRow(label: String, amount: String, strong: Boolean = false) {
+fun AmountRow(label: String, amount: String, strong: Boolean = false, modifier: Modifier = Modifier) {
     val step = if (strong) ShopTheme.Scale.h4 else ShopTheme.Scale.body
-    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), color = ShopTheme.Colour.text, style = step.style())
         Spacer(Modifier.width(12.dp))
         Text(amount, color = ShopTheme.Colour.accent, style = step.style())
     }
+}
+
+// A state as a label: its name in the shop's language, in a capsule of the state's colour.
+@Composable
+fun StatusLabel(text: String, modifier: Modifier = Modifier, tone: Color = ShopTheme.Colour.muted) {
+    val shape = RoundedCornerShape(percent = 50)
+    Text(
+        text,
+        modifier.clip(shape).background(tone.copy(alpha = 0.2f)).border(1.dp, tone.copy(alpha = 0.7f), shape).padding(horizontal = 10.dp, vertical = 3.dp),
+        color = ShopTheme.Colour.text, style = ShopTheme.Scale.bodySmall.style(),
+    )
 }
 
 @Composable
@@ -219,27 +233,36 @@ fun Notice(text: String, tone: Color = ShopTheme.Colour.error) {
     )
 }
 
-enum class FieldKind { NAME, PHONE, EMAIL, CODE, PLAIN }
+enum class FieldKind { NAME, PHONE, EMAIL, CODE, REFERENCE, SECRET, PLAIN }
 
-// A labelled text field in the theme's colours; TalkBack reads its label.
+// A labelled text field in the theme's colours; TalkBack reads its label. With onSubmit, the keyboard's action key sends what
+// was typed.
 @Composable
-fun ShopField(label: String, value: String, onValueChange: (String) -> Unit, tag: String, kind: FieldKind = FieldKind.PLAIN) {
+fun ShopField(label: String, value: String, onValueChange: (String) -> Unit, tag: String, kind: FieldKind = FieldKind.PLAIN, modifier: Modifier = Modifier,
+              onSubmit: (() -> Unit)? = null) {
     val keyboard = when (kind) {
         FieldKind.NAME -> KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next)
         FieldKind.PHONE -> KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next)
         FieldKind.EMAIL -> KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false, imeAction = ImeAction.Next)
         FieldKind.CODE -> KeyboardOptions(keyboardType = KeyboardType.Ascii, capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false, imeAction = ImeAction.Done)
+        FieldKind.REFERENCE -> KeyboardOptions(keyboardType = KeyboardType.Ascii, capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false, imeAction = ImeAction.Search)
+        FieldKind.SECRET -> KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = ImeAction.Go)
         FieldKind.PLAIN -> KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
     }
-    val c = ShopTheme.Colour
     OutlinedTextField(
-        value = value, onValueChange = onValueChange, modifier = Modifier.fillMaxWidth().testTag(tag),
+        value = value, onValueChange = onValueChange, modifier = modifier.fillMaxWidth().testTag(tag),
         label = { Text(label) }, singleLine = kind != FieldKind.PLAIN, maxLines = if (kind == FieldKind.PLAIN) 4 else 1,
-        keyboardOptions = keyboard, textStyle = ShopTheme.Scale.body.style(), shape = RoundedCornerShape(ShopTheme.Radius.md),
-        colors = OutlinedTextFieldDefaults.colors(focusedTextColor = c.text, unfocusedTextColor = c.text, focusedContainerColor = c.raised,
-            unfocusedContainerColor = c.raised, focusedBorderColor = c.accent, unfocusedBorderColor = c.border, focusedLabelColor = c.accent,
-            unfocusedLabelColor = c.muted, cursorColor = c.accent),
+        keyboardOptions = keyboard, keyboardActions = onSubmit?.let { submit -> KeyboardActions(onAny = { submit() }) } ?: KeyboardActions.Default,
+        visualTransformation = if (kind == FieldKind.SECRET) PasswordVisualTransformation() else VisualTransformation.None,
+        textStyle = ShopTheme.Scale.body.style(), shape = RoundedCornerShape(ShopTheme.Radius.md), colors = fieldColours(),
     )
+}
+
+@Composable
+fun fieldColours() = ShopTheme.Colour.let { c ->
+    OutlinedTextFieldDefaults.colors(focusedTextColor = c.text, unfocusedTextColor = c.text, focusedContainerColor = c.raised, unfocusedContainerColor = c.raised,
+        focusedBorderColor = c.accent, unfocusedBorderColor = c.border, focusedLabelColor = c.accent, unfocusedLabelColor = c.muted, cursorColor = c.accent,
+        focusedPrefixColor = c.muted, unfocusedPrefixColor = c.muted, focusedPlaceholderColor = c.muted, unfocusedPlaceholderColor = c.muted)
 }
 
 // What a screen shows while its answer is on the way, or when it failed.

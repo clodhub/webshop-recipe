@@ -46,7 +46,14 @@ data class WalletMember(val item: WalletItem, val member: Member) {
 class WalletModel(val wallet: CustomerWallet, private val client: ShopClient, val reminders: ReminderScheduling) {
     var now: () -> Instant = Instant::now
     private var remindedFor: List<String> = emptyList()
+    // The shop's name, which every reminder's title carries: the reminders wait for it, and are scheduled again when it changes.
     var shopName = ""
+        set(value) {
+            if (value == field) return
+            field = value
+            remindedFor = emptyList()
+            sync()
+        }
     var bookings by mutableStateOf<List<WalletBooking>>(emptyList())
         private set
     var cards by mutableStateOf<List<WalletCard>>(emptyList())
@@ -179,7 +186,7 @@ class WalletModel(val wallet: CustomerWallet, private val client: ShopClient, va
         purchases = decoded(WalletItemKind.GIFT_CARD_PURCHASE, Purchase.serializer()).map { WalletPurchase(it.first, it.second) }
         members = decoded(WalletItemKind.MEMBER, Member.serializer()).map { WalletMember(it.first, it.second) }
         val signature = bookings.map { "${it.id} ${it.booking.status.value} ${it.booking.startsAt}" }
-        if (signature != remindedFor) {
+        if (signature != remindedFor && shopName.isNotEmpty()) {
             remindedFor = signature
             remind()
         }

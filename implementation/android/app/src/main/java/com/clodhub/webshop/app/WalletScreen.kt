@@ -25,10 +25,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.clodhub.devicecalendar.DeviceCalendar
+import com.clodhub.webshop.api.giftcards.GiftCardState
 import com.clodhub.webshop.api.giftcards.PurchaseStatus
 import com.clodhub.webshop.api.memberpricing.MemberStatus
 import com.clodhub.webshop.api.reservations.BookingStatus
 import com.clodhub.webshop.api.shop.Shop
+import java.time.Instant
 import kotlinx.coroutines.launch
 
 // What the customer keeps on this device: bookings with their cancel action, gift cards with their balance, purchases waiting
@@ -71,7 +73,7 @@ fun WalletScreen(model: AppModel, shop: Shop, wallet: WalletModel) {
             Heading(AppText.walletPurchases)
             for (entry in waiting) {
                 ShopCard(Modifier.semantics(mergeDescendants = true) {}) {
-                    BodyText(AppText.walletStatusPending, colour = ShopTheme.Colour.warning)
+                    StatusLabel(AppText.walletStatusPending, tone = ShopTheme.Colour.warning)
                     Dates.instant(entry.purchase.expiresAt)?.let { MutedText(AppText.walletValidUntil(Dates.moment(it, shop.timeZone))) }
                 }
             }
@@ -82,12 +84,7 @@ fun WalletScreen(model: AppModel, shop: Shop, wallet: WalletModel) {
                 ShopCard(Modifier.semantics(mergeDescendants = true) {}) {
                     CodeText(entry.member.code)
                     entry.member.plan.title?.let { BodyText(AppText.walletMemberPlan(it)) }
-                    MutedText(when (val status = entry.member.status) {
-                        MemberStatus.Active -> AppText.walletStatusActive
-                        MemberStatus.Expired -> AppText.walletStatusExpired
-                        MemberStatus.Revoked -> AppText.walletStatusRevoked
-                        is MemberStatus.Unknown -> status.raw
-                    })
+                    MemberStatusLabel(entry.member.status)
                     Dates.instant(entry.member.expiresAt)?.let { MutedText(AppText.walletValidUntil(Dates.moment(it, shop.timeZone, time = false))) }
                 }
             }
@@ -98,7 +95,11 @@ fun WalletScreen(model: AppModel, shop: Shop, wallet: WalletModel) {
         AlertDialog(
             onDismissRequest = { cancelling = null },
             title = { Text(AppText.walletCancelQuestion) },
-            text = { Text(if (entry.booking.refundOnCancel) AppText.walletCancelRefund else AppText.walletCancelNoRefund) },
+            // The kept answer said whether cancelling refunds; once its free cancellation time has passed, it no longer does.
+            text = {
+                val refunds = entry.booking.refundOnCancel && (Dates.instant(entry.booking.freeCancellationUntil)?.isAfter(Instant.now()) == true)
+                Text(if (refunds) AppText.walletCancelRefund else AppText.walletCancelNoRefund)
+            },
             confirmButton = {
                 TextButton(onClick = {
                     cancelling = null
@@ -109,6 +110,41 @@ fun WalletScreen(model: AppModel, shop: Shop, wallet: WalletModel) {
             containerColor = ShopTheme.Colour.surface, titleContentColor = ShopTheme.Colour.textSoft, textContentColor = ShopTheme.Colour.text,
         )
     }
+}
+
+@Composable
+fun MemberStatusLabel(status: MemberStatus) {
+    val tone = when (status) {
+        MemberStatus.Active -> ShopTheme.Colour.success
+        is MemberStatus.Unknown -> ShopTheme.Colour.muted
+        else -> ShopTheme.Colour.error
+    }
+    StatusLabel(memberStatusText(status), tone = tone)
+}
+
+fun memberStatusText(status: MemberStatus): String = when (status) {
+    MemberStatus.Active -> AppText.walletStatusActive
+    MemberStatus.Expired -> AppText.walletStatusMemberExpired
+    MemberStatus.Revoked -> AppText.walletStatusRevoked
+    is MemberStatus.Unknown -> status.raw
+}
+
+@Composable
+fun GiftCardStatusLabel(status: GiftCardState) {
+    val tone = when (status) {
+        GiftCardState.Issued -> ShopTheme.Colour.success
+        GiftCardState.Redeemed -> ShopTheme.Colour.warning
+        GiftCardState.Expired -> ShopTheme.Colour.error
+        is GiftCardState.Unknown -> ShopTheme.Colour.muted
+    }
+    StatusLabel(giftCardStatusText(status), tone = tone)
+}
+
+fun giftCardStatusText(status: GiftCardState): String = when (status) {
+    GiftCardState.Issued -> AppText.walletStatusIssued
+    GiftCardState.Redeemed -> AppText.walletStatusRedeemed
+    GiftCardState.Expired -> AppText.walletStatusCardExpired
+    is GiftCardState.Unknown -> status.raw
 }
 
 // A card's or member's code, read out or typed at the desk: monospaced, and read to TalkBack character by character.

@@ -15,7 +15,7 @@ class ClientTest : ShopTest() {
     @Test
     fun theShopAnswersInItsLanguageAndTheAppFollows(): Unit = runBlocking {
         transport.queue("shop/shop-get.en", "shop-catalogue/catalogue-get.es", "promotions/promotions-list.active")
-        val model = AppModel(client, wallet.wallet, reminders)
+        val model = AppModel(client, wallet.wallet, reminders, StaffVault.memory())
         client.language = "it"
         model.start()
         assertEquals("Example Studio", model.shop?.name)
@@ -89,7 +89,7 @@ class ClientTest : ShopTest() {
     @Test
     fun aShopThatCannotBeReachedSaysSoInItsLanguage(): Unit = runBlocking {
         Texts.language = "fr"
-        val model = AppModel(ShopClient(client.address, FixtureTransport(), language = "fr"), wallet.wallet, reminders)
+        val model = AppModel(ShopClient(client.address, FixtureTransport(), language = "fr"), wallet.wallet, reminders, StaffVault.memory())
         model.start()
         assertNull(model.shop)
         assertEquals(AppText.commonNoConnection, model.failure)

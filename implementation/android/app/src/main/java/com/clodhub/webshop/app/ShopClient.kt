@@ -9,6 +9,7 @@ import com.clodhub.webshop.api.promotions.PromotionsHTTP
 import com.clodhub.webshop.api.reservations.ReservationsHTTP
 import com.clodhub.webshop.api.shop.ShopHTTP
 import com.clodhub.webshop.api.shopcatalogue.ShopCatalogueHTTP
+import com.clodhub.webshop.api.staffaccess.StaffAccessHTTP
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -35,6 +36,7 @@ val GiftCardsHTTP.Operation.route get() = Route(method, path)
 val PromotionsHTTP.Operation.route get() = Route(method, path)
 val PaymentsHTTP.Operation.route get() = Route(method, path)
 val MemberPricingHTTP.Operation.route get() = Route(method, path)
+val StaffAccessHTTP.Operation.route get() = Route(method, path)
 
 class ShopRequest(val method: String, val url: String, val headers: Map<String, String>, val body: ByteArray? = null)
 
@@ -46,6 +48,8 @@ fun interface ShopTransport {
     suspend fun send(request: ShopRequest): ShopResponse
 }
 
+// The app sets no CookieHandler, so HttpURLConnection keeps none of the shop's cookies: staff sign in with a bearer token, and
+// the device's mark goes in the sign-in's body.
 class ConnectionTransport : ShopTransport {
     override suspend fun send(request: ShopRequest): ShopResponse = withContext(Dispatchers.IO) {
         val connection = URI.create(request.url).toURL().openConnection() as HttpURLConnection
@@ -75,9 +79,10 @@ class ConnectionTransport : ShopTransport {
     }
 }
 
-// A refusal carries the server's code and its message in the shop's language, which is what the app shows.
+// A refusal carries the server's code and its message in the shop's language, which is what the app shows, and the seconds
+// its Retry-After asks the app to wait.
 sealed class ShopError(override val message: String, val code: String? = null) : Exception(message) {
-    class Refused(val status: Int, code: String, message: String) : ShopError(message, code)
+    class Refused(val status: Int, code: String, message: String, val retryAfter: Long? = null) : ShopError(message, code)
     class Offline : ShopError(AppText.commonNoConnection)
     class Unreadable : ShopError(AppText.commonFailed)
 
@@ -136,13 +141,18 @@ class ShopClient(
         return address.trimEnd('/') + "/api/v1" + filled + if (search.isEmpty()) "" else "?$search"
     }
 
-    suspend fun <T> get(route: Route, answer: KSerializer<T>, path: Map<String, String> = emptyMap(), query: Map<String, String> = emptyMap()): Fetched<T> =
-        answer(ShopRequest(route.method, url(route, path, mapOf("language" to language) + query), ACCEPT), answer)
+    // A staff route's request carries the session's bearer token.
+    suspend fun <T> get(route: Route, answer: KSerializer<T>, path: Map<String, String> = emptyMap(), query: Map<String, String> = emptyMap(),
+                        bearer: String? = null): Fetched<T> =
+        answer(ShopRequest(route.method, url(route, path, mapOf("language" to language) + query), headers(bearer)), answer)
 
-    suspend fun <B, T> send(route: Route, body: B, bodySerializer: KSerializer<B>, answer: KSerializer<T>, path: Map<String, String> = emptyMap()): Fetched<T> {
+    suspend fun <B, T> send(route: Route, body: B, bodySerializer: KSerializer<B>, answer: KSerializer<T>, path: Map<String, String> = emptyMap(),
+                            bearer: String? = null): Fetched<T> {
         val bytes = shopJson.encodeToString(bodySerializer, body).toByteArray()
-        return answer(ShopRequest(route.method, url(route, path), ACCEPT + ("Content-Type" to "application/json"), bytes), answer)
+        return answer(ShopRequest(route.method, url(route, path), headers(bearer) + ("Content-Type" to "application/json"), bytes), answer)
     }
+
+    private fun headers(bearer: String?): Map<String, String> = ACCEPT + (bearer?.let { mapOf("Authorization" to "Bearer $it") } ?: emptyMap())
 
     // A GET whose answer is kept on the device: sent with the kept copy's ETag, so the shop answers 304 when nothing changed,
     // and the kept copy stands in when the shop cannot be reached.
@@ -178,7 +188,7 @@ class ShopClient(
             val error = runCatching { (shopJson.parseToJsonElement(text) as JsonObject)["error"] as JsonObject }.getOrNull()
             val code = error?.get("code")?.jsonPrimitive?.contentOrNull
             val message = error?.get("message")?.jsonPrimitive?.contentOrNull
-            if (code != null && message != null) throw ShopError.Refused(response.status, code, message)
+            if (code != null && message != null) throw ShopError.Refused(response.status, code, message, response.headers["retry-after"]?.trim()?.toLongOrNull())
             throw ShopError.Unreadable()
         }
         return Fetched(decode(answer, text), text)

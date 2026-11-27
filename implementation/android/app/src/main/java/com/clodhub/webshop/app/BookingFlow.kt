@@ -129,8 +129,11 @@ private fun TimeStep(model: BookingModel, wide: Boolean) {
             if (model.slots.isEmpty()) {
                 BodyText(AppText.bookingNoTimes, colour = ShopTheme.Colour.muted)
             } else {
-                BookingTimesView(times = model.slots.map { it.time }, label = AppText.bookingTimes(Dates.day(date)), style = shopCalendarStyle,
-                    onSelect = model::chooseTime, selected = model.time, columns = if (wide) 6 else 3)
+                // booking-calendar shows each time as it is given, so it is given as the device shows times; the chosen one goes back to
+                // the shop's HH:MM.
+                val shown = model.slots.associate { Dates.time(it.time) to it.time }
+                BookingTimesView(times = shown.keys.toList(), label = AppText.bookingTimes(Dates.day(date)), style = shopCalendarStyle,
+                    onSelect = { model.chooseTime(shown[it] ?: it) }, selected = model.time?.let { Dates.time(it) }, columns = if (wide) 6 else 3)
             }
         }
     }
@@ -144,7 +147,7 @@ private fun DetailsStep(model: BookingModel) {
         Heading(AppText.bookingDetails)
         val date = model.date
         val time = model.time
-        if (date != null && time != null) BodyText(AppText.commonDateAtTime(Dates.day(date), time), colour = ShopTheme.Colour.textSoft)
+        if (date != null && time != null) BodyText(AppText.commonDateAtTime(Dates.day(date), Dates.time(time)), colour = ShopTheme.Colour.textSoft)
         ShopField(AppText.bookingName, model.name, { model.name = it }, "booking-name", FieldKind.NAME)
         ShopField(AppText.bookingPhone, model.phone, { model.phone = it }, "booking-phone", FieldKind.PHONE)
         ShopField(AppText.bookingEmail, model.email, { model.email = it }, "booking-email", FieldKind.EMAIL)
@@ -165,7 +168,7 @@ private fun SummaryStep(model: BookingModel) {
         BackStep(model, BookingModel.Step.DETAILS)
         Heading(AppText.bookingSummary)
         ShopCard {
-            BodyText(AppText.commonDateAtTime(Dates.day(date), time))
+            BodyText(AppText.commonDateAtTime(Dates.day(date), Dates.time(time)))
             for (line in quote.lines) AmountRow("${line.itemName}, ${AppText.commonMinutes(line.minutes.toString())}", line.price.text)
             if (quote.member.status == DiscountStatus.Applied) AmountRow(AppText.bookingMemberSaving, quote.member.saving.text)
             if (quote.giftCard.status == GiftCardStatus.Applied) AmountRow(AppText.bookingGiftCard, quote.giftCard.value.text)
@@ -173,7 +176,9 @@ private fun SummaryStep(model: BookingModel) {
             AmountRow(AppText.bookingTotal, quote.total.text, strong = true)
             AmountRow(AppText.bookingDeposit, quote.deposit.text)
             AmountRow(AppText.bookingBalance, quote.balance.text)
-            Dates.instant(quote.freeCancellationUntil)?.let { MutedText(AppText.bookingFreeCancellation(Dates.moment(it, model.shop.timeZone))) }
+            if (quote.deposit.amount > 0) {
+                Dates.instant(quote.freeCancellationUntil)?.let { MutedText(freeCancellationText(it, model.shop.timeZone), Modifier.testTag("booking-free-cancellation")) }
+            }
         }
         if (model.nothingToPay) {
             PrimaryButton(AppText.bookingBook, Modifier.testTag("booking-confirm"), enabled = !model.busy) { scope.launch { model.book() } }
@@ -196,7 +201,7 @@ private fun DoneStep(model: BookingModel, close: () -> Unit) {
             Heading(AppText.bookingDoneTitle, step = ShopTheme.Scale.h2, colour = ShopTheme.Colour.success)
         }
         model.booking?.let { booking ->
-            BodyText(AppText.bookingDoneText(booking.services.joinToString(", ") { it.itemName }, Dates.day(booking.date), booking.time))
+            BodyText(AppText.bookingDoneText(booking.services.joinToString(", ") { it.itemName }, Dates.day(booking.date), Dates.time(booking.time)))
             BookingCard(booking)
         }
         model.calendarEntry?.let { entry ->

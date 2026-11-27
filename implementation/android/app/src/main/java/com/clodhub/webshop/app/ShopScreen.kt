@@ -24,25 +24,17 @@ import com.clodhub.webshop.api.shop.OpeningDay
 import com.clodhub.webshop.api.shop.Shop
 import java.time.format.TextStyle
 
-// The shop: what it is, its opening hours, its address with a map, how to reach it (details it left empty are left out), and
-// its legal pages, which open in the browser.
+// The shop: what it is, its opening hours, its address with a map, how to reach it (details it left empty are left out), its
+// legal pages, which open in the browser, and the way into staff mode.
 @Composable
-fun ShopScreen(shop: Shop) {
+fun ShopScreen(model: AppModel, shop: Shop) {
     val context = LocalContext.current
     Screen(AppText.tabsShop) {
         Heading(shop.name, step = ShopTheme.Scale.h1)
         BodyText(shop.description, colour = ShopTheme.Colour.textSoft)
         ShopCard(Modifier.testTag("shop-hours")) {
             Heading(AppText.shopHours, step = ShopTheme.Scale.h4)
-            val first = Dates.firstWeekday
-            for (day in shop.openingHours.days.sortedBy { (it.day - first + 7) % 7 }) {
-                Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
-                    BodyText(weekday(day.day), Modifier.weight(1f))
-                    Spacer(Modifier.width(12.dp))
-                    Text(hours(day), color = if (day.windows.isEmpty()) ShopTheme.Colour.muted else ShopTheme.Colour.textSoft, style = ShopTheme.Scale.body.style(),
-                        textAlign = TextAlign.End)
-                }
-            }
+            OpeningHoursList(shop.openingHours.days)
         }
         shop.address?.text?.trim()?.takeIf { it.isNotEmpty() }?.let { address ->
             ShopCard {
@@ -77,6 +69,31 @@ fun ShopScreen(shop: Shop) {
                 }
             }
         }
+        model.staff?.let { staff ->
+            Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).clickable(role = Role.Button) { model.staffOpen = true }.testTag("shop-staff"),
+                verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_staff), contentDescription = null, tint = ShopTheme.Colour.textSoft)
+                Spacer(Modifier.width(12.dp))
+                Text(if (staff.signedIn) AppText.staffDesk else AppText.staffEntry, Modifier.weight(1f), color = ShopTheme.Colour.textSoft,
+                    style = ShopTheme.Scale.bodySmall.style())
+                Icon(painterResource(R.drawable.ic_chevron), contentDescription = null, tint = ShopTheme.Colour.muted)
+            }
+        }
+    }
+}
+
+// Opening hours day by day, from the device region's first weekday, each window's times as the device shows times.
+@Composable
+fun OpeningHoursList(days: List<OpeningDay>) {
+    val first = Dates.firstWeekday
+    for (day in days.sortedBy { (it.day - first + 7) % 7 }) {
+        // The weekday keeps its width; the hours wrap between windows.
+        Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+            BodyText(weekday(day.day))
+            Spacer(Modifier.width(12.dp))
+            Text(hours(day), Modifier.weight(1f), color = if (day.windows.isEmpty()) ShopTheme.Colour.muted else ShopTheme.Colour.textSoft,
+                style = ShopTheme.Scale.body.style(), textAlign = TextAlign.End)
+        }
     }
 }
 
@@ -85,7 +102,8 @@ private fun weekday(day: Int): String = weekdayName(day, Texts.locale, TextStyle
 
 private fun hours(day: OpeningDay): String {
     if (day.windows.isEmpty()) return if (day.byAppointment) AppText.shopByAppointment else AppText.shopClosed
-    return day.windows.joinToString(", ") { "${it.open}\u2013${it.close}" }
+    // A window stays on one line (a word joiner after its dash); a day's windows wrap between them.
+    return day.windows.joinToString(", ") { "${Dates.time(it.open)}\u2013\u2060${Dates.time(it.close)}" }
 }
 
 // The shop on the phone's maps app at its position (else its address), or on the web when no maps app is installed.

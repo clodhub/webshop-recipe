@@ -26,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.clodhub.webshop.api.giftcards.GiftCard
-import com.clodhub.webshop.api.giftcards.GiftCardState
 import com.clodhub.webshop.api.shop.Shop
 import kotlinx.coroutines.launch
 
@@ -142,12 +141,7 @@ fun GiftCardView(card: GiftCard, timeZone: String, modifier: Modifier = Modifier
         CodeText(card.code)
         val balance = card.balance
         BodyText(if (balance != null) AppText.walletBalance(balance.text) else AppText.walletSessions(card.sessionsLeft.toString(), card.sessionsTotal.toString()))
-        MutedText(when (val status = card.status) {
-            GiftCardState.Issued -> AppText.walletStatusIssued
-            GiftCardState.Redeemed -> AppText.walletStatusRedeemed
-            GiftCardState.Expired -> AppText.walletStatusExpired
-            is GiftCardState.Unknown -> status.raw
-        })
+        GiftCardStatusLabel(card.status)
         Dates.instant(card.expiresAt)?.let { MutedText(AppText.walletValidUntil(Dates.moment(it, timeZone, time = false))) }
     }
 }

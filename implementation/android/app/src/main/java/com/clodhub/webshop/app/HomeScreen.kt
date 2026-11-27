@@ -13,6 +13,7 @@ import com.clodhub.webshop.api.reservations.Booking
 import com.clodhub.webshop.api.reservations.BookingStatus
 import com.clodhub.webshop.api.reservations.PlaceShop
 import com.clodhub.webshop.api.shop.Shop
+import java.time.Instant
 
 // The shop's welcome, the customer's next booking from the wallet, and the promotions on now.
 @Composable
@@ -38,21 +39,24 @@ fun HomeScreen(model: AppModel, shop: Shop, wallet: WalletModel) {
     }
 }
 
-// A booking as the shop last answered for it: its services, day and time, place and state, read as one.
+// A booking as the shop last answered for it: its services, day and time, place, free cancellation and state, read as one.
 @Composable
 fun BookingCard(booking: Booking, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     ShopCard(modifier.semantics(mergeDescendants = true) {}, onClick) {
         Heading(booking.services.joinToString(", ") { it.itemName }, step = ShopTheme.Scale.h4)
-        BodyText(AppText.commonDateAtTime(Dates.day(booking.date), booking.time))
+        BodyText(AppText.commonDateAtTime(Dates.day(booking.date), Dates.time(booking.time)))
         (booking.place as? PlaceShop)?.let { place ->
             val where = listOf(place.name, place.address).filter { it.isNotEmpty() }.joinToString(", ")
             if (where.isNotEmpty()) MutedText(where)
         }
-        MutedText(bookingStatusText(booking.status), colour = statusColour(booking.status))
+        if ((booking.status == BookingStatus.Confirmed || booking.status == BookingStatus.Pending) && booking.deposit.amount > 0) {
+            Dates.instant(booking.freeCancellationUntil)?.let { MutedText(freeCancellationText(it, booking.timeZone)) }
+        }
+        StatusLabel(bookingStatusText(booking.status), tone = bookingStatusTone(booking.status))
     }
 }
 
-private fun statusColour(status: BookingStatus): Color = when (status) {
+fun bookingStatusTone(status: BookingStatus): Color = when (status) {
     BookingStatus.Confirmed, BookingStatus.Completed -> ShopTheme.Colour.success
     BookingStatus.Pending -> ShopTheme.Colour.warning
     else -> ShopTheme.Colour.error
@@ -66,6 +70,10 @@ fun bookingStatusText(status: BookingStatus): String = when (status) {
     BookingStatus.Completed -> AppText.walletStatusCompleted
     is BookingStatus.Unknown -> status.raw
 }
+
+// Until when cancelling refunds the deposit; once that time has passed, that the booking starts too soon for it.
+fun freeCancellationText(until: Instant, timeZone: String, now: Instant = Instant.now()): String =
+    if (until.isAfter(now)) AppText.bookingFreeCancellation(Dates.moment(until, timeZone)) else AppText.bookingNoFreeCancellation
 
 // A promotion: its packs of sessions at a discount, each length with the pack's price and the price of as many single sessions.
 @Composable

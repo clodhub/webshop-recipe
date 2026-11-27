@@ -25,10 +25,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,7 +75,8 @@ private val AppTab.icon: Int
         AppTab.SHOP -> R.drawable.ic_tab_shop
     }
 
-// The five tabs: at the foot of a phone's screen, down the side of a tablet's. A booking or a wallet import covers them.
+// The five tabs: at the foot of a phone's screen, down the side of a tablet's. A booking, a wallet import or staff mode covers
+// them, and TalkBack and touches then reach only what covers them.
 @Composable
 private fun Tabs(model: AppModel, shop: Shop, wallet: WalletModel, catalogue: CatalogueModel) {
     val wide = LocalConfiguration.current.screenWidthDp >= 600
@@ -83,7 +86,8 @@ private fun Tabs(model: AppModel, shop: Shop, wallet: WalletModel, catalogue: Ca
     val tabs = AppTab.entries.filter { it != AppTab.GIFT_CARDS || shop.features.giftCards }
     val c = ShopTheme.Colour
     BackHandler(enabled = model.tab != AppTab.HOME && !(model.tab == AppTab.SERVICES && model.opened.isNotEmpty())) { model.tab = AppTab.HOME }
-    Row(Modifier.fillMaxSize()) {
+    val covered = model.booking != null || model.importing != null || (model.staffOpen && model.staff != null)
+    Row(Modifier.fillMaxSize().then(if (covered) Modifier.clearAndSetSemantics {} else Modifier)) {
         if (wide) {
             NavigationRail(containerColor = c.surface, windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical)) {
                 for (tab in tabs) {
@@ -105,7 +109,7 @@ private fun Tabs(model: AppModel, shop: Shop, wallet: WalletModel, catalogue: Ca
                     AppTab.SERVICES -> CatalogueTab(model, shop, catalogue, wallet)
                     AppTab.GIFT_CARDS -> GiftCardTab(model, shop)
                     AppTab.WALLET -> WalletScreen(model, shop, wallet)
-                    AppTab.SHOP -> ShopScreen(shop)
+                    AppTab.SHOP -> ShopScreen(model, shop)
                 }
             }
             if (!wide) {
@@ -125,6 +129,13 @@ private fun Tabs(model: AppModel, shop: Shop, wallet: WalletModel, catalogue: Ca
             }
         }
     }
-    model.booking?.let { booking -> BookingFlow(booking, wide) { model.booking = null } }
-    model.importing?.let { verification -> ImportScreen(wallet, verification) { model.importing = null } }
+    model.booking?.let { booking -> Layer { BookingFlow(booking, wide) { model.booking = null } } }
+    model.importing?.let { verification -> Layer { ImportScreen(wallet, verification) { model.importing = null } } }
+    if (model.staffOpen) model.staff?.let { staff -> Layer { StaffScreen(staff, shop) { model.staffOpen = false } } }
+}
+
+// A screen over the tabs that takes every touch, including those on its empty parts.
+@Composable
+private fun Layer(content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize().pointerInput(Unit) {}) { content() }
 }
