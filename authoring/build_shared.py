@@ -1,11 +1,10 @@
 #!/usr/bin/env python3.12
 """Build the web shop's components in the shared workspace with ClodHub's commands, reading our own list
-recipes/webshop/library.json through CLOD_LIBRARY (clod a2deca8, library-tools 9e71b60, classes bb5ea8d).
+recipes/webshop/library.json through CLOD_LIBRARY, with the shared upstream cache classes/upstream/.
 
 Usage: python3.12 -B recipes/webshop/authoring/build_shared.py [NAME ...] [--no-tests] [--workspace DIR [--prepare]]
 
-From the workspace root, with PYTHONPATH, CLOD_CHECKOUT and CLOD naming its clod/, CLOD_LIBRARY our list and
-CLOD_UPSTREAM_CACHE recipes/webshop/upstream/ (the upstream sources the metadata generator fetches), in ClodHub's order
+From the workspace root, with PYTHONPATH, CLOD_CHECKOUT and CLOD naming its clod/ and CLOD_LIBRARY our list, in ClodHub's order
 (NAMEs default to every component of the list); the classes checks write their proofs to recipes/webshop/proof/:
 1. tools/scaffold_component.py components/NAME --spec components/NAME/authoring/spec.json --render, for each component;
 2. classes/generate.py;
@@ -18,7 +17,7 @@ CLOD_UPSTREAM_CACHE recipes/webshop/upstream/ (the upstream sources the metadata
 Every file of ClodHub's checkouts is recorded first (shared_guard.py) and compared after each command; in the shared
 workspace a difference stops the build at once and nothing is restored. --workspace DIR builds a rehearsal copy instead
 (--prepare first copies clod/, tools/, ClodHub's classes/, the component standard and our list into it, where missing):
-every command runs there, with the list, proofs and upstream cache under DIR/recipes/webshop/, and the changes to the
+every command runs there, with the list and proofs under DIR/recipes/webshop/, and the changes to the
 copied ClodHub files are reported.
 """
 import argparse
@@ -57,7 +56,8 @@ class Build:
         listing = root / LIST_IN_WORKSPACE
         self.environment = {**os.environ, "PYTHONPATH": str(root / "clod"), "CLOD_CHECKOUT": str(root / "clod"),
                             "CLOD": str(root / "clod"), "CLOD_LIBRARY": str(listing),
-                            "CLOD_UPSTREAM_CACHE": str(listing.parent / "upstream"), "PYTHONDONTWRITEBYTECODE": "1"}
+                            "PYTHONDONTWRITEBYTECODE": "1"}
+        self.environment.pop("CLOD_UPSTREAM_CACHE", None)
         self.recorded = shared_guard.snapshot(root)
         self.failures = []
 

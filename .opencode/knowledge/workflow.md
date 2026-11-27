@@ -2,7 +2,7 @@
 
 Repository: `clodhub/webshop-recipe`. Python 3.12 with `-B`; Node 26.5. Local commits on `work/webshop` are allowed (George, 26 November); no pushes, repositories or publishing without George's go.
 
-- Components: from the workspace root, `python3.12 -B recipes/webshop/authoring/build_shared.py [NAME ...]` (ClodHub's commands in its order, with `CLOD_LIBRARY` and `CLOD_UPSTREAM_CACHE=recipes/webshop/upstream`, guarded; the classes checks' proofs go to `proof/`); `--workspace DIR --prepare` runs everything in a copy.
+- Components: from the workspace root, `python3.12 -B recipes/webshop/authoring/build_shared.py [NAME ...]` (ClodHub's commands in its order, with `CLOD_LIBRARY` and the shared upstream cache `classes/upstream/`, guarded; the classes checks' proofs go to `proof/`); `--workspace DIR --prepare` runs everything in a copy.
 - The storefront's own component: `python3.12 -B scripts/make_component.py --render --check` (needs `images/` from `authoring/take_screenshots.py`); it runs ClodHub's `classes/generate.py`, which bundles the slots' classes and writes the foundations because `library.json` lists the recipe.
 - The recipe, in this order (clod's evaluator reads the classes bundled in `component.json`): `scripts/make_component.py`, `authoring/make_recipe.py`, `authoring/write_instructions.py` (INSTRUCTIONS.md's generated parts), `authoring/draw_default_design.py` (`page/diagram*`), then `scripts/make_component.py --render --check` so the package lists the new files and packs.
 - A changed class changes its digest: rebuild every component that implements or requires it (their `interfaces/required-*.json` copies), then the recipe as above.
