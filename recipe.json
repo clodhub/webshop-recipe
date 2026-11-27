@@ -1,0 +1,1955 @@
+{
+  "format": 3,
+  "name": "pkg:clod/com.clodhub/webshop-recipe",
+  "version": "0.1.0",
+  "title": "Web Shop",
+  "summary": "A bilingual website for a shop that sells services by appointment: a catalogue with prices, online booking with deposits and refunds, gift cards, promotion packs, member prices, staff pages, legal pages and cookie consent, on the owner's machine, Netlify or Vercel.",
+  "category": "commerce",
+  "tags": [
+    "shop",
+    "booking",
+    "appointments",
+    "gift-cards",
+    "promotions",
+    "salon",
+    "website"
+  ],
+  "targets": {
+    "client": [
+      "web"
+    ],
+    "server": [
+      "own-hardware",
+      "hosting-provider"
+    ]
+  },
+  "components": [
+    {
+      "id": "records",
+      "class": {
+        "name": "pkg:clod/com.clodhub/records-class",
+        "version": "1.0.0",
+        "digest": "cc7f0bd4377270150015489ffa5c59fb4e1c0221471964c03e6b9c51d8ce10d2"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/mongodb-records",
+        "version": "0.1.0"
+      },
+      "configuration": {
+        "database": "shop"
+      },
+      "includedWhen": null
+    },
+    {
+      "id": "money",
+      "class": {
+        "name": "pkg:clod/com.clodhub/money-class",
+        "version": "1.0.0",
+        "digest": "e93d0269e6ac25867cb8dc9609c7691ebe27b91cc2bb37246bab8898c9fa2bd8"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/money",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": null
+    },
+    {
+      "id": "shop-catalogue",
+      "class": {
+        "name": "pkg:clod/com.clodhub/shop-catalogue-class",
+        "version": "1.0.0",
+        "digest": "83103a274a6c1761f6355f6fe6306dde28bfa1b3d4cbd3f3af68f4adc5dfeb1d"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/shop-catalogue",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": null
+    },
+    {
+      "id": "translations",
+      "class": {
+        "name": "pkg:clod/com.clodhub/translations-class",
+        "version": "1.1.0",
+        "digest": "513ec237401f805e4b7e93e56be2f8051743f7ce5f4963c81e49782771b09bbc"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/translations",
+        "version": "0.13.0"
+      },
+      "configuration": {},
+      "includedWhen": null
+    },
+    {
+      "id": "site-theme",
+      "class": {
+        "name": "pkg:clod/com.clodhub/site-theme-class",
+        "version": "1.0.0",
+        "digest": "22420819447dd8b884dd21eb040150698d8c62ec090c52d229fa934e677adb71"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/site-theme",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": null
+    },
+    {
+      "id": "site-metadata",
+      "class": {
+        "name": "pkg:clod/com.clodhub/site-metadata-class",
+        "version": "1.0.0",
+        "digest": "09d99b79353e61658cc4dae62d2f34c2c293bd9fa09a351c0bd5660026173705"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/site-metadata",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": null
+    },
+    {
+      "id": "site-host",
+      "class": {
+        "name": "pkg:clod/com.clodhub/site-host-class",
+        "version": "1.0.0",
+        "digest": "bcc387d4c405c90f5751379a1da2425459d2b88fc5237e230dcd50703a898fdb"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/site-host",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": null
+    },
+    {
+      "id": "cookie-consent",
+      "class": {
+        "name": "pkg:clod/com.clodhub/cookie-consent-class",
+        "version": "1.0.0",
+        "digest": "020e9d11df4e64ab63612f2018b24b9c2b4a455dbcfdaeb62321c8b856f673de"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/cookie-consent",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": null
+    },
+    {
+      "id": "staff-access",
+      "class": {
+        "name": "pkg:clod/com.clodhub/staff-access-class",
+        "version": "1.0.0",
+        "digest": "091b5794c718fb3b99cc4a78df8048473ccb8bab05c1ccdbe1dbd24f9901f23c"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/staff-access",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": null
+    },
+    {
+      "id": "opening-hours",
+      "class": {
+        "name": "pkg:clod/com.clodhub/opening-hours-class",
+        "version": "1.0.0",
+        "digest": "2a11399b774f8db109fc7741f756b485d7710afa529a0a0376db3a65989c3383"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/opening-hours",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": null
+    },
+    {
+      "id": "mail",
+      "class": {
+        "name": "pkg:clod/com.clodhub/mail-class",
+        "version": "1.0.0",
+        "digest": "dc58de7b87fae4abfd1c11bc4af91f303da88d98abc95bbe09c8ba3ff975ab3d"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/resend-mail",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": "booking || giftCards || promotions || memberPricing"
+    },
+    {
+      "id": "payments",
+      "class": {
+        "name": "pkg:clod/com.clodhub/payments-class",
+        "version": "1.0.0",
+        "digest": "07b25ff856c3d49f17ff0e3be4e03c41ac3333466b42d640fab3a8e121fb2e1b"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/stripe-payments",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": "booking || giftCards || promotions"
+    },
+    {
+      "id": "calendar",
+      "class": {
+        "name": "pkg:clod/com.clodhub/calendar-class",
+        "version": "1.0.0",
+        "digest": "f126f067474ddcda0378b0c8dad9c54bba828fc1a434c6cde8b5fc102719857b"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/records-calendar",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": "booking"
+    },
+    {
+      "id": "basket",
+      "class": {
+        "name": "pkg:clod/com.clodhub/basket-class",
+        "version": "1.0.0",
+        "digest": "305f2f5ca870ce30baa8c0308107958321c814ce59e2db72505a417fdeaa23df"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/basket",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": "booking"
+    },
+    {
+      "id": "appointment-slots",
+      "class": {
+        "name": "pkg:clod/com.clodhub/appointment-slots-class",
+        "version": "1.0.0",
+        "digest": "5c44b85b2ae5c8c7961c87f9dc87e5eebdb2d4eedf4ded23209ad6e56800a669"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/appointment-slots",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": "booking"
+    },
+    {
+      "id": "booking-policy",
+      "class": {
+        "name": "pkg:clod/com.clodhub/booking-policy-class",
+        "version": "1.0.0",
+        "digest": "20f35d706566e57a9ee6526ea07da5fe49b504789cea0bef0d9503cfcca2d10e"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/booking-policy",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": "booking"
+    },
+    {
+      "id": "reservations",
+      "class": {
+        "name": "pkg:clod/com.clodhub/reservations-class",
+        "version": "1.0.0",
+        "digest": "aa2dc11574c4d489ab7dffbc32c59349637e00ff2fdc17bddbb084b69a1b301a"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/reservations",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": "booking"
+    },
+    {
+      "id": "home-visits",
+      "class": {
+        "name": "pkg:clod/com.clodhub/home-visits-class",
+        "version": "1.0.0",
+        "digest": "b7262ab05011a0f7816ad01faef80e86f8f4dbb73baeb99c487859e50dff0820"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/home-visits",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": "booking && homeVisits"
+    },
+    {
+      "id": "fair-shuffle",
+      "class": {
+        "name": "pkg:clod/com.clodhub/fair-shuffle-class",
+        "version": "1.1.0",
+        "digest": "2512dd98a1468fe8f98ec8e83c9974a989c2f7266eb4362874af8ad611db8cb7"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/fair-shuffle",
+        "version": "0.11.0"
+      },
+      "configuration": {
+        "source": "secure"
+      },
+      "includedWhen": "booking || giftCards || promotions || memberPricing"
+    },
+    {
+      "id": "voucher-codes",
+      "class": {
+        "name": "pkg:clod/com.clodhub/voucher-codes-class",
+        "version": "1.0.0",
+        "digest": "0b746fcf6ba261c3e82822d10b28e5e8d8b390db40953ab822063519e21eb3df"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/voucher-codes",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": "booking || giftCards || promotions || memberPricing"
+    },
+    {
+      "id": "gift-cards",
+      "class": {
+        "name": "pkg:clod/com.clodhub/gift-cards-class",
+        "version": "1.0.0",
+        "digest": "342251ae75fd9fe501d0dcfd8df43ae9309cd031d883d15d282b360100d5cd4b"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/gift-cards",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": "giftCards || promotions"
+    },
+    {
+      "id": "email-verification",
+      "class": {
+        "name": "pkg:clod/com.clodhub/email-verification-class",
+        "version": "1.0.0",
+        "digest": "f7a454e1a043a7a7a84b3ca3a210549ce56144604e4d80e9dac71e4706221275"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/email-verification",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": "booking || giftCards || promotions || memberPricing"
+    },
+    {
+      "id": "promotions",
+      "class": {
+        "name": "pkg:clod/com.clodhub/promotions-class",
+        "version": "1.0.0",
+        "digest": "fe536c2ac3bd5b0fb191393a6067696339f81519841565faf1c01696b0e6171f"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/promotions",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": "promotions"
+    },
+    {
+      "id": "member-pricing",
+      "class": {
+        "name": "pkg:clod/com.clodhub/member-pricing-class",
+        "version": "1.0.0",
+        "digest": "1d37fd9eb431274ea4847f568f4dc715d794e1894fca76e7526721f8d09064b0"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/member-pricing",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": "memberPricing"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "hosting",
+      "slot": "site-host",
+      "overrideQuestion": "hosting",
+      "candidates": [
+        {
+          "component": "pkg:clod/com.clodhub/site-host",
+          "profile": "own-hardware"
+        },
+        {
+          "component": "pkg:clod/com.clodhub/site-host",
+          "profile": "netlify-free"
+        },
+        {
+          "component": "pkg:clod/com.clodhub/site-host",
+          "profile": "netlify-personal"
+        },
+        {
+          "component": "pkg:clod/com.clodhub/site-host",
+          "profile": "vercel-pro"
+        }
+      ]
+    },
+    {
+      "id": "records",
+      "slot": "records",
+      "candidates": [
+        {
+          "component": "pkg:clod/com.clodhub/memory-records",
+          "profile": "own-hardware",
+          "includedWhen": "hosting == 'own-hardware' && database == 'memory'",
+          "version": "0.1.0"
+        },
+        {
+          "component": "pkg:clod/com.clodhub/mongodb-records",
+          "profile": "own-hardware",
+          "includedWhen": "hosting == 'own-hardware' && database == 'mongodb'"
+        },
+        {
+          "component": "pkg:clod/com.clodhub/mongodb-records",
+          "profile": "atlas-free",
+          "includedWhen": "hosting in ['netlify', 'vercel'] || database == 'mongodb'"
+        },
+        {
+          "component": "pkg:clod/com.clodhub/mongodb-records",
+          "profile": "atlas-flex",
+          "includedWhen": "hosting in ['netlify', 'vercel'] || database == 'mongodb'"
+        },
+        {
+          "component": "pkg:clod/com.clodhub/mongodb-records",
+          "profile": "atlas-dedicated",
+          "includedWhen": "hosting in ['netlify', 'vercel'] || database == 'mongodb'"
+        }
+      ]
+    },
+    {
+      "id": "calendar",
+      "slot": "calendar",
+      "overrideQuestion": "calendar",
+      "candidates": [
+        {
+          "component": "pkg:clod/com.clodhub/records-calendar",
+          "profile": "shop"
+        },
+        {
+          "component": "pkg:clod/com.clodhub/google-calendar",
+          "profile": "google",
+          "version": "0.1.0"
+        }
+      ]
+    }
+  ],
+  "scale": {
+    "question": "scale",
+    "bands": [
+      {
+        "id": "small",
+        "label": "small: up to 20 visitors at the same time",
+        "load": {
+          "concurrentPeople": 20,
+          "requestsPerDay": 5000,
+          "storedMegabytes": 100
+        }
+      },
+      {
+        "id": "medium",
+        "label": "medium: up to 200 visitors at the same time",
+        "load": {
+          "concurrentPeople": 200,
+          "requestsPerDay": 100000,
+          "storedMegabytes": 1000
+        }
+      },
+      {
+        "id": "large",
+        "label": "large: up to 2,000 visitors at the same time",
+        "load": {
+          "concurrentPeople": 2000,
+          "requestsPerDay": 1000000,
+          "storedMegabytes": 10000
+        }
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "shopName",
+      "ask": "required",
+      "question": "What is the shop called?",
+      "askAgent": "Take it from the request or the owner's current website. It is written into content/shop.json (name and legalName), not into a setting, so any characters are allowed.",
+      "type": "text",
+      "effects": []
+    },
+    {
+      "id": "languages",
+      "ask": "unless-settled",
+      "question": "Which languages should the site offer: English, Spanish, French, German?",
+      "askAgent": "The languages of the shop's customers; the site has text for en, es, fr and de. The owner's content (services, pages) must be written in each.",
+      "type": "set",
+      "options": [
+        "en",
+        "es",
+        "fr",
+        "de"
+      ],
+      "default": [
+        "en"
+      ],
+      "effects": [
+        {
+          "sets": {
+            "translations.languages": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "defaultLanguage",
+      "ask": "default",
+      "question": "Which language is shown at the site's plain address (the others get /<language>/)?",
+      "askAgent": "The first of the languages unless the owner says otherwise; it must be one of the languages answer.",
+      "type": "choice",
+      "options": [
+        "en",
+        "es",
+        "fr",
+        "de"
+      ],
+      "default": "en",
+      "effects": [
+        {
+          "sets": {
+            "application.defaultLanguage": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "currency",
+      "ask": "unless-settled",
+      "question": "In which currency are the prices?",
+      "askAgent": "The currency of the shop's country; prices in the content files are written in it.",
+      "type": "choice",
+      "options": [
+        "EUR",
+        "GBP",
+        "USD",
+        "CHF",
+        "SEK",
+        "NOK",
+        "DKK",
+        "PLN",
+        "CZK",
+        "CAD",
+        "AUD",
+        "NZD"
+      ],
+      "default": "EUR",
+      "effects": [
+        {
+          "sets": {
+            "money.currency": "$answer",
+            "payments.currency": {
+              "map": {
+                "EUR": "eur",
+                "GBP": "gbp",
+                "USD": "usd",
+                "CHF": "chf",
+                "SEK": "sek",
+                "NOK": "nok",
+                "DKK": "dkk",
+                "PLN": "pln",
+                "CZK": "czk",
+                "CAD": "cad",
+                "AUD": "aud",
+                "NZD": "nzd"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "look",
+      "ask": "default",
+      "question": "Which look: noir (dark with a gold accent), ivory (light and warm) or sage (light with green)?",
+      "askAgent": "Match the owner's brand or current site: dark brands noir, light ones ivory or sage.",
+      "type": "choice",
+      "options": [
+        "noir",
+        "ivory",
+        "sage"
+      ],
+      "default": "noir",
+      "effects": [
+        {
+          "sets": {
+            "site-theme.themeName": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "accentColour",
+      "ask": "default",
+      "question": "Which accent colour, written hex and six hexadecimal digits (for example hex C9A84C)? Leave empty for the look's own.",
+      "askAgent": "The brand colour, written as `hex RRGGBB` (for example `hex C9A84C`); empty keeps the look's accent.",
+      "type": "text",
+      "default": "",
+      "effects": [
+        {
+          "sets": {
+            "site-theme.accentColour": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "businessType",
+      "ask": "default",
+      "question": "What kind of business is it, for search engines?",
+      "askAgent": "The closest schema.org type: BeautySalon, DaySpa, HairSalon, NailSalon, HealthAndBeautyBusiness, MedicalBusiness, SportsActivityLocation, ProfessionalService, Store; LocalBusiness when none fits.",
+      "type": "choice",
+      "options": [
+        "LocalBusiness",
+        "BeautySalon",
+        "DaySpa",
+        "HairSalon",
+        "NailSalon",
+        "HealthAndBeautyBusiness",
+        "MedicalBusiness",
+        "SportsActivityLocation",
+        "ProfessionalService",
+        "Store"
+      ],
+      "default": "LocalBusiness",
+      "effects": [
+        {
+          "sets": {
+            "site-metadata.businessType": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "booking",
+      "ask": "unless-settled",
+      "question": "Should customers book appointments online, with a deposit?",
+      "askAgent": "Yes for appointment businesses (salons, studios, clinics, tutors); no for a shop that only shows its services.",
+      "type": "boolean",
+      "default": true,
+      "effects": [
+        {
+          "sets": {
+            "application.booking": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "depositPercent",
+      "ask": "default",
+      "question": "What share of the price is paid as a deposit when booking (0 to 100 percent)?",
+      "askAgent": "0 takes no payment at booking; 100 takes the full price.",
+      "askWhen": "booking",
+      "type": "integer",
+      "min": 0,
+      "max": 100,
+      "default": 50,
+      "effects": [
+        {
+          "sets": {
+            "booking-policy.depositPercent": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "freeCancellationHours",
+      "ask": "default",
+      "question": "Up to how many hours before an appointment can customers cancel with a full refund?",
+      "askAgent": "Hours; later cancellations keep the deposit.",
+      "askWhen": "booking",
+      "type": "integer",
+      "min": 0,
+      "max": 336,
+      "default": 24,
+      "effects": [
+        {
+          "sets": {
+            "booking-policy.freeCancellationHours": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leadDays",
+      "ask": "default",
+      "question": "How many days ahead must a booking be made (0 allows same-day bookings)?",
+      "askAgent": "Days counted on the shop's own calendar.",
+      "askWhen": "booking",
+      "type": "integer",
+      "min": 0,
+      "max": 60,
+      "default": 1,
+      "effects": [
+        {
+          "sets": {
+            "opening-hours.leadDays": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "homeVisits",
+      "ask": "default",
+      "question": "Do you also visit customers at home for some services?",
+      "askAgent": "Yes when the owner travels to customers; the services offered at home are listed in content/shop.json.",
+      "askWhen": "booking",
+      "type": "boolean",
+      "default": false,
+      "effects": [
+        {
+          "sets": {
+            "application.homeVisits": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "homeVisitRadiusKm",
+      "ask": "default",
+      "question": "How far from the shop do you travel, in kilometres?",
+      "askAgent": "The service area's radius.",
+      "askWhen": "booking && homeVisits",
+      "type": "integer",
+      "min": 1,
+      "max": 200,
+      "default": 25,
+      "effects": [
+        {
+          "sets": {
+            "home-visits.radiusKm": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "homeVisitFee",
+      "ask": "default",
+      "question": "What is the call-out fee for a home visit, in cents (or the currency's smallest unit)?",
+      "askAgent": "For example 5000 for 50.00; 0 for none.",
+      "askWhen": "booking && homeVisits",
+      "type": "integer",
+      "min": 0,
+      "max": 1000000,
+      "default": 5000,
+      "effects": [
+        {
+          "sets": {
+            "home-visits.calloutFee": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "giftCards",
+      "ask": "default",
+      "question": "Should customers buy gift cards online (an amount, or a chosen service)?",
+      "askAgent": "Yes unless the owner does not want gift cards.",
+      "type": "boolean",
+      "default": true,
+      "effects": [
+        {
+          "sets": {
+            "application.giftCards": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "promotions",
+      "ask": "default",
+      "question": "Should you be able to offer promotions: packs of sessions at a discount?",
+      "askAgent": "Yes unless the owner does not want them; staff create promotions on the site.",
+      "type": "boolean",
+      "default": true,
+      "effects": [
+        {
+          "sets": {
+            "application.promotions": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "memberPricing",
+      "ask": "default",
+      "question": "Do you give some customers (members, partners, staff) their own prices?",
+      "askAgent": "Yes when the owner has members, partner companies or loyalty prices; staff approve each member.",
+      "type": "boolean",
+      "default": false,
+      "effects": [
+        {
+          "sets": {
+            "application.memberPricing": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "scale",
+      "ask": "unless-settled",
+      "question": "How busy will the site be: small (up to 20 visitors at once), medium (up to 200) or large (up to 2,000)?",
+      "askAgent": "A single shop is small; a chain or a busy city shop medium; large only with heavy marketing. It chooses the hosting and database plans.",
+      "type": "choice",
+      "options": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "small",
+      "effects": []
+    },
+    {
+      "id": "hosting",
+      "ask": "required",
+      "question": "Where will the site run: on your own machine, on Netlify or on Vercel?",
+      "askAgent": "own-hardware is a computer the owner keeps on (with a public address and TLS); netlify and vercel are hosting providers (Vercel's free plan is not allowed for a business). Ask unless the request names one.",
+      "type": "choice",
+      "options": [
+        "own-hardware",
+        "netlify",
+        "vercel"
+      ],
+      "effects": []
+    },
+    {
+      "id": "siteAddress",
+      "ask": "unless-settled",
+      "question": "At which address will the site be served (for example https://www.yourshop.com)?",
+      "askAgent": "Keep http://localhost:3000 to try it on this computer; otherwise the owner's https address.",
+      "askWhen": "hosting == 'own-hardware'",
+      "type": "text",
+      "default": "http://localhost:3000",
+      "effects": [
+        {
+          "sets": {
+            "site-host.siteAddress": "$answer",
+            "application.siteAddress": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "publicAddress",
+      "ask": "required",
+      "question": "At which https address will the site be served (for example https://www.yourshop.com)?",
+      "askAgent": "The address customers will type; the provider's own address (https://<name>.netlify.app, https://<name>.vercel.app) until the owner's domain is connected.",
+      "askWhen": "hosting in ['netlify', 'vercel']",
+      "type": "text",
+      "effects": [
+        {
+          "sets": {
+            "site-host.siteAddress": "$answer",
+            "application.siteAddress": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hostingAccount",
+      "ask": "required",
+      "question": "Under which name is your hosting account's access key kept in your secret store?",
+      "askAgent": "A reference name (lower-case letters, digits, hyphens), never the key.",
+      "askWhen": "hosting in ['netlify', 'vercel']",
+      "type": "secretRef",
+      "effects": [
+        {
+          "sets": {
+            "site-host.accountReference": {
+              "ref": "hostingAccount"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "database",
+      "ask": "default",
+      "question": "On your own machine, keep the shop's records in a file (memory, for the small scale only) or in MongoDB?",
+      "askAgent": "memory needs nothing installed and holds the small scale only (up to 20 visitors at once); mongodb for anything larger or a shop that already runs MongoDB.",
+      "askWhen": "hosting == 'own-hardware'",
+      "type": "choice",
+      "options": [
+        "memory",
+        "mongodb"
+      ],
+      "default": "memory",
+      "effects": []
+    },
+    {
+      "id": "databaseSecret",
+      "ask": "required",
+      "question": "Under which name is your MongoDB connection address kept in your secret store?",
+      "askAgent": "A reference name, never the address; the site reads the address from MONGODB_URI.",
+      "askWhen": "hosting in ['netlify', 'vercel'] || database == 'mongodb'",
+      "type": "secretRef",
+      "effects": [
+        {
+          "sets": {
+            "records.uri": {
+              "ref": "databaseSecret"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "calendar",
+      "ask": "default",
+      "question": "Keep bookings in the shop's own calendar, or in Google Calendar?",
+      "askAgent": "shop needs no account (the owner subscribes to its calendar feed); google when the owner already plans in Google Calendar.",
+      "askWhen": "booking",
+      "type": "choice",
+      "options": [
+        "shop",
+        "google"
+      ],
+      "default": "shop",
+      "effects": []
+    },
+    {
+      "id": "googleKey",
+      "ask": "required",
+      "question": "Under which name is your Google service account's private key kept in your secret store?",
+      "askAgent": "A reference name, never the key.",
+      "askWhen": "booking && calendar == 'google'",
+      "type": "secretRef",
+      "effects": [
+        {
+          "sets": {
+            "calendar.privateKey": {
+              "ref": "googleKey"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "ask": "unless-settled",
+      "question": "Is the site going live now, taking real payments and sending real email? Answer no to try it first.",
+      "askAgent": "No for a first build or a trial: payments and email are simulated. Yes once the owner has the accounts.",
+      "type": "boolean",
+      "default": false,
+      "effects": [
+        {
+          "sets": {
+            "application.live": "$answer"
+          }
+        }
+      ]
+    },
+    {
+      "id": "paymentKey",
+      "ask": "required",
+      "question": "Under which name is your Stripe secret key kept in your secret store?",
+      "askAgent": "A reference name, never the key.",
+      "askWhen": "live && (booking || giftCards || promotions)",
+      "type": "secretRef",
+      "effects": [
+        {
+          "sets": {
+            "payments.secretKey": {
+              "ref": "paymentKey"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "paymentWebhookSecret",
+      "ask": "required",
+      "question": "Under which name is your Stripe webhook signing secret kept in your secret store?",
+      "askAgent": "A reference name, never the secret.",
+      "askWhen": "live && (booking || giftCards || promotions)",
+      "type": "secretRef",
+      "effects": [
+        {
+          "sets": {
+            "payments.webhookSecret": {
+              "ref": "paymentWebhookSecret"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mailKey",
+      "ask": "required",
+      "question": "Under which name is your Resend API key kept in your secret store?",
+      "askAgent": "A reference name, never the key.",
+      "askWhen": "live && (booking || giftCards || promotions || memberPricing)",
+      "type": "secretRef",
+      "effects": [
+        {
+          "sets": {
+            "mail.apiKey": {
+              "ref": "mailKey"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "adminPin",
+      "ask": "required",
+      "question": "Under which name is the admin PIN kept in your secret store?",
+      "askAgent": "A reference name, never the PIN. The admin PIN manages promotions, members, gifts and opening hours.",
+      "askWhen": "live",
+      "type": "secretRef",
+      "effects": [
+        {
+          "sets": {
+            "staff-access.adminPin": {
+              "ref": "adminPin"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "staffPin",
+      "ask": "required",
+      "question": "Under which name is the staff PIN kept in your secret store?",
+      "askAgent": "A reference name, never the PIN. The staff PIN looks up and redeems gift cards.",
+      "askWhen": "live",
+      "type": "secretRef",
+      "effects": [
+        {
+          "sets": {
+            "staff-access.staffPin": {
+              "ref": "staffPin"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "signingSecret",
+      "ask": "required",
+      "question": "Under which name is the shop's signing secret kept in your secret store?",
+      "askAgent": "A reference name, never the secret. The secret signs staff sessions and confirmed email addresses: a random value of at least 32 characters, such as the output of openssl rand -base64 32.",
+      "askWhen": "live",
+      "type": "secretRef",
+      "effects": [
+        {
+          "sets": {
+            "staff-access.sessionSecret": {
+              "ref": "signingSecret"
+            },
+            "email-verification.tokenSecret": {
+              "ref": "signingSecret"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "contactEmail",
+      "ask": "unless-settled",
+      "question": "Which email address should customers write to?",
+      "askAgent": "Written into content/shop.json (email); the mail sender address is set in the server's environment (EMAIL_FROM, EMAIL_BUSINESS).",
+      "type": "text",
+      "default": "",
+      "effects": []
+    },
+    {
+      "id": "phone",
+      "ask": "default",
+      "question": "Which phone number should the site show (with the country code)?",
+      "askAgent": "Written into content/shop.json (phone, and whatsapp when the owner uses it).",
+      "type": "text",
+      "default": "",
+      "effects": []
+    },
+    {
+      "id": "address",
+      "ask": "unless-settled",
+      "question": "What is the shop's street address?",
+      "askAgent": "Written into content/shop.json (address and geo); empty for a business without premises.",
+      "type": "text",
+      "default": "",
+      "effects": []
+    },
+    {
+      "id": "timeZone",
+      "ask": "unless-settled",
+      "question": "In which time zone is the shop (for example Europe/Madrid)?",
+      "askAgent": "The IANA zone of the shop's address; written into content/shop.json (timeZone and hours.timeZone). Bookings are made on this clock.",
+      "type": "text",
+      "default": "Europe/London",
+      "effects": []
+    }
+  ],
+  "connections": [
+    {
+      "source": {
+        "instance": "money",
+        "port": "money"
+      },
+      "target": {
+        "instance": "shop-catalogue",
+        "port": "money"
+      }
+    },
+    {
+      "source": {
+        "instance": "records",
+        "port": "records"
+      },
+      "target": {
+        "instance": "staff-access",
+        "port": "records"
+      }
+    },
+    {
+      "source": {
+        "instance": "records",
+        "port": "records"
+      },
+      "target": {
+        "instance": "opening-hours",
+        "port": "records"
+      }
+    },
+    {
+      "source": {
+        "instance": "records",
+        "port": "records"
+      },
+      "target": {
+        "instance": "calendar",
+        "port": "records"
+      }
+    },
+    {
+      "source": {
+        "instance": "opening-hours",
+        "port": "opening-hours"
+      },
+      "target": {
+        "instance": "appointment-slots",
+        "port": "opening-hours"
+      }
+    },
+    {
+      "source": {
+        "instance": "records",
+        "port": "records"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "records"
+      }
+    },
+    {
+      "source": {
+        "instance": "payments",
+        "port": "payments"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "payments"
+      }
+    },
+    {
+      "source": {
+        "instance": "calendar",
+        "port": "calendar"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "calendar"
+      }
+    },
+    {
+      "source": {
+        "instance": "opening-hours",
+        "port": "opening-hours"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "opening-hours"
+      }
+    },
+    {
+      "source": {
+        "instance": "appointment-slots",
+        "port": "appointment-slots"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "appointment-slots"
+      }
+    },
+    {
+      "source": {
+        "instance": "booking-policy",
+        "port": "booking-policy"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "booking-policy"
+      }
+    },
+    {
+      "source": {
+        "instance": "shop-catalogue",
+        "port": "shop-catalogue"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "shop-catalogue"
+      }
+    },
+    {
+      "source": {
+        "instance": "basket",
+        "port": "basket"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "basket"
+      }
+    },
+    {
+      "source": {
+        "instance": "money",
+        "port": "money"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "money"
+      }
+    },
+    {
+      "source": {
+        "instance": "gift-cards",
+        "port": "gift-cards"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "gift-cards"
+      }
+    },
+    {
+      "source": {
+        "instance": "member-pricing",
+        "port": "member-pricing"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "member-pricing"
+      }
+    },
+    {
+      "source": {
+        "instance": "home-visits",
+        "port": "home-visits"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "home-visits"
+      }
+    },
+    {
+      "source": {
+        "instance": "fair-shuffle",
+        "port": "random-source"
+      },
+      "target": {
+        "instance": "voucher-codes",
+        "port": "random-source"
+      }
+    },
+    {
+      "source": {
+        "instance": "records",
+        "port": "records"
+      },
+      "target": {
+        "instance": "gift-cards",
+        "port": "records"
+      }
+    },
+    {
+      "source": {
+        "instance": "voucher-codes",
+        "port": "voucher-codes"
+      },
+      "target": {
+        "instance": "gift-cards",
+        "port": "voucher-codes"
+      }
+    },
+    {
+      "source": {
+        "instance": "payments",
+        "port": "payments"
+      },
+      "target": {
+        "instance": "gift-cards",
+        "port": "payments"
+      }
+    },
+    {
+      "source": {
+        "instance": "records",
+        "port": "records"
+      },
+      "target": {
+        "instance": "email-verification",
+        "port": "records"
+      }
+    },
+    {
+      "source": {
+        "instance": "voucher-codes",
+        "port": "voucher-codes"
+      },
+      "target": {
+        "instance": "email-verification",
+        "port": "voucher-codes"
+      }
+    },
+    {
+      "source": {
+        "instance": "records",
+        "port": "records"
+      },
+      "target": {
+        "instance": "promotions",
+        "port": "records"
+      }
+    },
+    {
+      "source": {
+        "instance": "records",
+        "port": "records"
+      },
+      "target": {
+        "instance": "member-pricing",
+        "port": "records"
+      }
+    },
+    {
+      "source": {
+        "instance": "voucher-codes",
+        "port": "voucher-codes"
+      },
+      "target": {
+        "instance": "member-pricing",
+        "port": "voucher-codes"
+      }
+    },
+    {
+      "source": {
+        "instance": "records",
+        "port": "records"
+      },
+      "target": {
+        "instance": "application",
+        "port": "records"
+      }
+    },
+    {
+      "source": {
+        "instance": "money",
+        "port": "money"
+      },
+      "target": {
+        "instance": "application",
+        "port": "money"
+      }
+    },
+    {
+      "source": {
+        "instance": "shop-catalogue",
+        "port": "shop-catalogue"
+      },
+      "target": {
+        "instance": "application",
+        "port": "shop-catalogue"
+      }
+    },
+    {
+      "source": {
+        "instance": "translations",
+        "port": "language"
+      },
+      "target": {
+        "instance": "application",
+        "port": "language"
+      }
+    },
+    {
+      "source": {
+        "instance": "site-theme",
+        "port": "site-theme"
+      },
+      "target": {
+        "instance": "application",
+        "port": "site-theme"
+      }
+    },
+    {
+      "source": {
+        "instance": "site-metadata",
+        "port": "site-metadata"
+      },
+      "target": {
+        "instance": "application",
+        "port": "site-metadata"
+      }
+    },
+    {
+      "source": {
+        "instance": "site-host",
+        "port": "site-host"
+      },
+      "target": {
+        "instance": "application",
+        "port": "site-host"
+      }
+    },
+    {
+      "source": {
+        "instance": "cookie-consent",
+        "port": "cookie-consent"
+      },
+      "target": {
+        "instance": "application",
+        "port": "cookie-consent"
+      }
+    },
+    {
+      "source": {
+        "instance": "staff-access",
+        "port": "staff-access"
+      },
+      "target": {
+        "instance": "application",
+        "port": "staff-access"
+      }
+    },
+    {
+      "source": {
+        "instance": "opening-hours",
+        "port": "opening-hours"
+      },
+      "target": {
+        "instance": "application",
+        "port": "opening-hours"
+      }
+    },
+    {
+      "source": {
+        "instance": "mail",
+        "port": "mail"
+      },
+      "target": {
+        "instance": "application",
+        "port": "mail"
+      }
+    },
+    {
+      "source": {
+        "instance": "payments",
+        "port": "payments"
+      },
+      "target": {
+        "instance": "application",
+        "port": "payments"
+      }
+    },
+    {
+      "source": {
+        "instance": "calendar",
+        "port": "calendar"
+      },
+      "target": {
+        "instance": "application",
+        "port": "calendar"
+      }
+    },
+    {
+      "source": {
+        "instance": "basket",
+        "port": "basket"
+      },
+      "target": {
+        "instance": "application",
+        "port": "basket"
+      }
+    },
+    {
+      "source": {
+        "instance": "appointment-slots",
+        "port": "appointment-slots"
+      },
+      "target": {
+        "instance": "application",
+        "port": "appointment-slots"
+      }
+    },
+    {
+      "source": {
+        "instance": "booking-policy",
+        "port": "booking-policy"
+      },
+      "target": {
+        "instance": "application",
+        "port": "booking-policy"
+      }
+    },
+    {
+      "source": {
+        "instance": "reservations",
+        "port": "reservations"
+      },
+      "target": {
+        "instance": "application",
+        "port": "reservations"
+      }
+    },
+    {
+      "source": {
+        "instance": "home-visits",
+        "port": "home-visits"
+      },
+      "target": {
+        "instance": "application",
+        "port": "home-visits"
+      }
+    },
+    {
+      "source": {
+        "instance": "fair-shuffle",
+        "port": "random-source"
+      },
+      "target": {
+        "instance": "application",
+        "port": "random-source"
+      }
+    },
+    {
+      "source": {
+        "instance": "voucher-codes",
+        "port": "voucher-codes"
+      },
+      "target": {
+        "instance": "application",
+        "port": "voucher-codes"
+      }
+    },
+    {
+      "source": {
+        "instance": "gift-cards",
+        "port": "gift-cards"
+      },
+      "target": {
+        "instance": "application",
+        "port": "gift-cards"
+      }
+    },
+    {
+      "source": {
+        "instance": "email-verification",
+        "port": "email-verification"
+      },
+      "target": {
+        "instance": "application",
+        "port": "email-verification"
+      }
+    },
+    {
+      "source": {
+        "instance": "promotions",
+        "port": "promotions"
+      },
+      "target": {
+        "instance": "application",
+        "port": "promotions"
+      }
+    },
+    {
+      "source": {
+        "instance": "member-pricing",
+        "port": "member-pricing"
+      },
+      "target": {
+        "instance": "application",
+        "port": "member-pricing"
+      }
+    }
+  ],
+  "tests": {
+    "defaultAnswers": {
+      "shopName": "Example Studio",
+      "languages": [
+        "en"
+      ],
+      "defaultLanguage": "en",
+      "currency": "EUR",
+      "look": "noir",
+      "accentColour": "",
+      "businessType": "LocalBusiness",
+      "booking": true,
+      "depositPercent": 50,
+      "freeCancellationHours": 24,
+      "leadDays": 1,
+      "homeVisits": false,
+      "giftCards": true,
+      "promotions": true,
+      "memberPricing": false,
+      "scale": "small",
+      "hosting": "own-hardware",
+      "siteAddress": "http://localhost:3000",
+      "database": "memory",
+      "calendar": "shop",
+      "live": false,
+      "contactEmail": "hello@example.com",
+      "phone": "",
+      "address": "",
+      "timeZone": "Europe/London"
+    },
+    "answerSets": [
+      {
+        "id": "studio-on-own-machine",
+        "answers": {
+          "shopName": "Example Studio",
+          "languages": [
+            "en"
+          ],
+          "defaultLanguage": "en",
+          "currency": "EUR",
+          "look": "noir",
+          "accentColour": "",
+          "businessType": "LocalBusiness",
+          "booking": true,
+          "depositPercent": 50,
+          "freeCancellationHours": 24,
+          "leadDays": 1,
+          "homeVisits": false,
+          "giftCards": true,
+          "promotions": true,
+          "memberPricing": false,
+          "scale": "small",
+          "hosting": "own-hardware",
+          "siteAddress": "http://localhost:3000",
+          "database": "memory",
+          "calendar": "shop",
+          "live": false,
+          "contactEmail": "hello@example.com",
+          "phone": "",
+          "address": "",
+          "timeZone": "Europe/London"
+        }
+      },
+      {
+        "id": "salon-on-netlify",
+        "answers": {
+          "shopName": "Salón Ejemplo",
+          "languages": [
+            "es",
+            "en"
+          ],
+          "defaultLanguage": "es",
+          "currency": "EUR",
+          "look": "noir",
+          "accentColour": "",
+          "businessType": "BeautySalon",
+          "booking": true,
+          "depositPercent": 50,
+          "freeCancellationHours": 24,
+          "leadDays": 1,
+          "homeVisits": false,
+          "giftCards": true,
+          "promotions": true,
+          "memberPricing": false,
+          "scale": "small",
+          "hosting": "netlify",
+          "calendar": "google",
+          "live": true,
+          "contactEmail": "hello@example.com",
+          "phone": "",
+          "address": "",
+          "timeZone": "Europe/Madrid",
+          "paymentKey": "shop-stripe-key",
+          "paymentWebhookSecret": "shop-stripe-webhook",
+          "mailKey": "shop-resend-key",
+          "adminPin": "shop-admin-pin",
+          "staffPin": "shop-staff-pin",
+          "signingSecret": "shop-signing-secret",
+          "hostingAccount": "shop-hosting-key",
+          "publicAddress": "https://www.example-salon.com",
+          "databaseSecret": "shop-mongodb-uri",
+          "googleKey": "shop-google-key"
+        }
+      },
+      {
+        "id": "clinic-on-vercel-medium",
+        "answers": {
+          "shopName": "Example Studio",
+          "languages": [
+            "en"
+          ],
+          "defaultLanguage": "en",
+          "currency": "GBP",
+          "look": "ivory",
+          "accentColour": "",
+          "businessType": "MedicalBusiness",
+          "booking": true,
+          "depositPercent": 50,
+          "freeCancellationHours": 24,
+          "leadDays": 1,
+          "homeVisits": false,
+          "giftCards": true,
+          "promotions": true,
+          "memberPricing": true,
+          "scale": "medium",
+          "hosting": "vercel",
+          "calendar": "shop",
+          "live": true,
+          "contactEmail": "hello@example.com",
+          "phone": "",
+          "address": "",
+          "timeZone": "Europe/London",
+          "paymentKey": "shop-stripe-key",
+          "paymentWebhookSecret": "shop-stripe-webhook",
+          "mailKey": "shop-resend-key",
+          "adminPin": "shop-admin-pin",
+          "staffPin": "shop-staff-pin",
+          "signingSecret": "shop-signing-secret",
+          "hostingAccount": "shop-hosting-key",
+          "publicAddress": "https://clinic.example.org",
+          "databaseSecret": "shop-mongodb-uri"
+        }
+      },
+      {
+        "id": "brochure-only",
+        "answers": {
+          "shopName": "Example Studio",
+          "languages": [
+            "en"
+          ],
+          "defaultLanguage": "en",
+          "currency": "EUR",
+          "look": "sage",
+          "accentColour": "",
+          "businessType": "LocalBusiness",
+          "booking": false,
+          "depositPercent": 50,
+          "freeCancellationHours": 24,
+          "leadDays": 1,
+          "homeVisits": false,
+          "giftCards": false,
+          "promotions": false,
+          "memberPricing": false,
+          "scale": "small",
+          "hosting": "own-hardware",
+          "siteAddress": "http://localhost:3000",
+          "database": "memory",
+          "calendar": "shop",
+          "live": false,
+          "contactEmail": "hello@example.com",
+          "phone": "",
+          "address": "",
+          "timeZone": "Europe/London"
+        }
+      },
+      {
+        "id": "gift-cards-only",
+        "answers": {
+          "shopName": "Example Studio",
+          "languages": [
+            "en",
+            "fr"
+          ],
+          "defaultLanguage": "en",
+          "currency": "EUR",
+          "look": "noir",
+          "accentColour": "",
+          "businessType": "LocalBusiness",
+          "booking": false,
+          "depositPercent": 50,
+          "freeCancellationHours": 24,
+          "leadDays": 1,
+          "homeVisits": false,
+          "giftCards": true,
+          "promotions": false,
+          "memberPricing": false,
+          "scale": "small",
+          "hosting": "own-hardware",
+          "siteAddress": "http://localhost:3000",
+          "database": "memory",
+          "calendar": "shop",
+          "live": false,
+          "contactEmail": "hello@example.com",
+          "phone": "",
+          "address": "",
+          "timeZone": "Europe/London"
+        }
+      },
+      {
+        "id": "home-visits",
+        "answers": {
+          "shopName": "Example Studio",
+          "languages": [
+            "en",
+            "de"
+          ],
+          "defaultLanguage": "en",
+          "currency": "CHF",
+          "look": "noir",
+          "accentColour": "",
+          "businessType": "LocalBusiness",
+          "booking": true,
+          "depositPercent": 50,
+          "freeCancellationHours": 24,
+          "leadDays": 1,
+          "homeVisits": true,
+          "giftCards": true,
+          "promotions": true,
+          "memberPricing": false,
+          "scale": "small",
+          "hosting": "own-hardware",
+          "siteAddress": "http://localhost:3000",
+          "database": "memory",
+          "calendar": "shop",
+          "live": false,
+          "contactEmail": "hello@example.com",
+          "phone": "",
+          "address": "",
+          "timeZone": "Europe/London",
+          "homeVisitRadiusKm": 15,
+          "homeVisitFee": 3000
+        }
+      },
+      {
+        "id": "members-and-mongodb-on-own-machine",
+        "answers": {
+          "shopName": "Example Studio",
+          "languages": [
+            "en"
+          ],
+          "defaultLanguage": "en",
+          "currency": "EUR",
+          "look": "noir",
+          "accentColour": "hex 2F6B4F",
+          "businessType": "LocalBusiness",
+          "booking": true,
+          "depositPercent": 50,
+          "freeCancellationHours": 24,
+          "leadDays": 1,
+          "homeVisits": false,
+          "giftCards": true,
+          "promotions": true,
+          "memberPricing": true,
+          "scale": "small",
+          "hosting": "own-hardware",
+          "siteAddress": "http://localhost:3000",
+          "database": "mongodb",
+          "calendar": "shop",
+          "live": false,
+          "contactEmail": "hello@example.com",
+          "phone": "",
+          "address": "",
+          "timeZone": "Europe/London",
+          "databaseSecret": "shop-mongodb-uri"
+        }
+      },
+      {
+        "id": "large-on-vercel",
+        "answers": {
+          "shopName": "Example Studio",
+          "languages": [
+            "en",
+            "es",
+            "fr",
+            "de"
+          ],
+          "defaultLanguage": "en",
+          "currency": "EUR",
+          "look": "noir",
+          "accentColour": "",
+          "businessType": "LocalBusiness",
+          "booking": true,
+          "depositPercent": 50,
+          "freeCancellationHours": 24,
+          "leadDays": 1,
+          "homeVisits": false,
+          "giftCards": true,
+          "promotions": true,
+          "memberPricing": false,
+          "scale": "large",
+          "hosting": "vercel",
+          "calendar": "shop",
+          "live": true,
+          "contactEmail": "hello@example.com",
+          "phone": "",
+          "address": "",
+          "timeZone": "Europe/London",
+          "paymentKey": "shop-stripe-key",
+          "paymentWebhookSecret": "shop-stripe-webhook",
+          "mailKey": "shop-resend-key",
+          "adminPin": "shop-admin-pin",
+          "staffPin": "shop-staff-pin",
+          "signingSecret": "shop-signing-secret",
+          "hostingAccount": "shop-hosting-key",
+          "publicAddress": "https://shop.example.net",
+          "databaseSecret": "shop-mongodb-uri"
+        }
+      },
+      {
+        "id": "no-deposit",
+        "answers": {
+          "shopName": "Example Studio",
+          "languages": [
+            "en"
+          ],
+          "defaultLanguage": "en",
+          "currency": "EUR",
+          "look": "noir",
+          "accentColour": "",
+          "businessType": "LocalBusiness",
+          "booking": true,
+          "depositPercent": 0,
+          "freeCancellationHours": 24,
+          "leadDays": 0,
+          "homeVisits": false,
+          "giftCards": false,
+          "promotions": false,
+          "memberPricing": false,
+          "scale": "small",
+          "hosting": "own-hardware",
+          "siteAddress": "http://localhost:3000",
+          "database": "memory",
+          "calendar": "shop",
+          "live": false,
+          "contactEmail": "hello@example.com",
+          "phone": "",
+          "address": "",
+          "timeZone": "Europe/London"
+        }
+      }
+    ]
+  },
+  "page": {
+    "description": "page/description.md",
+    "diagram": "page/diagram.svg",
+    "screenshots": []
+  },
+  "instructions": "INSTRUCTIONS.md"
+}

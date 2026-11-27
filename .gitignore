@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+.next/
+authoring/node_modules/
+/upstream/
+/authoring/private/

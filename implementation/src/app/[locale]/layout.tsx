@@ -1,0 +1,60 @@
+import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+import { notFound } from 'next/navigation';
+import { fontClasses } from '@/features/fonts';
+import { NextIntlClientProvider, hasLocale } from 'next-intl';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { routing } from '@/i18n/routing';
+import { themeCss } from '@/features/theme';
+import { activeSchedule, schemaHours } from '@/features/hours';
+import { businessScript, metadataFor } from '@/features/metadata';
+import { shop, text } from '@/content';
+import { settings } from '@/config';
+import { mailOffered } from '@/features/mail';
+import { SiteHeader } from '@/ui/site-header';
+import { SiteFooter } from '@/ui/site-footer';
+import { CookieBanner } from '@/ui/cookie-banner';
+
+type Props = { children: ReactNode; params: Promise<{ locale: string }> };
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: Omit<Props, 'children'>): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return { title: shop.name };
+  const t = await getTranslations({ locale, namespace: 'Meta' });
+  return {
+    ...metadataFor({ title: t('title', { shop: shop.name }), description: text(shop.description, locale), path: '/', language: locale }),
+    icons: shop.images.logo ? { icon: shop.images.logo } : undefined,
+  };
+}
+
+export default async function LocaleLayout({ children, params }: Props) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
+  const { schedule } = await activeSchedule();
+  return (
+    <html lang={locale} className={fontClasses}>
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: themeCss }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: businessScript(schemaHours(schedule), locale) }} />
+      </head>
+      <body className="bg-shop-background font-body text-shop-text-soft antialiased">
+        <NextIntlClientProvider>
+          <SiteHeader
+            shopName={shop.name}
+            logo={shop.images.logo ?? null}
+            features={{ booking: settings.booking, giftCards: settings.giftCards, promotions: settings.promotions, memberPricing: settings.memberPricing, simulatedEmail: mailOffered && !settings.live }}
+            languages={routing.locales as string[]}
+          />
+          {children}
+          <SiteFooter locale={locale} />
+          <CookieBanner />
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

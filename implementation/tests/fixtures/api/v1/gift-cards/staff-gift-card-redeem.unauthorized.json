@@ -1,0 +1,14 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/staff/gift-cards/TEST-CODE-ABAB/redemptions",
+    "body": {}
+  },
+  "status": 401,
+  "answer": {
+    "error": {
+      "code": "UNAUTHORIZED",
+      "message": "Please sign in again."
+    }
+  }
+}

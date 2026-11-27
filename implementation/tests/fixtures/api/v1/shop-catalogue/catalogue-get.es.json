@@ -1,0 +1,285 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/catalogue",
+    "query": {
+      "language": "es"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "language": "es",
+    "currency": "EUR",
+    "categories": [
+      {
+        "slug": "body-care",
+        "name": "Cuidado corporal",
+        "image": null,
+        "minPrice": {
+          "amount": 5500,
+          "currency": "EUR",
+          "text": "55 €"
+        },
+        "items": [
+          {
+            "slug": "body-scrub",
+            "categorySlug": "body-care",
+            "title": "Exfoliación Corporal",
+            "description": "Una exfoliación de cuerpo completo con sal marina y aceite que deja la piel suave y lisa.",
+            "options": [
+              {
+                "label": "45 minutos",
+                "minutes": 45,
+                "price": {
+                  "amount": 5500,
+                  "currency": "EUR",
+                  "text": "55 €"
+                }
+              }
+            ],
+            "sections": {
+              "benefits": [
+                "Elimina la piel seca",
+                "Suaviza y nutre"
+              ],
+              "whatToExpect": "La exfoliación se aplica con movimientos circulares, se aclara en la ducha y la piel se termina con una loción corporal nutritiva.",
+              "recommendedFor": [],
+              "aftercare": [
+                "Evita el sol durante un día"
+              ]
+            },
+            "icon": null,
+            "image": null,
+            "atHome": false,
+            "asGift": true
+          }
+        ]
+      },
+      {
+        "slug": "facials",
+        "name": "Faciales",
+        "image": null,
+        "minPrice": {
+          "amount": 3500,
+          "currency": "EUR",
+          "text": "35 €"
+        },
+        "items": [
+          {
+            "slug": "deep-facial",
+            "categorySlug": "facials",
+            "title": "Facial Profundo",
+            "description": "Una limpieza a fondo, exfoliación y mascarilla, con un suave masaje de rostro y cuello al final.",
+            "options": [
+              {
+                "label": "60 minutos",
+                "minutes": 60,
+                "price": {
+                  "amount": 9500,
+                  "currency": "EUR",
+                  "text": "95 €"
+                }
+              }
+            ],
+            "sections": {
+              "benefits": [
+                "Piel limpia y fresca",
+                "Textura más suave",
+                "Un brillo saludable"
+              ],
+              "whatToExpect": "El terapeuta mira primero tu piel; después limpia, exfolia y aplica una mascarilla elegida para ella. El facial termina con crema hidratante y protección solar.",
+              "recommendedFor": [
+                "Piel apagada o cansada",
+                "Antes de una ocasión especial"
+              ],
+              "aftercare": [
+                "Evita el maquillaje unas horas",
+                "Usa protección solar"
+              ]
+            },
+            "icon": null,
+            "image": null,
+            "atHome": false,
+            "asGift": true
+          },
+          {
+            "slug": "express-facial",
+            "categorySlug": "facials",
+            "title": "Facial Exprés",
+            "description": "Una limpieza rápida y mascarilla para la piel que necesita un empujón.",
+            "options": [
+              {
+                "label": "30 minutos",
+                "minutes": 30,
+                "price": {
+                  "amount": 3500,
+                  "currency": "EUR",
+                  "text": "35 €"
+                }
+              }
+            ],
+            "sections": {
+              "benefits": [
+                "Piel renovada en media hora"
+              ],
+              "whatToExpect": "Una limpieza, una exfoliación suave y una mascarilla hidratante.",
+              "recommendedFor": [],
+              "aftercare": []
+            },
+            "icon": null,
+            "image": null,
+            "atHome": false,
+            "asGift": true
+          }
+        ]
+      },
+      {
+        "slug": "massage",
+        "name": "Masajes",
+        "image": null,
+        "minPrice": {
+          "amount": 3800,
+          "currency": "EUR",
+          "text": "38 €"
+        },
+        "items": [
+          {
+            "slug": "aromatherapy-massage",
+            "categorySlug": "massage",
+            "title": "Masaje de Aromaterapia",
+            "description": "Un masaje lento y envolvente con aceite templado y una mezcla de aceites esenciales que eliges antes de empezar.",
+            "options": [
+              {
+                "label": "60 minutos",
+                "minutes": 60,
+                "price": {
+                  "amount": 10500,
+                  "currency": "EUR",
+                  "text": "105 €"
+                }
+              },
+              {
+                "label": "90 minutos",
+                "minutes": 90,
+                "price": {
+                  "amount": 14000,
+                  "currency": "EUR",
+                  "text": "140 €"
+                }
+              }
+            ],
+            "sections": {
+              "benefits": [
+                "Suelta la tensión de todo el cuerpo",
+                "Calma una mente acelerada",
+                "Deja la piel suave"
+              ],
+              "whatToExpect": "Hueles tres mezclas y eliges la que más te gusta. Después, el terapeuta trabaja con movimientos largos y suaves de la cabeza a los pies. Avisa de cualquier alergia antes de empezar.",
+              "recommendedFor": [
+                "Estrés y mal descanso",
+                "Un primer masaje"
+              ],
+              "aftercare": [
+                "Bebe mucha agua",
+                "Deja el aceite en la piel unas horas"
+              ]
+            },
+            "icon": null,
+            "image": null,
+            "atHome": true,
+            "asGift": true
+          },
+          {
+            "slug": "neck-and-shoulder-massage",
+            "categorySlug": "massage",
+            "title": "Masaje de Cuello y Hombros",
+            "description": "Un masaje corto y centrado en el cuello y los hombros, donde casi todos cargamos el día.",
+            "options": [
+              {
+                "label": "30 minutos",
+                "minutes": 30,
+                "price": {
+                  "amount": 3800,
+                  "currency": "EUR",
+                  "text": "38 €"
+                }
+              }
+            ],
+            "sections": {
+              "benefits": [
+                "Alivia el cuello y los hombros rígidos",
+                "Cabe en la pausa de la comida"
+              ],
+              "whatToExpect": "Te sientas o te tumbas, como prefieras. El terapeuta trabaja los hombros, el cuello y la parte alta de la espalda con una presión firme y constante.",
+              "recommendedFor": [
+                "Trabajo de oficina",
+                "Dolores de cabeza por tensión"
+              ],
+              "aftercare": []
+            },
+            "icon": null,
+            "image": null,
+            "atHome": false,
+            "asGift": true
+          },
+          {
+            "slug": "relaxing-massage",
+            "categorySlug": "massage",
+            "title": "Masaje Relajante",
+            "description": "Un masaje de cuerpo completo con movimientos lentos y fluidos y aceite templado, para aliviar la tensión y calmar la mente.",
+            "options": [
+              {
+                "label": "45 minutos",
+                "minutes": 45,
+                "price": {
+                  "amount": 6000,
+                  "currency": "EUR",
+                  "text": "60 €"
+                }
+              },
+              {
+                "label": "60 minutos",
+                "minutes": 60,
+                "price": {
+                  "amount": 7000,
+                  "currency": "EUR",
+                  "text": "70 €"
+                }
+              },
+              {
+                "label": "90 minutos",
+                "minutes": 90,
+                "price": {
+                  "amount": 10500,
+                  "currency": "EUR",
+                  "text": "105 €"
+                }
+              }
+            ],
+            "sections": {
+              "benefits": [
+                "Alivia la tensión muscular",
+                "Ayuda a dormir mejor",
+                "Reduce el estrés"
+              ],
+              "whatToExpect": "Te tumbas en una camilla templada bajo toallas suaves. El terapeuta trabaja desde la espalda y los hombros hasta las piernas y los pies, ajustando la presión a lo que te resulte agradable.",
+              "recommendedFor": [
+                "Estrés y cansancio",
+                "Hombros y espalda rígidos",
+                "Un primer masaje"
+              ],
+              "aftercare": [
+                "Bebe mucha agua",
+                "Descansa el resto del día si puedes"
+              ]
+            },
+            "icon": null,
+            "image": null,
+            "atHome": true,
+            "asGift": true
+          }
+        ]
+      }
+    ]
+  }
+}

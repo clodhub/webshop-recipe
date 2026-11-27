@@ -1,0 +1,91 @@
+{
+  "Meta": {
+    "title": "{shop}"
+  },
+  "Common": {
+    "from": "Ab {price}",
+    "itemCount": "{count, plural, one {# Leistung} other {# Leistungen}}",
+    "percentOff": "{percent} % Rabatt",
+    "packOf": "Paket mit {count} Sitzungen",
+    "stars": "{count} von 5 Sternen",
+    "byAppointment": "nach Vereinbarung",
+    "closed": "geschlossen",
+    "notFoundTitle": "Seite nicht gefunden",
+    "notFound": "Die gesuchte Seite gibt es nicht oder sie wurde verschoben.",
+    "backHome": "Zurück zur Startseite",
+    "loading": "Wird geladen…",
+    "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+    "minutes": "{count} Min."
+  },
+  "Header": {
+    "navigation": "Hauptnavigation",
+    "home": "Startseite",
+    "services": "Leistungen",
+    "about": "Über uns",
+    "giftCards": "Gutscheine",
+    "promotions": "Aktionen",
+    "book": "Buchen",
+    "bookings": "Buchungen",
+    "manageSchedule": "Öffnungszeiten",
+    "managePromotions": "Aktionen verwalten",
+    "manageMembers": "Mitgliederpreise",
+    "createGift": "Geschenk erstellen",
+    "giftCardDesk": "Gutscheinverwaltung",
+    "openMenu": "Menü öffnen",
+    "closeMenu": "Menü schließen",
+    "staffNavigation": "Seiten für Mitarbeiter"
+  },
+  "Footer": {
+    "navigation": "Navigation",
+    "home": "Startseite",
+    "services": "Leistungen",
+    "about": "Über uns",
+    "giftCards": "Gutscheine",
+    "promotions": "Aktionen",
+    "book": "Buchen",
+    "legalTitle": "Rechtliches",
+    "legal": {
+      "privacy": "Datenschutzerklärung",
+      "terms": "Allgemeine Geschäftsbedingungen",
+      "cookies": "Cookie-Richtlinie",
+      "legal-notice": "Impressum"
+    },
+    "contact": "Kontakt",
+    "copyright": "© {year} {shop}. Alle Rechte vorbehalten."
+  },
+  "LanguageSwitcher": {
+    "label": "Sprache",
+    "en": "English",
+    "es": "Español",
+    "fr": "Français",
+    "de": "Deutsch"
+  },
+  "CatalogueSearch": {
+    "placeholder": "Leistungen durchsuchen",
+    "category": "Kategorie",
+    "item": "Leistung",
+    "noResults": "Nichts gefunden"
+  },
+  "CookieConsent": {
+    "title": "Cookies",
+    "description": "Wir verwenden notwendige Cookies, damit die Website funktioniert. Mit Ihrer Erlaubnis verwenden wir außerdem Cookies, um zu verstehen, wie die Website genutzt wird.",
+    "policy": "Cookie-Richtlinie",
+    "essential": "Notwendig (immer aktiv)",
+    "category": {
+      "analytics": "Statistik",
+      "marketing": "Marketing"
+    },
+    "acceptAll": "Alle akzeptieren",
+    "acceptSelected": "Auswahl akzeptieren",
+    "rejectAll": "Alle ablehnen"
+  },
+  "SimulatedCheckout": {
+    "title": "Zahlung (simuliert)",
+    "notice": "Diese Website ist noch nicht live, deshalb ersetzt diese Seite die Seite für die Kartenzahlung: Es wird keine Karte abgefragt und kein Geld bewegt.",
+    "total": "Gesamt",
+    "pay": "Bezahlen (simuliert)",
+    "cancel": "Abbrechen",
+    "alreadyPaid": "Diese Zahlung ist bereits abgeschlossen.",
+    "failed": "Die simulierte Zahlung konnte nicht abgeschlossen werden."
+  }
+}

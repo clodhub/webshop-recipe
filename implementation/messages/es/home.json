@@ -1,0 +1,15 @@
+{
+  "Home": {
+    "heroCta": "Descubre nuestros servicios",
+    "servicesTitle": "Nuestros servicios",
+    "featuredTitle": "Favoritos",
+    "promotionsTitle": "Promociones",
+    "buyPromotion": "Comprar",
+    "allPromotions": "Ver todas las promociones",
+    "aboutTitle": "Sobre {shop}",
+    "aboutCta": "Saber más",
+    "testimonialsTitle": "Opiniones de nuestros clientes",
+    "visitTitle": "Visítanos",
+    "bookCta": "Reservar una cita"
+  }
+}

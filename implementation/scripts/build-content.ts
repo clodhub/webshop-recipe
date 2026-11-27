@@ -1,0 +1,83 @@
+// Turns the shop's content folder into src/generated/content.json before each build: the catalogue in every language the
+// site offers (with the shop-catalogue component) and the text pages (about, legal) as HTML. It stops, with a non-zero
+// exit, at an item or a price table row without a price in the shop's currency (scripts/price-rule.ts).
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildCatalogues } from '../components/shop-catalogue/server/index.ts';
+import { installedSettings as moneySettings, parseMoney } from '../components/money/web/index.ts';
+import { installedSettings as catalogueSettings } from '../components/shop-catalogue/server/index.ts';
+import { defaultLocale, locales } from '../src/features/language.ts';
+import { renderMarkdown } from '../src/lib/markdown.ts';
+import { priceRule } from './price-rule.ts';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const content = join(root, 'content');
+const currency = moneySettings().currency;
+
+const built = await buildCatalogues({
+  root: join(content, 'catalogue'),
+  languages: locales,
+  fileLanguage: catalogueSettings().fileLanguage,
+  currency,
+  parsePrice: parseMoney,
+  assets: {
+    iconDir: join(root, 'public/images/catalogue/icons'),
+    iconUrl: '/images/catalogue/icons',
+    imageDir: join(root, 'public/images/catalogue/items'),
+    imageUrl: '/images/catalogue/items',
+    categoryImageDir: join(root, 'public/images/catalogue/categories'),
+    categoryImageUrl: '/images/catalogue/categories',
+  },
+});
+const prices = priceRule(built, currency);
+for (const warning of prices.warnings) console.warn(`catalogue: ${warning}`);
+if (built.errors.length || prices.refusal.length) {
+  for (const error of built.errors) console.error(`catalogue: ${error}`);
+  for (const line of prices.refusal) console.error(line);
+  process.exit(1);
+}
+
+// %shop.name%, %shop.legalName%, %shop.email%, %shop.phone% and %shop.address% in a page are the shop's own details.
+const shop = JSON.parse(readFileSync(join(content, 'shop.json'), 'utf8')) as {
+  name: string; legalName?: string; email: string; phone?: string;
+  address?: { street?: string; city?: string; postalCode?: string; region?: string };
+};
+const address = shop.address
+  ? [shop.address.street, [shop.address.postalCode, shop.address.city].filter(Boolean).join(' '), shop.address.region].filter(Boolean).join(', ')
+  : '';
+const details: Record<string, string> = {
+  name: shop.name, legalName: shop.legalName || shop.name, email: shop.email, phone: shop.phone ?? '', address,
+};
+function fill(text: string, file: string): string {
+  return text.replace(/%shop\.([A-Za-z]+)%/g, (whole, key: string) => {
+    if (!(key in details)) throw new Error(`${file}: unknown placeholder ${whole}`);
+    return details[key];
+  });
+}
+
+// content/pages/<name>.<language>.md and content/legal/<name>.<language>.md; a page missing in a language uses the default's.
+function pages(folder: string): Record<string, Record<string, { title: string; html: string }>> {
+  const directory = join(content, folder);
+  const out: Record<string, Record<string, { title: string; html: string }>> = {};
+  if (!existsSync(directory)) return out;
+  for (const file of readdirSync(directory).sort()) {
+    const match = /^([a-z0-9-]+)\.([a-z]{2})\.md$/.exec(file);
+    if (!match) continue;
+    const [, name, language] = match;
+    (out[name] ??= {})[language] = renderMarkdown(fill(readFileSync(join(directory, file), 'utf8'), `${folder}/${file}`));
+  }
+  for (const [name, byLanguage] of Object.entries(out)) {
+    const fallback = byLanguage[defaultLocale] ?? Object.values(byLanguage)[0];
+    for (const language of locales) byLanguage[language] ??= fallback;
+    if (!byLanguage[defaultLocale]) console.warn(`pages: ${folder}/${name} has no ${defaultLocale} text`);
+  }
+  return out;
+}
+
+const generated = join(root, 'src/generated');
+mkdirSync(generated, { recursive: true });
+const document = { catalogues: built.catalogues, pages: pages('pages'), legal: pages('legal') };
+writeFileSync(join(generated, 'content.json'), JSON.stringify(document) + '\n');
+const items = Object.values(built.catalogues)[0]?.categories.reduce((sum, category) => sum + category.items.length, 0) ?? 0;
+console.log(`content: ${items} items in ${locales.join(', ')}; pages ${Object.keys(document.pages).join(', ') || 'none'}; legal ${Object.keys(document.legal).join(', ') || 'none'}`);

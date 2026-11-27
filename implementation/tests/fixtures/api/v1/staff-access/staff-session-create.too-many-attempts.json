@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/staff/sessions",
+    "body": {
+      "role": "staff",
+      "pin": "246813"
+    }
+  },
+  "status": 429,
+  "answer": {
+    "error": {
+      "code": "TOO_MANY_ATTEMPTS",
+      "message": "Too many wrong PINs from here. Please try again in 15 min."
+    }
+  }
+}

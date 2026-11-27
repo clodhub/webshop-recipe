@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/staff/gift-cards/TEST-CODE-ABAB/redemptions",
+    "headers": {
+      "Authorization": "Bearer 1795600000.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1"
+    },
+    "body": {
+      "amount": 0
+    }
+  },
+  "status": 400,
+  "answer": {
+    "error": {
+      "code": "INVALID_AMOUNT",
+      "message": "An amount can only be taken from a card worth an amount, and it must be more than zero."
+    }
+  }
+}

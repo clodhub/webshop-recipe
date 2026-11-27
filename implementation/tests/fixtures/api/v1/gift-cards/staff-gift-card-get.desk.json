@@ -1,0 +1,36 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/staff/gift-cards/TEST-CODE-ABAB",
+    "headers": {
+      "Authorization": "Bearer 1795600000.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "code": "TEST-CODE-ABAB",
+    "kind": "amount",
+    "status": "issued",
+    "value": {
+      "amount": 5000,
+      "currency": "EUR",
+      "text": "€50"
+    },
+    "balance": {
+      "amount": 5000,
+      "currency": "EUR",
+      "text": "€50"
+    },
+    "item": null,
+    "pack": false,
+    "sessionsTotal": 1,
+    "sessionsUsed": 0,
+    "sessionsLeft": 1,
+    "expiresAt": "2027-11-26T10:00:00.000Z",
+    "recipientName": "Jo Recipient",
+    "senderName": "Alex Buyer",
+    "issuedBy": "payment",
+    "issuedAt": "2026-11-26T10:00:00.000Z",
+    "redeemedAt": null
+  }
+}

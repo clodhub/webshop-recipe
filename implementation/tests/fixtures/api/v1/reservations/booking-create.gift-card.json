@@ -1,0 +1,28 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/bookings",
+    "body": {
+      "name": "Sam Example",
+      "phone": "+34 600 000 001",
+      "email": "treat@example.com",
+      "language": "en",
+      "lines": [
+        {
+          "itemSlug": "relaxing-massage",
+          "minutes": 60
+        }
+      ],
+      "date": "2027-03-04",
+      "time": "09:00",
+      "giftCardCode": "TEST-CODE-AEAB"
+    }
+  },
+  "status": 201,
+  "answer": {
+    "id": "6a1f00000000000000000007",
+    "token": "00000000-0000-4000-8000-000000000005",
+    "status": "confirmed",
+    "payment": null
+  }
+}

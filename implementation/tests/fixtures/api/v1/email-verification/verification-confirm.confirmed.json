@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/email-verifications/confirm",
+    "body": {
+      "email": "buyer@example.com",
+      "code": "K7QM4X"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "email": "buyer@example.com",
+    "verificationToken": "YnV5ZXJAZXhhbXBsZS5jb20.1795601800.VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV1",
+    "expiresAt": "2026-11-26T10:00:00.000Z"
+  }
+}

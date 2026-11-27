@@ -1,0 +1,73 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/promotions",
+    "query": {
+      "language": "es"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "promotions": [
+      {
+        "id": "6a1f00000000000000000003",
+        "title": "Cinco masajes",
+        "conditions": "Five sessions, to be used within a year.",
+        "packSize": 5,
+        "discountPercent": 10,
+        "image": null,
+        "items": [
+          {
+            "itemSlug": "relaxing-massage",
+            "categorySlug": "massage",
+            "name": "Masaje Relajante",
+            "options": [
+              {
+                "label": "45 minutos",
+                "minutes": 45,
+                "single": {
+                  "amount": 30000,
+                  "currency": "EUR",
+                  "text": "300 €"
+                },
+                "pack": {
+                  "amount": 27000,
+                  "currency": "EUR",
+                  "text": "270 €"
+                }
+              },
+              {
+                "label": "60 minutos",
+                "minutes": 60,
+                "single": {
+                  "amount": 35000,
+                  "currency": "EUR",
+                  "text": "350 €"
+                },
+                "pack": {
+                  "amount": 31500,
+                  "currency": "EUR",
+                  "text": "315 €"
+                }
+              },
+              {
+                "label": "90 minutos",
+                "minutes": 90,
+                "single": {
+                  "amount": 52500,
+                  "currency": "EUR",
+                  "text": "525 €"
+                },
+                "pack": {
+                  "amount": 47300,
+                  "currency": "EUR",
+                  "text": "473 €"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

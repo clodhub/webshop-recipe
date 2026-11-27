@@ -1,0 +1,7 @@
+# The shop's own files that never go into its repository: installed packages, builds, the records file and secrets.
+node_modules/
+.next/
+src/generated/
+data/
+.env*
+!.env.example

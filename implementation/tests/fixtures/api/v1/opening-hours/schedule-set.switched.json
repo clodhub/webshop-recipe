@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/staff/schedule",
+    "headers": {
+      "Authorization": "Bearer 1795600000.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2"
+    },
+    "body": {
+      "schedule": "quiet"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "schedule": "quiet",
+    "updatedAt": "2026-11-26T10:00:00.000Z"
+  }
+}

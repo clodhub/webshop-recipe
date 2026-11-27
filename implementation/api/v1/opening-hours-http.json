@@ -1,0 +1,577 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "com.clodhub/opening-hours-http",
+    "version": "1.0.0",
+    "description": "The shop's bookable days, from its opening hours alone, and the opening hours in force.",
+    "license": {
+      "name": "Apache-2.0",
+      "identifier": "Apache-2.0"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Where the web shop mounts its routes; another application may mount them elsewhere."
+    }
+  ],
+  "paths": {
+    "/availability/days": {
+      "get": {
+        "operationId": "availability-days",
+        "summary": "The days of a month a booking may take.",
+        "description": "From the opening hours in force, the closed days and the lead days only; no calendar is read, so a bookable day may still have no free time.",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "description": "The month, YYYY-MM.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            }
+          },
+          {
+            "name": "minutes",
+            "in": "query",
+            "required": false,
+            "description": "The booking's length; days without an opening window that long are too_short.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1440
+            }
+          },
+          {
+            "$ref": "#/components/parameters/language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookableDays"
+                },
+                "examples": {
+                  "month": {
+                    "value": {
+                      "month": "2027-03",
+                      "minutes": 60,
+                      "timeZone": "Europe/Madrid",
+                      "schedule": "regular",
+                      "earliestDate": "2026-11-27",
+                      "days": [
+                        {
+                          "date": "2027-03-01",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-02",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-03",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-04",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-05",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-06",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-07",
+                          "status": "closed"
+                        },
+                        {
+                          "date": "2027-03-08",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-09",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-10",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-11",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-12",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-13",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-14",
+                          "status": "closed"
+                        },
+                        {
+                          "date": "2027-03-15",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-16",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-17",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-18",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-19",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-20",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-21",
+                          "status": "closed"
+                        },
+                        {
+                          "date": "2027-03-22",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-23",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-24",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-25",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-26",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-27",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-28",
+                          "status": "closed"
+                        },
+                        {
+                          "date": "2027-03-29",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-30",
+                          "status": "bookable"
+                        },
+                        {
+                          "date": "2027-03-31",
+                          "status": "bookable"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request cannot be used. Codes: INVALID_MONTH, INVALID_DURATION.",
+            "x-codes": [
+              "INVALID_MONTH",
+              "INVALID_DURATION"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "invalid-month": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_MONTH",
+                        "message": "Please choose a month."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_OFFERED.",
+            "x-codes": [
+              "NOT_OFFERED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/schedule": {
+      "put": {
+        "operationId": "schedule-set",
+        "summary": "Choose the opening hours in force (admin).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleRequest"
+              },
+              "examples": {
+                "forbidden": {
+                  "value": {
+                    "schedule": "regular"
+                  }
+                },
+                "switched": {
+                  "value": {
+                    "schedule": "quiet"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleSet"
+                },
+                "examples": {
+                  "switched": {
+                    "value": {
+                      "schedule": "quiet",
+                      "updatedAt": "2026-11-26T10:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request cannot be used. Codes: MISSING_FIELDS, UNKNOWN_SCHEDULE.",
+            "x-codes": [
+              "MISSING_FIELDS",
+              "UNKNOWN_SCHEDULE"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended. Codes: UNAUTHORIZED.",
+            "x-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed in with a role that may not do this. Codes: FORBIDDEN.",
+            "x-codes": [
+              "FORBIDDEN"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "forbidden": {
+                    "value": {
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "Only the owner can do this."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BookableDays": {
+        "type": "object",
+        "description": "Every day of a month and whether a booking may take it.",
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "description": "The month, YYYY-MM."
+          },
+          "minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The length asked for, or null.",
+            "minimum": 1
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "The shop's IANA time zone; dates are on its clock."
+          },
+          "schedule": {
+            "type": "string",
+            "description": "The id of the opening hours in force."
+          },
+          "earliestDate": {
+            "type": "string",
+            "format": "date",
+            "description": "The first date a booking may take (today plus the lead days)."
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalendarDay"
+            },
+            "description": "Every day of the month, in order."
+          }
+        },
+        "required": [
+          "month",
+          "minutes",
+          "timeZone",
+          "schedule",
+          "earliestDate",
+          "days"
+        ],
+        "additionalProperties": false
+      },
+      "CalendarDay": {
+        "type": "object",
+        "description": "One day.",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The day."
+          },
+          "status": {
+            "$ref": "#/components/schemas/DayStatus"
+          }
+        },
+        "required": [
+          "date",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "DayStatus": {
+        "type": "string",
+        "enum": [
+          "bookable",
+          "closed",
+          "by_appointment",
+          "too_soon",
+          "too_short"
+        ],
+        "description": "bookable: open with a window long enough. closed: no opening hours. by_appointment: closed for online bookings, open by arrangement. too_soon: before the earliest date. too_short: no window as long as the booking."
+      },
+      "ScheduleRequest": {
+        "type": "object",
+        "description": "The opening hours to put in force.",
+        "properties": {
+          "schedule": {
+            "type": "string",
+            "description": "A schedule id, as GET /shop lists them."
+          },
+          "language": {
+            "type": "string",
+            "description": "The language for the texts of the answer, such as en or es; the shop's default language when it is missing or not one of the shop's."
+          }
+        },
+        "required": [
+          "schedule"
+        ],
+        "additionalProperties": false
+      },
+      "ScheduleSet": {
+        "type": "object",
+        "description": "The opening hours now in force.",
+        "properties": {
+          "schedule": {
+            "type": "string",
+            "description": "The schedule's id."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was put in force."
+          }
+        },
+        "required": [
+          "schedule",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Money": {
+        "type": "object",
+        "description": "An amount of money. Clients show `text` and never format money themselves.",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "description": "In the currency's minor unit, such as cents for EUR.",
+            "format": "int64"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "The ISO 4217 code, such as EUR."
+          },
+          "text": {
+            "type": "string",
+            "description": "The amount written out for the asked language, such as 45,00 €."
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorAnswer": {
+        "type": "object",
+        "description": "What every refusal answers.",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorBody": {
+        "type": "object",
+        "description": "A refusal: a code for programs and a text for people.",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string",
+            "description": "The refusal in the asked language, ready to show to the customer or the staff member."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "FAILED",
+          "FORBIDDEN",
+          "INVALID_DURATION",
+          "INVALID_MONTH",
+          "MISSING_FIELDS",
+          "NOT_OFFERED",
+          "UNAUTHORIZED",
+          "UNKNOWN_SCHEDULE"
+        ],
+        "description": "The codes of this document's refusals. Each response names the codes it can carry (x-codes)."
+      }
+    },
+    "parameters": {
+      "language": {
+        "name": "language",
+        "in": "query",
+        "required": false,
+        "description": "The language for the texts of the answer; the shop's default language when it is missing or not one of the shop's.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "securitySchemes": {
+      "staff": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The token POST /staff/sessions answers (staff-access); the shop's staff cookie also works in a browser."
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/staff/gift-cards/TEST-CODE-ABAB/redemptions",
+    "headers": {
+      "Authorization": "Bearer 1795600000.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1"
+    },
+    "body": {}
+  },
+  "status": 409,
+  "answer": {
+    "error": {
+      "code": "REDEEMED",
+      "message": "This card has already been used."
+    }
+  }
+}

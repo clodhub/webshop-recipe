@@ -1,0 +1,91 @@
+{
+  "Meta": {
+    "title": "{shop}"
+  },
+  "Common": {
+    "from": "À partir de {price}",
+    "itemCount": "{count, plural, one {# soin} other {# soins}}",
+    "percentOff": "{percent} % de réduction",
+    "packOf": "Forfait de {count} séances",
+    "stars": "Note : {count} sur 5",
+    "byAppointment": "sur rendez-vous",
+    "closed": "fermé",
+    "notFoundTitle": "Page introuvable",
+    "notFound": "La page que vous cherchez n'existe pas ou a été déplacée.",
+    "backHome": "Retour à l'accueil",
+    "loading": "Chargement…",
+    "error": "Une erreur s'est produite. Veuillez réessayer.",
+    "minutes": "{count} min"
+  },
+  "Header": {
+    "navigation": "Navigation principale",
+    "home": "Accueil",
+    "services": "Soins",
+    "about": "À propos",
+    "giftCards": "Cartes cadeaux",
+    "promotions": "Promotions",
+    "book": "Réserver",
+    "bookings": "Réservations",
+    "manageSchedule": "Horaires d'ouverture",
+    "managePromotions": "Gérer les promotions",
+    "manageMembers": "Tarifs membres",
+    "createGift": "Créer un cadeau",
+    "giftCardDesk": "Gestion des cartes cadeaux",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "staffNavigation": "Pages du personnel"
+  },
+  "Footer": {
+    "navigation": "Navigation",
+    "home": "Accueil",
+    "services": "Soins",
+    "about": "À propos",
+    "giftCards": "Cartes cadeaux",
+    "promotions": "Promotions",
+    "book": "Réserver",
+    "legalTitle": "Informations légales",
+    "legal": {
+      "privacy": "Politique de confidentialité",
+      "terms": "Conditions générales",
+      "cookies": "Politique de cookies",
+      "legal-notice": "Mentions légales"
+    },
+    "contact": "Contact",
+    "copyright": "© {year} {shop}. Tous droits réservés."
+  },
+  "LanguageSwitcher": {
+    "label": "Langue",
+    "en": "English",
+    "es": "Español",
+    "fr": "Français",
+    "de": "Deutsch"
+  },
+  "CatalogueSearch": {
+    "placeholder": "Rechercher un soin",
+    "category": "Catégorie",
+    "item": "Soin",
+    "noResults": "Aucun résultat"
+  },
+  "CookieConsent": {
+    "title": "Cookies",
+    "description": "Nous utilisons des cookies essentiels au fonctionnement du site. Avec votre accord, nous utilisons aussi des cookies pour comprendre comment le site est utilisé.",
+    "policy": "Politique de cookies",
+    "essential": "Essentiels (toujours actifs)",
+    "category": {
+      "analytics": "Mesure d'audience",
+      "marketing": "Marketing"
+    },
+    "acceptAll": "Tout accepter",
+    "acceptSelected": "Accepter la sélection",
+    "rejectAll": "Tout refuser"
+  },
+  "SimulatedCheckout": {
+    "title": "Paiement (simulé)",
+    "notice": "Ce site n'est pas encore en ligne : cette page remplace donc la page de paiement par carte. Aucune carte n'est demandée et aucun argent n'est débité.",
+    "total": "Total",
+    "pay": "Payer (simulé)",
+    "cancel": "Annuler",
+    "alreadyPaid": "Ce paiement est déjà effectué.",
+    "failed": "Le paiement simulé n'a pas pu être effectué."
+  }
+}

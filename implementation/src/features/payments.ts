@@ -1,0 +1,44 @@
+// Payments through the payments slot (stripe-payments): simulated until the site goes live.
+import { createPayments } from '../../components/payments/server/index.ts';
+import { settings } from '../config.ts';
+
+type Payments = ReturnType<typeof createPayments>;
+
+export const paymentsOffered = true;
+const KEY = Symbol.for('shop.payments');
+
+export function payments(): Payments {
+  const host = globalThis as unknown as Record<symbol, Payments | undefined>;
+  return (host[KEY] ??= createPayments({
+    simulate: !settings.live,
+    simulatedCheckoutUrl: (id: string) => `${settings.siteAddress}/simulated-checkout?id=${encodeURIComponent(id)}`,
+  }));
+}
+
+export type CheckoutSummary = NonNullable<Awaited<ReturnType<Payments['checkout']>>>;
+// What an app's payment sheet needs, beside the shop's publishable key.
+export type SheetPayment = { id: string; clientSecret: string; customer: string; ephemeralKey: string };
+
+// How the shop takes payments, for GET /api/v1/shop: an app may pay with its sheet while the site is simulated, and on a live
+// site once the publishable key is set.
+export function paymentSetup(): { mode: 'live' | 'simulated'; sheet: boolean; publishableKey: string | null } {
+  const client = payments();
+  return { mode: client.mode, sheet: client.mode === 'simulated' || client.publishableKey !== null, publishableKey: client.publishableKey };
+}
+
+// The simulated payments while the site is not live; null when it is.
+export function simulatedPayments(): Payments['simulated'] | null {
+  const client = payments();
+  return client.mode === 'simulated' ? client.simulated : null;
+}
+
+// A simulated payment (a checkout or an app's sheet payment) completed and signed as the provider's event, then read back as
+// the webhook reads it; null when it was not paid.
+export async function simulatedCompletion(id: string): Promise<CheckoutSummary | null> {
+  const client = payments();
+  const summary = client.simulated.complete(id);
+  if (!summary?.paid) return null;
+  const event = await client.simulated.signedEvent(summary);
+  const verified = await client.verifyEvent(event.body, event.signature);
+  return verified.ok ? client.completedCheckout(verified.event) : null;
+}

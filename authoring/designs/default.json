@@ -1,0 +1,2216 @@
+{
+  "schemaVersion": 1,
+  "id": "webshop-default",
+  "title": "Web Shop: default answers",
+  "status": "example",
+  "view": "application",
+  "definitions": [
+    {
+      "id": "com.clodhub.memory-records",
+      "name": "Memory records",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/memory-records",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "records",
+          "name": "Records",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/records",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "database",
+          "name": "Database",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "shop"
+        },
+        {
+          "id": "uri",
+          "name": "Uri",
+          "type": "string",
+          "required": false,
+          "secret": true
+        },
+        {
+          "id": "persist",
+          "name": "Persist",
+          "type": "boolean",
+          "required": false,
+          "secret": false,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.money",
+      "name": "Money",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/money",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "money",
+          "name": "Money",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/money",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "currency",
+          "name": "Currency",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "EUR"
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.shop-catalogue",
+      "name": "Shop catalogue",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/shop-catalogue",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "money",
+          "name": "Money",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/money",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "shop-catalogue",
+          "name": "Shop catalogue",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/shop-catalogue",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "fileLanguage",
+          "name": "Filelanguage",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "en"
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.translations",
+      "name": "Translations",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/translations",
+      "version": "0.13.0",
+      "ports": [
+        {
+          "id": "language",
+          "name": "Translations",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/language",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "languages",
+          "name": "Languages",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "en fr de es"
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.site-theme",
+      "name": "Site theme",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/site-theme",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "site-theme",
+          "name": "Site theme",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/site-theme",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "themeName",
+          "name": "Themename",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "noir"
+        },
+        {
+          "id": "accentColour",
+          "name": "Accentcolour",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "none"
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.site-metadata",
+      "name": "Site metadata",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/site-metadata",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "site-metadata",
+          "name": "Site metadata",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/site-metadata",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "businessType",
+          "name": "Businesstype",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "LocalBusiness"
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.site-host",
+      "name": "Site host",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/site-host",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "site-host",
+          "name": "Site host",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/site-host",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "provider",
+          "name": "Provider",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "own-hardware"
+        },
+        {
+          "id": "siteAddress",
+          "name": "Siteaddress",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "http://localhost:3000"
+        },
+        {
+          "id": "accountReference",
+          "name": "Accountreference",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "none"
+        },
+        {
+          "id": "port",
+          "name": "Port",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 3000
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.cookie-consent",
+      "name": "Cookie consent",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/cookie-consent",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "cookie-consent",
+          "name": "Cookie consent",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/cookie-consent",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "cookieName",
+          "name": "Cookiename",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "shop_cookie_consent"
+        },
+        {
+          "id": "maxAgeDays",
+          "name": "Maxagedays",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 365
+        },
+        {
+          "id": "categories",
+          "name": "Categories",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "analytics marketing"
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.staff-access",
+      "name": "Staff access",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/staff-access",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "records",
+          "name": "Records",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/records",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "staff-access",
+          "name": "Staff access",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/staff-access",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "adminPinVariable",
+          "name": "Adminpinvariable",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "ADMIN_PIN"
+        },
+        {
+          "id": "staffPinVariable",
+          "name": "Staffpinvariable",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "STAFF_PIN"
+        },
+        {
+          "id": "sessionSecretVariable",
+          "name": "Sessionsecretvariable",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "STAFF_SESSION_SECRET"
+        },
+        {
+          "id": "adminCookie",
+          "name": "Admincookie",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "shop_admin"
+        },
+        {
+          "id": "staffCookie",
+          "name": "Staffcookie",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "shop_staff"
+        },
+        {
+          "id": "sessionDays",
+          "name": "Sessiondays",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 7
+        },
+        {
+          "id": "maximumAttempts",
+          "name": "Maximumattempts",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 5
+        },
+        {
+          "id": "attemptWindowMinutes",
+          "name": "Attemptwindowminutes",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 15
+        },
+        {
+          "id": "adminPin",
+          "name": "Adminpin",
+          "type": "string",
+          "required": false,
+          "secret": true
+        },
+        {
+          "id": "staffPin",
+          "name": "Staffpin",
+          "type": "string",
+          "required": false,
+          "secret": true
+        },
+        {
+          "id": "sessionSecret",
+          "name": "Sessionsecret",
+          "type": "string",
+          "required": false,
+          "secret": true
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.opening-hours",
+      "name": "Opening hours",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/opening-hours",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "records",
+          "name": "Records",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/records",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "opening-hours",
+          "name": "Opening hours",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/opening-hours",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "leadDays",
+          "name": "Leaddays",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 1
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.resend-mail",
+      "name": "Resend mail",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/resend-mail",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "mail",
+          "name": "Mail",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/mail",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "senderName",
+          "name": "Sendername",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "Shop"
+        },
+        {
+          "id": "fromVariable",
+          "name": "Fromvariable",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "EMAIL_FROM"
+        },
+        {
+          "id": "businessVariable",
+          "name": "Businessvariable",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "EMAIL_BUSINESS"
+        },
+        {
+          "id": "apiKeyVariable",
+          "name": "Apikeyvariable",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "RESEND_API_KEY"
+        },
+        {
+          "id": "apiKey",
+          "name": "Apikey",
+          "type": "string",
+          "required": false,
+          "secret": true
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.stripe-payments",
+      "name": "Stripe payments",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/stripe-payments",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "payments",
+          "name": "Payments",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/payments",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "currency",
+          "name": "Currency",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "eur"
+        },
+        {
+          "id": "secretKeyVariable",
+          "name": "Secretkeyvariable",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "STRIPE_SECRET_KEY"
+        },
+        {
+          "id": "webhookSecretVariable",
+          "name": "Webhooksecretvariable",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "STRIPE_WEBHOOK_SECRET"
+        },
+        {
+          "id": "publishableKeyVariable",
+          "name": "Publishablekeyvariable",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "STRIPE_PUBLISHABLE_KEY"
+        },
+        {
+          "id": "secretKey",
+          "name": "Secretkey",
+          "type": "string",
+          "required": false,
+          "secret": true
+        },
+        {
+          "id": "webhookSecret",
+          "name": "Webhooksecret",
+          "type": "string",
+          "required": false,
+          "secret": true
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.records-calendar",
+      "name": "Records calendar",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/records-calendar",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "records",
+          "name": "Records",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/records",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "calendar",
+          "name": "Calendar",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/calendar",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "privateKey",
+          "name": "Privatekey",
+          "type": "string",
+          "required": false,
+          "secret": true
+        },
+        {
+          "id": "collection",
+          "name": "Collection",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "calendarEvents"
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.basket",
+      "name": "Basket",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/basket",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "basket",
+          "name": "Basket",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/basket",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "gapMinutes",
+          "name": "Gapminutes",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 5
+        },
+        {
+          "id": "maximumLines",
+          "name": "Maximumlines",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 20
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.appointment-slots",
+      "name": "Appointment slots",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/appointment-slots",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "opening-hours",
+          "name": "Opening hours",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/opening-hours",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "appointment-slots",
+          "name": "Appointment slots",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/appointment-slots",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "stepMinutes",
+          "name": "Stepminutes",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 30
+        },
+        {
+          "id": "bufferMinutes",
+          "name": "Bufferminutes",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 10
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.booking-policy",
+      "name": "Booking policy",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/booking-policy",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "booking-policy",
+          "name": "Booking policy",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/booking-policy",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "depositPercent",
+          "name": "Depositpercent",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 50
+        },
+        {
+          "id": "freeCancellationHours",
+          "name": "Freecancellationhours",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 24
+        },
+        {
+          "id": "holdMinutes",
+          "name": "Holdminutes",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 40
+        },
+        {
+          "id": "checkoutMinutes",
+          "name": "Checkoutminutes",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 35
+        },
+        {
+          "id": "minimumMinutes",
+          "name": "Minimumminutes",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 15
+        },
+        {
+          "id": "maximumMinutes",
+          "name": "Maximumminutes",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 360
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.reservations",
+      "name": "Reservations",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/reservations",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "records",
+          "name": "Records",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/records",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "payments",
+          "name": "Payments",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/payments",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "calendar",
+          "name": "Calendar",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/calendar",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "opening-hours",
+          "name": "Opening hours",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/opening-hours",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "appointment-slots",
+          "name": "Appointment slots",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/appointment-slots",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "booking-policy",
+          "name": "Booking policy",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/booking-policy",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "shop-catalogue",
+          "name": "Shop catalogue",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/shop-catalogue",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "basket",
+          "name": "Basket",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/basket",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "money",
+          "name": "Money",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/money",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "gift-cards",
+          "name": "Gift cards",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/gift-cards",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "member-pricing",
+          "name": "Member pricing",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/member-pricing",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "home-visits",
+          "name": "Home visits",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/home-visits",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "reservations",
+          "name": "Reservations",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/reservations",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": []
+    },
+    {
+      "id": "com.clodhub.fair-shuffle",
+      "name": "Fair shuffle",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/fair-shuffle",
+      "version": "0.11.0",
+      "ports": [
+        {
+          "id": "random-source",
+          "name": "Random source",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/random-source",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "source",
+          "name": "Source",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "secure"
+        },
+        {
+          "id": "seed",
+          "name": "Seed",
+          "type": "string",
+          "required": false,
+          "secret": false
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.voucher-codes",
+      "name": "Voucher codes",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/voucher-codes",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "random-source",
+          "name": "Random source",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/random-source",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "voucher-codes",
+          "name": "Voucher codes",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/voucher-codes",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "groups",
+          "name": "Groups",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 3
+        },
+        {
+          "id": "groupLength",
+          "name": "Grouplength",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 4
+        },
+        {
+          "id": "alphabet",
+          "name": "Alphabet",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.gift-cards",
+      "name": "Gift cards",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/gift-cards",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "records",
+          "name": "Records",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/records",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "voucher-codes",
+          "name": "Voucher codes",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/voucher-codes",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "payments",
+          "name": "Payments",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/payments",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "gift-cards",
+          "name": "Gift cards",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/gift-cards",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "minimumAmount",
+          "name": "Minimumamount",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 3000
+        },
+        {
+          "id": "maximumAmount",
+          "name": "Maximumamount",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 50000
+        },
+        {
+          "id": "validityDays",
+          "name": "Validitydays",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 365
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.email-verification",
+      "name": "Email verification",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/email-verification",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "records",
+          "name": "Records",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/records",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "voucher-codes",
+          "name": "Voucher codes",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/voucher-codes",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "email-verification",
+          "name": "Email verification",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/email-verification",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "codeLength",
+          "name": "Codelength",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 6
+        },
+        {
+          "id": "expiryMinutes",
+          "name": "Expiryminutes",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 15
+        },
+        {
+          "id": "cookieName",
+          "name": "Cookiename",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "shop_email_verified"
+        },
+        {
+          "id": "tokenMinutes",
+          "name": "Tokenminutes",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 30
+        },
+        {
+          "id": "tokenSecretVariable",
+          "name": "Tokensecretvariable",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "EMAIL_TOKEN_SECRET"
+        },
+        {
+          "id": "tokenSecret",
+          "name": "Tokensecret",
+          "type": "string",
+          "required": false,
+          "secret": true
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.promotions",
+      "name": "Promotions",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/promotions",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "records",
+          "name": "Records",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/records",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "promotions",
+          "name": "Promotions",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/promotions",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "maximumPackSize",
+          "name": "Maximumpacksize",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 100
+        },
+        {
+          "id": "maximumImageBytes",
+          "name": "Maximumimagebytes",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 524288
+        },
+        {
+          "id": "featuredCount",
+          "name": "Featuredcount",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 2
+        },
+        {
+          "id": "imageTypes",
+          "name": "Imagetypes",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "jpeg png webp gif"
+        }
+      ]
+    },
+    {
+      "id": "com.clodhub.webshop-recipe",
+      "name": "Web Shop",
+      "kind": "application",
+      "status": "example",
+      "revision": "0.1.0",
+      "ports": [
+        {
+          "id": "records",
+          "name": "Records",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/records",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "money",
+          "name": "Money",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/money",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "shop-catalogue",
+          "name": "Shop catalogue",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/shop-catalogue",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "language",
+          "name": "Language",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/language",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "site-theme",
+          "name": "Site theme",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/site-theme",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "site-metadata",
+          "name": "Site metadata",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/site-metadata",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "site-host",
+          "name": "Site host",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/site-host",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "cookie-consent",
+          "name": "Cookie consent",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/cookie-consent",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "staff-access",
+          "name": "Staff access",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/staff-access",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "opening-hours",
+          "name": "Opening hours",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/opening-hours",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "mail",
+          "name": "Mail",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/mail",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "payments",
+          "name": "Payments",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/payments",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "calendar",
+          "name": "Calendar",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/calendar",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "basket",
+          "name": "Basket",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/basket",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "appointment-slots",
+          "name": "Appointment slots",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/appointment-slots",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "booking-policy",
+          "name": "Booking policy",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/booking-policy",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "reservations",
+          "name": "Reservations",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/reservations",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "home-visits",
+          "name": "Home visits",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/home-visits",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "random-source",
+          "name": "Random source",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/random-source",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "voucher-codes",
+          "name": "Voucher codes",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/voucher-codes",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "gift-cards",
+          "name": "Gift cards",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/gift-cards",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "email-verification",
+          "name": "Email verification",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/email-verification",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "promotions",
+          "name": "Promotions",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/promotions",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "member-pricing",
+          "name": "Member pricing",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/member-pricing",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        }
+      ],
+      "settings": [
+        {
+          "id": "siteAddress",
+          "name": "siteAddress",
+          "type": "string",
+          "required": true,
+          "secret": false,
+          "default": "http://localhost:3000"
+        },
+        {
+          "id": "defaultLanguage",
+          "name": "defaultLanguage",
+          "type": "string",
+          "required": true,
+          "secret": false,
+          "default": "en"
+        },
+        {
+          "id": "booking",
+          "name": "booking",
+          "type": "boolean",
+          "required": true,
+          "secret": false,
+          "default": true
+        },
+        {
+          "id": "homeVisits",
+          "name": "homeVisits",
+          "type": "boolean",
+          "required": true,
+          "secret": false,
+          "default": false
+        },
+        {
+          "id": "giftCards",
+          "name": "giftCards",
+          "type": "boolean",
+          "required": true,
+          "secret": false,
+          "default": true
+        },
+        {
+          "id": "promotions",
+          "name": "promotions",
+          "type": "boolean",
+          "required": true,
+          "secret": false,
+          "default": true
+        },
+        {
+          "id": "memberPricing",
+          "name": "memberPricing",
+          "type": "boolean",
+          "required": true,
+          "secret": false,
+          "default": false
+        },
+        {
+          "id": "live",
+          "name": "live",
+          "type": "boolean",
+          "required": true,
+          "secret": false,
+          "default": false
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "records",
+      "name": "records: Memory records",
+      "definition": "com.clodhub.memory-records",
+      "configuration": {
+        "database": "shop",
+        "persist": true
+      }
+    },
+    {
+      "id": "money",
+      "name": "money: Money",
+      "definition": "com.clodhub.money",
+      "configuration": {
+        "currency": "EUR"
+      }
+    },
+    {
+      "id": "shop-catalogue",
+      "name": "shop-catalogue: Shop catalogue",
+      "definition": "com.clodhub.shop-catalogue",
+      "configuration": {
+        "fileLanguage": "en"
+      }
+    },
+    {
+      "id": "translations",
+      "name": "translations: Translations",
+      "definition": "com.clodhub.translations",
+      "configuration": {
+        "languages": "en"
+      }
+    },
+    {
+      "id": "site-theme",
+      "name": "site-theme: Site theme",
+      "definition": "com.clodhub.site-theme",
+      "configuration": {
+        "themeName": "noir",
+        "accentColour": "none"
+      }
+    },
+    {
+      "id": "site-metadata",
+      "name": "site-metadata: Site metadata",
+      "definition": "com.clodhub.site-metadata",
+      "configuration": {
+        "businessType": "LocalBusiness"
+      }
+    },
+    {
+      "id": "site-host",
+      "name": "site-host: Site host",
+      "definition": "com.clodhub.site-host",
+      "configuration": {
+        "provider": "own-hardware",
+        "siteAddress": "http://localhost:3000",
+        "accountReference": "none",
+        "port": 3000
+      }
+    },
+    {
+      "id": "cookie-consent",
+      "name": "cookie-consent: Cookie consent",
+      "definition": "com.clodhub.cookie-consent",
+      "configuration": {
+        "cookieName": "shop_cookie_consent",
+        "maxAgeDays": 365,
+        "categories": "analytics marketing"
+      }
+    },
+    {
+      "id": "staff-access",
+      "name": "staff-access: Staff access",
+      "definition": "com.clodhub.staff-access",
+      "configuration": {
+        "adminPinVariable": "ADMIN_PIN",
+        "staffPinVariable": "STAFF_PIN",
+        "sessionSecretVariable": "STAFF_SESSION_SECRET",
+        "adminCookie": "shop_admin",
+        "staffCookie": "shop_staff",
+        "sessionDays": 7,
+        "maximumAttempts": 5,
+        "attemptWindowMinutes": 15
+      }
+    },
+    {
+      "id": "opening-hours",
+      "name": "opening-hours: Opening hours",
+      "definition": "com.clodhub.opening-hours",
+      "configuration": {
+        "leadDays": 1
+      }
+    },
+    {
+      "id": "mail",
+      "name": "mail: Resend mail",
+      "definition": "com.clodhub.resend-mail",
+      "configuration": {
+        "senderName": "Shop",
+        "fromVariable": "EMAIL_FROM",
+        "businessVariable": "EMAIL_BUSINESS",
+        "apiKeyVariable": "RESEND_API_KEY"
+      }
+    },
+    {
+      "id": "payments",
+      "name": "payments: Stripe payments",
+      "definition": "com.clodhub.stripe-payments",
+      "configuration": {
+        "currency": "eur",
+        "secretKeyVariable": "STRIPE_SECRET_KEY",
+        "webhookSecretVariable": "STRIPE_WEBHOOK_SECRET",
+        "publishableKeyVariable": "STRIPE_PUBLISHABLE_KEY"
+      }
+    },
+    {
+      "id": "calendar",
+      "name": "calendar: Records calendar",
+      "definition": "com.clodhub.records-calendar",
+      "configuration": {
+        "collection": "calendarEvents"
+      }
+    },
+    {
+      "id": "basket",
+      "name": "basket: Basket",
+      "definition": "com.clodhub.basket",
+      "configuration": {
+        "gapMinutes": 5,
+        "maximumLines": 20
+      }
+    },
+    {
+      "id": "appointment-slots",
+      "name": "appointment-slots: Appointment slots",
+      "definition": "com.clodhub.appointment-slots",
+      "configuration": {
+        "stepMinutes": 30,
+        "bufferMinutes": 10
+      }
+    },
+    {
+      "id": "booking-policy",
+      "name": "booking-policy: Booking policy",
+      "definition": "com.clodhub.booking-policy",
+      "configuration": {
+        "depositPercent": 50,
+        "freeCancellationHours": 24,
+        "holdMinutes": 40,
+        "checkoutMinutes": 35,
+        "minimumMinutes": 15,
+        "maximumMinutes": 360
+      }
+    },
+    {
+      "id": "reservations",
+      "name": "reservations: Reservations",
+      "definition": "com.clodhub.reservations",
+      "configuration": {}
+    },
+    {
+      "id": "fair-shuffle",
+      "name": "fair-shuffle: Fair shuffle",
+      "definition": "com.clodhub.fair-shuffle",
+      "configuration": {
+        "source": "secure"
+      }
+    },
+    {
+      "id": "voucher-codes",
+      "name": "voucher-codes: Voucher codes",
+      "definition": "com.clodhub.voucher-codes",
+      "configuration": {
+        "groups": 3,
+        "groupLength": 4,
+        "alphabet": "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+      }
+    },
+    {
+      "id": "gift-cards",
+      "name": "gift-cards: Gift cards",
+      "definition": "com.clodhub.gift-cards",
+      "configuration": {
+        "minimumAmount": 3000,
+        "maximumAmount": 50000,
+        "validityDays": 365
+      }
+    },
+    {
+      "id": "email-verification",
+      "name": "email-verification: Email verification",
+      "definition": "com.clodhub.email-verification",
+      "configuration": {
+        "codeLength": 6,
+        "expiryMinutes": 15,
+        "cookieName": "shop_email_verified",
+        "tokenMinutes": 30,
+        "tokenSecretVariable": "EMAIL_TOKEN_SECRET"
+      }
+    },
+    {
+      "id": "promotions",
+      "name": "promotions: Promotions",
+      "definition": "com.clodhub.promotions",
+      "configuration": {
+        "maximumPackSize": 100,
+        "maximumImageBytes": 524288,
+        "featuredCount": 2,
+        "imageTypes": "jpeg png webp gif"
+      }
+    },
+    {
+      "id": "application",
+      "name": "Web Shop",
+      "definition": "com.clodhub.webshop-recipe",
+      "configuration": {
+        "siteAddress": "http://localhost:3000",
+        "defaultLanguage": "en",
+        "booking": true,
+        "homeVisits": false,
+        "giftCards": true,
+        "promotions": true,
+        "memberPricing": false,
+        "live": false
+      }
+    }
+  ],
+  "connections": [
+    {
+      "source": {
+        "instance": "money",
+        "port": "money"
+      },
+      "target": {
+        "instance": "shop-catalogue",
+        "port": "money"
+      }
+    },
+    {
+      "source": {
+        "instance": "records",
+        "port": "records"
+      },
+      "target": {
+        "instance": "staff-access",
+        "port": "records"
+      }
+    },
+    {
+      "source": {
+        "instance": "records",
+        "port": "records"
+      },
+      "target": {
+        "instance": "opening-hours",
+        "port": "records"
+      }
+    },
+    {
+      "source": {
+        "instance": "records",
+        "port": "records"
+      },
+      "target": {
+        "instance": "calendar",
+        "port": "records"
+      }
+    },
+    {
+      "source": {
+        "instance": "opening-hours",
+        "port": "opening-hours"
+      },
+      "target": {
+        "instance": "appointment-slots",
+        "port": "opening-hours"
+      }
+    },
+    {
+      "source": {
+        "instance": "records",
+        "port": "records"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "records"
+      }
+    },
+    {
+      "source": {
+        "instance": "payments",
+        "port": "payments"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "payments"
+      }
+    },
+    {
+      "source": {
+        "instance": "calendar",
+        "port": "calendar"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "calendar"
+      }
+    },
+    {
+      "source": {
+        "instance": "opening-hours",
+        "port": "opening-hours"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "opening-hours"
+      }
+    },
+    {
+      "source": {
+        "instance": "appointment-slots",
+        "port": "appointment-slots"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "appointment-slots"
+      }
+    },
+    {
+      "source": {
+        "instance": "booking-policy",
+        "port": "booking-policy"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "booking-policy"
+      }
+    },
+    {
+      "source": {
+        "instance": "shop-catalogue",
+        "port": "shop-catalogue"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "shop-catalogue"
+      }
+    },
+    {
+      "source": {
+        "instance": "basket",
+        "port": "basket"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "basket"
+      }
+    },
+    {
+      "source": {
+        "instance": "money",
+        "port": "money"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "money"
+      }
+    },
+    {
+      "source": {
+        "instance": "gift-cards",
+        "port": "gift-cards"
+      },
+      "target": {
+        "instance": "reservations",
+        "port": "gift-cards"
+      }
+    },
+    {
+      "source": {
+        "instance": "fair-shuffle",
+        "port": "random-source"
+      },
+      "target": {
+        "instance": "voucher-codes",
+        "port": "random-source"
+      }
+    },
+    {
+      "source": {
+        "instance": "records",
+        "port": "records"
+      },
+      "target": {
+        "instance": "gift-cards",
+        "port": "records"
+      }
+    },
+    {
+      "source": {
+        "instance": "voucher-codes",
+        "port": "voucher-codes"
+      },
+      "target": {
+        "instance": "gift-cards",
+        "port": "voucher-codes"
+      }
+    },
+    {
+      "source": {
+        "instance": "payments",
+        "port": "payments"
+      },
+      "target": {
+        "instance": "gift-cards",
+        "port": "payments"
+      }
+    },
+    {
+      "source": {
+        "instance": "records",
+        "port": "records"
+      },
+      "target": {
+        "instance": "email-verification",
+        "port": "records"
+      }
+    },
+    {
+      "source": {
+        "instance": "voucher-codes",
+        "port": "voucher-codes"
+      },
+      "target": {
+        "instance": "email-verification",
+        "port": "voucher-codes"
+      }
+    },
+    {
+      "source": {
+        "instance": "records",
+        "port": "records"
+      },
+      "target": {
+        "instance": "promotions",
+        "port": "records"
+      }
+    },
+    {
+      "source": {
+        "instance": "records",
+        "port": "records"
+      },
+      "target": {
+        "instance": "application",
+        "port": "records"
+      }
+    },
+    {
+      "source": {
+        "instance": "money",
+        "port": "money"
+      },
+      "target": {
+        "instance": "application",
+        "port": "money"
+      }
+    },
+    {
+      "source": {
+        "instance": "shop-catalogue",
+        "port": "shop-catalogue"
+      },
+      "target": {
+        "instance": "application",
+        "port": "shop-catalogue"
+      }
+    },
+    {
+      "source": {
+        "instance": "translations",
+        "port": "language"
+      },
+      "target": {
+        "instance": "application",
+        "port": "language"
+      }
+    },
+    {
+      "source": {
+        "instance": "site-theme",
+        "port": "site-theme"
+      },
+      "target": {
+        "instance": "application",
+        "port": "site-theme"
+      }
+    },
+    {
+      "source": {
+        "instance": "site-metadata",
+        "port": "site-metadata"
+      },
+      "target": {
+        "instance": "application",
+        "port": "site-metadata"
+      }
+    },
+    {
+      "source": {
+        "instance": "site-host",
+        "port": "site-host"
+      },
+      "target": {
+        "instance": "application",
+        "port": "site-host"
+      }
+    },
+    {
+      "source": {
+        "instance": "cookie-consent",
+        "port": "cookie-consent"
+      },
+      "target": {
+        "instance": "application",
+        "port": "cookie-consent"
+      }
+    },
+    {
+      "source": {
+        "instance": "staff-access",
+        "port": "staff-access"
+      },
+      "target": {
+        "instance": "application",
+        "port": "staff-access"
+      }
+    },
+    {
+      "source": {
+        "instance": "opening-hours",
+        "port": "opening-hours"
+      },
+      "target": {
+        "instance": "application",
+        "port": "opening-hours"
+      }
+    },
+    {
+      "source": {
+        "instance": "mail",
+        "port": "mail"
+      },
+      "target": {
+        "instance": "application",
+        "port": "mail"
+      }
+    },
+    {
+      "source": {
+        "instance": "payments",
+        "port": "payments"
+      },
+      "target": {
+        "instance": "application",
+        "port": "payments"
+      }
+    },
+    {
+      "source": {
+        "instance": "calendar",
+        "port": "calendar"
+      },
+      "target": {
+        "instance": "application",
+        "port": "calendar"
+      }
+    },
+    {
+      "source": {
+        "instance": "basket",
+        "port": "basket"
+      },
+      "target": {
+        "instance": "application",
+        "port": "basket"
+      }
+    },
+    {
+      "source": {
+        "instance": "appointment-slots",
+        "port": "appointment-slots"
+      },
+      "target": {
+        "instance": "application",
+        "port": "appointment-slots"
+      }
+    },
+    {
+      "source": {
+        "instance": "booking-policy",
+        "port": "booking-policy"
+      },
+      "target": {
+        "instance": "application",
+        "port": "booking-policy"
+      }
+    },
+    {
+      "source": {
+        "instance": "reservations",
+        "port": "reservations"
+      },
+      "target": {
+        "instance": "application",
+        "port": "reservations"
+      }
+    },
+    {
+      "source": {
+        "instance": "fair-shuffle",
+        "port": "random-source"
+      },
+      "target": {
+        "instance": "application",
+        "port": "random-source"
+      }
+    },
+    {
+      "source": {
+        "instance": "voucher-codes",
+        "port": "voucher-codes"
+      },
+      "target": {
+        "instance": "application",
+        "port": "voucher-codes"
+      }
+    },
+    {
+      "source": {
+        "instance": "gift-cards",
+        "port": "gift-cards"
+      },
+      "target": {
+        "instance": "application",
+        "port": "gift-cards"
+      }
+    },
+    {
+      "source": {
+        "instance": "email-verification",
+        "port": "email-verification"
+      },
+      "target": {
+        "instance": "application",
+        "port": "email-verification"
+      }
+    },
+    {
+      "source": {
+        "instance": "promotions",
+        "port": "promotions"
+      },
+      "target": {
+        "instance": "application",
+        "port": "promotions"
+      }
+    }
+  ]
+}

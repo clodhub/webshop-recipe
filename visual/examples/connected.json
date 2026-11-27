@@ -1,0 +1,782 @@
+{
+  "schemaVersion": 1,
+  "id": "webshop-recipe-connected",
+  "title": "Web Shop application-specific component: connected",
+  "status": "example",
+  "view": "application",
+  "definitions": [
+    {
+      "id": "com.clodhub.webshop-recipe",
+      "name": "Web Shop",
+      "kind": "application",
+      "status": "example",
+      "revision": "0.1.0",
+      "ports": [
+        {
+          "id": "records",
+          "name": "Records",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/records",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "money",
+          "name": "Money",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/money",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "shop-catalogue",
+          "name": "Shop catalogue",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/shop-catalogue",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "language",
+          "name": "Language",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/language",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "site-theme",
+          "name": "Site theme",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/site-theme",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "site-metadata",
+          "name": "Site metadata",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/site-metadata",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "site-host",
+          "name": "Site host",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/site-host",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "cookie-consent",
+          "name": "Cookie consent",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/cookie-consent",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "staff-access",
+          "name": "Staff access",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/staff-access",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "opening-hours",
+          "name": "Opening hours",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/opening-hours",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "mail",
+          "name": "Mail",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/mail",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "payments",
+          "name": "Payments",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/payments",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "calendar",
+          "name": "Calendar",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/calendar",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "basket",
+          "name": "Basket",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/basket",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "appointment-slots",
+          "name": "Appointment slots",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/appointment-slots",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "booking-policy",
+          "name": "Booking policy",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/booking-policy",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "reservations",
+          "name": "Reservations",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/reservations",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "home-visits",
+          "name": "Home visits",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/home-visits",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "random-source",
+          "name": "Random source",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/random-source",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "voucher-codes",
+          "name": "Voucher codes",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/voucher-codes",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "gift-cards",
+          "name": "Gift cards",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/gift-cards",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "email-verification",
+          "name": "Email verification",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/email-verification",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "promotions",
+          "name": "Promotions",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/promotions",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "member-pricing",
+          "name": "Member pricing",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/member-pricing",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        }
+      ],
+      "settings": [
+        {
+          "id": "siteAddress",
+          "name": "siteAddress",
+          "type": "string",
+          "required": true,
+          "secret": false,
+          "default": "http://localhost:3000"
+        },
+        {
+          "id": "defaultLanguage",
+          "name": "defaultLanguage",
+          "type": "string",
+          "required": true,
+          "secret": false,
+          "default": "en"
+        },
+        {
+          "id": "booking",
+          "name": "booking",
+          "type": "boolean",
+          "required": true,
+          "secret": false,
+          "default": true
+        },
+        {
+          "id": "homeVisits",
+          "name": "homeVisits",
+          "type": "boolean",
+          "required": true,
+          "secret": false,
+          "default": false
+        },
+        {
+          "id": "giftCards",
+          "name": "giftCards",
+          "type": "boolean",
+          "required": true,
+          "secret": false,
+          "default": true
+        },
+        {
+          "id": "promotions",
+          "name": "promotions",
+          "type": "boolean",
+          "required": true,
+          "secret": false,
+          "default": true
+        },
+        {
+          "id": "memberPricing",
+          "name": "memberPricing",
+          "type": "boolean",
+          "required": true,
+          "secret": false,
+          "default": false
+        },
+        {
+          "id": "live",
+          "name": "live",
+          "type": "boolean",
+          "required": true,
+          "secret": false,
+          "default": false
+        }
+      ]
+    },
+    {
+      "id": "rest",
+      "name": "The recipe's components",
+      "kind": "application",
+      "status": "example",
+      "revision": "0.1.0",
+      "ports": [
+        {
+          "id": "records",
+          "name": "Records",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/records",
+          "version": "1.0.0"
+        },
+        {
+          "id": "money",
+          "name": "Money",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/money",
+          "version": "1.0.0"
+        },
+        {
+          "id": "shop-catalogue",
+          "name": "Shop catalogue",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/shop-catalogue",
+          "version": "1.0.0"
+        },
+        {
+          "id": "language",
+          "name": "Language",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/language",
+          "version": "1.0.0"
+        },
+        {
+          "id": "site-theme",
+          "name": "Site theme",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/site-theme",
+          "version": "1.0.0"
+        },
+        {
+          "id": "site-metadata",
+          "name": "Site metadata",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/site-metadata",
+          "version": "1.0.0"
+        },
+        {
+          "id": "site-host",
+          "name": "Site host",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/site-host",
+          "version": "1.0.0"
+        },
+        {
+          "id": "cookie-consent",
+          "name": "Cookie consent",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/cookie-consent",
+          "version": "1.0.0"
+        },
+        {
+          "id": "staff-access",
+          "name": "Staff access",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/staff-access",
+          "version": "1.0.0"
+        },
+        {
+          "id": "opening-hours",
+          "name": "Opening hours",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/opening-hours",
+          "version": "1.0.0"
+        },
+        {
+          "id": "mail",
+          "name": "Mail",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/mail",
+          "version": "1.0.0"
+        },
+        {
+          "id": "payments",
+          "name": "Payments",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/payments",
+          "version": "1.0.0"
+        },
+        {
+          "id": "calendar",
+          "name": "Calendar",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/calendar",
+          "version": "1.0.0"
+        },
+        {
+          "id": "basket",
+          "name": "Basket",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/basket",
+          "version": "1.0.0"
+        },
+        {
+          "id": "appointment-slots",
+          "name": "Appointment slots",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/appointment-slots",
+          "version": "1.0.0"
+        },
+        {
+          "id": "booking-policy",
+          "name": "Booking policy",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/booking-policy",
+          "version": "1.0.0"
+        },
+        {
+          "id": "reservations",
+          "name": "Reservations",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/reservations",
+          "version": "1.0.0"
+        },
+        {
+          "id": "home-visits",
+          "name": "Home visits",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/home-visits",
+          "version": "1.0.0"
+        },
+        {
+          "id": "random-source",
+          "name": "Random source",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/random-source",
+          "version": "1.0.0"
+        },
+        {
+          "id": "voucher-codes",
+          "name": "Voucher codes",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/voucher-codes",
+          "version": "1.0.0"
+        },
+        {
+          "id": "gift-cards",
+          "name": "Gift cards",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/gift-cards",
+          "version": "1.0.0"
+        },
+        {
+          "id": "email-verification",
+          "name": "Email verification",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/email-verification",
+          "version": "1.0.0"
+        },
+        {
+          "id": "promotions",
+          "name": "Promotions",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/promotions",
+          "version": "1.0.0"
+        },
+        {
+          "id": "member-pricing",
+          "name": "Member pricing",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/member-pricing",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": []
+    }
+  ],
+  "instances": [
+    {
+      "id": "application",
+      "name": "Web Shop",
+      "definition": "com.clodhub.webshop-recipe",
+      "configuration": {}
+    },
+    {
+      "id": "rest",
+      "name": "Components",
+      "definition": "rest",
+      "configuration": {}
+    }
+  ],
+  "connections": [
+    {
+      "source": {
+        "instance": "rest",
+        "port": "records"
+      },
+      "target": {
+        "instance": "application",
+        "port": "records"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "money"
+      },
+      "target": {
+        "instance": "application",
+        "port": "money"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "shop-catalogue"
+      },
+      "target": {
+        "instance": "application",
+        "port": "shop-catalogue"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "language"
+      },
+      "target": {
+        "instance": "application",
+        "port": "language"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "site-theme"
+      },
+      "target": {
+        "instance": "application",
+        "port": "site-theme"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "site-metadata"
+      },
+      "target": {
+        "instance": "application",
+        "port": "site-metadata"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "site-host"
+      },
+      "target": {
+        "instance": "application",
+        "port": "site-host"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "cookie-consent"
+      },
+      "target": {
+        "instance": "application",
+        "port": "cookie-consent"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "staff-access"
+      },
+      "target": {
+        "instance": "application",
+        "port": "staff-access"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "opening-hours"
+      },
+      "target": {
+        "instance": "application",
+        "port": "opening-hours"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "mail"
+      },
+      "target": {
+        "instance": "application",
+        "port": "mail"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "payments"
+      },
+      "target": {
+        "instance": "application",
+        "port": "payments"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "calendar"
+      },
+      "target": {
+        "instance": "application",
+        "port": "calendar"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "basket"
+      },
+      "target": {
+        "instance": "application",
+        "port": "basket"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "appointment-slots"
+      },
+      "target": {
+        "instance": "application",
+        "port": "appointment-slots"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "booking-policy"
+      },
+      "target": {
+        "instance": "application",
+        "port": "booking-policy"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "reservations"
+      },
+      "target": {
+        "instance": "application",
+        "port": "reservations"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "home-visits"
+      },
+      "target": {
+        "instance": "application",
+        "port": "home-visits"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "random-source"
+      },
+      "target": {
+        "instance": "application",
+        "port": "random-source"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "voucher-codes"
+      },
+      "target": {
+        "instance": "application",
+        "port": "voucher-codes"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "gift-cards"
+      },
+      "target": {
+        "instance": "application",
+        "port": "gift-cards"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "email-verification"
+      },
+      "target": {
+        "instance": "application",
+        "port": "email-verification"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "promotions"
+      },
+      "target": {
+        "instance": "application",
+        "port": "promotions"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "member-pricing"
+      },
+      "target": {
+        "instance": "application",
+        "port": "member-pricing"
+      }
+    }
+  ]
+}

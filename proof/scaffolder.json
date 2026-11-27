@@ -1,0 +1,170 @@
+[
+  {
+    "component": "appointment-slots",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "basket",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "booking-calendar",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "booking-policy",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "booking-reminders",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "cookie-consent",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "customer-wallet",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "device-calendar",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "email-verification",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "gift-cards",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "google-calendar",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "home-visits",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "member-pricing",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "memory-records",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "money",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "mongodb-records",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "opening-hours",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "promotions",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "records-calendar",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "resend-mail",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "reservations",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "shop-catalogue",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "site-host",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "site-metadata",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "site-theme",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "staff-access",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "stripe-payments",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "voucher-codes",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  }
+]

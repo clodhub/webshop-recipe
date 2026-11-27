@@ -1,0 +1,19 @@
+# Web Shop
+
+A website for a business that sells services by appointment: a salon, studio, clinic, therapist or tutor. Customers browse the services and prices, book a time and pay a deposit, buy gift cards and promotion packs, and use member prices; staff manage promotions, members, gift cards and opening hours from PIN-protected pages. It speaks the shop's languages (English, Spanish, French and German), shows legal pages and asks for cookie consent.
+
+## What the shop gets
+
+- **Catalogue:** services in categories, each with its prices and durations, benefits, what to expect, who it suits and aftercare, written by the owner in Markdown, one file per language.
+- **Booking:** a basket of services, the shop's opening hours and its own or a Google calendar for free times, a deposit taken by Stripe, confirmation and cancellation emails with refund rules, and optional home visits within a distance with a call-out fee.
+- **Gift cards and promotions:** cards for an amount or a service, bought online after the buyer's email is confirmed, and packs of sessions at a discount; a staff desk to look cards up and redeem sessions.
+- **Member prices:** plans with a discount or fixed prices; people sign up through a link and staff approve them.
+- **Site:** a dark or light look with the shop's own accent colour, search, page titles and structured data for search engines, a sitemap, legal pages and a cookie banner.
+
+## Where it runs
+
+On the owner's own computer (records in a file, or MongoDB), on Netlify or on Vercel (records in MongoDB Atlas). Payments and email are simulated until the owner answers that the site goes live, so it can be tried with no accounts at all.
+
+## Questions
+
+The recipe asks for the shop's name, languages, currency, look, which features it offers, its booking rules, where it runs and the names under which its keys are kept; the agent writes the shop's own content (services, pages, contact details, hours) into `content/`.

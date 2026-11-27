@@ -1,0 +1,214 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/shop",
+    "query": {
+      "language": "en"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "name": "Example Studio",
+    "legalName": "Example Studio Ltd",
+    "tagline": "Massage, facials and body care in the heart of town",
+    "description": "A small studio of experienced therapists. Every treatment is planned around you, in a quiet room, with time to talk before and after.",
+    "siteAddress": "https://www.example.com",
+    "contact": {
+      "email": "hello@example.com",
+      "phone": "+34 600 000 000",
+      "whatsapp": null
+    },
+    "address": {
+      "street": "Calle Ejemplo 1",
+      "city": "Madrid",
+      "postalCode": "28001",
+      "region": null,
+      "country": "ES",
+      "text": "Calle Ejemplo 1, 28001 Madrid"
+    },
+    "position": {
+      "lat": 40.4168,
+      "lng": -3.7038
+    },
+    "timeZone": "Europe/Madrid",
+    "currency": "EUR",
+    "defaultLanguage": "en",
+    "languages": [
+      "en",
+      "fr",
+      "de",
+      "es"
+    ],
+    "openingHours": {
+      "schedule": "regular",
+      "name": "Regular hours",
+      "text": "Mon–Fri: 09:00–13:00, 15:00–19:00 | Sat: 10:00–14:00 | Sun: closed",
+      "days": [
+        {
+          "day": 0,
+          "windows": [],
+          "byAppointment": false
+        },
+        {
+          "day": 1,
+          "windows": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "byAppointment": false
+        },
+        {
+          "day": 2,
+          "windows": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "byAppointment": false
+        },
+        {
+          "day": 3,
+          "windows": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "byAppointment": false
+        },
+        {
+          "day": 4,
+          "windows": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "byAppointment": false
+        },
+        {
+          "day": 5,
+          "windows": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "byAppointment": false
+        },
+        {
+          "day": 6,
+          "windows": [
+            {
+              "open": "10:00",
+              "close": "14:00"
+            }
+          ],
+          "byAppointment": false
+        }
+      ],
+      "updatedAt": null,
+      "schedules": [
+        {
+          "id": "regular",
+          "name": "Regular hours"
+        },
+        {
+          "id": "quiet",
+          "name": "Quiet season"
+        }
+      ]
+    },
+    "features": {
+      "booking": true,
+      "homeVisits": true,
+      "giftCards": true,
+      "promotions": true,
+      "memberPricing": true
+    },
+    "booking": {
+      "depositPercent": 50,
+      "freeCancellationHours": 24,
+      "leadDays": 1,
+      "minimumMinutes": 15,
+      "maximumMinutes": 360,
+      "gapMinutes": 5,
+      "maximumLines": 20,
+      "homeVisits": {
+        "radiusKm": 25,
+        "calloutFee": {
+          "amount": 5000,
+          "currency": "EUR",
+          "text": "€50"
+        },
+        "minimumMinutes": 60,
+        "travelMinutes": 30,
+        "items": [
+          "relaxing-massage",
+          "aromatherapy-massage"
+        ],
+        "geocoding": false
+      }
+    },
+    "legal": [
+      {
+        "page": "cookies",
+        "title": "Cookie policy",
+        "url": "https://www.example.com/legal/cookies"
+      },
+      {
+        "page": "legal-notice",
+        "title": "Legal notice",
+        "url": "https://www.example.com/legal/legal-notice"
+      },
+      {
+        "page": "privacy",
+        "title": "Privacy policy",
+        "url": "https://www.example.com/legal/privacy"
+      },
+      {
+        "page": "terms",
+        "title": "Terms and conditions",
+        "url": "https://www.example.com/legal/terms"
+      }
+    ],
+    "live": false,
+    "payment": {
+      "provider": "stripe",
+      "mode": "simulated",
+      "sheet": true,
+      "publishableKey": null,
+      "applePay": false,
+      "googlePay": false
+    },
+    "images": {
+      "logo": "https://www.example.com/images/shop/logo.svg",
+      "hero": "https://www.example.com/images/shop/hero.svg"
+    },
+    "contract": 1,
+    "language": "en"
+  }
+}

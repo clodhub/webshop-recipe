@@ -1,0 +1,645 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "com.clodhub/shop-catalogue-http",
+    "version": "1.0.0",
+    "description": "The shop's catalogue: categories, items, their options and prices.",
+    "license": {
+      "name": "Apache-2.0",
+      "identifier": "Apache-2.0"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Where the web shop mounts its routes; another application may mount them elsewhere."
+    }
+  ],
+  "paths": {
+    "/catalogue": {
+      "get": {
+        "operationId": "catalogue-get",
+        "summary": "The catalogue in one language.",
+        "description": "Carries an ETag; with If-None-Match the answer is 304 when nothing changed, so apps can browse from their copy.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/language"
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "description": "The ETag of the copy the client keeps.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalogue"
+                },
+                "examples": {
+                  "es": {
+                    "value": {
+                      "language": "es",
+                      "currency": "EUR",
+                      "categories": [
+                        {
+                          "slug": "body-care",
+                          "name": "Cuidado corporal",
+                          "image": null,
+                          "minPrice": {
+                            "amount": 5500,
+                            "currency": "EUR",
+                            "text": "55 €"
+                          },
+                          "items": [
+                            {
+                              "slug": "body-scrub",
+                              "categorySlug": "body-care",
+                              "title": "Exfoliación Corporal",
+                              "description": "Una exfoliación de cuerpo completo con sal marina y aceite que deja la piel suave y lisa.",
+                              "options": [
+                                {
+                                  "label": "45 minutos",
+                                  "minutes": 45,
+                                  "price": {
+                                    "amount": 5500,
+                                    "currency": "EUR",
+                                    "text": "55 €"
+                                  }
+                                }
+                              ],
+                              "sections": {
+                                "benefits": [
+                                  "Elimina la piel seca",
+                                  "Suaviza y nutre"
+                                ],
+                                "whatToExpect": "La exfoliación se aplica con movimientos circulares, se aclara en la ducha y la piel se termina con una loción corporal nutritiva.",
+                                "recommendedFor": [],
+                                "aftercare": [
+                                  "Evita el sol durante un día"
+                                ]
+                              },
+                              "icon": null,
+                              "image": null,
+                              "atHome": false,
+                              "asGift": true
+                            }
+                          ]
+                        },
+                        {
+                          "slug": "facials",
+                          "name": "Faciales",
+                          "image": null,
+                          "minPrice": {
+                            "amount": 3500,
+                            "currency": "EUR",
+                            "text": "35 €"
+                          },
+                          "items": [
+                            {
+                              "slug": "deep-facial",
+                              "categorySlug": "facials",
+                              "title": "Facial Profundo",
+                              "description": "Una limpieza a fondo, exfoliación y mascarilla, con un suave masaje de rostro y cuello al final.",
+                              "options": [
+                                {
+                                  "label": "60 minutos",
+                                  "minutes": 60,
+                                  "price": {
+                                    "amount": 9500,
+                                    "currency": "EUR",
+                                    "text": "95 €"
+                                  }
+                                }
+                              ],
+                              "sections": {
+                                "benefits": [
+                                  "Piel limpia y fresca",
+                                  "Textura más suave",
+                                  "Un brillo saludable"
+                                ],
+                                "whatToExpect": "El terapeuta mira primero tu piel; después limpia, exfolia y aplica una mascarilla elegida para ella. El facial termina con crema hidratante y protección solar.",
+                                "recommendedFor": [
+                                  "Piel apagada o cansada",
+                                  "Antes de una ocasión especial"
+                                ],
+                                "aftercare": [
+                                  "Evita el maquillaje unas horas",
+                                  "Usa protección solar"
+                                ]
+                              },
+                              "icon": null,
+                              "image": null,
+                              "atHome": false,
+                              "asGift": true
+                            },
+                            {
+                              "slug": "express-facial",
+                              "categorySlug": "facials",
+                              "title": "Facial Exprés",
+                              "description": "Una limpieza rápida y mascarilla para la piel que necesita un empujón.",
+                              "options": [
+                                {
+                                  "label": "30 minutos",
+                                  "minutes": 30,
+                                  "price": {
+                                    "amount": 3500,
+                                    "currency": "EUR",
+                                    "text": "35 €"
+                                  }
+                                }
+                              ],
+                              "sections": {
+                                "benefits": [
+                                  "Piel renovada en media hora"
+                                ],
+                                "whatToExpect": "Una limpieza, una exfoliación suave y una mascarilla hidratante.",
+                                "recommendedFor": [],
+                                "aftercare": []
+                              },
+                              "icon": null,
+                              "image": null,
+                              "atHome": false,
+                              "asGift": true
+                            }
+                          ]
+                        },
+                        {
+                          "slug": "massage",
+                          "name": "Masajes",
+                          "image": null,
+                          "minPrice": {
+                            "amount": 3800,
+                            "currency": "EUR",
+                            "text": "38 €"
+                          },
+                          "items": [
+                            {
+                              "slug": "aromatherapy-massage",
+                              "categorySlug": "massage",
+                              "title": "Masaje de Aromaterapia",
+                              "description": "Un masaje lento y envolvente con aceite templado y una mezcla de aceites esenciales que eliges antes de empezar.",
+                              "options": [
+                                {
+                                  "label": "60 minutos",
+                                  "minutes": 60,
+                                  "price": {
+                                    "amount": 10500,
+                                    "currency": "EUR",
+                                    "text": "105 €"
+                                  }
+                                },
+                                {
+                                  "label": "90 minutos",
+                                  "minutes": 90,
+                                  "price": {
+                                    "amount": 14000,
+                                    "currency": "EUR",
+                                    "text": "140 €"
+                                  }
+                                }
+                              ],
+                              "sections": {
+                                "benefits": [
+                                  "Suelta la tensión de todo el cuerpo",
+                                  "Calma una mente acelerada",
+                                  "Deja la piel suave"
+                                ],
+                                "whatToExpect": "Hueles tres mezclas y eliges la que más te gusta. Después, el terapeuta trabaja con movimientos largos y suaves de la cabeza a los pies. Avisa de cualquier alergia antes de empezar.",
+                                "recommendedFor": [
+                                  "Estrés y mal descanso",
+                                  "Un primer masaje"
+                                ],
+                                "aftercare": [
+                                  "Bebe mucha agua",
+                                  "Deja el aceite en la piel unas horas"
+                                ]
+                              },
+                              "icon": null,
+                              "image": null,
+                              "atHome": true,
+                              "asGift": true
+                            },
+                            {
+                              "slug": "neck-and-shoulder-massage",
+                              "categorySlug": "massage",
+                              "title": "Masaje de Cuello y Hombros",
+                              "description": "Un masaje corto y centrado en el cuello y los hombros, donde casi todos cargamos el día.",
+                              "options": [
+                                {
+                                  "label": "30 minutos",
+                                  "minutes": 30,
+                                  "price": {
+                                    "amount": 3800,
+                                    "currency": "EUR",
+                                    "text": "38 €"
+                                  }
+                                }
+                              ],
+                              "sections": {
+                                "benefits": [
+                                  "Alivia el cuello y los hombros rígidos",
+                                  "Cabe en la pausa de la comida"
+                                ],
+                                "whatToExpect": "Te sientas o te tumbas, como prefieras. El terapeuta trabaja los hombros, el cuello y la parte alta de la espalda con una presión firme y constante.",
+                                "recommendedFor": [
+                                  "Trabajo de oficina",
+                                  "Dolores de cabeza por tensión"
+                                ],
+                                "aftercare": []
+                              },
+                              "icon": null,
+                              "image": null,
+                              "atHome": false,
+                              "asGift": true
+                            },
+                            {
+                              "slug": "relaxing-massage",
+                              "categorySlug": "massage",
+                              "title": "Masaje Relajante",
+                              "description": "Un masaje de cuerpo completo con movimientos lentos y fluidos y aceite templado, para aliviar la tensión y calmar la mente.",
+                              "options": [
+                                {
+                                  "label": "45 minutos",
+                                  "minutes": 45,
+                                  "price": {
+                                    "amount": 6000,
+                                    "currency": "EUR",
+                                    "text": "60 €"
+                                  }
+                                },
+                                {
+                                  "label": "60 minutos",
+                                  "minutes": 60,
+                                  "price": {
+                                    "amount": 7000,
+                                    "currency": "EUR",
+                                    "text": "70 €"
+                                  }
+                                },
+                                {
+                                  "label": "90 minutos",
+                                  "minutes": 90,
+                                  "price": {
+                                    "amount": 10500,
+                                    "currency": "EUR",
+                                    "text": "105 €"
+                                  }
+                                }
+                              ],
+                              "sections": {
+                                "benefits": [
+                                  "Alivia la tensión muscular",
+                                  "Ayuda a dormir mejor",
+                                  "Reduce el estrés"
+                                ],
+                                "whatToExpect": "Te tumbas en una camilla templada bajo toallas suaves. El terapeuta trabaja desde la espalda y los hombros hasta las piernas y los pies, ajustando la presión a lo que te resulte agradable.",
+                                "recommendedFor": [
+                                  "Estrés y cansancio",
+                                  "Hombros y espalda rígidos",
+                                  "Un primer masaje"
+                                ],
+                                "aftercare": [
+                                  "Bebe mucha agua",
+                                  "Descansa el resto del día si puedes"
+                                ]
+                              },
+                              "icon": null,
+                              "image": null,
+                              "atHome": true,
+                              "asGift": true
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Changes when the answer changes.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not changed since the ETag sent in If-None-Match."
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Catalogue": {
+        "type": "object",
+        "description": "The whole catalogue.",
+        "properties": {
+          "language": {
+            "type": "string",
+            "description": "The language of the texts."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "The prices' currency."
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            },
+            "description": "In the shop's order."
+          }
+        },
+        "required": [
+          "language",
+          "currency",
+          "categories"
+        ],
+        "additionalProperties": false
+      },
+      "Category": {
+        "type": "object",
+        "description": "A category and its items.",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "The category's slug."
+          },
+          "name": {
+            "type": "string",
+            "description": "The category's name."
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The image's full address, or null."
+          },
+          "minPrice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The lowest price in the category, or null when it has no prices."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogueItem"
+            },
+            "description": "In the shop's order."
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "image",
+          "minPrice",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "CatalogueItem": {
+        "type": "object",
+        "description": "An item: a service the shop sells.",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "An item's slug, as the catalogue gives it."
+          },
+          "categorySlug": {
+            "type": "string",
+            "description": "The slug of the item's category."
+          },
+          "title": {
+            "type": "string",
+            "description": "The item's name."
+          },
+          "description": {
+            "type": "string",
+            "description": "A short description."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceOption"
+            },
+            "description": "Lengths and prices, shortest first."
+          },
+          "sections": {
+            "$ref": "#/components/schemas/ItemSections"
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "An icon name, or null."
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The image's full address, or null."
+          },
+          "atHome": {
+            "type": "boolean",
+            "description": "Whether the shop also does it at the customer's home."
+          },
+          "asGift": {
+            "type": "boolean",
+            "description": "Whether a gift card can be bought for it."
+          }
+        },
+        "required": [
+          "slug",
+          "categorySlug",
+          "title",
+          "description",
+          "options",
+          "sections",
+          "icon",
+          "image",
+          "atHome",
+          "asGift"
+        ],
+        "additionalProperties": false
+      },
+      "ItemSections": {
+        "type": "object",
+        "description": "The item page's sections.",
+        "properties": {
+          "benefits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What it does for the customer."
+          },
+          "whatToExpect": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What happens during it, or null."
+          },
+          "recommendedFor": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Who it suits."
+          },
+          "aftercare": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Advice for afterwards."
+          }
+        },
+        "required": [
+          "benefits",
+          "whatToExpect",
+          "recommendedFor",
+          "aftercare"
+        ],
+        "additionalProperties": false
+      },
+      "PriceOption": {
+        "type": "object",
+        "description": "One length of an item and its price.",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The option's label in the asked language, such as 60 minutes."
+          },
+          "minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The length in minutes; null for an item sold without a length.",
+            "minimum": 1
+          },
+          "price": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "label",
+          "minutes",
+          "price"
+        ],
+        "additionalProperties": false
+      },
+      "Money": {
+        "type": "object",
+        "description": "An amount of money. Clients show `text` and never format money themselves.",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "description": "In the currency's minor unit, such as cents for EUR.",
+            "format": "int64"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "The ISO 4217 code, such as EUR."
+          },
+          "text": {
+            "type": "string",
+            "description": "The amount written out for the asked language, such as 45,00 €."
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorAnswer": {
+        "type": "object",
+        "description": "What every refusal answers.",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorBody": {
+        "type": "object",
+        "description": "A refusal: a code for programs and a text for people.",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string",
+            "description": "The refusal in the asked language, ready to show to the customer or the staff member."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "FAILED"
+        ],
+        "description": "The codes of this document's refusals. Each response names the codes it can carry (x-codes)."
+      }
+    },
+    "parameters": {
+      "language": {
+        "name": "language",
+        "in": "query",
+        "required": false,
+        "description": "The language for the texts of the answer; the shop's default language when it is missing or not one of the shop's.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "Api": {
+    "forbidden": "Only the owner can do this.",
+    "invalidMonth": "Please choose a month.",
+    "scheduleMissing": "Please choose the opening hours to put in force.",
+    "unknownSchedule": "Those opening hours do not exist. Please choose others.",
+    "invalidDate": "Please choose a day.",
+    "noServices": "Please choose at least one service.",
+    "missingToken": "The secret code is missing. Please use the link in your email.",
+    "notConfirmed": "This booking is not confirmed yet. It ends by itself if the deposit is not paid.",
+    "purchaseNotFound": "We could not find this purchase.",
+    "memberNotFound": "No member has that code.",
+    "paymentAction": "Please choose to pay or to cancel.",
+    "notSimulated": "Payments on this site are real, so they cannot be simulated.",
+    "paymentNotFound": "We could not find this payment.",
+    "paymentExpired": "This payment page has expired. Please start again.",
+    "signInMissing": "Please choose admin or staff and enter the PIN.",
+    "verificationNotConfigured": "Email confirmation is not set up on this site yet.",
+    "redeemAmount": "An amount can only be taken from a card worth an amount, and it must be more than zero.",
+    "balanceTooLow": "The card does not have that much left."
+  }
+}

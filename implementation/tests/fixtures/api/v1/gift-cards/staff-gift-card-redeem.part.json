@@ -1,0 +1,31 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/staff/gift-cards/TEST-CODE-ABAB/redemptions",
+    "headers": {
+      "Authorization": "Bearer 1795600000.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1"
+    },
+    "body": {
+      "amount": 1000,
+      "language": "en"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "code": "TEST-CODE-ABAB",
+    "sessionsUsed": 0,
+    "sessionsTotal": 1,
+    "sessionsLeft": 1,
+    "fullyRedeemed": false,
+    "taken": {
+      "amount": 1000,
+      "currency": "EUR",
+      "text": "€10"
+    },
+    "balance": {
+      "amount": 4000,
+      "currency": "EUR",
+      "text": "€40"
+    }
+  }
+}

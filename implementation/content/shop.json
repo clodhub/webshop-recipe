@@ -1,0 +1,208 @@
+{
+  "format": 1,
+  "name": "Example Studio",
+  "legalName": "Example Studio Ltd",
+  "tagline": {
+    "en": "Massage, facials and body care in the heart of town",
+    "es": "Masajes, faciales y cuidado corporal en el centro de la ciudad",
+    "fr": "Massages, soins du visage et du corps au cœur de la ville",
+    "de": "Massagen, Gesichts- und Körperpflege mitten in der Stadt"
+  },
+  "description": {
+    "en": "A small studio of experienced therapists. Every treatment is planned around you, in a quiet room, with time to talk before and after.",
+    "es": "Un pequeño estudio de terapeutas con experiencia. Cada tratamiento se planifica para ti, en una sala tranquila, con tiempo para hablar antes y después.",
+    "fr": "Un petit studio de thérapeutes expérimentés. Chaque soin est préparé pour vous, dans une salle calme, avec le temps d'échanger avant et après.",
+    "de": "Ein kleines Studio erfahrener Therapeutinnen und Therapeuten. Jede Behandlung wird für Sie geplant, in einem ruhigen Raum, mit Zeit für ein Gespräch davor und danach."
+  },
+  "email": "hello@example.com",
+  "phone": "+34 600 000 000",
+  "whatsapp": "",
+  "address": {
+    "street": "Calle Ejemplo 1",
+    "city": "Madrid",
+    "postalCode": "28001",
+    "region": "",
+    "country": "ES"
+  },
+  "geo": {
+    "lat": 40.4168,
+    "lng": -3.7038
+  },
+  "timeZone": "Europe/Madrid",
+  "priceRange": "€€",
+  "images": {
+    "logo": "/images/shop/logo.svg",
+    "hero": "/images/shop/hero.svg",
+    "heroAlt": {
+      "en": "A quiet treatment room",
+      "es": "Una sala de tratamiento tranquila",
+      "fr": "Une salle de soin calme",
+      "de": "Ein ruhiger Behandlungsraum"
+    }
+  },
+  "featured": [
+    "relaxing-massage",
+    "deep-facial",
+    "aromatherapy-massage",
+    "neck-and-shoulder-massage"
+  ],
+  "testimonials": [
+    {
+      "quote": {
+        "en": "The most relaxing hour of my month. I booked the next one before I left.",
+        "es": "La hora más relajante del mes. Reservé la siguiente antes de irme.",
+        "fr": "L'heure la plus reposante de mon mois. J'ai réservé la suivante avant de partir.",
+        "de": "Die entspannendste Stunde meines Monats. Den nächsten Termin habe ich gleich gebucht."
+      },
+      "name": "Sam P.",
+      "rating": 5
+    },
+    {
+      "quote": {
+        "en": "Friendly, careful and always on time.",
+        "es": "Amables, cuidadosos y siempre puntuales.",
+        "fr": "Accueillants, attentifs et toujours à l'heure.",
+        "de": "Freundlich, sorgfältig und immer pünktlich."
+      },
+      "name": "Alex R.",
+      "rating": 5
+    },
+    {
+      "quote": {
+        "en": "My skin has never felt better after the deep facial.",
+        "es": "Mi piel nunca ha estado mejor después del facial profundo.",
+        "fr": "Ma peau ne s'est jamais sentie aussi bien qu'après le soin profond.",
+        "de": "Meine Haut hat sich nach der Tiefenreinigung noch nie so gut angefühlt."
+      },
+      "name": "Jo K.",
+      "rating": 5
+    }
+  ],
+  "hours": {
+    "timeZone": "Europe/Madrid",
+    "defaultSchedule": "regular",
+    "schedules": [
+      {
+        "id": "regular",
+        "name": {
+          "en": "Regular hours",
+          "es": "Horario habitual",
+          "fr": "Horaires habituels",
+          "de": "Reguläre Öffnungszeiten"
+        },
+        "hours": {
+          "0": [],
+          "1": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "2": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "3": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "4": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "5": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "6": [
+            {
+              "open": "10:00",
+              "close": "14:00"
+            }
+          ]
+        }
+      },
+      {
+        "id": "quiet",
+        "name": {
+          "en": "Quiet season",
+          "es": "Temporada tranquila",
+          "fr": "Saison calme",
+          "de": "Ruhige Saison"
+        },
+        "hours": {
+          "0": [],
+          "1": [
+            {
+              "open": "11:00",
+              "close": "18:00"
+            }
+          ],
+          "2": [
+            {
+              "open": "11:00",
+              "close": "18:00"
+            }
+          ],
+          "3": [],
+          "4": [
+            {
+              "open": "11:00",
+              "close": "18:00"
+            }
+          ],
+          "5": [
+            {
+              "open": "11:00",
+              "close": "18:00"
+            }
+          ],
+          "6": [
+            {
+              "open": "10:00",
+              "close": "14:00"
+            }
+          ]
+        },
+        "byAppointmentDays": [
+          3
+        ]
+      }
+    ]
+  },
+  "homeVisits": {
+    "items": [
+      "relaxing-massage",
+      "aromatherapy-massage"
+    ]
+  },
+  "social": []
+}

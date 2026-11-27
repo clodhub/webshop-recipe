@@ -1,0 +1,23 @@
+{
+  "Catalogue": {
+    "title": "Nos soins",
+    "metaTitle": "Soins | {shop}",
+    "metaDescription": "Tous les soins proposés par {shop}, avec leurs prix.",
+    "categoryDescription": "{category} chez {shop} : soins et prix.",
+    "breadcrumbs": "Fil d'Ariane",
+    "home": "Accueil",
+    "prices": "Prix",
+    "option": "Option",
+    "price": "Prix",
+    "benefits": "Bienfaits",
+    "whatToExpect": "À quoi s'attendre",
+    "recommendedFor": "Recommandé pour",
+    "aftercare": "Conseils après le soin",
+    "related": "Vous aimerez aussi",
+    "bookTitle": "Réserver ce soin",
+    "bookCta": "Réserver",
+    "askTitle": "Ce soin vous intéresse ?",
+    "askCta": "Contactez-nous",
+    "giveCta": "L'offrir en cadeau"
+  }
+}

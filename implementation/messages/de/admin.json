@@ -1,0 +1,13 @@
+{
+  "Admin": {
+    "checking": "Zugang wird geprüft…",
+    "adminPin": "Admin-PIN",
+    "staffPin": "Mitarbeiter-PIN",
+    "enter": "Anmelden",
+    "pinWrong": "Diese PIN stimmt nicht.",
+    "pinNotConfigured": "Die Anmeldung ist für diese Website noch nicht eingerichtet. Der Inhaber legt die PIN und das Sitzungsgeheimnis in den Umgebungsvariablen des Servers fest.",
+    "pinTooMany": "Zu viele falsche PINs von hier. Bitte versuchen Sie es in {minutes} Min. erneut.",
+    "pinFailed": "Die Anmeldung hat nicht geklappt. Bitte versuchen Sie es erneut.",
+    "signOut": "Abmelden"
+  }
+}

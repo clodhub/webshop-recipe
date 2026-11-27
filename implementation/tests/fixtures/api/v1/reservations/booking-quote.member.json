@@ -1,0 +1,85 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/bookings/quote",
+    "body": {
+      "language": "en",
+      "lines": [
+        {
+          "itemSlug": "relaxing-massage",
+          "minutes": 60
+        }
+      ],
+      "memberCode": "test-code-adab"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "lines": [
+      {
+        "itemSlug": "relaxing-massage",
+        "itemName": "Relaxing Massage",
+        "minutes": 60,
+        "listPrice": {
+          "amount": 7000,
+          "currency": "EUR",
+          "text": "€70"
+        },
+        "price": {
+          "amount": 5600,
+          "currency": "EUR",
+          "text": "€56"
+        },
+        "available": true
+      }
+    ],
+    "minutes": 60,
+    "subtotal": {
+      "amount": 7000,
+      "currency": "EUR",
+      "text": "€70"
+    },
+    "calloutFee": {
+      "amount": 0,
+      "currency": "EUR",
+      "text": "€0"
+    },
+    "total": {
+      "amount": 5600,
+      "currency": "EUR",
+      "text": "€56"
+    },
+    "member": {
+      "status": "applied",
+      "saving": {
+        "amount": 1400,
+        "currency": "EUR",
+        "text": "€14"
+      }
+    },
+    "giftCard": {
+      "status": "none",
+      "value": {
+        "amount": 0,
+        "currency": "EUR",
+        "text": "€0"
+      }
+    },
+    "deposit": {
+      "amount": 2800,
+      "currency": "EUR",
+      "text": "€28"
+    },
+    "balance": {
+      "amount": 2800,
+      "currency": "EUR",
+      "text": "€28"
+    },
+    "depositPercent": 50,
+    "homeVisit": {
+      "status": "none",
+      "distanceKm": null
+    },
+    "freeCancellationUntil": null
+  }
+}

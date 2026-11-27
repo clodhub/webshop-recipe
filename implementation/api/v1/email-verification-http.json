@@ -1,0 +1,441 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "com.clodhub/email-verification-http",
+    "version": "1.0.0",
+    "description": "A code sent by email, then confirmed, so the shop knows the address is the customer's.",
+    "license": {
+      "name": "Apache-2.0",
+      "identifier": "Apache-2.0"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Where the web shop mounts its routes; another application may mount them elsewhere."
+    }
+  ],
+  "paths": {
+    "/email-verifications": {
+      "post": {
+        "operationId": "verification-send",
+        "summary": "Email a code to an address.",
+        "description": "Limited per address and per client.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerificationRequest"
+              },
+              "examples": {
+                "invalid-email": {
+                  "value": {
+                    "email": "not an address",
+                    "language": "en"
+                  }
+                },
+                "sent": {
+                  "value": {
+                    "email": "BUYER@EXAMPLE.COM",
+                    "language": "en"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationSent"
+                },
+                "examples": {
+                  "sent": {
+                    "value": {
+                      "email": "buyer@example.com"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request cannot be used. Codes: INVALID_EMAIL.",
+            "x-codes": [
+              "INVALID_EMAIL"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "invalid-email": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_EMAIL",
+                        "message": "Please check your email address."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_OFFERED.",
+            "x-codes": [
+              "NOT_OFFERED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Codes: TOO_MANY_REQUESTS.",
+            "x-codes": [
+              "TOO_MANY_REQUESTS"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until another try may succeed.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED, NOT_SENT.",
+            "x-codes": [
+              "FAILED",
+              "NOT_SENT"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not set up on this server. Codes: NOT_CONFIGURED.",
+            "x-codes": [
+              "NOT_CONFIGURED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/email-verifications/confirm": {
+      "post": {
+        "operationId": "verification-confirm",
+        "summary": "Confirm the code.",
+        "description": "Answers a token for the confirmed address; a browser also keeps it in a cookie.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmRequest"
+              },
+              "examples": {
+                "confirmed": {
+                  "value": {
+                    "email": "buyer@example.com",
+                    "code": "K7QM4X"
+                  }
+                },
+                "invalid-code": {
+                  "value": {
+                    "email": "buyer@example.com",
+                    "code": "ZZZZZZ"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Verified"
+                },
+                "examples": {
+                  "confirmed": {
+                    "value": {
+                      "email": "buyer@example.com",
+                      "verificationToken": "YnV5ZXJAZXhhbXBsZS5jb20.1795601800.VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV1",
+                      "expiresAt": "2026-11-26T10:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "The same token, for a browser.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request cannot be used. Codes: INVALID_CODE.",
+            "x-codes": [
+              "INVALID_CODE"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "invalid-code": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_CODE",
+                        "message": "That code is not right, or it has expired."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_OFFERED.",
+            "x-codes": [
+              "NOT_OFFERED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not set up on this server. Codes: NOT_CONFIGURED.",
+            "x-codes": [
+              "NOT_CONFIGURED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "VerificationRequest": {
+        "type": "object",
+        "description": "Where to send the code.",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The address."
+          },
+          "language": {
+            "type": "string",
+            "description": "The language for the texts of the answer, such as en or es; the shop's default language when it is missing or not one of the shop's."
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "VerificationSent": {
+        "type": "object",
+        "description": "The code is on its way.",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The address, as the shop keeps it: trimmed and in lower case."
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "ConfirmRequest": {
+        "type": "object",
+        "description": "The code from the email.",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The address."
+          },
+          "code": {
+            "type": "string",
+            "description": "The code."
+          },
+          "language": {
+            "type": "string",
+            "description": "The language for the texts of the answer, such as en or es; the shop's default language when it is missing or not one of the shop's."
+          }
+        },
+        "required": [
+          "email",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "Verified": {
+        "type": "object",
+        "description": "The address is confirmed.",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "The address, as the shop keeps it."
+          },
+          "verificationToken": {
+            "type": "string",
+            "description": "A token that names the confirmed address for 30 minutes; an app sends it with a gift card purchase. A browser gets the same token as a cookie."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the token ends."
+          }
+        },
+        "required": [
+          "email",
+          "verificationToken",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "Money": {
+        "type": "object",
+        "description": "An amount of money. Clients show `text` and never format money themselves.",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "description": "In the currency's minor unit, such as cents for EUR.",
+            "format": "int64"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "The ISO 4217 code, such as EUR."
+          },
+          "text": {
+            "type": "string",
+            "description": "The amount written out for the asked language, such as 45,00 €."
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorAnswer": {
+        "type": "object",
+        "description": "What every refusal answers.",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorBody": {
+        "type": "object",
+        "description": "A refusal: a code for programs and a text for people.",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string",
+            "description": "The refusal in the asked language, ready to show to the customer or the staff member."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "FAILED",
+          "INVALID_CODE",
+          "INVALID_EMAIL",
+          "NOT_CONFIGURED",
+          "NOT_OFFERED",
+          "NOT_SENT",
+          "TOO_MANY_REQUESTS"
+        ],
+        "description": "The codes of this document's refusals. Each response names the codes it can carry (x-codes)."
+      }
+    },
+    "parameters": {
+      "language": {
+        "name": "language",
+        "in": "query",
+        "required": false,
+        "description": "The language for the texts of the answer; the shop's default language when it is missing or not one of the shop's.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

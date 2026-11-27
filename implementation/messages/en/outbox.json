@@ -1,0 +1,13 @@
+{
+  "Outbox": {
+    "menu": "Simulated emails",
+    "title": "Simulated emails",
+    "intro": "This site is not live yet, so emails are kept here instead of being sent. The newest is first, and the list empties when the server restarts.",
+    "empty": "No emails yet.",
+    "failed": "The emails could not be loaded.",
+    "refresh": "Refresh",
+    "to": "To",
+    "links": "Links in this email",
+    "noLinks": "No links."
+  }
+}

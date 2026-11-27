@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: var(--colour-background);
+    color: var(--colour-text-soft);
+    color-scheme: var(--colour-scheme, dark);
+  }
+
+  body {
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .prose-shop h2 {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 2rem 0 0.75rem;
+    color: var(--colour-text-soft);
+  }
+
+  .prose-shop h3,
+  .prose-shop h4 {
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 1.5rem 0 0.5rem;
+    color: var(--colour-text-soft);
+  }
+
+  .prose-shop p,
+  .prose-shop ul,
+  .prose-shop ol,
+  .prose-shop table {
+    margin: 0.75rem 0;
+    line-height: 1.7;
+    color: var(--colour-muted);
+  }
+
+  .prose-shop ul {
+    list-style: disc;
+    padding-left: 1.5rem;
+  }
+
+  .prose-shop ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+  }
+
+  .prose-shop a {
+    color: var(--colour-accent);
+    text-decoration: underline;
+  }
+
+  .prose-shop strong {
+    color: var(--colour-text-soft);
+  }
+
+  .prose-shop table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .prose-shop th,
+  .prose-shop td {
+    border-bottom: 1px solid var(--colour-border);
+    padding: 0.5rem;
+    text-align: left;
+  }
+
+  .prose-shop hr {
+    border-color: var(--colour-border);
+    margin: 2rem 0;
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "jobs": ["webshop-recipe"],
+  "profiles": [
+    { "id": "any", "load": {}, "cost": "none", "regions": ["any"], "compliance": [] }
+  ],
+  "notes": "Source and content files only; it deploys nothing and holds no data. Hosting, records, payments, email and calendars are chosen and priced through site-host, the records components, stripe-payments, resend-mail and the calendar components; their suitability files carry the load limits."
+}

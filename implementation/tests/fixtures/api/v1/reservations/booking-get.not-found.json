@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/bookings/6a1f00000000000000000006",
+    "query": {
+      "token": "not-the-token"
+    }
+  },
+  "status": 404,
+  "answer": {
+    "error": {
+      "code": "NOT_FOUND",
+      "message": "We could not find this booking. It may not have been confirmed."
+    }
+  }
+}
