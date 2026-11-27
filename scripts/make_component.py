@@ -40,7 +40,7 @@ TITLE = "Web Shop"
 SOURCE_REVISION = "219d7dc979278f850fe0efd83c5e11eee26c3217"
 TOOLS = {"node": "26.5"}
 TEMP = Path("/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode")
-NOT_PACKAGED_TOP = {".git", ".gitattributes", ".gitignore", ".opencode", "authoring", "scripts", "proof", "library.json", "component.json", "AGENTS.md"}
+NOT_PACKAGED_TOP = {".git", ".gitattributes", ".gitignore", ".opencode", "authoring", "scripts", "proof", "upstream", "library.json", "component.json", "AGENTS.md"}
 SKIPPED = {".DS_Store", "__pycache__", "node_modules", ".next", "generated", "tsconfig.tsbuildinfo", "next-env.d.ts"}
 TEMPLATES = {"implementation/src/settings.ts"}
 # The end-to-end test of a feature is installed with the feature; one with no slots, always (it skips what the shop leaves out).
@@ -222,8 +222,7 @@ def generate():
     if ROOT.name not in read(listing)["recipes"]:
         raise SystemExit(f"{listing} does not list the recipe, so classes/generate.py would not bundle its classes")
     env = {**os.environ, "PYTHONPATH": str(CLOD), "CLOD_CHECKOUT": str(CLOD), "PYTHONDONTWRITEBYTECODE": "1",
-           "CLOD_LIBRARY": str(listing)}
-    env.pop("CLOD_UPSTREAM_CACHE", None)
+           "CLOD_LIBRARY": str(listing), "CLOD_UPSTREAM_CACHE": str(ROOT / "upstream")}
     result = subprocess.run([sys.executable, "-B", str(CLASSES / "generate.py")], cwd=WORKSPACE, env=env, capture_output=True, text=True)
     if result.returncode:
         raise SystemExit("classes/generate.py failed: " + (result.stderr.strip() or result.stdout.strip())[-3000:])

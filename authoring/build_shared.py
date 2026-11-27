@@ -1,6 +1,7 @@
 #!/usr/bin/env python3.12
 """Build the web shop's components in the shared workspace with ClodHub's commands, reading our own list
-recipes/webshop/library.json through CLOD_LIBRARY, with the shared upstream cache classes/upstream/.
+recipes/webshop/library.json through CLOD_LIBRARY. Upstream entries classes/upstream/ holds are read there; new ones are
+fetched into recipes/webshop/upstream/ (CLOD_UPSTREAM_CACHE) and reach ClodHub's cache by a classes pull request.
 
 Usage: python3.12 -B recipes/webshop/authoring/build_shared.py [NAME ...] [--no-tests] [--workspace DIR [--prepare]]
 
@@ -56,8 +57,7 @@ class Build:
         listing = root / LIST_IN_WORKSPACE
         self.environment = {**os.environ, "PYTHONPATH": str(root / "clod"), "CLOD_CHECKOUT": str(root / "clod"),
                             "CLOD": str(root / "clod"), "CLOD_LIBRARY": str(listing),
-                            "PYTHONDONTWRITEBYTECODE": "1"}
-        self.environment.pop("CLOD_UPSTREAM_CACHE", None)
+                            "CLOD_UPSTREAM_CACHE": str(listing.parent / "upstream"), "PYTHONDONTWRITEBYTECODE": "1"}
         self.recorded = shared_guard.snapshot(root)
         self.failures = []
 

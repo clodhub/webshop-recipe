@@ -5,3 +5,4 @@ __pycache__/
 .next/
 authoring/node_modules/
 /authoring/private/
+/upstream/
