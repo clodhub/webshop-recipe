@@ -4,7 +4,7 @@ George (the owner) asked for a second ClodHub example recipe, a web shop extract
 
 ## Where to work
 
-Everything happens in the shared workspace `/Users/george/Projects/com/my`, run from its root. Our components are `components/<name>/`, each its own repository (branch `work/webshop`, origin `https://github.com/clodhub/<name>.git`); our classes are `classes/<slot>-class/`, untracked folders inside ClodHub's classes repository. `recipes/webshop/library.json` lists them, and ClodHub's tools read it through `CLOD_LIBRARY`. Every relative path below and in DESIGN.md (`components/...`, `classes/...`, `tools/...`) means that workspace.
+Everything happens in the shared workspace `/Users/george/Projects/com/my`, run from its root. Our components are `components/<name>/`, each its own repository (branch `main`, origin `https://github.com/clodhub/<name>.git`; never push the local branch `work/webshop`); our classes are `classes/<slot>-class/`, untracked folders inside ClodHub's classes repository. `recipes/webshop/library.json` lists them, and ClodHub's tools read it through `CLOD_LIBRARY`. Every relative path below and in DESIGN.md (`components/...`, `classes/...`, `tools/...`) means that workspace.
 - ClodHub's checkouts (`clod/`, `tools/`, `classes/` apart from our class folders, and its 40 components) stay on its main: never edit, pull or switch them, and run no git command there that changes files, the index, branches or refs. Read-only git (`log`, `show`, `diff`) is fine.
 - `build_shared.py` records the files of ClodHub's checkouts before each tool and compares them after it. A change there stops the build: report the tool and the files, and restore nothing.
 

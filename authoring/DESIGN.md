@@ -14,7 +14,7 @@ Invented example shop for every fixture and example: "Example Studio", languages
 
 ## Rules for every component
 
-- Package `clodhub/<name>`, version `0.1.0`, licence `Apache-2.0`, `LICENCE` and `NOTICE` copied from `components/memory-records/`, with its `.gitignore` and `.gitattributes`. Repository: `git init`, `git symbolic-ref HEAD refs/heads/work/webshop`, `git remote add origin https://github.com/clodhub/<name>.git`. No commits, no pushes.
+- Package `pkg:clod/com.clodhub/<name>`, version `0.1.0` (each published version is fixed: a change needs a new version), licence `Apache-2.0`, `LICENCE` and `NOTICE` copied from `components/memory-records/`, with its `.gitignore` and `.gitattributes`. Repository: `git init -b main`, `git remote add origin https://github.com/clodhub/<name>.git`; ClodHub creates the repository on GitHub. Local commits on `main`; pushes and publications need George's go.
 - Standard: the workspace's `.opencode/knowledge/component-standard.md` (its section "Interface types of the web shop" names every component's types). The finished reference is `components/memory-records/` with its class `classes/records-class/`: copy its layout, spec, tests, `tests/render.ts`, SOURCE.md style and class check style.
 - TypeScript that Node 26.5 runs directly: erasable syntax only (no `enum`, `namespace`, parameter properties, decorators), relative imports with the `.ts` extension, `import type` for types, no import attributes (`with { type: "json" }`): data files are `.ts` modules. No npm dependencies (mongodb-records loads the `mongodb` driver the application installs; nothing else imports a package). Only `node:` built-ins on the server; web code uses only browser and standard globals.
 - Pure, client-safe code lives in `implementation/web/`; `implementation/server/index.ts` re-exports `../web/index.ts` and adds server-only modules. Server-only components have `implementation/server/` only. Entry modules: `web/index.ts` and `server/index.ts`. Code outside a component uses only the entry modules.
@@ -627,6 +627,9 @@ A recipe's platforms are exactly the targets its `recipe.json` offers: `targets.
 ### After the move (records builder, 26 November)
 - promotions (`service.ts:61,67`) and member-pricing (`service.ts:158,304`) sort without a final `_id`, so two documents written in the same millisecond come back in either order; add `_id` as the last sort key so both stores give one order.
 - records-class gets an order-reversing engine as a fixture, run by every component that uses records (FINDINGS 34).
+
+### Published (27 November)
+The website version is live on clodhub.com as 0.1.0: https://clodhub.com/recipes/webshop-recipe, with its 24 components (integration-tested through the recipe), the four app components (reviewed) and 26 classes, all certified, each a GitHub release v0.1.0. From here every change to a published package or class is a new version: the clean install test's fixes and the shop API's routes moving into the components (round C) are 0.1.1 or 0.2.0 of each package touched; the apps are 0.2.0 of the recipe.
 
 ### Phases
 1. The website on ClodHub's renamed round: done 26 November (components, classes and the recipe migrated; all nine answer sets pass the install proof; `drafts/` removed).
