@@ -4,7 +4,8 @@
     "path": "/staff/sessions",
     "body": {
       "role": "staff",
-      "pin": "246813"
+      "pin": "246813",
+      "device": "DDDDDDDDDDDDDDDDDDDDD1.MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM1"
     }
   },
   "status": 429,

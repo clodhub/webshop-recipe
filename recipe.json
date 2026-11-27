@@ -119,7 +119,7 @@
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/site-host",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": null
@@ -147,7 +147,7 @@
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/staff-access",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": null
@@ -259,7 +259,7 @@
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/reservations",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": "booking"
@@ -331,7 +331,7 @@
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/email-verification",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": "booking || giftCards || promotions || memberPricing"
@@ -649,7 +649,7 @@
       "id": "depositPercent",
       "ask": "default",
       "question": "What share of the price is paid as a deposit when booking (0 to 100 percent)?",
-      "askAgent": "0 takes no payment at booking; 100 takes the full price.",
+      "askAgent": "0 takes no payment at booking; 100 takes the full price. A booking with nothing to pay (0, or a gift card that covers the deposit) waits for the customer to confirm their email address with a code.",
       "askWhen": "booking",
       "type": "integer",
       "min": 0,
@@ -755,7 +755,7 @@
       "id": "giftCards",
       "ask": "default",
       "question": "Should customers buy gift cards online (an amount, or a chosen service)?",
-      "askAgent": "Yes unless the owner does not want gift cards.",
+      "askAgent": "Yes unless the owner does not want gift cards. Tell the owner that a card bought for someone else also stays in the buyer's wallet: the buyer can see its code and spend it.",
       "type": "boolean",
       "default": true,
       "effects": [

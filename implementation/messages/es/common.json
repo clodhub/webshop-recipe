@@ -15,7 +15,8 @@
     "backHome": "Volver al inicio",
     "loading": "Cargando…",
     "error": "Algo ha fallado. Inténtalo de nuevo.",
-    "minutes": "{count} min"
+    "minutes": "{count} min",
+    "simulatedSite": "Este sitio es una prueba: sus pagos son simulados, así que no se paga nada y ninguna reserva ni tarjeta regalo hecha aquí es real."
   },
   "Header": {
     "navigation": "Navegación principal",

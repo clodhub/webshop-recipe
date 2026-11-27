@@ -16,7 +16,7 @@ export function reservationsServices(operation: string): ReservationsServices {
   return {
     offered: bookingOn(), live: settings.live, timeZone: bookingCalendar.timeZone, availability, instant: shopInstant, quote: quoteBooking,
     // A sheet only while the shop offers it (GET /shop's payment.sheet); otherwise the provider's page.
-    book: (input, sheet) => book(input, { sheet: paymentSetup().sheet ? sheet : null }),
+    book: (input, sheet, request, token) => book(input, request, { sheet: paymentSetup().sheet ? sheet : null, verificationToken: token }),
     find: storedBooking, cancel: cancelBooking,
     itemName: (slug, asked, stored) => catalogue.item(slug, languageFor(asked))?.title ?? stored,
     shop: { name: shop.name, address: postalAddress(), position: shop.geo ?? null, host: new URL(site).hostname },

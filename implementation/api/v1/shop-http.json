@@ -296,13 +296,13 @@
               "examples": {
                 "items": {
                   "value": {
-                    "verificationToken": "YnV5ZXJAZXhhbXBsZS5jb20.1795601800.VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV2",
+                    "verificationToken": "YnV5ZXJAZXhhbXBsZS5jb20.1795601800.VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV3",
                     "language": "en"
                   }
                 },
                 "not-verified": {
                   "value": {
-                    "verificationToken": "YnV5ZXJAZXhhbXBsZS5jb20.1795601800.VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV3"
+                    "verificationToken": "YnV5ZXJAZXhhbXBsZS5jb20.1795601800.VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV4"
                   }
                 }
               }
@@ -348,7 +348,7 @@
                         {
                           "id": "TEST-CODE-AGAB",
                           "secret": "TEST-CODE-AGAB",
-                          "snapshot": "{\"code\":\"TEST-CODE-AGAB\",\"status\":\"active\",\"name\":\"Wren Wallet\",\"expiresAt\":\"2027-11-26T10:00:00.000Z\",\"plan\":{\"title\":\"Neighbours\",\"mode\":\"discount\",\"discountPercent\":10,\"allItems\":true,\"categories\":[],\"items\":[],\"prices\":[]}}",
+                          "snapshot": "{\"code\":\"TEST-CODE-AGAB\",\"status\":\"active\",\"expiresAt\":\"2027-11-26T10:00:00.000Z\",\"plan\":{\"title\":\"Neighbours\",\"mode\":\"discount\",\"discountPercent\":10,\"allItems\":true,\"categories\":[],\"items\":[],\"prices\":[]}}",
                           "expiresAt": "2027-11-26T10:00:00.000Z"
                         }
                       ]

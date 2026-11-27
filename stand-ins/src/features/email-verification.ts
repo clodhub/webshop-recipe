@@ -3,11 +3,17 @@ export const emailVerificationOffered = false;
 
 export type VerifyFailure = { ok: false; code: string; retryAfter?: number };
 
+export function verificationProblems(): string[] {
+  return [];
+}
+
 export function clientOf(_request: Request): string {
   return 'unknown';
 }
 
-export async function sendVerification(_email: unknown, _language: unknown, _client: string): Promise<{ ok: true } | VerifyFailure> {
+export const isAddress = (_value: unknown): boolean => false;
+
+export async function sendVerification(_email: unknown, _language: unknown, _client: string, _options: { booking?: boolean } = {}): Promise<{ ok: true } | VerifyFailure> {
   return { ok: false, code: 'NOT_OFFERED' };
 }
 

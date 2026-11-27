@@ -12,7 +12,7 @@
     "durationOptionMember": "{minutes} min : {price} (habituellement {usual})",
     "addToBasket": "Ajouter à ma réservation",
     "basketFull": "Votre réservation ne peut pas contenir plus de soins.",
-    "memberApplied": "Prix membre pour {name}",
+    "memberApplied": "Prix membre appliqués",
     "basketTitle": "Votre réservation",
     "basketClear": "Tout retirer",
     "basketEmpty": "Rien n'est encore choisi.",
@@ -115,8 +115,18 @@
       "SLOT_TAKEN": "Cette heure vient d'être réservée par quelqu'un d'autre. Choisissez une autre heure, s'il vous plaît.",
       "CHECKOUT_FAILED": "Nous n'avons pas pu ouvrir la page de paiement. Réessayez dans un instant.",
       "NOT_FOUND": "La réservation en ligne n'est pas disponible.",
-      "FAILED": "Nous n'avons pas pu enregistrer votre réservation. Réessayez, ou contactez-nous."
-    }
+      "FAILED": "Nous n'avons pas pu enregistrer votre réservation. Réessayez, ou contactez-nous.",
+      "EMAIL_NOT_VERIFIED": "Veuillez d’abord confirmer votre adresse e-mail.",
+      "TOO_MANY_REQUESTS": "Trop de réservations ont été faites depuis votre connexion. Réessayez dans {minutes} min."
+    },
+    "verifyTitle": "Confirmez votre adresse e-mail",
+    "verifyDescription": "Il n'y a rien à payer maintenant : saisissez le code que nous envoyons à {email}, et votre réservation est faite.",
+    "verifySend": "Envoyer le code",
+    "verifySending": "Envoi…",
+    "verifySent": "Nous avons envoyé un code à {email}.",
+    "verifyCodeLabel": "Code reçu par e-mail",
+    "verifyConfirm": "Confirmer et réserver",
+    "verifyResend": "Envoyer un nouveau code"
   },
   "ReserveSuccess": {
     "title": "Merci",

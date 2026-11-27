@@ -53,7 +53,7 @@ export type SignUpView = {
   plan: { title: string; conditions: string; summary: PriceSummary; validity: Validity } | null;
 };
 export type MemberValidation =
-  | ({ valid: true; code: string; name: string; email: string; expiresAt: string; rule: PricingRule } & PricingRule)
+  | ({ valid: true; code: string; expiresAt: string; rule: PricingRule } & PricingRule)
   | { valid: false; reason: 'missing_code' | 'not_found' | 'revoked' | 'expired' };
 export type PlanCode =
   | 'NOT_OFFERED' | 'NOT_FOUND' | 'INVALID_INPUT' | 'INVALID_TITLE' | 'INVALID_CONDITIONS' | 'INVALID_VALIDITY' | 'INVALID_MODE'
@@ -223,12 +223,13 @@ export async function approveSignUp(sessionId: unknown): Promise<{ ok: true; cod
   return { ok: true, code: voucher.code, name: voucher.name, email: voucher.email, emailSent: await sendVoucher(voucher, plan, false) };
 }
 
-// What the reserve page asks before it shows member prices: the answer is the rule itself when the code is valid.
+// What the reserve page asks before it shows member prices, from anyone who holds the code: the answer is the rule itself when
+// the code is valid, never the member's name or email address.
 export async function validateMemberCode(code: unknown): Promise<MemberValidation> {
   if (!settings.memberPricing) return { valid: false, reason: typeof code === 'string' && code.trim() ? 'not_found' : 'missing_code' };
   const result = await (await service()).validate(code);
   if (!result.valid) return result;
-  return { ...result.rule, valid: true, code: result.code, name: result.name, email: result.email, expiresAt: result.expiresAt.toISOString(), rule: result.rule };
+  return { ...result.rule, valid: true, code: result.code, expiresAt: result.expiresAt.toISOString(), rule: result.rule };
 }
 
 export async function lookupMember(code: unknown): Promise<AdminMember | null> {

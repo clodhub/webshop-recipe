@@ -12,7 +12,7 @@
     "durationOptionMember": "{minutes} min: {price} (normalmente {usual})",
     "addToBasket": "Añadir a mi reserva",
     "basketFull": "Tu reserva no admite más servicios.",
-    "memberApplied": "Precios de socio para {name}",
+    "memberApplied": "Precios de socio aplicados",
     "basketTitle": "Tu reserva",
     "basketClear": "Quitar todo",
     "basketEmpty": "Todavía no has elegido nada.",
@@ -115,8 +115,18 @@
       "SLOT_TAKEN": "Otra persona acaba de reservar esa hora. Elige otra hora, por favor.",
       "CHECKOUT_FAILED": "No hemos podido abrir la página de pago. Inténtalo de nuevo en un momento.",
       "NOT_FOUND": "La reserva en línea no está disponible.",
-      "FAILED": "Tu reserva no se ha hecho. Vuelve a intentarlo o ponte en contacto con nosotros."
-    }
+      "FAILED": "Tu reserva no se ha hecho. Vuelve a intentarlo o ponte en contacto con nosotros.",
+      "EMAIL_NOT_VERIFIED": "Primero confirma tu correo.",
+      "TOO_MANY_REQUESTS": "Se han hecho demasiadas reservas desde tu conexión. Vuelve a intentarlo dentro de {minutes} min."
+    },
+    "verifyTitle": "Confirma tu correo",
+    "verifyDescription": "No hay nada que pagar ahora: escribe el código que enviamos a {email} y tu reserva quedará hecha.",
+    "verifySend": "Enviar el código",
+    "verifySending": "Enviando…",
+    "verifySent": "Hemos enviado un código a {email}.",
+    "verifyCodeLabel": "Código del correo",
+    "verifyConfirm": "Confirmar y reservar",
+    "verifyResend": "Enviar un código nuevo"
   },
   "ReserveSuccess": {
     "title": "Gracias",

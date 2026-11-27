@@ -25,7 +25,10 @@ export const ERROR_TEXTS: Record<string, Record<string, string>> = {
   'schedule-set': { MISSING_FIELDS: 'Api.scheduleMissing', UNKNOWN_SCHEDULE: 'Api.unknownSchedule', FAILED: 'ScheduleAdmin.switchError' },
   'availability-get': { ...BOOKING_OFF, INVALID_DATE: 'Api.invalidDate', INVALID_DURATION: 'Reserve.errors.INVALID_DURATION', TOO_SOON: 'Reserve.errors.TOO_SOON' },
   'booking-quote': { ...BOOKING_OFF, MISSING_FIELDS: 'Api.noServices' },
-  'booking-create': { ...BOOKING_OFF, ...RESERVE, REFUSED: 'Reserve.errors.FAILED' },
+  'booking-create': {
+    ...BOOKING_OFF, ...RESERVE, REFUSED: 'Reserve.errors.FAILED', EMAIL_NOT_VERIFIED: 'Reserve.errors.EMAIL_NOT_VERIFIED',
+    TOO_MANY_REQUESTS: 'Reserve.errors.TOO_MANY_REQUESTS',
+  },
   'booking-get': { ...BOOKING_OFF, ...BOOKING_SECRET },
   'booking-cancel': {
     ...BOOKING_OFF, ...BOOKING_SECRET, NOT_CONFIRMED: 'Api.notConfirmed', ALREADY_CANCELLED: 'ReservationCancel.alreadyCancelled',

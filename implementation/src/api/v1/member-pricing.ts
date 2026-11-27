@@ -41,9 +41,10 @@ function planOf(member: StoredMember, services: MemberPricingServices, language:
   };
 }
 
-// A member code as GET /members/{code} answers it; the wallet keeps the same answer.
+// A member code as GET /members/{code} answers it, to anyone who holds the code: never the member's name or email address. The
+// wallet keeps the same answer.
 export const memberView = (member: StoredMember, services: MemberPricingServices, language: string): Member => ({
-  code: member.code, status: member.status, name: member.name, expiresAt: iso(member.expiresAt), plan: planOf(member, services, language),
+  code: member.code, status: member.status, expiresAt: iso(member.expiresAt), plan: planOf(member, services, language),
 });
 
 async function found(request: Request, services: MemberPricingServices, template: string): Promise<StoredMember | null> {
@@ -72,7 +73,8 @@ export async function getDeskMember(request: Request, services: MemberPricingSer
   return guarded('Member desk lookup', refuse, async () => {
     const member = await found(request, services, '/staff/members/{code}');
     if (!member) return refuse(404, 'NOT_FOUND');
-    const answer: StaffMember = { ...memberView(member, services, language), email: member.email, language: member.language, planId: member.planId, issuedAt: iso(member.issuedAt) };
+    const { code, status, expiresAt, plan } = memberView(member, services, language);
+    const answer: StaffMember = { code, status, name: member.name, expiresAt, plan, email: member.email, language: member.language, planId: member.planId, issuedAt: iso(member.issuedAt) };
     return json(answer);
   });
 }

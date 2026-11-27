@@ -3,7 +3,7 @@
     "method": "POST",
     "path": "/wallet",
     "body": {
-      "verificationToken": "YnV5ZXJAZXhhbXBsZS5jb20.1795601800.VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV3"
+      "verificationToken": "YnV5ZXJAZXhhbXBsZS5jb20.1795601800.VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV4"
     }
   },
   "status": 403,

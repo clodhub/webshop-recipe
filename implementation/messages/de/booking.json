@@ -12,7 +12,7 @@
     "durationOptionMember": "{minutes} Min.: {price} (sonst {usual})",
     "addToBasket": "Zur Buchung hinzufügen",
     "basketFull": "Ihre Buchung kann keine weiteren Behandlungen aufnehmen.",
-    "memberApplied": "Mitgliederpreise für {name}",
+    "memberApplied": "Mitgliederpreise angewendet",
     "basketTitle": "Ihre Buchung",
     "basketClear": "Alles entfernen",
     "basketEmpty": "Noch nichts gewählt.",
@@ -115,8 +115,18 @@
       "SLOT_TAKEN": "Diese Zeit wurde gerade von jemand anderem gebucht. Bitte wählen Sie eine andere Zeit.",
       "CHECKOUT_FAILED": "Die Bezahlseite konnte nicht geöffnet werden. Bitte versuchen Sie es gleich noch einmal.",
       "NOT_FOUND": "Online-Buchungen sind nicht verfügbar.",
-      "FAILED": "Ihre Buchung konnte nicht angenommen werden. Bitte versuchen Sie es noch einmal oder kontaktieren Sie uns."
-    }
+      "FAILED": "Ihre Buchung konnte nicht angenommen werden. Bitte versuchen Sie es noch einmal oder kontaktieren Sie uns.",
+      "EMAIL_NOT_VERIFIED": "Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse.",
+      "TOO_MANY_REQUESTS": "Von Ihrer Verbindung wurden zu viele Buchungen gemacht. Bitte versuchen Sie es in {minutes} Min. erneut."
+    },
+    "verifyTitle": "Bestätigen Sie Ihre E-Mail-Adresse",
+    "verifyDescription": "Jetzt ist nichts zu bezahlen: Geben Sie den Code ein, den wir an {email} senden, und Ihre Buchung ist gemacht.",
+    "verifySend": "Code senden",
+    "verifySending": "Wird gesendet…",
+    "verifySent": "Wir haben einen Code an {email} gesendet.",
+    "verifyCodeLabel": "Code aus der E-Mail",
+    "verifyConfirm": "Bestätigen und buchen",
+    "verifyResend": "Neuen Code senden"
   },
   "ReserveSuccess": {
     "title": "Vielen Dank",

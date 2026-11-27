@@ -45,7 +45,7 @@
 <text xml:space="preserve" text-anchor="start" x="1499.88" y="-2924.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Component | Example definition</text>
 <text xml:space="preserve" text-anchor="start" x="1541.5" y="-2914.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Staff access</text>
 <text xml:space="preserve" text-anchor="start" x="1493.12" y="-2904.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">pkg:clod/com.clodhub/staff&#45;access</text>
-<text xml:space="preserve" text-anchor="start" x="1520.5" y="-2894.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example version 0.1.0</text>
+<text xml:space="preserve" text-anchor="start" x="1520.5" y="-2894.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example version 0.2.0</text>
 <text xml:space="preserve" text-anchor="start" x="1407.5" y="-2866.5" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">INPUTS</text>
 <text xml:space="preserve" text-anchor="start" x="1672.5" y="-2866.5" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">OUTPUTS</text>
 <polygon fill="#222b3a" stroke="none" points="1401.5,-2796.5 1401.5,-2856.5 1567.25,-2856.5 1567.25,-2796.5 1401.5,-2796.5"/>
@@ -159,7 +159,7 @@
 <text xml:space="preserve" text-anchor="start" x="1868.75" y="-1587.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Component | Example definition</text>
 <text xml:space="preserve" text-anchor="start" x="1909.25" y="-1577.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Reservations</text>
 <text xml:space="preserve" text-anchor="start" x="1862.38" y="-1567.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">pkg:clod/com.clodhub/reservations</text>
-<text xml:space="preserve" text-anchor="start" x="1889.38" y="-1557.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example version 0.1.0</text>
+<text xml:space="preserve" text-anchor="start" x="1889.38" y="-1557.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example version 0.2.0</text>
 <text xml:space="preserve" text-anchor="start" x="1776" y="-1529.5" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">INPUTS</text>
 <text xml:space="preserve" text-anchor="start" x="2041.75" y="-1529.5" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">OUTPUTS</text>
 <polygon fill="#222b3a" stroke="none" points="1770,-1459.5 1770,-1519.5 1937.25,-1519.5 1937.25,-1459.5 1770,-1459.5"/>
@@ -325,7 +325,7 @@
 <text xml:space="preserve" text-anchor="start" x="1134" y="-502.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Component | Example definition</text>
 <text xml:space="preserve" text-anchor="start" x="1165.88" y="-492.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Email verification</text>
 <text xml:space="preserve" text-anchor="start" x="1117.5" y="-482.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">pkg:clod/com.clodhub/email&#45;verification</text>
-<text xml:space="preserve" text-anchor="start" x="1154.62" y="-472.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example version 0.1.0</text>
+<text xml:space="preserve" text-anchor="start" x="1154.62" y="-472.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example version 0.2.0</text>
 <text xml:space="preserve" text-anchor="start" x="1044.25" y="-444.5" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">INPUTS</text>
 <text xml:space="preserve" text-anchor="start" x="1304" y="-444.5" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">OUTPUTS</text>
 <polygon fill="#222b3a" stroke="none" points="1038.25,-364.5 1038.25,-434.5 1204,-434.5 1204,-364.5 1038.25,-364.5"/>
@@ -790,7 +790,7 @@
 <text xml:space="preserve" text-anchor="start" x="1868.75" y="-3155.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Component | Example definition</text>
 <text xml:space="preserve" text-anchor="start" x="1918.62" y="-3145.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Site host</text>
 <text xml:space="preserve" text-anchor="start" x="1870.25" y="-3135.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">pkg:clod/com.clodhub/site&#45;host</text>
-<text xml:space="preserve" text-anchor="start" x="1889.38" y="-3125.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example version 0.1.0</text>
+<text xml:space="preserve" text-anchor="start" x="1889.38" y="-3125.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example version 0.2.0</text>
 <text xml:space="preserve" text-anchor="start" x="1836.38" y="-3097" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">INPUTS</text>
 <text xml:space="preserve" text-anchor="start" x="1981.38" y="-3097" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">OUTPUTS</text>
 <polygon fill="#222b3a" stroke="none" points="1830.38,-3027 1830.38,-3087 1887.38,-3087 1887.38,-3027 1830.38,-3027"/>

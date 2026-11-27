@@ -448,7 +448,7 @@ class Environment(unittest.TestCase):
         self.assertRegex(env["STAFF_SESSION_SECRET"], r"^[A-Za-z0-9+/]{43}=$")
         self.assertNotEqual(env["ADMIN_PIN"], env["STAFF_PIN"])
         self.assertEqual((env["EMAIL_FROM"], env["EMAIL_BUSINESS"]), ("bookings@example.com", "hello@example.com"))
-        self.assertGreaterEqual(len(env["CALENDAR_FEED_TOKEN"]), 16)
+        self.assertGreaterEqual(len(env["CALENDAR_FEED_TOKEN"]), 32)
         self.assertNotEqual(T.shop_environment(definition)["ADMIN_PIN"], env["ADMIN_PIN"])
 
     def test_names_the_design_configured_are_used_beside_the_names_the_tests_read(self):

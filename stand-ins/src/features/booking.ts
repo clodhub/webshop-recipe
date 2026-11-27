@@ -6,7 +6,7 @@ export type ScheduleInfoView = {
 };
 export type BookingDatesView = { timeZone: string; earliestDate: string; firstDate: string; closedDays: number[]; byAppointmentDays: number[] };
 export type AvailabilityView = { ok: true; date: string; minutes: number; slots: Array<{ start: string; end: string }> } | { ok: false; status: number; code: string };
-export type ReserveView = { ok: true; kind: 'ignored'; path: string } | { ok: true; kind: 'confirmed' } | { ok: true; kind: 'checkout'; url: string } | { ok: false; status: number; code: string };
+export type ReserveView = { ok: true; kind: 'ignored'; path: string } | { ok: true; kind: 'confirmed' } | { ok: true; kind: 'checkout'; url: string } | { ok: false; status: number; code: string; retryAfter?: number };
 export type CancelPreviewView = {
   items: Array<{ itemName: string; minutes: number }>; date: string; time: string; timeZone: string; startsAt: string; minutes: number; clientName: string;
   status: string; by: 'customer' | 'owner'; refundEligible: boolean; giftCardForfeited: boolean; freeCancellationDeadline: string; language: string;
@@ -28,7 +28,7 @@ export type PaymentView =
   | { kind: 'sheet'; id: string; clientSecret: string; customer: string; ephemeralKey: string };
 export type BookView =
   | { ok: true; id: string; token: string; status: 'awaiting_payment' | 'confirmed'; payment: PaymentView | null }
-  | { ok: false; status: number; code: string };
+  | { ok: false; status: number; code: string; retryAfter?: number };
 export type StoredBookingView = {
   id: string; token: string; status: 'awaiting_payment' | 'expired' | 'confirmed' | 'cancelled' | 'completed'; language: string;
   date: string; time: string; timeZone: string; startsAt: Date; endsAt: Date; minutes: number;
@@ -56,8 +56,9 @@ export async function availability(query: { date: unknown; minutes: unknown; tra
   return { ok: false, status: 404, code: 'NOT_FOUND' };
 }
 
-export async function reserve(input: unknown): Promise<ReserveView> {
+export async function reserve(input: unknown, request: Request): Promise<ReserveView> {
   void input;
+  void request;
   return { ok: false, status: 404, code: 'NOT_FOUND' };
 }
 
@@ -90,8 +91,9 @@ export function shopInstant(date: string, time: string): Date {
   return new Date(`${date}T${time}:00Z`);
 }
 
-export async function book(input: unknown, options: { sheet?: string | null } = {}): Promise<BookView> {
+export async function book(input: unknown, request: Request, options: { sheet?: string | null; verificationToken?: string | null } = {}): Promise<BookView> {
   void input;
+  void request;
   void options;
   return { ok: false, status: 404, code: 'NOT_FOUND' };
 }

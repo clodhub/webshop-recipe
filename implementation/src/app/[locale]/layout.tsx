@@ -9,7 +9,7 @@ import { themeCss } from '@/features/theme';
 import { activeSchedule, schemaHours } from '@/features/hours';
 import { businessScript, metadataFor } from '@/features/metadata';
 import { shop, text } from '@/content';
-import { settings } from '@/config';
+import { isLocal, settings } from '@/config';
 import { mailOffered } from '@/features/mail';
 import { SiteHeader } from '@/ui/site-header';
 import { SiteFooter } from '@/ui/site-footer';
@@ -36,6 +36,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const { schedule } = await activeSchedule();
+  const common = await getTranslations({ locale, namespace: 'Common' });
   return (
     <html lang={locale} className={fontClasses}>
       <head>
@@ -44,6 +45,11 @@ export default async function LocaleLayout({ children, params }: Props) {
       </head>
       <body className="bg-shop-background font-body text-shop-text-soft antialiased">
         <NextIntlClientProvider>
+          {!settings.live && !isLocal() && (
+            <p role="status" data-simulated-site className="border-b border-shop-warning bg-shop-surface px-4 py-2 text-center text-sm font-medium text-shop-warning">
+              {common('simulatedSite')}
+            </p>
+          )}
           <SiteHeader
             shopName={shop.name}
             logo={shop.images.logo ?? null}

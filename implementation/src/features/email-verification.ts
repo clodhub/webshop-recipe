@@ -1,9 +1,12 @@
 // Email verification (the email-verification slot): a short code sent by email and kept in the records store, then a signed
 // token that names the confirmed address for a while, as the browser's cookie or the API's verificationToken. Sending is
-// limited per address and per client, in this server process.
-import { createEmailVerification, normaliseEmail, verificationPath } from '../../components/email-verification/server/index.ts';
+// limited per address and per client in the records store, so the limits hold across server instances.
+import {
+  MINIMUM_SECRET_LENGTH, createEmailVerification, installedSettings, normaliseEmail, verificationPath,
+} from '../../components/email-verification/server/index.ts';
 import { isLocal, settings } from '../config.ts';
-import { clientOf } from '../lib/client.ts';
+import { clientKey } from './host.ts';
+import { count, secondsUntil } from './limits.ts';
 import { records } from './records.ts';
 import { voucherCodes } from './codes.ts';
 import { languageFor, pathPrefix } from './language.ts';
@@ -16,6 +19,13 @@ export type VerifyFailure = { ok: false; code: string; retryAfter?: number };
 type Verification = ReturnType<typeof createEmailVerification>;
 const KEY = Symbol.for('shop.email-verification');
 
+// The token secret email-verification refuses, for the check at start (instrumentation.ts).
+export function verificationProblems(env: Record<string, string | undefined> = process.env): string[] {
+  const variable = installedSettings().tokenSecretVariable;
+  const value = env[variable]?.trim() ?? '';
+  return value !== '' && value.length < MINIMUM_SECRET_LENGTH ? [`${variable} holds a secret of ${value.length} characters; it needs at least ${MINIMUM_SECRET_LENGTH}`] : [];
+}
+
 function verification(): Promise<Verification> {
   const host = globalThis as unknown as Record<symbol, Promise<Verification> | undefined>;
   host[KEY] ??= records()
@@ -27,49 +37,34 @@ function verification(): Promise<Verification> {
   return host[KEY];
 }
 
-// Sends per address (so nobody fills someone's inbox) and per client (so nobody sends to many addresses), in a sliding
-// window. Kept in this process: on a host that runs several instances each keeps its own count.
+// Sends per address (so nobody fills someone's inbox) and per client (so nobody sends to many addresses), each window starting
+// with its first send.
 const LIMITS = { address: { count: 3, seconds: 15 * 60 }, client: { count: 10, seconds: 60 * 60 } };
-const SENDS = Symbol.for('shop.email-verification.sends');
 
-function sends(): Map<string, number[]> {
-  const host = globalThis as unknown as Record<symbol, Map<string, number[]> | undefined>;
-  return (host[SENDS] ??= new Map());
-}
+// Who is asking, for the limit on codes per client: the client's address as the host wrote it, an IPv6 address by its /64.
+export const clientOf = clientKey;
 
-// Seconds until the key may send again; 0 when it may send now.
-function waitFor(key: string, limit: { count: number; seconds: number }, now: number): number {
-  const recent = (sends().get(key) ?? []).filter((at) => at > now - limit.seconds * 1000);
-  if (recent.length) sends().set(key, recent);
-  else sends().delete(key);
-  return recent.length < limit.count ? 0 : Math.ceil((recent[0] + limit.seconds * 1000 - now) / 1000);
-}
-
-function note(key: string, now: number): void {
-  const map = sends();
-  map.set(key, [...(map.get(key) ?? []), now]);
-  // Forget keys whose last send is older than the longest window, so the map stays small.
-  if (map.size > 10_000) for (const [entry, times] of map) if (times[times.length - 1] < now - LIMITS.client.seconds * 1000) map.delete(entry);
-}
-
-export { clientOf };
+// Whether a value is an email address this component can confirm.
+export const isAddress = (value: unknown): boolean => normaliseEmail(value) !== null;
 
 // Gives the address a new code and emails it in the customer's language, with a link back to the gift card page when the shop
-// sells gift cards or packs (an app's customer types the code).
-export async function sendVerification(email: unknown, language: unknown, client: string): Promise<{ ok: true } | VerifyFailure> {
+// sells gift cards or packs and the code is not for a booking (whose customer, like an app's, types the code).
+export async function sendVerification(email: unknown, language: unknown, client: string, options: { booking?: boolean } = {}): Promise<{ ok: true } | VerifyFailure> {
   const address = normaliseEmail(email);
   if (address === null) return { ok: false, code: 'INVALID_EMAIL' };
-  const now = Date.now();
-  const wait = Math.max(waitFor(`address:${address}`, LIMITS.address, now), waitFor(`client:${client}`, LIMITS.client, now));
-  if (wait > 0) return { ok: false, code: 'TOO_MANY_REQUESTS', retryAfter: wait };
   const service = await verification();
   if (!service.configured()) return { ok: false, code: 'NOT_CONFIGURED' };
-  note(`address:${address}`, now);
-  note(`client:${client}`, now);
+  // Counted before the code is made, so sends asked for together cannot pass a limit.
+  const windows = await Promise.all([
+    count(`verification code to\n${address}`, LIMITS.address.seconds).then((window) => ({ window, limit: LIMITS.address.count })),
+    count(`verification code from\n${client}`, LIMITS.client.seconds).then((window) => ({ window, limit: LIMITS.client.count })),
+  ]);
+  const over = windows.filter(({ window, limit }) => window.count > limit);
+  if (over.length) return { ok: false, code: 'TOO_MANY_REQUESTS', retryAfter: Math.max(...over.map(({ window }) => secondsUntil(window.endsAt))) };
   const started = await service.start(address);
   if (!started.ok) return started;
   const chosen = languageFor(typeof language === 'string' ? language : null);
-  const link = settings.giftCards || settings.promotions ? verificationPath(`${settings.siteAddress}${pathPrefix(chosen)}/gift-cards`, started.email, started.code) : null;
+  const link = !options.booking && (settings.giftCards || settings.promotions) ? verificationPath(`${settings.siteAddress}${pathPrefix(chosen)}/gift-cards`, started.email, started.code) : null;
   const sent = await sendVerificationEmail({ email: started.email, code: started.code, link, language: chosen, expiryMinutes: service.settings.expiryMinutes });
   return sent ? { ok: true } : { ok: false, code: 'NOT_SENT' };
 }

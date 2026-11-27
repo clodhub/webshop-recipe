@@ -12,6 +12,10 @@ export type SheetPayment = { id: string; clientSecret: string; customer: string;
 
 export const paymentsOffered = false;
 
+// The id of a payment made with the simulated payments, which begins cs_sim_ (a checkout) or pi_sim_ (an app's sheet): what was
+// paid that way was paid while the site was simulated, when anyone could pay with the simulated page.
+export const simulatedReference = (value: unknown): boolean => typeof value === 'string' && /^(cs|pi)_sim_/.test(value);
+
 export function payments(): never {
   throw new Error('This shop takes no payments');
 }

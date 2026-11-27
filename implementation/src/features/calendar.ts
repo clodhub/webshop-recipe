@@ -9,6 +9,14 @@ type Calendar = ReturnType<typeof createCalendar>;
 
 export const calendarOffered = true;
 const KEY = Symbol.for('shop.calendar');
+// The secret part of the calendar's address: at least 32 characters, such as the output of openssl rand -hex 32.
+const FEED_TOKEN_LENGTH = 32;
+
+// A CALENDAR_FEED_TOKEN too short to keep, for the check at start (instrumentation.ts).
+export function calendarProblems(env: Record<string, string | undefined> = process.env): string[] {
+  const value = env.CALENDAR_FEED_TOKEN ?? '';
+  return value !== '' && value.length < FEED_TOKEN_LENGTH ? [`CALENDAR_FEED_TOKEN holds ${value.length} characters; it needs at least ${FEED_TOKEN_LENGTH}`] : [];
+}
 
 function names(text: string | undefined): string[] {
   return (text ?? '').split(/[\s,]+/).filter(Boolean);
@@ -49,7 +57,7 @@ function sameSecret(given: string, expected: string): boolean {
 // events itself (records-calendar) and the token is CALENDAR_FEED_TOKEN; null otherwise.
 export async function calendarFeed(token: string, from: Date, to: Date): Promise<string | null> {
   const expected = process.env.CALENDAR_FEED_TOKEN ?? '';
-  if (expected.length < 16 || !sameSecret(token, expected)) return null;
+  if (expected.length < FEED_TOKEN_LENGTH || !sameSecret(token, expected)) return null;
   const client = (await calendar()) as Calendar & { ics?: (calendar: string, from: Date, to: Date) => Promise<string | null> };
   if (typeof client.ics !== 'function') return null;
   return client.ics(calendarNames().bookings, from, to);

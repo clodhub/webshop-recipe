@@ -1,6 +1,10 @@
 // Stand-in for the calendar when the design leaves out the calendar slot (the site takes no bookings): no calendar, no feed.
 export const calendarOffered = false;
 
+export function calendarProblems(): string[] {
+  return [];
+}
+
 export async function calendar(): Promise<null> {
   return null;
 }

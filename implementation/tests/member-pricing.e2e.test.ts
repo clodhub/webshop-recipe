@@ -153,8 +153,11 @@ test('a sign-up: the owner opens it, the person fills it in, the owner approves,
   assert.equal((await call(`/api/member-pricing/sessions/${sessionId}`, { body: { name: ' ', email } })).json.error, 'INVALID_NAME');
   assert.equal((await call(`/api/member-pricing/sessions/${sessionId}`, { body: { name: ' Ana Example ', email: `  ${email.toUpperCase()} `, language: 'en' } })).status, 200);
   assert.equal((await call(`/api/member-pricing/sessions/${sessionId}`, { body: { name: 'Ana', email } })).json.error, 'WRONG_STATE', 'the details are given once');
-  const submitted = await call(`/api/member-pricing/sessions/${sessionId}`);
+  // The admin's dialog sees the details; the page that holds the link does not get them back.
+  const submitted = await call(`/api/member-pricing/sessions/${sessionId}`, { cookie: admin });
   assert.deepEqual([submitted.json.state, submitted.json.name, submitted.json.email], ['pending_approval', 'Ana Example', email]);
+  const held = await call(`/api/member-pricing/sessions/${sessionId}`);
+  assert.deepEqual([held.json.state, held.json.name, held.json.email], ['pending_approval', null, null]);
 
   const approved = await call(`/api/member-pricing/sessions/${sessionId}/approve`, { method: 'POST', cookie: admin });
   assert.equal(approved.status, 200, approved.text);
@@ -184,10 +187,12 @@ test('the reserve page\'s check and the booking summary price with the member\'s
   const planId = await plan(admin, friends('Pricing'));
   const code = await member(admin, planId, 'Cleo Example', `cleo.${RUN}@example.com`);
 
-  // The answer is itself the member's rule, for the page's price functions.
+  // The answer is itself the member's rule, for the page's price functions, and never says who the member is.
   const valid = await call(`/api/member-pricing/validate?code=${encodeURIComponent(code.replace(/-/g, '').toLowerCase())}`);
   assert.equal(valid.status, 200);
-  assert.deepEqual([valid.json.valid, valid.json.code, valid.json.name, valid.json.mode, valid.json.discountPercent, valid.json.categorySlugs], [true, code, 'Cleo Example', 'discount', 15, ['massage']]);
+  assert.deepEqual([valid.json.valid, valid.json.code, valid.json.mode, valid.json.discountPercent, valid.json.categorySlugs], [true, code, 'discount', 15, ['massage']]);
+  assert.deepEqual([valid.json.name, valid.json.email], [undefined, undefined], 'the public check names no one');
+  assert.ok(!valid.text.includes('Cleo') && !valid.text.includes(`cleo.${RUN}`), valid.text);
   assert.deepEqual(valid.json.rule.categorySlugs, ['massage']);
 
   const quote = (memberCode?: string) => call('/api/reserve/quote', { body: { language: 'en', items: [{ itemSlug: 'relaxing-massage', minutes: 60 }], ...(memberCode ? { memberCode } : {}) } });

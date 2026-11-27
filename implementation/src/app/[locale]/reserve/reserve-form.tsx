@@ -29,7 +29,7 @@ type Props = {
   termsHref: string;
   homeHref: string;
 };
-type Member = { state: 'none' } | { state: 'checking' } | { state: 'valid'; code: string; name: string; rule: PricingRule } | { state: 'invalid'; reason: string };
+type Member = { state: 'none' } | { state: 'checking' } | { state: 'valid'; code: string; rule: PricingRule } | { state: 'invalid'; reason: string };
 type Gift = { state: 'none' } | { state: 'checking' } | { state: 'valid'; code: string; itemName: string } | { state: 'invalid'; reason: string };
 type DayState = 'idle' | 'loading' | 'ready' | 'closed' | 'appointment' | 'tooSoon' | 'error';
 
@@ -60,6 +60,7 @@ function useBasket() {
 
 export function ReserveForm({ items, dates, homeVisits, features, initial, contact, termsHref, homeHref }: Props) {
   const t = useTranslations('Reserve');
+  const gifts = useTranslations('GiftCards');
   const locale = useLocale();
   const prefix = homeHref.replace(/\/$/, '');
   const money = useCallback((amount: number) => price(amount, locale), [locale]);
@@ -86,6 +87,11 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
   const [summary, setSummary] = useState<QuoteView | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  // A booking with nothing to pay waits for the customer's address: asked when the shop answers EMAIL_NOT_VERIFIED, then the
+  // code sent to it.
+  const [verify, setVerify] = useState<'off' | 'ask' | 'sent'>('off');
+  const [emailCode, setEmailCode] = useState('');
+  const [verifyBusy, setVerifyBusy] = useState(false);
 
   const rule = member.state === 'valid' ? member.rule : null;
   const lockExtras = initial.locked && !initial.gift;
@@ -100,8 +106,8 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
     setMember({ state: 'checking' });
     try {
       const response = await fetch(`/api/member-pricing/validate?code=${encodeURIComponent(code.trim())}`);
-      const body = (await response.json().catch(() => ({}))) as { valid?: boolean; code?: string; name?: string; rule?: PricingRule; reason?: string };
-      if (body.valid && body.rule) setMember({ state: 'valid', code: body.code ?? code.trim(), name: body.name ?? '', rule: body.rule });
+      const body = (await response.json().catch(() => ({}))) as { valid?: boolean; code?: string; rule?: PricingRule; reason?: string };
+      if (body.valid && body.rule) setMember({ state: 'valid', code: body.code ?? code.trim(), rule: body.rule });
       else setMember({ state: 'invalid', reason: body.reason ?? 'not_found' });
     } catch {
       setMember({ state: 'invalid', reason: 'error' });
@@ -269,9 +275,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
     }
   }
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (details.website || submitting) return;
+  async function book() {
     setSubmitting(true);
     setError('');
     setSlotTaken(false);
@@ -289,7 +293,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
           ...(giftApplied ? { giftCardCode: giftApplied } : {}),
         }),
       });
-      const body = (await response.json().catch(() => ({}))) as { url?: string; confirmed?: boolean; code?: string };
+      const body = (await response.json().catch(() => ({}))) as { url?: string; confirmed?: boolean; code?: string; retryAfter?: number };
       if (response.ok && (body.confirmed || body.url)) {
         if (body.confirmed) {
           basket.clear();
@@ -298,7 +302,9 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
         return;
       }
       const code = body.code ?? 'FAILED';
-      if (code === 'SLOT_TAKEN') {
+      if (code === 'EMAIL_NOT_VERIFIED') {
+        setVerify((current) => (current === 'off' ? 'ask' : current));
+      } else if (code === 'SLOT_TAKEN') {
         setSlotTaken(true);
         setTime('');
         setStep(3);
@@ -306,11 +312,47 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
       } else if (TIME_CODES.includes(code)) {
         setStep(3);
         setError(t(`errors.${code}`));
+      } else if (code === 'TOO_MANY_REQUESTS') {
+        setError(t('errors.TOO_MANY_REQUESTS', { minutes: Math.max(1, Math.ceil((body.retryAfter ?? 60) / 60)) }));
       } else setError(t.has(`errors.${code}`) ? t(`errors.${code}`) : t('errors.FAILED'));
     } catch {
       setError(t('errors.FAILED'));
     }
     setSubmitting(false);
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (details.website || submitting) return;
+    await book();
+  }
+
+  async function sendCode() {
+    setVerifyBusy(true);
+    setError('');
+    const response = await fetch('/api/email-verify/send', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: details.email.trim(), language: locale, purpose: 'booking' }),
+    }).catch(() => null);
+    const body = response ? ((await response.json().catch(() => ({}))) as { error?: string; retryAfter?: number }) : {};
+    if (response?.ok) setVerify('sent');
+    else if (body.error === 'TOO_MANY_REQUESTS') setError(gifts('errors.TOO_MANY_REQUESTS', { minutes: Math.max(1, Math.ceil((body.retryAfter ?? 60) / 60)) }));
+    else setError(body.error && gifts.has(`errors.${body.error}`) ? gifts(`errors.${body.error}`) : gifts('errors.NOT_SENT'));
+    setVerifyBusy(false);
+  }
+
+  // The typed code confirms the address (this browser keeps the confirmation as a cookie), and the booking is sent again.
+  async function confirmCode() {
+    setVerifyBusy(true);
+    setError('');
+    const response = await fetch('/api/email-verify/confirm', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: details.email.trim(), code: emailCode.trim() }),
+    }).catch(() => null);
+    setVerifyBusy(false);
+    if (!response?.ok) return setError(gifts('errors.INVALID_CODE'));
+    setVerify('off');
+    setEmailCode('');
+    await book();
   }
 
   const steps = showPlace ? [1, 2, 3, 4] : [1, 3, 4];
@@ -368,7 +410,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
                 </Button>
               </>
             )}
-            {member.state === 'valid' && <Notice tone="success">{t('memberApplied', { name: member.name })}</Notice>}
+            {member.state === 'valid' && <Notice tone="success">{t('memberApplied')}</Notice>}
 
             <div className="rounded-md border border-shop-border bg-shop-raised p-4">
               <div className="mb-3 flex items-center justify-between">
@@ -587,7 +629,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
                   />
                 </label>
                 {member.state === 'checking' && <p className="mt-1 text-xs text-shop-muted">{t('checking')}</p>}
-                {member.state === 'valid' && <p className="mt-1 text-sm text-shop-success">{t('memberApplied', { name: member.name })}</p>}
+                {member.state === 'valid' && <p className="mt-1 text-sm text-shop-success">{t('memberApplied')}</p>}
                 {member.state === 'invalid' && <p className="mt-1 text-sm text-shop-error">{t(`member.${['expired', 'revoked'].includes(member.reason) ? member.reason : 'not_found'}`)}</p>}
               </div>
             )}
@@ -622,7 +664,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
             </label>
             <label className="block">
               <span className={labelClass}>{t('emailLabel')}</span>
-              <input type="email" className={inputClass} value={details.email} autoComplete="email" required onChange={(event) => setDetails({ ...details, email: event.target.value })} />
+              <input type="email" className={inputClass} value={details.email} autoComplete="email" required onChange={(event) => { setDetails({ ...details, email: event.target.value }); setVerify('off'); }} />
             </label>
             <label className="block">
               <span className={labelClass}>{t('messageLabel')}</span>
@@ -632,6 +674,34 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
               <input type="checkbox" className="mt-1" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
               <span>{t.rich('acceptTerms', { link: (chunks) => <a href={termsHref} target="_blank" rel="noopener noreferrer" className="underline">{chunks}</a> })}</span>
             </label>
+            {verify !== 'off' && (
+              <div className="space-y-3 rounded-md border border-shop-border bg-shop-raised p-4">
+                <p className="font-medium text-shop-text-soft">{t('verifyTitle')}</p>
+                {verify === 'ask' ? (
+                  <>
+                    <p className="text-sm text-shop-muted">{t('verifyDescription', { email: details.email.trim() })}</p>
+                    <Button type="button" className="w-full" disabled={verifyBusy} onClick={() => void sendCode()}>{verifyBusy ? t('verifySending') : t('verifySend')}</Button>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-sm text-shop-muted">{t('verifySent', { email: details.email.trim() })}</p>
+                    <label className="block">
+                      <span className={labelClass}>{t('verifyCodeLabel')}</span>
+                      <input
+                        className={`${inputClass} font-mono tracking-wider`}
+                        value={emailCode}
+                        autoComplete="one-time-code"
+                        onChange={(event) => setEmailCode(event.target.value.toUpperCase())}
+                      />
+                    </label>
+                    <Button type="button" className="w-full" disabled={verifyBusy || submitting || emailCode.trim().length < 4} onClick={() => void confirmCode()}>
+                      {t('verifyConfirm')}
+                    </Button>
+                    <button type="button" className="text-sm text-shop-muted underline" disabled={verifyBusy} onClick={() => void sendCode()}>{t('verifyResend')}</button>
+                  </>
+                )}
+              </div>
+            )}
             {error && <Notice tone="error">{error}</Notice>}
             <div className="flex gap-3">
               <Button type="button" variant="ghost" onClick={() => setStep(3)}>{t('back')}</Button>

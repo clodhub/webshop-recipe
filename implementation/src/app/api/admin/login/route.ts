@@ -14,6 +14,7 @@ export async function POST(request: NextRequest) {
     }
     const response = NextResponse.json({ role });
     response.headers.append('Set-Cookie', result.setCookie);
+    response.headers.append('Set-Cookie', result.deviceCookie);
     return response;
   } catch (error) {
     console.error('Staff sign-in failed:', error);

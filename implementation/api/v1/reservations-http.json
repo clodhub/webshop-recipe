@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "com.clodhub/reservations-http",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Bookings: free times, the price of a booking, booking, a booking's state, cancelling, and the booking as a calendar file. A booking is reached by its id and its token, the customer's cancel secret.",
     "license": {
       "name": "Apache-2.0",
@@ -541,7 +541,7 @@
       "post": {
         "operationId": "booking-create",
         "summary": "Book.",
-        "description": "A booking with a deposit waits for its payment (status pending); one with nothing to pay is confirmed at once (payment null). On a live site the deposit is paid on the provider's page (checkout) or in the app's payment sheet (sheet); while the site is not live every payment is simulated, a sheet's as a payment the app's simulated sheet settles with POST /payments/{id}/simulate.",
+        "description": "A booking with a deposit waits for its payment (status pending); one with nothing to pay is confirmed at once (payment null). On a live site the deposit is paid on the provider's page (checkout) or in the app's payment sheet (sheet); while the site is not live every payment is simulated, a sheet's as a payment the app's simulated sheet settles with POST /payments/{id}/simulate. A booking with nothing to pay needs its customer's address confirmed: the verificationToken of POST /email-verifications/confirm for its email (a browser's cookie holds the same token), else EMAIL_NOT_VERIFIED. A client makes at most ten booking requests an hour, counted by its address (an IPv6 address by its /64): the next answers TOO_MANY_REQUESTS with Retry-After.",
         "requestBody": {
           "required": true,
           "content": {
@@ -582,7 +582,7 @@
                     "time": "09:00"
                   }
                 },
-                "gift-card": {
+                "email-not-verified": {
                   "value": {
                     "name": "Sam Example",
                     "phone": "+34 600 000 001",
@@ -597,6 +597,24 @@
                     "date": "2027-03-04",
                     "time": "09:00",
                     "giftCardCode": "TEST-CODE-AEAB"
+                  }
+                },
+                "gift-card": {
+                  "value": {
+                    "name": "Sam Example",
+                    "phone": "+34 600 000 001",
+                    "email": "treat@example.com",
+                    "language": "en",
+                    "lines": [
+                      {
+                        "itemSlug": "relaxing-massage",
+                        "minutes": 60
+                      }
+                    ],
+                    "date": "2027-03-04",
+                    "time": "09:00",
+                    "giftCardCode": "TEST-CODE-AEAB",
+                    "verificationToken": "YnV5ZXJAZXhhbXBsZS5jb20.1795601800.VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV2"
                   }
                 },
                 "refused": {
@@ -647,6 +665,22 @@
                       }
                     ],
                     "date": "2027-03-01",
+                    "time": "09:00"
+                  }
+                },
+                "too-many-requests": {
+                  "value": {
+                    "name": "Sam Example",
+                    "phone": "+34 600 000 001",
+                    "email": "limit@example.com",
+                    "language": "en",
+                    "lines": [
+                      {
+                        "itemSlug": "relaxing-massage",
+                        "minutes": 60
+                      }
+                    ],
+                    "date": "2027-03-03",
                     "time": "09:00"
                   }
                 }
@@ -744,6 +778,29 @@
               }
             }
           },
+          "403": {
+            "description": "The booking has nothing to pay and its customer's address is not confirmed. Codes: EMAIL_NOT_VERIFIED.",
+            "x-codes": [
+              "EMAIL_NOT_VERIFIED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "email-not-verified": {
+                    "value": {
+                      "error": {
+                        "code": "EMAIL_NOT_VERIFIED",
+                        "message": "Please confirm your email address first."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not found, or the feature is not offered. Codes: NOT_OFFERED.",
             "x-codes": [
@@ -776,6 +833,37 @@
                       }
                     }
                   }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many booking requests from this client. Codes: TOO_MANY_REQUESTS.",
+            "x-codes": [
+              "TOO_MANY_REQUESTS"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "too-many-requests": {
+                    "value": {
+                      "error": {
+                        "code": "TOO_MANY_REQUESTS",
+                        "message": "Too many bookings were made from your connection. Please try again in 60 min."
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until another try may succeed.",
+                "schema": {
+                  "type": "integer"
                 }
               }
             }
@@ -1819,6 +1907,10 @@
             "type": "string",
             "description": "A gift card's code."
           },
+          "verificationToken": {
+            "type": "string",
+            "description": "The token POST /email-verifications/confirm gave for the booking's address, which an app sends for a booking with nothing to pay; a browser holds the same token in a cookie."
+          },
           "payment": {
             "$ref": "#/components/schemas/PaymentChoice"
           },
@@ -2486,6 +2578,7 @@
           "ALREADY_COMPLETED",
           "CHECKOUT_FAILED",
           "CLOSED_DAY",
+          "EMAIL_NOT_VERIFIED",
           "FAILED",
           "GIFT_CARD_INVALID",
           "GIFT_CARD_IN_USE",
@@ -2507,6 +2600,7 @@
           "REFUSED",
           "SLOT_TAKEN",
           "TOO_LONG",
+          "TOO_MANY_REQUESTS",
           "TOO_SOON",
           "UNKNOWN_ITEM"
         ],

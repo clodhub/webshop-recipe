@@ -12,7 +12,7 @@
     "durationOptionMember": "{minutes} min: {price} (usually {usual})",
     "addToBasket": "Add to my booking",
     "basketFull": "Your booking cannot take more services.",
-    "memberApplied": "Member prices for {name}",
+    "memberApplied": "Member prices applied",
     "basketTitle": "Your booking",
     "basketClear": "Remove all",
     "basketEmpty": "Nothing chosen yet.",
@@ -115,8 +115,18 @@
       "SLOT_TAKEN": "Someone else has just taken that time. Please choose another one.",
       "CHECKOUT_FAILED": "We could not open the payment page. Please try again in a moment.",
       "NOT_FOUND": "Online booking is not available.",
-      "FAILED": "Your booking did not go through. Try again, or get in touch with us."
-    }
+      "FAILED": "Your booking did not go through. Try again, or get in touch with us.",
+      "EMAIL_NOT_VERIFIED": "Please confirm your email address first.",
+      "TOO_MANY_REQUESTS": "Too many bookings were made from your connection. Please try again in {minutes} min."
+    },
+    "verifyTitle": "Confirm your email address",
+    "verifyDescription": "There is nothing to pay now: type the code we send to {email}, and your booking is made.",
+    "verifySend": "Send the code",
+    "verifySending": "Sending…",
+    "verifySent": "We have sent a code to {email}.",
+    "verifyCodeLabel": "Code from the email",
+    "verifyConfirm": "Confirm and book",
+    "verifyResend": "Send a new code"
   },
   "ReserveSuccess": {
     "title": "Thank you",

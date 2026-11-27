@@ -212,7 +212,7 @@
       "kind": "component",
       "status": "example",
       "package": "pkg:clod/com.clodhub/site-host",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "ports": [
         {
           "id": "site-host",
@@ -308,7 +308,7 @@
       "kind": "component",
       "status": "example",
       "package": "pkg:clod/com.clodhub/staff-access",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "ports": [
         {
           "id": "records",
@@ -781,7 +781,7 @@
       "kind": "component",
       "status": "example",
       "package": "pkg:clod/com.clodhub/reservations",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "ports": [
         {
           "id": "records",
@@ -1083,7 +1083,7 @@
       "kind": "component",
       "status": "example",
       "package": "pkg:clod/com.clodhub/email-verification",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "ports": [
         {
           "id": "records",

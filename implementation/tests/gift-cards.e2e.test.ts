@@ -1,4 +1,5 @@
-// The gift card feature end to end, over HTTP, against a running copy of the shop with simulated payments and email:
+// The gift card feature end to end, over HTTP, against a running copy of the shop; the tests that pay with the simulated
+// payments or read the simulated email are skipped on a live shop:
 //   SHOP_URL=http://localhost:3102 ADMIN_PIN=... STAFF_PIN=... [EMAIL_BUSINESS=...] node --test tests/gift-cards.e2e.test.ts
 // The catalogue is the example one (Relaxing Massage, Deep Facial). The shop's languages, prices and currency and the
 // features it offers (gift cards, promotion packs, booking) are read from what it serves (tests/e2e-shop.ts); a part whose
@@ -20,8 +21,12 @@ const CODE = /\b[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}\b/;
 const site = SHOP ? await languages(SHOP, '') : null;
 const english = !SHOP ? 'SHOP_URL is not set'
   : !site?.offered.includes('en') ? `English is not one of the shop's languages (${site?.offered.join(', ')}): these tests read its English texts` : false;
-const live = { skip: english };
+const served = { skip: english };
 const signedIn = { skip: english || (!ADMIN_PIN || !STAFF_PIN ? 'ADMIN_PIN and STAFF_PIN are not set' : false) };
+const isLive = SHOP ? ((await (await fetch(`${SHOP}/api/v1/shop`)).json()) as { live?: boolean }).live === true : false;
+const onLive = 'the shop is live: this test pays or reads email as only a simulated shop lets it';
+// A test that pays with the simulated payments or reads the simulated email.
+const simulated = { skip: signedIn.skip || (isLive ? onLive : false) };
 const main = site?.main ?? 'en';
 const en = prefix('en', main);
 // The buyer's language where it matters: another of the shop's languages when it has one, else English.
@@ -145,7 +150,7 @@ async function sixtyMinutes(slug: string): Promise<string> {
   return row.price;
 }
 
-test("the gift card pages answer in each of the shop's languages and open the right flow", live, async (context) => {
+test("the gift card pages answer in each of the shop's languages and open the right flow", served, async (context) => {
   const { giftCards, promotions } = await features();
   if (!giftCards) return context.skip(giftCardsOff);
   const answer = async (path: string, status = 200) => {
@@ -172,7 +177,7 @@ test("the gift card pages answer in each of the shop's languages and open the ri
   for (const path of ['/admin/gift-cards?code=ABCD-EFGH-JKMN', '/admin/gift-cards/create']) assert.match(await answer(`${en}${path}`), /Checking access/);
 });
 
-test('the public card check answers without personal data, and gives the source\'s reasons', live, async () => {
+test('the public card check answers without personal data, and gives the source\'s reasons', served, async () => {
   assert.deepEqual((await call('/api/gift-cards/validate')).json, { valid: false, reason: 'not_found' });
   assert.equal((await call('/api/gift-cards/validate')).status, 400);
   const unknown = await call('/api/gift-cards/validate?code=ZZZZ-ZZZZ-ZZZZ');
@@ -193,7 +198,7 @@ test('staff and admin routes refuse without the right sign-in', signedIn, async 
   assert.equal((await call('/api/gift-cards/redeem', { body: {}, cookie: staff })).status, 400);
 });
 
-test('a confirmation code is emailed in the buyer\'s language, refused when wrong, accepted once and remembered for half an hour', signedIn, async () => {
+test('a confirmation code is emailed in the buyer\'s language, refused when wrong, accepted once and remembered for half an hour', simulated, async () => {
   const email = `pablo.${RUN}@example.com`;
   assert.deepEqual((await call('/api/email-verify/send', { body: { email: 'not an address' } })).json, { error: 'INVALID_EMAIL' });
   assert.equal((await call('/api/email-verify/send', { body: { email: email.toUpperCase(), language: other } })).status, 200);
@@ -230,7 +235,7 @@ test('a confirmation code is emailed in the buyer\'s language, refused when wron
   assert.equal((await call('/api/email-verify/confirm', { body: { email, code } })).status, 400);
 });
 
-test('confirmation emails are limited per address and per client', live, async () => {
+test('confirmation emails are limited per address and per client', { skip: english || (isLive ? onLive : false) }, async () => {
   const email = `limit.${RUN}@example.com`;
   for (let index = 0; index < 3; index++) assert.equal((await call('/api/email-verify/send', { body: { email } })).status, 200, `send ${index}`);
   const refused = await call('/api/email-verify/send', { body: { email } });
@@ -245,7 +250,7 @@ test('confirmation emails are limited per address and per client', live, async (
   assert.equal((await call('/api/email-verify/send', { body: { email: `client10.${RUN}@example.com` } })).status, 200);
 });
 
-test('checkout needs a confirmed sender address and a valid purchase; prices come from the catalogue', signedIn, async (context) => {
+test('checkout needs a confirmed sender address and a valid purchase; prices come from the catalogue', simulated, async (context) => {
   if (!(await features()).giftCards) return context.skip(giftCardsOff);
   const sender = `ana.${RUN}@example.com`;
   const recipient = `marta.${RUN}@example.com`;
@@ -276,7 +281,7 @@ test('checkout needs a confirmed sender address and a valid purchase; prices com
   assert.ok(checkout.includes(money(amount, currency, main)), `the payment was for ${money(amount, currency, main)}`);
 });
 
-test('a bought card is issued once, emailed in the buyer\'s language, checked for booking and redeemed at the desk', signedIn, async (context) => {
+test('a bought card is issued once, emailed in the buyer\'s language, checked for booking and redeemed at the desk', simulated, async (context) => {
   const { giftCards, booking } = await features();
   if (!giftCards) return context.skip(giftCardsOff);
   const sender = `luis.${RUN}@example.com`;
@@ -334,7 +339,7 @@ test('a bought card is issued once, emailed in the buyer\'s language, checked fo
   assert.deepEqual((await call(`/api/gift-cards/validate?code=${code}`)).json, { valid: false, reason: 'redeemed' });
 });
 
-test('the admin gives a free card for a service, emailed in the chosen language', signedIn, async (context) => {
+test('the admin gives a free card for a service, emailed in the chosen language', simulated, async (context) => {
   const { giftCards, booking } = await features();
   if (!giftCards) return context.skip(giftCardsOff);
   const admin = await signIn('admin');
@@ -370,7 +375,7 @@ test('the admin gives a free card for a service, emailed in the chosen language'
   assert.equal((looked.json.card as Record<string, unknown>).itemName, facial.en);
 });
 
-test('a promotion pack is bought for oneself, emailed to the buyer and redeemed one session at a time', signedIn, async (context) => {
+test('a promotion pack is bought for oneself, emailed to the buyer and redeemed one session at a time', simulated, async (context) => {
   if (!(await features()).promotions) return context.skip('promotions are off in this copy');
   const admin = await signIn('admin');
   const made = await call('/api/promotions', {

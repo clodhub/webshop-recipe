@@ -15,7 +15,8 @@
     "backHome": "Zurück zur Startseite",
     "loading": "Wird geladen…",
     "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
-    "minutes": "{count} Min."
+    "minutes": "{count} Min.",
+    "simulatedSite": "Diese Website ist ein Test: Ihre Zahlungen sind simuliert, es wird nichts bezahlt, und keine Buchung und kein Gutschein von hier ist echt."
   },
   "Header": {
     "navigation": "Hauptnavigation",

@@ -15,7 +15,8 @@
     "backHome": "Retour à l'accueil",
     "loading": "Chargement…",
     "error": "Une erreur s'est produite. Veuillez réessayer.",
-    "minutes": "{count} min"
+    "minutes": "{count} min",
+    "simulatedSite": "Ce site est un essai : ses paiements sont simulés, donc rien n'est payé et aucune réservation ni carte cadeau faite ici n'est réelle."
   },
   "Header": {
     "navigation": "Navigation principale",

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "com.clodhub/member-pricing-http",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "description": "Member codes and the prices they give.",
     "license": {
       "name": "Apache-2.0",
@@ -47,7 +47,6 @@
                     "value": {
                       "code": "TEST-CODE-ADAB",
                       "status": "active",
-                      "name": "Robin Example",
                       "expiresAt": "2027-11-26T10:00:00.000Z",
                       "plan": {
                         "title": "Amigos",
@@ -209,7 +208,7 @@
     "schemas": {
       "Member": {
         "type": "object",
-        "description": "A member code.",
+        "description": "A member code, as its holder sees it: never the member's name or email address.",
         "properties": {
           "code": {
             "type": "string",
@@ -217,10 +216,6 @@
           },
           "status": {
             "$ref": "#/components/schemas/MemberStatus"
-          },
-          "name": {
-            "type": "string",
-            "description": "The member's name."
           },
           "expiresAt": {
             "type": "string",
@@ -234,7 +229,6 @@
         "required": [
           "code",
           "status",
-          "name",
           "expiresAt",
           "plan"
         ],

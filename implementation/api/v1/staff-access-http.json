@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "com.clodhub/staff-access-http",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Signing staff in with the shop's PINs.",
     "license": {
       "name": "Apache-2.0",
@@ -20,7 +20,7 @@
       "post": {
         "operationId": "staff-session-create",
         "summary": "Sign in.",
-        "description": "Send the token as Authorization: Bearer <token> until it expires. After five wrong PINs for a role from one client within fifteen minutes, that client is refused for the rest of the fifteen minutes (TOO_MANY_ATTEMPTS), right PIN or not.",
+        "description": "Send the token as Authorization: Bearer <token> until it expires, and keep `device` for the next sign-in. Wrong PINs are counted per client: an address (an IPv6 address by its /64), or the device a mark from an earlier sign-in names. After five within fifteen minutes that client is refused for the rest of the fifteen minutes (TOO_MANY_ATTEMPTS), right PIN or not. Sign-ins without a mark also share a count per role: after thirty wrong PINs in an hour from every address together, they are refused until the hour ends, while devices with a mark go on.",
         "requestBody": {
           "required": true,
           "content": {
@@ -44,7 +44,8 @@
                 "too-many-attempts": {
                   "value": {
                     "role": "staff",
-                    "pin": "246813"
+                    "pin": "246813",
+                    "device": "DDDDDDDDDDDDDDDDDDDDD1.MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM1"
                   }
                 }
               }
@@ -64,7 +65,8 @@
                     "value": {
                       "token": "1795600000.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1",
                       "role": "staff",
-                      "expiresAt": "2026-12-03T10:00:00.000Z"
+                      "expiresAt": "2026-12-03T10:00:00.000Z",
+                      "device": "DDDDDDDDDDDDDDDDDDDDD1.MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM1"
                     }
                   }
                 }
@@ -72,7 +74,7 @@
             },
             "headers": {
               "Set-Cookie": {
-                "description": "The same session as a cookie, for a browser.",
+                "description": "The same session as a cookie, for a browser, and the device's mark as a second cookie.",
                 "schema": {
                   "type": "string"
                 }
@@ -192,6 +194,10 @@
           "language": {
             "type": "string",
             "description": "The language for the texts of the answer, such as en or es; the shop's default language when it is missing or not one of the shop's."
+          },
+          "device": {
+            "type": "string",
+            "description": "The mark `device` of this app's last sign-in for the role, if it has one."
           }
         },
         "required": [
@@ -223,12 +229,17 @@
             "type": "string",
             "format": "date-time",
             "description": "When it ends."
+          },
+          "device": {
+            "type": "string",
+            "description": "The mark of this device for the role, to send as `device` with its next sign-in (a browser gets it as a cookie for the shop's /api routes)."
           }
         },
         "required": [
           "token",
           "role",
-          "expiresAt"
+          "expiresAt",
+          "device"
         ],
         "additionalProperties": false
       },

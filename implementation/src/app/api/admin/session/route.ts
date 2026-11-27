@@ -1,8 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { requestRole } from '@/features/access';
+import { markFor, requestRole } from '@/features/access';
 
-// Which role the browser is signed in with: admin, staff or none.
+// Which role the browser is signed in with: admin, staff or none; and a device mark for a session that has never had one.
 export async function GET(request: NextRequest) {
   const role = await requestRole(request);
-  return NextResponse.json({ role }, { headers: { 'Cache-Control': 'no-store' } });
+  const response = NextResponse.json({ role }, { headers: { 'Cache-Control': 'no-store' } });
+  const mark = await markFor(request, role);
+  if (mark) response.headers.append('Set-Cookie', mark);
+  return response;
 }

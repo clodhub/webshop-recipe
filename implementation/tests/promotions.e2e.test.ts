@@ -22,8 +22,9 @@ type Reply = { status: number; json: any; text: string; headers: Headers };
 type Mail = { to: string[]; subject: string; html: string; text: string | null };
 
 let clients = 0;
-// Each request speaks from its own client address, so the per-client limit on confirmation emails counts this file alone.
-const client = () => `203.0.113.${(++clients % 250) + 1}, 10.0.0.1`;
+// Each request speaks from its own client address (the X-Forwarded-For entry a shop on this machine reads), so the per-client
+// limit on confirmation emails counts this file alone.
+const client = () => `203.0.113.${(++clients % 250) + 1}`;
 
 async function call(path: string, init: { method?: string; body?: unknown; cookie?: string } = {}): Promise<Reply> {
   const headers: Record<string, string> = { 'x-forwarded-for': client() };

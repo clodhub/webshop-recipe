@@ -15,7 +15,8 @@
     "backHome": "Back to the home page",
     "loading": "Loading…",
     "error": "That did not work. Please try again.",
-    "minutes": "{count} min"
+    "minutes": "{count} min",
+    "simulatedSite": "This site is a trial: its payments are simulated, so nothing is paid and no booking or gift card made here is real."
   },
   "Header": {
     "navigation": "Main navigation",

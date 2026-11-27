@@ -49,7 +49,7 @@ export type SignUpView = {
   plan: { title: string; conditions: string; summary: PriceSummary; validity: Validity } | null;
 };
 export type MemberValidation =
-  | ({ valid: true; code: string; name: string; email: string; expiresAt: string; rule: PricingRule } & PricingRule)
+  | ({ valid: true; code: string; expiresAt: string; rule: PricingRule } & PricingRule)
   | { valid: false; reason: 'missing_code' | 'not_found' | 'revoked' | 'expired' };
 export type PlanCode =
   | 'NOT_OFFERED' | 'NOT_FOUND' | 'INVALID_INPUT' | 'INVALID_TITLE' | 'INVALID_CONDITIONS' | 'INVALID_VALIDITY' | 'INVALID_MODE'

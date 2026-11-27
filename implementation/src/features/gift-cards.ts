@@ -5,7 +5,7 @@ import { settings } from '../config.ts';
 import { catalogue, shop } from '../content/index.ts';
 import { records } from './records.ts';
 import { voucherCodes } from './codes.ts';
-import { payments, type CheckoutSummary, type SheetPayment } from './payments.ts';
+import { payments, simulatedReference, type CheckoutSummary, type SheetPayment } from './payments.ts';
 import { promotionListing, promotionPack } from './promotions.ts';
 import { languageFor, pathPrefix } from './language.ts';
 import { currency, currencyDigits } from './money.ts';
@@ -43,11 +43,33 @@ export type CardCheck =
 
 const KEY = Symbol.for('shop.gift-cards');
 
+// On a live shop a card paid with the simulated payments is no card: not to the booking page, the desk, the wallet or its buyer.
+function realCardsOnly(gifts: GiftCardsService): GiftCardsService {
+  if (!settings.live) return gifts;
+  const real = (card: GiftCard | null) => (card && !simulatedReference(card.checkoutId) && !simulatedReference(card.paymentReference) ? card : null);
+  const known = async (code: unknown) => real(await gifts.lookup(code)) !== null;
+  const paidForReal = (record: PurchaseRecord) => !simulatedReference(record.purchase.checkoutId);
+  return {
+    ...gifts,
+    lookup: async (code) => real(await gifts.lookup(code)),
+    validate: async (code) => ((await known(code)) ? gifts.validate(code) : { valid: false, reason: 'not_found' }),
+    usable: async (code) => ((await known(code)) ? gifts.usable(code) : { ok: false, reason: 'not_found' }),
+    redeem: async (code, options) => ((await known(code)) ? gifts.redeem(code, options) : { ok: false, status: 404, code: 'NOT_FOUND' }),
+    consume: async (code) => (await known(code)) && gifts.consume(code),
+    cardsByEmail: async (email) => (await gifts.cardsByEmail(email)).filter((card) => real(card) !== null),
+    purchasesByEmail: async (email) => (await gifts.purchasesByEmail(email)).filter(paidForReal),
+    purchase: async (id, token) => {
+      const record = await gifts.purchase(id, token);
+      return record && paidForReal(record) ? record : null;
+    },
+  };
+}
+
 // One service per server process. Cards are in the shop's currency, which must be the payments client's.
 export function giftCardsService(): Promise<GiftCardsService | null> {
   const host = globalThis as unknown as Record<symbol, Promise<GiftCardsService> | undefined>;
   host[KEY] ??= records()
-    .then((store) => createGiftCards({ records: store, codes: voucherCodes(), payments: payments(), currency }))
+    .then((store) => realCardsOnly(createGiftCards({ records: store, codes: voucherCodes(), payments: payments(), currency })))
     .catch((error: unknown) => {
       host[KEY] = undefined;
       throw error;

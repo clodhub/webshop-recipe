@@ -32,7 +32,7 @@ export type QuoteResult =
 export type PaymentStarted =
   | { kind: 'checkout'; id: string; url: string }
   | { kind: 'sheet'; id: string; clientSecret: string; customer: string; ephemeralKey: string };
-export type BookResult = { ok: true; id: string; token: string; status: 'awaiting_payment' | 'confirmed'; payment: PaymentStarted | null } | Failure;
+export type BookResult = { ok: true; id: string; token: string; status: 'awaiting_payment' | 'confirmed'; payment: PaymentStarted | null } | (Failure & { retryAfter?: number });
 
 export type ReservationsServices = {
   offered: boolean;
@@ -43,8 +43,9 @@ export type ReservationsServices = {
   // A date and time on the shop's clock as an instant.
   instant(date: string, time: string): Date;
   quote(input: Body): Promise<QuoteResult>;
-  // With sheet (the app SDK's Stripe API version), the deposit is a payment for the app's sheet instead of a checkout.
-  book(input: Body, sheet: string | null): Promise<BookResult>;
+  // With sheet (the app SDK's Stripe API version), the deposit is a payment for the app's sheet instead of a checkout; the request
+  // names the client and may hold the browser's confirmation of the address, and token is an app's.
+  book(input: Body, sheet: string | null, request: Request, token: string | null): Promise<BookResult>;
   find(id: string, token: string): Promise<StoredBooking | null>;
   cancel(token: string): Promise<{ ok: true; refund: string; by: string; cardConsumed: boolean } | Failure>;
   // An item's name in a language, or the name the booking stored.
@@ -172,8 +173,12 @@ export async function postBooking(request: Request, services: ReservationsServic
       language, items: body.lines, date: body.date, time: body.time, name: body.name, phone: body.phone, email: body.email,
       message: body.message ?? '', honeypot: body.honeypot ?? '', isHomeVisit: home, ...(home ? { homeVisitAddress: body.homeVisit } : {}),
       memberCode: text(body.memberCode), giftCardCode: text(body.giftCardCode),
-    }, sheet);
+    }, sheet, request, text(body.verificationToken) || null);
     if (!result.ok) {
+      if (result.code === 'TOO_MANY_REQUESTS') {
+        const seconds = Math.max(1, result.retryAfter ?? 60);
+        return refuse(429, 'TOO_MANY_REQUESTS', { minutes: Math.ceil(seconds / 60) }, { 'Retry-After': String(seconds) });
+      }
       const status = (OPERATIONS['booking-create'].errors as Record<string, number>)[result.code];
       return status ? refuse(status, result.code as ErrorCode) : refuse(500, 'FAILED');
     }

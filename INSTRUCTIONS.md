@@ -152,7 +152,7 @@ The shop runs in one of two modes, set by the recipe's question "Is the site goi
   - Payments go through the shop's own payment page at `/simulated-checkout`, where nothing is charged.
   - Emails are not sent. The admin page `/admin/outbox` shows each one, newest first, until the server restarts: there you follow the owner's cancel links and read the verification codes.
   - A Google calendar is kept in the server's memory.
-  - On a public address anyone could book or buy a gift card without paying, so never leave a public site simulated.
+  - On a public address anyone could book or buy a gift card without paying, so never leave a public site simulated. A simulated site whose address is not this computer says so on every page.
 - **Live** (answer yes): Stripe takes the payments, Resend sends the emails, and bookings go into your Google calendars when you chose Google Calendar.
 
 The recipe asks for the names under which you keep each secret in your secret store, never for the secrets themselves. The running shop reads every value from an environment variable: the table under "Environment variables" lists them, and "Where the variables go" says how each host receives them.
@@ -268,12 +268,20 @@ You need a Google Cloud service account when the site is live, takes bookings, a
 You need them in both modes: the admin pages and the staff pages ask for the PINs, and the secret signs what the shop gives to browsers and apps.
 
 - **`ADMIN_PIN`:** the owner's PIN, for promotions, member prices, gift cards, opening hours and, while the site is simulated, the outbox. Use 12 characters or more: it can give gift cards away. Without it, the admin sign-in stays closed.
-- **`STAFF_PIN`:** the PIN for staff at the desk, who look up and redeem gift cards. Without it, only the admin PIN opens the staff pages.
+- **`STAFF_PIN`:** the PIN for staff at the desk, who look up and redeem gift cards. Use 8 characters or more. Without it, only the admin PIN opens the staff pages.
 - **The signing secret, in `STAFF_SESSION_SECRET` and `EMAIL_TOKEN_SECRET`:** a random value of at least 32 characters. Make one with `openssl rand -base64 32`, put the same value in both, and keep it as secret as a PIN.
   - `STAFF_SESSION_SECRET` signs staff sessions: without it nobody can sign in.
   - `EMAIL_TOKEN_SECRET` signs the confirmation of a customer's email address: without it no gift card or pack can be bought and no app can bring back what an address has (its wallet).
 
-The shop refuses a PIN shorter than 6 characters: it does not start with one. After five wrong PINs for a role from one address within fifteen minutes, that address is held back for the rest of the fifteen minutes. A sign-in lasts seven days. Changing a PIN signs out everyone who used it; changing the signing secret signs out everyone.
+The shop refuses a PIN shorter than 6 characters, and a signing secret shorter than 32: it does not start with one. Wrong PINs are limited:
+
+- After five wrong PINs for a role from one address within fifteen minutes, that address is held back for the rest of the fifteen minutes. An IPv6 address counts with its whole /64 network.
+- A browser or app that has signed in keeps a mark of it, and is then counted on its own. A mark lasts until the role's PIN or the signing secret changes; the device then signs in with the new PIN to get a new one.
+- Sign-ins without a mark also share a count: after thirty wrong PINs for a role in an hour, from every address together, they wait for the hour to end. Devices that signed in before still sign in.
+- A device that was signed in before it had a mark gets one the first time it opens an admin or desk page. Each sign-in gets one mark in all, however many copies of its session ask.
+- If a device that has not signed in before is refused while someone is guessing, sign in from a device that has, or change the role's PIN: a new PIN starts the shared count again, and every device signs in with it.
+
+A sign-in lasts seven days, and signing out ends it only in that browser or app: a copy of the session keeps working until then. To end every staff session at once, for example when a device is lost, change the signing secret, which signs out everyone and ends every device's mark, or a role's PIN, which signs out everyone who used it and ends that role's marks.
 
 #### Home visits: geocoding and map tiles
 
@@ -294,7 +302,7 @@ Home visits are measured from the shop's map position, which the recipe asks for
 | Variable | What it holds | Needed when |
 |---|---|---|
 | `ADMIN_PIN` | the admin PIN: 12 characters or more (the shop refuses fewer than 6) | always |
-| `STAFF_PIN` | the staff PIN: 6 characters or more | staff sign in at the desk |
+| `STAFF_PIN` | the staff PIN: 8 characters or more (the shop refuses fewer than 6) | staff sign in at the desk |
 | `STAFF_SESSION_SECRET` | the shop's signing secret, at least 32 characters: make one with `openssl rand -base64 32` | always |
 | `EMAIL_TOKEN_SECRET` | the shop's signing secret again, the same value | bookings, gift cards, promotions or member prices |
 | `MONGODB_URI` | the MongoDB connection string | the records are in MongoDB |
@@ -309,7 +317,7 @@ Home visits are measured from the shop's map position, which the recipe asks for
 | `CALENDAR_BOOKINGS` | the calendar for bookings at the shop: a Google calendar ID, or any name with the shop's own calendar (`bookings` when unset) | Google Calendar (the default name is not a Google calendar) |
 | `CALENDAR_HOME_VISITS` | the calendar for home visits (the bookings calendar when unset) | home visits go in their own calendar |
 | `CALENDAR_BUSY` | every calendar whose events block a booking, separated by spaces or commas (the two above when unset) | other calendars should block bookings |
-| `CALENDAR_FEED_TOKEN` | the secret part of the shop calendar's address, at least 16 characters | you subscribe to the shop's own calendar |
+| `CALENDAR_FEED_TOKEN` | the secret part of the shop calendar's address: make it with `openssl rand -hex 32` (the shop refuses fewer than 32 characters) | you subscribe to the shop's own calendar |
 | `GEOCODER_URL` | the address of a Nominatim search service | home visits, optional |
 | `GEOCODER_USER_AGENT` | the name the shop gives that service, such as `Example Studio bookings (https://www.yourshop.com)` | with `GEOCODER_URL` |
 | `MAP_TILE_URL` | an `https` tile address with `{z}`, `{x}` and `{y}` for the home-visit map | home visits, optional, with `MAP_TILE_ATTRIBUTION` |
@@ -363,8 +371,9 @@ Never put a value in git, a chat or an email. When the shop's folder is a git re
 1. `npm ci` installs the exact versions in `package-lock.json`.
 2. Write the variables in `.env.production`.
 3. `npm run build` prepares the catalogue from `content/`, then runs `next build`.
-4. `npx next start --port 3000` starts the shop. Run it as a service that starts with the machine and restarts when it stops: systemd on Linux, launchd on macOS.
+4. `npx next start --hostname localhost --port 3000` starts the shop, open to this machine only. Run it as a service that starts with the machine and restarts when it stops: systemd on Linux, launchd on macOS.
 5. `caddy reverse-proxy --from www.yourshop.com --to localhost:3000` serves the shop over HTTPS. Run it as a service too.
+   - Every request then comes through Caddy, which writes the visitor's address and drops any address a visitor sends: the shop counts wrong PINs and confirmation emails by it. Started without `--hostname localhost`, the shop also answers on port 3000 from outside, where anyone can name any address.
    - To obtain its certificate, Caddy needs the DNS records and the open ports 80 and 443 described under "Hosting", and a data folder that it can write and that persists.
 6. `curl --fail --silent https://www.yourshop.com/api/health` answers `{"ok":true}`.
 
@@ -417,7 +426,7 @@ If an email did not arrive, the server's log names the missing variable (`RESEND
 
 ### Moving from simulated to live
 
-1. **Start from empty records.** Everything made while trying stays in the records: bookings hold their times, and gift cards bought with the simulated payment can be redeemed. If you tried the shop on the records the live site will use, empty them before you change the mode:
+1. **Start from empty records.** Everything made while trying stays in the records, and bookings hold their times. A live site refuses the gift cards and the bookings paid with the simulated payment, but their times stay taken until you cancel them. If you tried the shop on the records the live site will use, empty them before you change the mode:
    - with the records in a file on your own machine, stop the shop and delete `data/shop.ndjson`;
    - with MongoDB, drop the `shop` database (in Atlas, on the **Data Explorer** page).
 
@@ -538,7 +547,9 @@ With the shop built and started on this machine (`npm start` serves `http://loca
    ```
    SHOP_URL=http://localhost:3000 ADMIN_PIN=... STAFF_PIN=... EMAIL_BUSINESS=... CALENDAR_FEED_TOKEN=... node --test tests/*.e2e.test.ts
    ```
-2. **A booking by hand**, when customers book online: book a service at `/reserve` and pay the deposit on the simulated payment page (with no deposit, the booking is confirmed at once). Then open `/admin/outbox`, sign in with the admin PIN, and read the booking's confirmation there. The outbox lives in the server's memory until it restarts: read it before you stop the server or clear any data.
+2. **A booking by hand**, when customers book online: book a service at `/reserve` and pay the deposit on the simulated payment page. Then open `/admin/outbox`, sign in with the admin PIN, and read the booking's confirmation there.
+   - With nothing to pay, the booking page first asks for a code it emails to the customer: read it in the outbox and type it.
+   - The outbox lives in the server's memory until it restarts: read it before you stop the server or clear any data.
 3. **Stop every server you started** for the trial: the shop's `npm start` or `npm run dev`, and a MongoDB server started for it.
 4. **Ready for updates** (part 3, step 9 says why):
    1. with the server stopped, `rm -rf APP/node_modules APP/.next`;
