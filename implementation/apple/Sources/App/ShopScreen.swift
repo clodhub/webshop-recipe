@@ -1,9 +1,10 @@
 import SwiftUI
 
-// The shop: what it is, its opening hours, its address with Maps, how to reach it (details it left empty are left out), and its
-// legal pages, which open in the system browser.
+// The shop: what it is, its opening hours, its address with Maps, how to reach it (details it left empty are left out), its
+// legal pages, which open in the system browser, and the way into staff mode.
 struct ShopScreen: View {
     let shop: ShopHTTP.Shop
+    @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -12,14 +13,7 @@ struct ShopScreen: View {
             Text(shop.description).bodyText(ShopTheme.Colour.textSoft)
             Card {
                 Text(AppText.shopHours).heading(ShopTheme.Scale.h4)
-                ForEach(orderedDays, id: \.day) { day in
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(weekday(day.day)).bodyText()
-                        Spacer(minLength: 12)
-                        Text(hours(day)).bodyText(day.windows.isEmpty ? ShopTheme.Colour.muted : ShopTheme.Colour.textSoft).multilineTextAlignment(.trailing)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
+                OpeningHoursList(days: shop.openingHours.days)
             }
             .accessibilityIdentifier("shop-hours")
             if let address = shop.address, !address.text.isEmpty {
@@ -70,29 +64,24 @@ struct ShopScreen: View {
                     }
                 }
             }
+            if let staff = model.staff {
+                NavigationLink {
+                    StaffScreen(staff: staff)
+                } label: {
+                    HStack {
+                        Label(staff.signedIn ? AppText.staffDesk : AppText.staffEntry, systemImage: "person.badge.key").foregroundStyle(ShopTheme.Colour.textSoft)
+                        Spacer()
+                        Image(systemName: "chevron.right").foregroundStyle(ShopTheme.Colour.muted).accessibilityHidden(true)
+                    }
+                    .font(.shop(ShopTheme.Scale.bodySmall))
+                    .frame(minHeight: 44)
+                }
+                .accessibilityIdentifier("shop-staff")
+            }
         }
         .shopScreen()
         .navigationTitle(AppText.tabsShop)
         .navigationBarTitleDisplayMode(.inline)
-    }
-
-    // The week from the device region's first day, as opening-hours numbers its days (0 Sunday to 6 Saturday).
-    private var orderedDays: [ShopHTTP.OpeningDay] {
-        let first = Dates.firstWeekday
-        return shop.openingHours.days.sorted { ($0.day - first + 7) % 7 < ($1.day - first + 7) % 7 }
-    }
-
-    private func weekday(_ day: Int) -> String {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.locale = Texts.locale
-        let names = calendar.standaloneWeekdaySymbols
-        let name = names.indices.contains(day) ? names[day] : String(day)
-        return name.prefix(1).uppercased(with: Texts.locale) + name.dropFirst()
-    }
-
-    private func hours(_ day: ShopHTTP.OpeningDay) -> String {
-        if day.windows.isEmpty { return day.byAppointment ? AppText.shopByAppointment : AppText.shopClosed }
-        return day.windows.map { "\($0.open)\u{2013}\($0.close)" }.joined(separator: ", ")
     }
 
     private func mapsAddress(_ text: String) -> URL? {
@@ -128,5 +117,41 @@ struct ShopScreen: View {
             links.append(Contact(label: AppText.shopWebsite, value: host, symbol: "safari", url: site))
         }
         return links
+    }
+}
+
+// Opening hours day by day, from the device region's first weekday, each window's times as the device shows times.
+struct OpeningHoursList: View {
+    let days: [ShopHTTP.OpeningDay]
+
+    var body: some View {
+        ForEach(orderedDays, id: \.day) { day in
+            HStack(alignment: .firstTextBaseline) {
+                Text(weekday(day.day)).bodyText()
+                Spacer(minLength: 12)
+                Text(hours(day)).bodyText(day.windows.isEmpty ? ShopTheme.Colour.muted : ShopTheme.Colour.textSoft).multilineTextAlignment(.trailing)
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    // opening-hours numbers the days 0 Sunday to 6 Saturday.
+    private var orderedDays: [ShopHTTP.OpeningDay] {
+        let first = Dates.firstWeekday
+        return days.sorted { ($0.day - first + 7) % 7 < ($1.day - first + 7) % 7 }
+    }
+
+    private func weekday(_ day: Int) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = Texts.locale
+        let names = calendar.standaloneWeekdaySymbols
+        let name = names.indices.contains(day) ? names[day] : String(day)
+        return name.prefix(1).uppercased(with: Texts.locale) + name.dropFirst()
+    }
+
+    private func hours(_ day: ShopHTTP.OpeningDay) -> String {
+        if day.windows.isEmpty { return day.byAppointment ? AppText.shopByAppointment : AppText.shopClosed }
+        // A window stays on one line (a word joiner after its dash); a day's windows wrap between them.
+        return day.windows.map { "\(Dates.time($0.open))\u{2013}\u{2060}\(Dates.time($0.close))" }.joined(separator: ", ")
     }
 }

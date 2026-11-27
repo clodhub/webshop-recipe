@@ -41,28 +41,23 @@ struct HomeScreen: View {
     }
 }
 
-// A booking as the shop last answered for it: its services, day and time, place and state.
+// A booking as the shop last answered for it: its services, day and time, place, free cancellation and state.
 struct BookingCard: View {
     let booking: ReservationsHTTP.Booking
 
     var body: some View {
         Card {
             Text(booking.services.map(\.itemName).joined(separator: ", ")).heading(ShopTheme.Scale.h4)
-            Text(AppText.commonDateAtTime(date: Dates.day(booking.date), time: booking.time)).bodyText()
+            Text(AppText.commonDateAtTime(date: Dates.day(booking.date), time: Dates.time(booking.time))).bodyText()
             if case .shop(let place) = booking.place {
                 Text([place.name, place.address].filter { !$0.isEmpty }.joined(separator: ", ")).mutedText()
             }
-            Text(bookingStatusText(booking.status)).font(.shop(ShopTheme.Scale.bodySmall)).foregroundStyle(colour(booking.status))
+            if [.confirmed, .pending].contains(booking.status), booking.deposit.amount > 0, let until = Dates.instant(booking.freeCancellationUntil) {
+                Text(freeCancellationText(until: until, timeZone: booking.timeZone)).mutedText()
+            }
+            StatusLabel(text: bookingStatusText(booking.status), tone: bookingStatusTone(booking.status))
         }
         .accessibilityElement(children: .combine)
-    }
-
-    private func colour(_ status: ReservationsHTTP.BookingStatus) -> Color {
-        switch status {
-        case .confirmed, .completed: ShopTheme.Colour.success
-        case .pending: ShopTheme.Colour.warning
-        default: ShopTheme.Colour.error
-        }
     }
 }
 
@@ -75,6 +70,19 @@ func bookingStatusText(_ status: ReservationsHTTP.BookingStatus) -> String {
     case .completed: AppText.walletStatusCompleted
     case .unknown(let value): value
     }
+}
+
+func bookingStatusTone(_ status: ReservationsHTTP.BookingStatus) -> Color {
+    switch status {
+    case .confirmed, .completed: ShopTheme.Colour.success
+    case .pending: ShopTheme.Colour.warning
+    default: ShopTheme.Colour.error
+    }
+}
+
+// Until when cancelling refunds the deposit; once that time has passed, that the booking starts too soon for it.
+func freeCancellationText(until: Date, timeZone: String, now: Date = Date()) -> String {
+    until > now ? AppText.bookingFreeCancellation(date: Dates.moment(until, timeZone: timeZone)) : AppText.bookingNoFreeCancellation
 }
 
 // A promotion: its packs of sessions at a discount, each length with the pack's price and the price of as many single sessions.

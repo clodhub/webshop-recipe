@@ -1,5 +1,6 @@
 import CoreText
 import SwiftUI
+import UIKit
 
 // The theme's fonts, registered from the bundled files for this process at launch, so Info.plist needs no UIAppFonts.
 enum ShopFonts {
@@ -150,6 +151,22 @@ struct AmountRow: View {
     }
 }
 
+// A state as a label: its name in the shop's language, in a capsule of the state's colour.
+struct StatusLabel: View {
+    let text: String
+    var tone: Color = ShopTheme.Colour.muted
+
+    var body: some View {
+        Text(text)
+            .font(.shop(ShopTheme.Scale.bodySmall))
+            .foregroundStyle(ShopTheme.Colour.text)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(tone.opacity(0.2)))
+            .overlay(Capsule().strokeBorder(tone.opacity(0.7)))
+    }
+}
+
 struct Notice: View {
     let text: String
     var tone: Color = ShopTheme.Colour.error
@@ -167,7 +184,7 @@ struct Notice: View {
 }
 
 enum FieldKind {
-    case name, phone, email, code, plain
+    case name, phone, email, code, reference, secret, plain
 }
 
 // A labelled text field in the theme's colours.
@@ -201,10 +218,20 @@ struct ShopField: View {
             TextField("", text: $text).textContentType(.emailAddress).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled()
         case .code:
             TextField("", text: $text).textContentType(.oneTimeCode).keyboardType(.asciiCapable).textInputAutocapitalization(.characters).autocorrectionDisabled()
+        case .reference:
+            TextField("", text: $text).keyboardType(.asciiCapable).textInputAutocapitalization(.characters).autocorrectionDisabled()
+        case .secret:
+            SecureField("", text: $text).keyboardType(.asciiCapable).textInputAutocapitalization(.never).autocorrectionDisabled()
         case .plain:
             TextField("", text: $text, axis: .vertical).lineLimit(1...4)
         }
     }
+}
+
+// Puts the keyboard away once what was typed is sent, so the shop's answer is in view.
+@MainActor
+func hideKeyboard() {
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
 }
 
 // What a screen shows while its answer is on the way, or when it failed.

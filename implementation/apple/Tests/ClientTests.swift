@@ -5,7 +5,7 @@ import XCTest
 final class ClientTests: ShopTestCase {
     func testTheShopAnswersInItsLanguageAndTheAppFollows() async throws {
         try transport.queue("shop/shop-get.en", "shop-catalogue/catalogue-get.es", "promotions/promotions-list.active")
-        let model = AppModel(client: client, wallet: wallet.wallet, reminders: wallet.reminders)
+        let model = AppModel(client: client, wallet: wallet.wallet, reminders: wallet.reminders, staffVault: .memory())
         client.language = "it"
         await model.start()
         XCTAssertEqual(model.shop?.name, "Example Studio")

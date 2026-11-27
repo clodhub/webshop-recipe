@@ -5,12 +5,13 @@ enum AppTab: Hashable {
     case home, services, giftCards, wallet, shop
 }
 
-// The app's state: the shop as GET /shop describes it, the catalogue, the promotions on now and the wallet.
+// The app's state: the shop as GET /shop describes it, the catalogue, the promotions on now, the wallet and staff mode.
 @MainActor @Observable
 final class AppModel {
     @ObservationIgnored let client: ShopClient?
     @ObservationIgnored let walletModel: WalletModel?
     @ObservationIgnored let catalogue: CatalogueModel?
+    @ObservationIgnored let staff: StaffModel?
     // A hosted unit test runs inside the app: the app then loads nothing.
     @ObservationIgnored let underTest: Bool
     var shop: ShopHTTP.Shop?
@@ -19,11 +20,13 @@ final class AppModel {
     var promotions: [PromotionsHTTP.Promotion] = []
     var tab: AppTab = .home
 
-    init(client: ShopClient?, wallet: CustomerWallet, reminders: ReminderScheduler, underTest: Bool = false) {
+    init(client: ShopClient?, wallet: CustomerWallet, reminders: ReminderScheduler, staffVault: StaffVault, underTest: Bool = false) {
         self.client = client
         self.underTest = underTest
         walletModel = client.map { WalletModel(wallet: wallet, client: $0, reminders: reminders) }
         catalogue = client.map { CatalogueModel(client: $0) }
+        staff = client.map { StaffModel(client: $0, vault: staffVault) }
+        staff?.hours.reload = { [weak self] in await self?.loadShop() }
     }
 
     static func live() -> AppModel {
@@ -35,7 +38,10 @@ final class AppModel {
         let wallet = CustomerWallet(storage: storage)
         // For a test run that starts from an empty wallet: the launch argument -resetWallet YES.
         if UserDefaults.standard.bool(forKey: "resetWallet") { try? wallet.clear() }
-        return AppModel(client: client, wallet: wallet, reminders: ReminderScheduler(), underTest: underTest)
+        let staffVault: StaffVault = underTest ? .memory() : .keychain()
+        // For a test run on a device that never signed staff in: -resetStaff YES.
+        if UserDefaults.standard.bool(forKey: "resetStaff") { staffVault.forgetAll() }
+        return AppModel(client: client, wallet: wallet, reminders: ReminderScheduler(), staffVault: staffVault, underTest: underTest)
     }
 
     func start() async {

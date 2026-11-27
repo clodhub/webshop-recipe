@@ -49,7 +49,7 @@ struct WalletScreen: View {
                 Text(AppText.walletPurchases).heading()
                 ForEach(waiting) { entry in
                     Card {
-                        Text(AppText.walletStatusPending).bodyText(ShopTheme.Colour.warning)
+                        StatusLabel(text: AppText.walletStatusPending, tone: ShopTheme.Colour.warning)
                         if let ends = Dates.instant(entry.purchase.expiresAt) {
                             Text(AppText.walletValidUntil(date: Dates.moment(ends, timeZone: shop.timeZone))).mutedText()
                         }
@@ -62,7 +62,7 @@ struct WalletScreen: View {
                     Card {
                         Text(entry.member.code).font(.codeText).foregroundStyle(ShopTheme.Colour.accent).textSelection(.enabled)
                         if let plan = entry.member.plan.title { Text(AppText.walletMemberPlan(plan: plan)).bodyText() }
-                        Text(memberStatus(entry.member.status)).mutedText()
+                        MemberStatusLabel(status: entry.member.status)
                         if let ends = Dates.instant(entry.member.expiresAt) {
                             Text(AppText.walletValidUntil(date: Dates.moment(ends, timeZone: shop.timeZone, time: false))).mutedText()
                         }
@@ -94,7 +94,9 @@ struct WalletScreen: View {
             }
             Button(AppText.walletKeep, role: .cancel) {}
         } message: { entry in
-            Text(entry.booking.refundOnCancel ? AppText.walletCancelRefund : AppText.walletCancelNoRefund)
+            // The kept answer said whether cancelling refunds; once its free cancellation time has passed, it no longer does.
+            let refunds = entry.booking.refundOnCancel && (Dates.instant(entry.booking.freeCancellationUntil) ?? .distantPast) > Date()
+            Text(refunds ? AppText.walletCancelRefund : AppText.walletCancelNoRefund)
         }
         .sheet(isPresented: $importing) {
             ImportSheet(wallet: wallet, verification: EmailVerificationModel(client: client))
@@ -106,12 +108,30 @@ struct WalletScreen: View {
         #endif
     }
 
-    private func memberStatus(_ status: MemberPricingHTTP.MemberStatus) -> String {
+}
+
+struct MemberStatusLabel: View {
+    let status: MemberPricingHTTP.MemberStatus
+
+    var body: some View {
         switch status {
-        case .active: AppText.walletStatusActive
-        case .expired: AppText.walletStatusExpired
-        case .revoked: AppText.walletStatusRevoked
-        case .unknown(let value): value
+        case .active: StatusLabel(text: AppText.walletStatusActive, tone: ShopTheme.Colour.success)
+        case .expired: StatusLabel(text: AppText.walletStatusMemberExpired, tone: ShopTheme.Colour.error)
+        case .revoked: StatusLabel(text: AppText.walletStatusRevoked, tone: ShopTheme.Colour.error)
+        case .unknown(let value): StatusLabel(text: value)
+        }
+    }
+}
+
+struct GiftCardStatusLabel: View {
+    let status: GiftCardsHTTP.GiftCardState
+
+    var body: some View {
+        switch status {
+        case .issued: StatusLabel(text: AppText.walletStatusIssued, tone: ShopTheme.Colour.success)
+        case .redeemed: StatusLabel(text: AppText.walletStatusRedeemed, tone: ShopTheme.Colour.warning)
+        case .expired: StatusLabel(text: AppText.walletStatusCardExpired, tone: ShopTheme.Colour.error)
+        case .unknown(let value): StatusLabel(text: value)
         }
     }
 }
@@ -134,21 +154,12 @@ struct GiftCardView: View {
             } else {
                 Text(AppText.walletSessions(left: String(card.sessionsLeft), total: String(card.sessionsTotal))).bodyText()
             }
-            Text(cardStatus).mutedText()
+            GiftCardStatusLabel(status: card.status)
             if let ends = Dates.instant(card.expiresAt) {
                 Text(AppText.walletValidUntil(date: Dates.moment(ends, timeZone: timeZone, time: false))).mutedText()
             }
         }
         .accessibilityElement(children: .combine)
-    }
-
-    private var cardStatus: String {
-        switch card.status {
-        case .issued: AppText.walletStatusIssued
-        case .redeemed: AppText.walletStatusRedeemed
-        case .expired: AppText.walletStatusExpired
-        case .unknown(let value): value
-        }
     }
 }
 

@@ -59,14 +59,40 @@ enum Dates {
         return spokenDate(date, locale: Texts.locale)
     }
 
+    // Whether the device shows times on a 24-hour clock: its own setting, whatever the shop's language. Every time the app
+    // shows follows it.
+    static var hour24: Bool {
+        !(DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current) ?? "").contains("a")
+    }
+
+    // A time HH:MM on the shop's clock, as the device shows times: 14:30, or 2:30 PM.
+    static func time(_ text: String, hour24: Bool = Dates.hour24) -> String {
+        let parts = text.split(separator: ":").compactMap { Int($0) }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        guard parts.count == 2, let instant = calendar.date(from: DateComponents(year: 2001, month: 1, day: 1, hour: parts[0], minute: parts[1])) else {
+            return text
+        }
+        return formatter(date: false, time: true, timeZone: .gmt, hour24: hour24).string(from: instant)
+    }
+
     // An instant on the shop's clock: its date and time, or its date only.
-    static func moment(_ instant: Date, timeZone: String, time: Bool = true) -> String {
+    static func moment(_ instant: Date, timeZone: String, time: Bool = true, hour24: Bool = Dates.hour24) -> String {
+        formatter(date: true, time: time, timeZone: TimeZone(identifier: timeZone) ?? .current, hour24: hour24).string(from: instant)
+    }
+
+    // An instant's time on this device's clock.
+    static func clock(_ instant: Date, hour24: Bool = Dates.hour24) -> String {
+        formatter(date: false, time: true, timeZone: .current, hour24: hour24).string(from: instant)
+    }
+
+    // The shop's language writes the date and the time; the device's setting chooses the clock.
+    private static func formatter(date: Bool, time: Bool, timeZone: TimeZone, hour24: Bool) -> DateFormatter {
         let formatter = DateFormatter()
         formatter.locale = Texts.locale
-        formatter.timeZone = TimeZone(identifier: timeZone) ?? .current
-        formatter.dateStyle = .long
-        formatter.timeStyle = time ? .short : .none
-        return formatter.string(from: instant)
+        formatter.timeZone = timeZone
+        formatter.setLocalizedDateFormatFromTemplate((date ? "yMMMMd" : "") + (time ? (hour24 ? "HHmm" : "hmma") : ""))
+        return formatter
     }
 
     // Today on the shop's clock, YYYY-MM-DD.

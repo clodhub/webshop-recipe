@@ -15,6 +15,7 @@ extension GiftCardsHTTP.Operation: ShopOperation {}
 extension PromotionsHTTP.Operation: ShopOperation {}
 extension PaymentsHTTP.Operation: ShopOperation {}
 extension MemberPricingHTTP.Operation: ShopOperation {}
+extension StaffAccessHTTP.Operation: ShopOperation {}
 
 // What carries the requests: URLSession in the app, the API's fixtures in the unit tests.
 protocol ShopTransport: Sendable {
@@ -29,22 +30,33 @@ struct SessionTransport: ShopTransport {
     }
 }
 
-// A refusal carries the server's code and its message in the shop's language, which is what the app shows.
+// A refusal carries the server's code and its message in the shop's language, which is what the app shows, and the seconds
+// its Retry-After asks the app to wait.
 enum ShopError: Error, Equatable {
-    case refused(status: Int, code: String, message: String)
+    case refused(status: Int, code: String, message: String, retryAfter: TimeInterval? = nil)
     case offline
     case unreadable
 
     var message: String {
         switch self {
-        case .refused(_, _, let message): message
+        case .refused(_, _, let message, _): message
         case .offline: AppText.commonNoConnection
         case .unreadable: AppText.commonFailed
         }
     }
 
     var code: String? {
-        if case .refused(_, let code, _) = self { return code }
+        if case .refused(_, let code, _, _) = self { return code }
+        return nil
+    }
+
+    var status: Int? {
+        if case .refused(let status, _, _, _) = self { return status }
+        return nil
+    }
+
+    var retryAfter: TimeInterval? {
+        if case .refused(_, _, _, let seconds) = self { return seconds }
         return nil
     }
 
@@ -117,22 +129,29 @@ final class ShopClient: @unchecked Sendable {
         return components.url!
     }
 
-    func get<Answer: Decodable>(_ operation: ShopOperation, path: [String: String] = [:], query: [String: String] = [:],
+    // A staff route's request carries the session's bearer token.
+    func get<Answer: Decodable>(_ operation: ShopOperation, path: [String: String] = [:], query: [String: String] = [:], bearer: String? = nil,
                                 as type: Answer.Type) async throws -> Fetched<Answer> {
-        var request = URLRequest(url: url(operation, path: path, query: query.merging(["language": language]) { given, _ in given }))
-        request.httpMethod = operation.method
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        let request = makeRequest(operation, url(operation, path: path, query: query.merging(["language": language]) { given, _ in given }), bearer: bearer)
         return try await answer(to: request, as: type)
     }
 
-    func send<Body: Encodable, Answer: Decodable>(_ operation: ShopOperation, path: [String: String] = [:], body: Body,
+    func send<Body: Encodable, Answer: Decodable>(_ operation: ShopOperation, path: [String: String] = [:], body: Body, bearer: String? = nil,
                                                   as type: Answer.Type) async throws -> Fetched<Answer> {
-        var request = URLRequest(url: url(operation, path: path))
-        request.httpMethod = operation.method
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        var request = makeRequest(operation, url(operation, path: path), bearer: bearer)
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONEncoder().encode(body)
         return try await answer(to: request, as: type)
+    }
+
+    // The app keeps no cookie of the shop's: staff sign in with a bearer token, and the device's mark goes in the sign-in's body.
+    private func makeRequest(_ operation: ShopOperation, _ url: URL, bearer: String?) -> URLRequest {
+        var request = URLRequest(url: url)
+        request.httpMethod = operation.method
+        request.httpShouldHandleCookies = false
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if let bearer { request.setValue("Bearer \(bearer)", forHTTPHeaderField: "Authorization") }
+        return request
     }
 
     // A GET whose answer is kept on the device: sent with the kept copy's ETag, so the shop answers 304 when nothing changed,
@@ -140,9 +159,7 @@ final class ShopClient: @unchecked Sendable {
     func cached<Answer: Decodable>(_ operation: ShopOperation, query: [String: String] = [:], key: String,
                                    as type: Answer.Type) async throws -> Fetched<Answer> {
         let kept = cache?.read(key)
-        var request = URLRequest(url: url(operation, query: query.merging(["language": language]) { given, _ in given }))
-        request.httpMethod = operation.method
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        var request = makeRequest(operation, url(operation, query: query.merging(["language": language]) { given, _ in given }), bearer: nil)
         request.cachePolicy = .reloadIgnoringLocalCacheData
         if let etag = kept?.etag { request.setValue(etag, forHTTPHeaderField: "If-None-Match") }
         let data: Data
@@ -176,7 +193,8 @@ final class ShopClient: @unchecked Sendable {
     private func check<Answer: Decodable>(_ data: Data, _ response: HTTPURLResponse, as type: Answer.Type) throws -> Fetched<Answer> {
         guard (200..<300).contains(response.statusCode) else {
             if let refusal = try? JSONDecoder().decode(ShopHTTP.ErrorAnswer.self, from: data) {
-                throw ShopError.refused(status: response.statusCode, code: refusal.error.code.rawValue, message: refusal.error.message)
+                throw ShopError.refused(status: response.statusCode, code: refusal.error.code.rawValue, message: refusal.error.message,
+                                        retryAfter: response.value(forHTTPHeaderField: "Retry-After").flatMap(TimeInterval.init))
             }
             throw ShopError.unreadable
         }

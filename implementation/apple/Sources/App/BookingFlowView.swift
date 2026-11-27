@@ -99,8 +99,12 @@ struct BookingFlowView: View {
                 if model.slots.isEmpty {
                     Text(AppText.bookingNoTimes).bodyText(ShopTheme.Colour.muted)
                 } else {
-                    BookingTimesView(times: model.slots.map(\.time), selected: model.time, label: AppText.bookingTimes(date: Dates.day(date)),
-                                     columns: sizeClass == .regular ? 6 : 3, style: .shop, onSelect: model.choose(time:))
+                    // booking-calendar shows each time as it is given, so it is given as the device shows times; the chosen one
+                    // goes back to the shop's HH:MM.
+                    let shown = Dictionary(model.slots.map { (Dates.time($0.time), $0.time) }) { first, _ in first }
+                    BookingTimesView(times: model.slots.map { Dates.time($0.time) }, selected: model.time.map { Dates.time($0) },
+                                     label: AppText.bookingTimes(date: Dates.day(date)), columns: sizeClass == .regular ? 6 : 3, style: .shop,
+                                     onSelect: { model.choose(time: shown[$0] ?? $0) })
                 }
             }
         }
@@ -111,7 +115,7 @@ struct BookingFlowView: View {
             back(to: .time)
             Text(AppText.bookingDetails).heading()
             if let date = model.date, let time = model.time {
-                Text(AppText.commonDateAtTime(date: Dates.day(date), time: time)).bodyText(ShopTheme.Colour.textSoft)
+                Text(AppText.commonDateAtTime(date: Dates.day(date), time: Dates.time(time))).bodyText(ShopTheme.Colour.textSoft)
             }
             ShopField(label: AppText.bookingName, text: $model.name, kind: .name, identifier: "booking-name")
             ShopField(label: AppText.bookingPhone, text: $model.phone, kind: .phone, identifier: "booking-phone")
@@ -136,7 +140,7 @@ struct BookingFlowView: View {
                 back(to: .details)
                 Text(AppText.bookingSummary).heading()
                 Card {
-                    Text(AppText.commonDateAtTime(date: Dates.day(date), time: time)).bodyText()
+                    Text(AppText.commonDateAtTime(date: Dates.day(date), time: Dates.time(time))).bodyText()
                     ForEach(quote.lines, id: \.itemSlug) { line in
                         AmountRow(label: "\(line.itemName), \(AppText.commonMinutes(count: String(line.minutes)))", amount: line.price.text)
                     }
@@ -150,8 +154,9 @@ struct BookingFlowView: View {
                     AmountRow(label: AppText.bookingTotal, amount: quote.total.text, strong: true)
                     AmountRow(label: AppText.bookingDeposit, amount: quote.deposit.text)
                     AmountRow(label: AppText.bookingBalance, amount: quote.balance.text)
-                    if let until = Dates.instant(quote.freeCancellationUntil) {
-                        Text(AppText.bookingFreeCancellation(date: Dates.moment(until, timeZone: model.shop.timeZone))).mutedText()
+                    if quote.deposit.amount > 0, let until = Dates.instant(quote.freeCancellationUntil) {
+                        Text(freeCancellationText(until: until, timeZone: model.shop.timeZone)).mutedText()
+                            .accessibilityIdentifier("booking-free-cancellation")
                     }
                 }
                 if model.nothingToPay {
@@ -177,7 +182,7 @@ struct BookingFlowView: View {
                 .foregroundStyle(ShopTheme.Colour.success)
                 .accessibilityIdentifier("booking-done")
             if let booking = model.booking {
-                Text(AppText.bookingDoneText(services: booking.services.map(\.itemName).joined(separator: ", "), date: Dates.day(booking.date), time: booking.time))
+                Text(AppText.bookingDoneText(services: booking.services.map(\.itemName).joined(separator: ", "), date: Dates.day(booking.date), time: Dates.time(booking.time)))
                     .bodyText()
                 BookingCard(booking: booking)
             }

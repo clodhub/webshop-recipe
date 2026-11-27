@@ -30,6 +30,14 @@ final class FixtureTransport: ShopTransport, @unchecked Sendable {
         return Answer(method: request["method"] as! String, path: path ?? request["path"] as! String, status: json["status"] as! Int, body: body)
     }
 
+    // A fixture's answer with some of its fields changed, for a case no fixture holds (NSNull for null).
+    static func answer(_ name: String, path: String? = nil, changing changes: [String: Any]) throws -> Answer {
+        let answer = try answer(name, path: path)
+        var object = try JSONSerialization.jsonObject(with: answer.body) as! [String: Any]
+        object.merge(changes) { _, changed in changed }
+        return Answer(method: answer.method, path: answer.path, status: answer.status, body: try JSONSerialization.data(withJSONObject: object))
+    }
+
     // The fixture's answer decoded, as a test's starting data.
     static func value<Value: Decodable>(_ name: String, as type: Value.Type) throws -> Value {
         try JSONDecoder().decode(type, from: answer(name).body)

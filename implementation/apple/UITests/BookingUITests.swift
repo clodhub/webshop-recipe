@@ -1,18 +1,8 @@
 import XCTest
 
-// Against a running shop, named by SHOP_URL (given to xcodebuild as TEST_RUNNER_SHOP_URL; else the app's own address):
-// browse the catalogue, book a time, pay on the shop's simulated payment page in Safari, come back, and find the booking
-// confirmed in the wallet. With SCREENSHOTS (TEST_RUNNER_SCREENSHOTS), a folder, each screen is saved there as well.
-final class BookingUITests: XCTestCase {
-    private let environment = ProcessInfo.processInfo.environment
-    private var app: XCUIApplication!
-
-    override func setUp() {
-        continueAfterFailure = false
-        app = XCUIApplication()
-        if let shop = environment["SHOP_URL"] { app.launchArguments += ["-serverURL", shop] }
-    }
-
+// Against a running shop: browse the catalogue, book a time, pay on the shop's simulated payment page in Safari, come back,
+// and find the booking confirmed in the wallet; then a gift card, the shop in Spanish with larger text, and the other screens.
+final class BookingUITests: ShopUITestCase {
     func testBookPayInTheBrowserAndFindTheBookingInTheWallet() throws {
         app.launchArguments += ["-resetWallet", "YES"]
         app.launch()
@@ -39,7 +29,7 @@ final class BookingUITests: XCTestCase {
         let days = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@ AND enabled == true", ", available"))
         XCTAssertTrue(days.firstMatch.waitForExistence(timeout: 30))
         shot("05-day")
-        let time = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "[0-9]{2}:[0-9]{2}")).firstMatch
+        let time = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "[0-9]{1,2}:[0-9]{2}.*")).firstMatch
         for index in 0..<min(days.count, 8) {
             days.element(boundBy: index).tap()
             if time.waitForExistence(timeout: 10) { break }
@@ -47,6 +37,7 @@ final class BookingUITests: XCTestCase {
         }
         XCTAssertTrue(time.exists, "a day with a free time")
         shot("06-time")
+        let chosen = time.label
         time.tap()
 
         type("booking-name", "Sam Example")
@@ -57,6 +48,11 @@ final class BookingUITests: XCTestCase {
 
         let pay = app.buttons["booking-pay"]
         XCTAssertTrue(pay.waitForExistence(timeout: 30))
+        // The summary writes the time as the times grid did, and the free cancellation as a time to come or as none.
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", " at \(chosen)")).firstMatch.exists, "the summary shows \(chosen)")
+        let cancellation = app.staticTexts["booking-free-cancellation"]
+        XCTAssertTrue(cancellation.exists)
+        XCTAssertTrue(cancellation.label.hasPrefix("Free cancellation until ") || cancellation.label == "This booking starts too soon for a free cancellation.", cancellation.label)
         shot("08-summary")
         pay.tap()
 
@@ -123,7 +119,7 @@ final class BookingUITests: XCTestCase {
         let booked = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "wallet-booking-")).firstMatch
         XCTAssertTrue(booked.waitForExistence(timeout: 30))
         XCTAssertTrue(booked.label.contains("Relaxing Massage"), booked.label)
-        XCTAssertTrue(booked.label.contains("confirmed"), booked.label)
+        XCTAssertTrue(booked.label.contains("Confirmed"), booked.label)
         shot("13-wallet")
     }
 
@@ -214,6 +210,26 @@ final class BookingUITests: XCTestCase {
         shot("24-es-larger-text-day")
     }
 
+    // Times follow the device's clock, whatever the region: the shop's hours on a 12-hour clock, then on a 24-hour one.
+    func testTimesFollowTheDevicesClock() throws {
+        let hours = app.descendants(matching: .any)["shop-hours"]
+        for clock in ["12", "24"] {
+            app.terminate()
+            // The device's own setting, as Settings keeps it.
+            app.launchArguments = (environment["SHOP_URL"].map { ["-serverURL", $0] } ?? []) + ["-AppleLocale", "en_US", "-AppleICUForce24HourTime", clock == "24" ? "<true/>" : "<false/>"]
+            app.launch()
+            let shop = tab("The shop")
+            XCTAssertTrue(shop.waitForExistence(timeout: 60))
+            shop.tap()
+            XCTAssertTrue(hours.waitForExistence(timeout: 10))
+            let day = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Monday")).firstMatch
+            XCTAssertTrue(day.waitForExistence(timeout: 10))
+            XCTAssertEqual(day.label.contains("AM"), clock == "12", "\(clock)-hour clock: \(day.label)")
+            XCTAssertEqual(day.label.contains("13:00"), clock == "24", "\(clock)-hour clock: \(day.label)")
+            shot("25-shop-hours-\(clock)-hour-clock")
+        }
+    }
+
     // The other screens, after the purchases above: home with the next booking and the promotions, gift cards, the shop.
     func testTheOtherScreens() throws {
         app.launch()
@@ -232,48 +248,6 @@ final class BookingUITests: XCTestCase {
         shot("18-shop-contact")
     }
 
-    // The code in the newest email to the address, once it is not the one used before: the shop's outbox, read as the owner.
-    private func emailedCode(to email: String, after used: String? = nil) throws -> String {
-        let shop = environment["SHOP_URL"] ?? "http://localhost:3150"
-        var login = URLRequest(url: URL(string: "\(shop)/api/admin/login")!)
-        login.httpMethod = "POST"
-        login.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        login.setValue(shop, forHTTPHeaderField: "Origin")
-        login.httpBody = try JSONSerialization.data(withJSONObject: ["role": "admin", "pin": environment["ADMIN_PIN"] ?? ""])
-        _ = try fetch(login)
-        for _ in 0..<20 {
-            let outbox = try JSONSerialization.jsonObject(with: fetch(URLRequest(url: URL(string: "\(shop)/api/admin/outbox")!))) as? [String: Any]
-            let messages = outbox?["messages"] as? [[String: Any]] ?? []
-            let subject = messages.first { ($0["to"] as? [String])?.contains(email) == true }?["subject"] as? String
-            if let code = subject.map({ String($0.suffix(6)) }), code != used { return code }
-            sleep(1)
-        }
-        throw NSError(domain: "BookingUITests", code: 1, userInfo: [NSLocalizedDescriptionKey: "no new code was emailed to \(email)"])
-    }
-
-    private func fetch(_ request: URLRequest) throws -> Data {
-        let done = DispatchSemaphore(value: 0)
-        var result: Result<Data, Error> = .failure(URLError(.timedOut))
-        URLSession.shared.dataTask(with: request) { data, _, error in
-            result = data.map { .success($0) } ?? .failure(error ?? URLError(.badServerResponse))
-            done.signal()
-        }.resume()
-        _ = done.wait(timeout: .now() + 30)
-        return try result.get()
-    }
-
-    // A tab: in the tab bar at the foot of an iPhone's screen, at the top of an iPad's.
-    private func tab(_ name: String) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label == %@", name)).firstMatch
-    }
-
-    private func type(_ identifier: String, _ text: String) {
-        let field = app.textFields[identifier]
-        XCTAssertTrue(field.waitForExistence(timeout: 10), identifier)
-        field.tap()
-        field.typeText(text)
-    }
-
     // The question booking-reminders asks after the first booking.
     private func allowNotifications() {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
@@ -288,17 +262,5 @@ final class BookingUITests: XCTestCase {
         }
         shot("11-no-question")
         print(springboard.debugDescription)
-    }
-
-    private func shot(_ name: String) {
-        let screenshot = XCUIScreen.main.screenshot()
-        let attachment = XCTAttachment(screenshot: screenshot)
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
-        guard let folder = environment["SCREENSHOTS"] else { return }
-        let device = UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone"
-        try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
-        try? screenshot.pngRepresentation.write(to: URL(fileURLWithPath: folder).appendingPathComponent("\(device)-\(name).png"))
     }
 }
