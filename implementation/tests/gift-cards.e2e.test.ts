@@ -9,7 +9,7 @@
 // only). Without SHOP_URL the file is skipped; without the PINs, the tests that need them are.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { business, heading, languages, money, pageLanguage, prefix, priceRows, service, unitsShown } from './e2e-shop.ts';
+import { business, emptyContact, heading, languages, money, pageLanguage, prefix, priceRows, service, unitsShown } from './e2e-shop.ts';
 
 const SHOP = process.env.SHOP_URL?.replace(/\/+$/, '') ?? '';
 const ADMIN_PIN = process.env.ADMIN_PIN;
@@ -294,6 +294,10 @@ test('a bought card is issued once, emailed in the buyer\'s language, checked fo
   const card = await emailTo(recipient);
   const code = card.html.match(CODE)?.[0] as string;
   assert.ok(code, 'the card email shows its code');
+  const receipt = await emailTo(sender, (message) => message.html.includes(recipient));
+  for (const message of [card, receipt]) {
+    assert.deepEqual(emptyContact(message.html), [], `${message.subject}: the contact details the shop does not have are left out`);
+  }
   assert.match(card.html, /cid:qrcode/);
   assert.match(card.html, /&lt;b&gt;Feliz&lt;\/b&gt; día/);
   assert.doesNotMatch(card.html, /<b>Feliz<\/b>/);

@@ -5,7 +5,7 @@ CLOD="$PWD/clod"
 clod() { PYTHONPATH="$CLOD" python3 -B -m clod "$@"; }
 ```
 
-STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder for downloaded packages, POLICY the owner's policy file, APP the application folder `clod install` creates (it must not exist yet). `<version>` is the recipe version the catalogue lists (this file belongs to 0.1.0).
+STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder for downloaded packages, POLICY the owner's policy file, APP the application folder `clod install` creates (it must not exist yet). `<version>` is the recipe version the catalogue lists (this file belongs to 0.2.0).
 
 1. Fetch the recipe and every component it names, with their release and guardian attestations:
    ```
@@ -55,7 +55,7 @@ STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder 
    ```
    clod verify APP --policy POLICY --trusted --allow-network
    ```
-   Then copy `examples/content/` into `content/` and write the shop's content there (part 1), and build and run it (part 4).
+   Then copy `examples/content/` into `content/` and write the shop's content there (part 1), build and run it, and check the trial (part 4).
 9. Update the installed application, to the newest releases (`--channel security` or `--channel features`; `clod outdated APP` lists them) or to a new design (step 4 with changed answers, its `definition.json` in place of `--channel ...`):
    1. Stop the shop's server.
    2. Remove what `npm ci` and the build wrote; `find` must print nothing:

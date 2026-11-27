@@ -10,4 +10,6 @@
 
 ## Visítanos
 
-Estamos en %shop.address%. Escríbenos a %shop.email% o llama al %shop.phone% si tienes cualquier pregunta.
+- Dirección: %shop.address%
+- Correo: %shop.email%
+- Teléfono: %shop.phone%

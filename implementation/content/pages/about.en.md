@@ -10,4 +10,6 @@
 
 ## Visit us
 
-You will find us at %shop.address%. Write to %shop.email% or call %shop.phone% with any question.
+- Address: %shop.address%
+- Email: %shop.email%
+- Phone: %shop.phone%

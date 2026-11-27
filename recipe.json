@@ -1,7 +1,7 @@
 {
   "format": 3,
   "name": "pkg:clod/com.clodhub/webshop-recipe",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": "Web Shop",
   "summary": "A bilingual website for a shop that sells services by appointment: a catalogue with prices, online booking with deposits and refunds, gift cards, promotion packs, member prices, staff pages, legal pages and cookie consent, on the owner's machine, Netlify or Vercel.",
   "category": "commerce",
@@ -703,7 +703,7 @@
       "id": "homeVisits",
       "ask": "default",
       "question": "Do you also visit customers at home for some services?",
-      "askAgent": "Yes when the owner travels to customers; the services offered at home are listed in content/shop.json.",
+      "askAgent": "Yes when the owner travels to customers; the services offered at home are listed in content/shop.json, and the shop's map position (the position answer) is needed.",
       "askWhen": "booking",
       "type": "boolean",
       "default": false,
@@ -1077,7 +1077,17 @@
       "id": "address",
       "ask": "unless-settled",
       "question": "What is the shop's street address?",
-      "askAgent": "Written into content/shop.json (address and geo); empty for a business without premises.",
+      "askAgent": "Written into content/shop.json (address); empty for a business without premises.",
+      "type": "text",
+      "default": "",
+      "effects": []
+    },
+    {
+      "id": "position",
+      "ask": "unless-settled",
+      "question": "Where is the shop on the map: its latitude and longitude (for example 40.4168, -3.7038)?",
+      "askAgent": "Decimal degrees, latitude first, from a map of the shop's address; never invent one. Written into content/shop.json (geo). Home visits are measured from it: with home visits on and no position, npm run build stops.",
+      "askWhen": "booking && homeVisits",
       "type": "text",
       "default": "",
       "effects": []
@@ -1834,7 +1844,8 @@
           "address": "",
           "timeZone": "Europe/London",
           "homeVisitRadiusKm": 15,
-          "homeVisitFee": 3000
+          "homeVisitFee": 3000,
+          "position": "47.3769, 8.5417"
         }
       },
       {

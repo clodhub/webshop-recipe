@@ -10,7 +10,7 @@
 // STAFF_PIN, CALENDAR_FEED_TOKEN or EMAIL_BUSINESS, the checks that need them are.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { business, heading, languages, money, pageLanguage, prefix, priceRows, service } from './e2e-shop.ts';
+import { business, emptyContact, heading, languages, money, pageLanguage, prefix, priceRows, service } from './e2e-shop.ts';
 
 const base = (process.env.SHOP_URL ?? '').replace(/\/$/, '');
 const adminPin = process.env.ADMIN_PIN ?? '';
@@ -220,6 +220,7 @@ test('a booking: summary, the deposit paid (or, with none asked, confirmed at on
     assert.deepEqual((await call(`/api/reservations/status?checkout=${id}`)).body, { status: 'confirmed' });
   }
   const customer = await emailTo(email, (subject) => subject.startsWith('Your booking is confirmed'));
+  assert.deepEqual(emptyContact(customer.html), [], 'the confirmation leaves out the contact details the shop does not have');
   const massage = await service(base, ITEM, 'en');
   assert.ok(customer.html.includes(massage.name));
   if (deposit > 0) assert.ok(customer.html.includes('free of charge'), 'the customer is told until when the deposit is refunded');

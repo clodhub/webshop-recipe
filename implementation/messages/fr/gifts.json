@@ -92,6 +92,7 @@
     "message": "Votre carte cadeau est en route : nous l’envoyons par e-mail au bénéficiaire dès que le paiement est confirmé, et nous vous envoyons un reçu.",
     "messagePack": "Votre pack est en route : nous vous envoyons son code par e-mail dès que le paiement est confirmé.",
     "emailNote": "Rien reçu après quelques minutes ? Vérifiez vos courriers indésirables, ou écrivez-nous à {email}.",
+    "emailNoteNoEmail": "Rien reçu après quelques minutes ? Vérifiez vos courriers indésirables.",
     "buyAnother": "Acheter une autre carte cadeau",
     "backHome": "Retour à l’accueil"
   },
@@ -194,6 +195,7 @@
     "qrNotePack": "Présentez ce code ou ce QR code à chaque visite.",
     "useOnline": "Pour utiliser votre carte, réservez en ligne avec le bouton ci-dessous et saisissez le code, ou présentez-le lors de votre venue.",
     "useAtVisit": "Pour utiliser votre carte, écrivez-nous à {email} pour convenir d’une visite, et présentez le code lors de votre venue.",
+    "useAtVisitNoEmail": "Pour utiliser votre carte, présentez le code lors de votre venue.",
     "bookButton": "Réserver",
     "validUntil": "Valable jusqu’au {date}.",
     "purchaserSubject": "Votre cadeau pour {recipient} est en route",

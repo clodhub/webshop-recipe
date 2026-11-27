@@ -2,7 +2,12 @@
 
 Beispieltext: Ersetzen Sie ihn vor der Veröffentlichung der Website durch Ihren eigenen, für Ihr Land geprüften Text.
 
-Verantwortlich für die personenbezogenen Daten, die diese Website erhebt, ist %shop.legalName% (%shop.address%, %shop.email%).
+Verantwortlich für die personenbezogenen Daten, die diese Website erhebt, ist %shop.legalName%.
+
+## Kontakt
+
+- Adresse: %shop.address%
+- E-Mail: %shop.email%
 
 ## Was wir erheben und warum
 
@@ -16,4 +21,4 @@ Buchungs- und Kaufdaten bewahren wir so lange auf, wie es das Gesetz für die Bu
 
 ## Ihre Rechte
 
-Sie können verlangen, Ihre Daten einzusehen, zu berichtigen oder zu löschen, oder ihrer Verwendung widersprechen, indem Sie an %shop.email% schreiben. Außerdem können Sie sich bei Ihrer Datenschutzaufsichtsbehörde beschweren.
+Sie können verlangen, Ihre Daten einzusehen, zu berichtigen oder zu löschen, oder ihrer Verwendung widersprechen, indem Sie uns schreiben. Außerdem können Sie sich bei Ihrer Datenschutzaufsichtsbehörde beschweren.

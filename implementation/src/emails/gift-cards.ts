@@ -88,7 +88,7 @@ export async function sendCardEmails(card: CardForEmail, bookingLink: string | n
     const description = cardDescription(card, t, language);
     const until = paragraph(escapeHtml(t('validUntil', { date: formatDate(card.expiresAt, language) })));
     const book = bookingLink ? button(t('bookButton'), bookingLink) : '';
-    const use = bookingLink ? t('useOnline') : t('useAtVisit', { email: shop.email });
+    const use = bookingLink ? t('useOnline') : shop.email ? t('useAtVisit', { email: shop.email }) : t('useAtVisitNoEmail');
 
     if (card.promotionId) {
       const body = [
@@ -137,7 +137,7 @@ export async function sendCardEmails(card: CardForEmail, bookingLink: string | n
           body: [
             paragraph(escapeHtml(t('purchaserIntro', { recipient: card.recipientName, email: card.recipientEmail }))),
             table(rows.map(([label, value]) => [escapeHtml(label), escapeHtml(value)])),
-            paragraph(escapeHtml(t('questions', { email: shop.email }))),
+            shop.email ? paragraph(escapeHtml(t('questions', { email: shop.email }))) : '',
           ].join(''),
         }),
       });

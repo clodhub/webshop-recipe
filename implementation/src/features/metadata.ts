@@ -18,10 +18,12 @@ export function metadataFor(input: { title: string; description: string; path: s
   });
 }
 
-// The address without its blank parts: a field the shop leaves empty in content/shop.json is not given.
-function filled<T extends object>(address: T | undefined): T | undefined {
+// The address without its blank parts: a field the shop leaves empty in content/shop.json is not given, and an address
+// without a two-letter country (which site-metadata requires) or with nothing else is not given at all.
+function filled<T extends { country?: string }>(address: T | undefined): T | undefined {
   if (!address) return undefined;
-  return Object.fromEntries(Object.entries(address).filter(([, value]) => typeof value !== 'string' || value.trim() !== '')) as T;
+  const given = Object.fromEntries(Object.entries(address).filter(([, value]) => typeof value !== 'string' || value.trim() !== '')) as T;
+  return /^[A-Z]{2}$/.test(given.country ?? '') && Object.keys(given).length > 1 ? given : undefined;
 }
 
 export function businessScript(openingHours: string[], language: string): string {
@@ -31,7 +33,7 @@ export function businessScript(openingHours: string[], language: string): string
         name: shop.name,
         url: settings.siteAddress,
         telephone: shop.phone || undefined,
-        email: shop.email,
+        email: shop.email || undefined,
         address: filled(shop.address),
         geo: shop.geo,
         priceRange: shop.priceRange,

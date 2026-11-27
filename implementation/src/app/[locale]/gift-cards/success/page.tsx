@@ -23,7 +23,7 @@ export default async function GiftCardSuccessPage({ params, searchParams }: Prop
           <SectionHeading className="text-center">{t('title')}</SectionHeading>
           <Card padding="lg" className="mt-8">
             <p className="text-lg text-shop-text-soft">{pack ? t('messagePack') : t('message')}</p>
-            <p className="mt-4 text-shop-muted">{t('emailNote', { email: shop.email })}</p>
+            <p className="mt-4 text-shop-muted">{shop.email ? t('emailNote', { email: shop.email }) : t('emailNoteNoEmail')}</p>
           </Card>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             {settings.giftCards && <ButtonLink href={`${prefix}/gift-cards`} variant="secondary">{t('buyAnother')}</ButtonLink>}

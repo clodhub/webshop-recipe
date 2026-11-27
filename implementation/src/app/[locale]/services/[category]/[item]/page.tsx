@@ -134,11 +134,16 @@ export default async function ItemPage({ params }: Props) {
                 <ButtonLink href={`${pathPrefix(locale)}/reserve?item=${encodeURIComponent(item.slug)}`} size="lg" className="w-full">
                   {t('bookCta')}
                 </ButtonLink>
-              ) : (
-                <ButtonLink href={`mailto:${shop.email}?subject=${encodeURIComponent(item.title)}`} size="lg" className="w-full">
+              ) : shop.email || shop.phone ? (
+                // Asked by email, or by phone when the shop has no email address.
+                <ButtonLink
+                  href={shop.email ? `mailto:${shop.email}?subject=${encodeURIComponent(item.title)}` : `tel:${shop.phone!.replace(/\s+/g, '')}`}
+                  size="lg"
+                  className="w-full"
+                >
                   {t('askCta')}
                 </ButtonLink>
-              )}
+              ) : null}
               {settings.giftCards && (
                 <ButtonLink href={`${pathPrefix(locale)}/gift-cards?item=${encodeURIComponent(item.slug)}`} variant="secondary" className="mt-3 w-full">
                   {t('giveCta')}

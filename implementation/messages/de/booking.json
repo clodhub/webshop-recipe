@@ -56,6 +56,7 @@
     "noSlots": "An diesem Tag gibt es keine freie Zeit für diese Buchung. Bitte versuchen Sie einen anderen Tag.",
     "closedDay": "An diesem Tag ist geschlossen. Bitte wählen Sie einen anderen Tag.",
     "byAppointmentDay": "Dieser Tag ist nur nach Vereinbarung. Für einen Termin kontaktieren Sie uns: {contact}.",
+    "byAppointmentDayNoContact": "Dieser Tag ist nur nach Vereinbarung.",
     "tooSoon": "Der erste buchbare Tag ist der {date}.",
     "slotsError": "Wir konnten die freien Zeiten nicht abrufen. Bitte versuchen Sie es noch einmal.",
     "slotTaken": "Diese Zeit wurde gerade von jemand anderem gebucht. Bitte wählen Sie eine andere Zeit; Ihre Angaben bleiben erhalten.",

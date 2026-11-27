@@ -16,7 +16,7 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 PARTS = ROOT / "authoring" / "instructions"
 # Answers the agent writes into the shop's content files instead of settings.
-CONTENT = {"shopName", "contactEmail", "phone", "address", "timeZone"}
+CONTENT = {"shopName", "contactEmail", "phone", "address", "position", "timeZone"}
 
 
 def read(path):

@@ -83,3 +83,19 @@ export function unitsShown(text: string, language: string): number {
   const kept = [...text].filter((character) => (character >= '0' && character <= '9') || character === decimal).join('');
   return Number(kept.replace(decimal, '.'));
 }
+
+// What a page or an email shows of a contact detail the shop does not have: a mailto: or tel: link with nothing to write to
+// or call, an empty line in a block of lines, an empty value in the structured data, and text where an empty detail left
+// its punctuation behind (a space before a full stop or a comma, empty brackets, a colon or comma with nothing after it).
+// Each is described with the text around it; none for a page that leaves empty details out.
+export function emptyContact(html: string): string[] {
+  const found: string[] = [];
+  for (const [, scheme, target] of html.matchAll(/href="(mailto:|tel:)([^"]*)"/g)) {
+    if (!decode(target).split('?')[0].trim()) found.push(`an empty ${scheme} link`);
+  }
+  for (const [line] of html.matchAll(/.{0,60}<br\s*\/?>\s*(?:<br\s*\/?>|<\/(?:div|p|td)>).{0,20}/g)) found.push(`an empty line: ${line}`);
+  for (const [value] of html.matchAll(/"(?:email|telephone|streetAddress|addressLocality|postalCode|addressRegion)":""/g)) found.push(`structured data ${value}`);
+  const text = decode(html.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ');
+  for (const [around] of text.matchAll(/.{0,40}(?:\s[.,](?=\s|$)|\(\s*[,)]|[:,]\s*[.,)])/g)) found.push(`"${around.trim()}"`);
+  return found;
+}

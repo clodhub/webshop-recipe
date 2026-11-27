@@ -2,7 +2,12 @@
 
 Texte d'exemple : remplacez-le par le vôtre, vérifié pour votre pays, avant la mise en ligne du site.
 
-%shop.legalName% (%shop.address%, %shop.email%) est responsable des données personnelles que ce site collecte.
+%shop.legalName% est responsable des données personnelles que ce site collecte.
+
+## Contact
+
+- Adresse : %shop.address%
+- E-mail : %shop.email%
 
 ## Ce que nous collectons et pourquoi
 
@@ -16,4 +21,4 @@ Les données des réservations et des achats sont conservées aussi longtemps qu
 
 ## Vos droits
 
-Vous pouvez demander à consulter, corriger ou supprimer vos données, ou vous opposer à leur utilisation, en écrivant à %shop.email%. Vous pouvez aussi déposer une réclamation auprès de votre autorité de protection des données.
+Vous pouvez demander à consulter, corriger ou supprimer vos données, ou vous opposer à leur utilisation, en nous écrivant. Vous pouvez aussi déposer une réclamation auprès de votre autorité de protection des données.

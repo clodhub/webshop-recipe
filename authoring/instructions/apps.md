@@ -69,13 +69,22 @@ Once, by hand (the card and ourapps.app's guide give each step):
 1. **Google Cloud:** create a project, turn on the Google Play Android Developer API, and create a service account with a JSON key. Save the key in ourapps.app's Settings.
 2. **Play Console:** create the app with the shop's application identifier, and invite the service account with permission to release to the testing tracks and production and to manage the store presence.
 3. **The first bundle:** upload it in Play Console yourself; Google accepts uploads through its API only once the app has one.
-4. **The signing key.** Once ourapps.app has released the app to Google Play, its Android download is Google Play's own signed copy, whichever key Google holds, and a release that is not on Google Play yet leaves the download at the last version that is. So the direct download and the copy from Google Play carry one signature: phones update from either, and Google Pay in the app works in both. Choose which key Google signs with:
+4. **The signing key.** Once ourapps.app has released the app to Google Play, the direct download and the copy from Google Play carry one signature: phones update from either, and Google Pay in the app works in both.
+   - The Android download is then Google Play's own signed copy, whichever key Google holds.
+   - A release that is not on Google Play yet leaves the download at the last version that is.
+
+   Choose which key Google signs with:
    - **Google's own key** (Play's default for a new app). Phones that installed the direct file before the first Google Play release carry another signature: they uninstall the app once and install it again, and customers then get their bookings and gift cards back in the app's wallet with their email address. The Google Play card shows Play's signing fingerprint, for Google Pay.
    - **Your key**, when phones that already have the direct file should not reinstall. On Play Console's **Play app signing** page, choose **Change key** and provide a copy of the key in `androidSigning`, before the first open test or production release. Then make a separate upload key for the bundles, as Google advises keeping the two apart.
 5. **App content:** the privacy policy (the shop's own page, `<site address>/legal/privacy`), ads, app access, target audience, content rating and data safety.
 6. **A new personal developer account** must first run a closed test with at least 12 testers for 14 days, then apply for production access.
 
-**Bundles, until the release workflow builds them.** Google Play takes only an app bundle (`.aab`), and the release workflow does not build one yet, so upload each bundle in Play Console yourself. Build it for the same release in the app's `android` folder, with the four signing variables set to the upload key (`<PREFIX>_KEYSTORE`, `<PREFIX>_KEYSTORE_PASSWORD`, `<PREFIX>_KEY_ALIAS`, `<PREFIX>_KEY_PASSWORD`):
+**Bundles, until the release workflow builds them.** Google Play takes only an app bundle (`.aab`), and the release workflow does not build one yet, so upload each bundle in Play Console yourself. Build it for the same release in the app's `android` folder, with the four signing variables set to the upload key:
+
+- `<PREFIX>_KEYSTORE` and `<PREFIX>_KEYSTORE_PASSWORD`;
+- `<PREFIX>_KEY_ALIAS` and `<PREFIX>_KEY_PASSWORD`.
+
+Then run:
 
 `./gradlew bundleRelease -PversionName=<the release's version> -PversionCode=<the release workflow's run number>`
 

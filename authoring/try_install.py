@@ -37,9 +37,11 @@ checkout (CLOD_CHECKOUT), as an agent would:
   verify      `clod verify --trusted --allow-network`, as the recipe's instructions do after installing (--no-verify skips it)
   npm-ci      `npm ci` in the application (from the recipe's package-lock.json)
   content     the example content made to fit the design, as the installing agent writes the shop's content:
-              examples/content/ (the recipe's) copied into content/ (the shop's own), and when the design's currency is not
-              the example's (EUR), every price in content/catalogue's tables gets the same number in that currency; then
-              `npm run content`, which refuses a price that is not in the shop's currency
+              examples/content/ (the recipe's) copied into content/ (the shop's own); when the design's currency is not
+              the example's (EUR), every price in content/catalogue's tables gets the same number in that currency;
+              content/shop.json's name, legalName, email, phone, address, geo and time zones from the answers, each
+              replacing the example's value; then `npm run content`, which refuses a price that is not in the shop's currency
+              and a shop that offers home visits without its map position
   database    for a design that keeps its records in MongoDB: MONGODB_URI from --env, or a mongod of its own (--mongod PATH)
   build       `npm run build`, with the server's environment, as a host builds
   start       `npx next start -p PORT` with that environment, until /api/health answers
@@ -654,6 +656,49 @@ def write_prices(app, currency):
     return {"files": files, "prices": prices}
 
 
+# The position answer: latitude, then longitude, in decimal degrees ("40.4168, -3.7038").
+POSITION = re.compile(r"\s*(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*")
+
+
+def position_of(text):
+    """content/shop.json's geo from the position answer; one that is not a latitude and a longitude fails."""
+    match = POSITION.fullmatch(text)
+    if not match or abs(float(match[1])) > 90 or abs(float(match[2])) > 180:
+        raise Step(f"the position answer {text!r} is not a latitude and a longitude in degrees")
+    return {"lat": float(match[1]), "lng": float(match[2])}
+
+
+def address_of(text):
+    """content/shop.json's address from the address answer, as the agent splits "Calle Ejemplo 1, 28001 Madrid": the street
+    before the last comma, then the postal code (the first word with a digit) and the city; the region and country, which
+    the answer does not give, are left empty."""
+    street, _, rest = text.rpartition(",")
+    if not street.strip():
+        return {"street": text.strip(), "postalCode": "", "city": "", "region": "", "country": ""}
+    words = rest.split()
+    code = next((word for word in words if any(character.isdigit() for character in word)), "")
+    return {"street": street.strip(), "postalCode": code, "city": " ".join(word for word in words if word != code), "region": "", "country": ""}
+
+
+def write_shop_details(app, recipe, answers):
+    """What the installing agent writes into content/shop.json from the answers ("Writing the shop's content" in
+    INSTRUCTIONS.md): each replaces the example's value, also when the answer is empty; an empty address or position leaves
+    address or geo out. Returns what was written."""
+    path = app / "content" / "shop.json"
+    shop = load(path)
+    text = lambda question: str(answer(recipe, answers, question) or "").strip()  # noqa: E731
+    shop["name"] = shop["legalName"] = text("shopName")
+    shop["email"], shop["phone"] = text("contactEmail"), text("phone")
+    for field, question, read in (("address", "address", address_of), ("geo", "position", position_of)):
+        if text(question):
+            shop[field] = read(text(question))
+        else:
+            shop.pop(field, None)
+    shop["timeZone"] = shop["hours"]["timeZone"] = text("timeZone")
+    path.write_text(json.dumps(shop, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return {field: shop.get(field) for field in ("name", "email", "phone", "address", "geo", "timeZone")}
+
+
 def slot_list(value):
     return [value] if isinstance(value, str) else list(value)
 
@@ -818,16 +863,17 @@ def run_design(work, store, policy, recipe, name, answers, store_step, options):
         return {"packageLock": hashlib.sha256((app / "package-lock.json").read_bytes()).hexdigest()}
 
     def content():
-        """The agent's copy of the example content (copy_example_content) in the design's currency (write_prices), checked
-        by the shop's own content step."""
+        """The agent's copy of the example content (copy_example_content) in the design's currency (write_prices), with the
+        shop's details from the answers (write_shop_details), checked by the shop's own content step."""
         copied = copy_example_content(app)
         currency = design_currency(load(definition))
         rewritten = write_prices(app, currency) if currency != EXAMPLE_CURRENCY else None
+        details = write_shop_details(app, recipe, used)
         log = log_path(work, f"{name}-content")
         checked(["npm", "run", "content"], log, "npm run content", cwd=app, env=node_env(extra), timeout=600)
         output = log.read_text(encoding="utf-8", errors="replace").splitlines() if log.is_file() else []
         built = [line for line in output if line.startswith("content: ")]
-        return {"copied": copied, "currency": currency, "pricesRewritten": rewritten, "built": built[-1] if built else None}
+        return {"copied": copied, "currency": currency, "pricesRewritten": rewritten, "shop": details, "built": built[-1] if built else None}
 
     def reverify():
         """clod verify of the cleaned application, with the shop's content/ in place."""

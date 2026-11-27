@@ -92,6 +92,7 @@
     "message": "Your gift card is on its way: we email it to the recipient as soon as the payment is confirmed, and send you a receipt.",
     "messagePack": "Your pack is on its way: we email you its code as soon as the payment is confirmed.",
     "emailNote": "Nothing after a few minutes? Check your spam folder, or write to us at {email}.",
+    "emailNoteNoEmail": "Nothing after a few minutes? Check your spam folder.",
     "buyAnother": "Buy another gift card",
     "backHome": "Back to the home page"
   },
@@ -194,6 +195,7 @@
     "qrNotePack": "At each visit, show us this code or the QR code.",
     "useOnline": "To use your card, book online with the button below and enter the code, or show it when you come in.",
     "useAtVisit": "To use your card, write to us at {email} to arrange a visit, and show the code when you come in.",
+    "useAtVisitNoEmail": "To use your card, show the code when you come in.",
     "bookButton": "Book now",
     "validUntil": "Valid until {date}.",
     "purchaserSubject": "Your gift for {recipient} is on its way",

@@ -203,7 +203,7 @@
     "components/voucher-codes/classes/voucher-codes-class/runtime.mjs": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0",
     "components/voucher-codes/classes/voucher-codes-class/voucher-codes.json": "ee531e3610f99af787429287390a9aaa875c293722bf0b67ba2c074bbacaaa71",
     "components/voucher-codes/component.json": "baf811330eaf468944865f969a81f10f5de4afd4e07cbdf85b0f7c43f218b296",
-    "recipes/webshop/authoring/foundations.json": "aa4ca45958973843b04091e6146aa2274781dbec9fbc8fd0ab8b4b0538ed4c75",
+    "recipes/webshop/authoring/foundations.json": "cdaac2aa229a2aefcd00df938d41d53df08b609a823e4fb16f097c153b9ba445",
     "recipes/webshop/classes/appointment-slots-class/appointment-slots.json": "0599bd31817886eba92479e7d6358f3340a5224907ae002368cb20347c0c8d34",
     "recipes/webshop/classes/appointment-slots-class/check.mjs": "1a478b179c4c06c29d690c1a197f52ffaa8f3cf763074f470f774126ab4a36f1",
     "recipes/webshop/classes/appointment-slots-class/runtime.mjs": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0",
@@ -304,7 +304,7 @@
     "recipes/webshop/classes/voucher-codes-class/check.mjs": "ddf500638a0f0ae611c7ba8e8abffa35a26904fb1fb97efdfca6dcf58e042fa3",
     "recipes/webshop/classes/voucher-codes-class/runtime.mjs": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0",
     "recipes/webshop/classes/voucher-codes-class/voucher-codes.json": "ee531e3610f99af787429287390a9aaa875c293722bf0b67ba2c074bbacaaa71",
-    "recipes/webshop/component.json": "5616e731251970f8d0a28bb11c4f3a171fe74734685c3b8f2e5bac32ba5f0002",
-    "recipes/webshop/recipe.json": "a10203d4117d0bd1e7e94386fddadfc84d992ed12d3ef85c38f30680fd787709"
+    "recipes/webshop/component.json": "fccb8287d8b6f35d870335a74a8f89ef018740c032a8b406b1b617756b95a0b4",
+    "recipes/webshop/recipe.json": "3e1d254224bf5c2a9be67d8e8b45b30dcb90d8d78b1dc99a14d3e1ddae0651ce"
   }
 }

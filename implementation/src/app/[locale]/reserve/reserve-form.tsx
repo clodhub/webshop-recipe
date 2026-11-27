@@ -505,7 +505,13 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
             {error && <Notice tone="error">{error}</Notice>}
             {day.state === 'loading' && <p className="text-sm text-shop-muted">{t('loadingSlots')}</p>}
             {day.state === 'closed' && <Notice tone="warning">{t('closedDay')}</Notice>}
-            {day.state === 'appointment' && <Notice tone="warning">{t('byAppointmentDay', { contact: [contact.phone, contact.email].filter(Boolean).join(', ') })}</Notice>}
+            {day.state === 'appointment' && (
+              <Notice tone="warning">
+                {contact.phone || contact.email
+                  ? t('byAppointmentDay', { contact: [contact.phone, contact.email].filter(Boolean).join(', ') })
+                  : t('byAppointmentDayNoContact')}
+              </Notice>
+            )}
             {day.state === 'tooSoon' && <Notice tone="warning">{t('tooSoon', { date: new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${dates.earliestDate}T12:00:00Z`)) })}</Notice>}
             {day.state === 'error' && <Notice tone="error">{t('slotsError')}</Notice>}
             {day.state === 'ready' && day.slots.length === 0 && <Notice tone="warning">{t('noSlots')}</Notice>}

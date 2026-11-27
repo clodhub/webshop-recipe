@@ -92,6 +92,7 @@
     "message": "Tu tarjeta regalo está en camino: la enviamos por correo a quien la recibe en cuanto se confirma el pago, y a ti te enviamos un recibo.",
     "messagePack": "Tu pack está en camino: te enviamos su código por correo en cuanto se confirma el pago.",
     "emailNote": "¿No llega nada en unos minutos? Revisa la carpeta de correo no deseado o escríbenos a {email}.",
+    "emailNoteNoEmail": "¿No llega nada en unos minutos? Revisa la carpeta de correo no deseado.",
     "buyAnother": "Comprar otra tarjeta regalo",
     "backHome": "Volver a la página de inicio"
   },
@@ -194,6 +195,7 @@
     "qrNotePack": "En cada visita, enséñanos este código o el código QR.",
     "useOnline": "Para usar tu tarjeta, reserva en línea con el botón de abajo e introduce el código, o muéstralo cuando vengas.",
     "useAtVisit": "Para usar tu tarjeta, escríbenos a {email} para concertar una visita y muestra el código cuando vengas.",
+    "useAtVisitNoEmail": "Para usar tu tarjeta, muestra el código cuando vengas.",
     "bookButton": "Reservar ahora",
     "validUntil": "Válida hasta el {date}.",
     "purchaserSubject": "Tu regalo para {recipient} está en camino",

@@ -106,7 +106,7 @@ async function confirmed(event: Extract<BookingEvent, { type: 'confirmed' }>) {
       table([...details(booking, t, language), ...money(booking, event.deposit, event.balance, t, language)]),
       paragraph(escapeHtml(t(event.deposit > 0 ? 'freeCancellation' : 'freeCancellationNoDeposit', { deadline: moment(event.freeCancellationDeadline, language, booking.timeZone) }))),
       button(t('cancelButton'), event.cancelUrl),
-      paragraph(escapeHtml(t('changes', { email: shop.email }))),
+      shop.email ? paragraph(escapeHtml(t('changes', { email: shop.email }))) : '',
     ].join(''),
   });
   const owner = defaultLocale;

@@ -108,7 +108,7 @@ export async function memberRemovalEmail(input: { language: string; name: string
     paragraph(escapeHtml(input.expired ? t('removedExpired') : t('ended'))),
     paragraph(escapeHtml(t('previousPrices', { plan: input.planTitle }))),
     table(priceRows(input.summary, t)),
-    paragraph(escapeHtml(t('questions', { email: shop.email }))),
+    shop.email ? paragraph(escapeHtml(t('questions', { email: shop.email }))) : '',
   ].join('');
   return { subject: t('removedSubject', { shop: shop.name }), html: frame({ heading: t('hello', { name: input.name }), body }) };
 }

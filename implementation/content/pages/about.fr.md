@@ -10,4 +10,6 @@
 
 ## Venez nous voir
 
-Vous nous trouverez à l'adresse suivante : %shop.address%. Écrivez-nous à %shop.email% ou appelez le %shop.phone% pour toute question.
+- Adresse : %shop.address%
+- E-mail : %shop.email%
+- Téléphone : %shop.phone%

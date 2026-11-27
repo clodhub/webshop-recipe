@@ -374,6 +374,7 @@ def fake_install(app, definition, change=None):
         (app / "components" / slot).mkdir(parents=True, exist_ok=True)
     (app / "examples" / "content" / "catalogue" / "Massage").mkdir(parents=True)
     (app / "examples" / "content" / "catalogue" / "Massage" / "Relaxing Massage.de.md").write_text(EXAMPLE_ITEM)
+    shutil.copy(T.RECIPE / "implementation" / "content" / "shop.json", app / "examples" / "content" / "shop.json")
     return lock
 
 
@@ -515,6 +516,47 @@ class Prices(unittest.TestCase):
         self.assertEqual(T.design_currency(definition_for("clinic-on-vercel-medium")), "GBP")
         with self.assertRaises(T.Step):
             T.design_currency({"components": []})
+
+
+class ShopDetails(unittest.TestCase):
+    """content/shop.json from the answers, as the installing agent writes it: each answer replaces the example's value."""
+
+    def shop(self, answers):
+        app = temporary(self)
+        (app / "content").mkdir()
+        shutil.copy(T.RECIPE / "implementation" / "content" / "shop.json", app / "content" / "shop.json")
+        written = T.write_shop_details(app, RECIPE, answers)
+        return written, json.loads((app / "content" / "shop.json").read_text())
+
+    def test_the_answers_replace_the_example_s_details_also_when_empty(self):
+        example = json.loads((T.RECIPE / "implementation" / "content" / "shop.json").read_text())
+        self.assertTrue(example["phone"] and example["address"] and example["geo"] and example["timeZone"] != "Europe/London")
+        written, shop = self.shop(answers_of("home-visits"))
+        self.assertEqual(written, {"name": "Example Studio", "email": "hello@example.com", "phone": "", "address": None,
+                                   "geo": {"lat": 47.3769, "lng": 8.5417}, "timeZone": "Europe/London"})
+        self.assertEqual((shop["legalName"], shop["hours"]["timeZone"]), ("Example Studio", "Europe/London"))
+        self.assertNotIn("address", shop)
+        self.assertEqual({key: shop[key] for key in ("tagline", "featured", "homeVisits")}, {key: example[key] for key in ("tagline", "featured", "homeVisits")})
+
+    def test_without_a_position_the_shop_has_no_geo(self):
+        written, shop = self.shop(answers_of("studio-on-own-machine"))
+        self.assertIsNone(written["geo"])
+        self.assertNotIn("geo", shop)
+        _, shop = self.shop({**answers_of("home-visits"), "position": ""})
+        self.assertNotIn("geo", shop)
+
+    def test_an_address_and_a_position_are_read_from_their_answers(self):
+        written, _ = self.shop({**answers_of("studio-on-own-machine"), "address": "Calle Ejemplo 1, 28001 Madrid", "position": " 40.4168 ,-3.7038 ",
+                                "phone": "+34 600 000 000", "contactEmail": "", "shopName": "Estudio Ejemplo"})
+        self.assertEqual(written, {"name": "Estudio Ejemplo", "email": "", "phone": "+34 600 000 000",
+                                   "address": {"street": "Calle Ejemplo 1", "postalCode": "28001", "city": "Madrid", "region": "", "country": ""},
+                                   "geo": {"lat": 40.4168, "lng": -3.7038}, "timeZone": "Europe/London"})
+        self.assertEqual(T.address_of("Unit 4 Market Street"), {"street": "Unit 4 Market Street", "postalCode": "", "city": "", "region": "", "country": ""})
+
+    def test_a_position_that_is_not_a_latitude_and_a_longitude_fails(self):
+        for answer in ("near the station", "40.4168", "95, 8.5", "40.4, 181", "40,4168, -3,7038"):
+            with self.assertRaises(T.Step, msg=answer):
+                self.shop({**answers_of("home-visits"), "position": answer})
 
 
 FETCHED = {"ok": True, "result": [
@@ -725,9 +767,9 @@ class Steps(unittest.TestCase):
         self.assertEqual([(item["file"], item["exit"], item["passed"]) for item in result["e2e"]["results"]], [("tests/gift-cards.e2e.test.ts", 0, 1)])
         self.assertEqual(result["start"]["health"], {"ok": True})
         self.assertEqual(result["stop"], {f"{sys.executable} -B {self.work / 'server.py'} {options.port}": "stopped"})
-        self.assertEqual(result["content"], {"copied": 1, "currency": "EUR", "pricesRewritten": None, "built": None})
+        self.assertEqual(result["content"], {"copied": 2, "currency": "EUR", "pricesRewritten": None, "shop": {"name": "Example Studio", "email": "hello@example.com", "phone": "", "address": None, "geo": None, "timeZone": "Europe/London"}, "built": None})
         self.assertEqual(result["clean"], {"linksBefore": 1, "removed": ["node_modules", ".next"], "linksAfter": 0})
-        self.assertEqual(result["reverify"]["contentFiles"], 1)
+        self.assertEqual(result["reverify"]["contentFiles"], 2)
         self.assertEqual(sorted(path.name for path in Path(summary["app"]).iterdir()), [".clod", "components", "content", "examples", "package-lock.json", "src", "tests"])
         self.assertEqual(result["environment"], {"set": ["ADMIN_PIN", "CALENDAR_FEED_TOKEN", "STAFF_PIN", "STAFF_SESSION_SECRET"], "given": []})
         self.assertEqual(self.server_env["CALENDAR_FEED_TOKEN"], self.build_env["CALENDAR_FEED_TOKEN"])
@@ -738,7 +780,9 @@ class Steps(unittest.TestCase):
         summary = self.design("home-visits", self.options(build_check=True))
         self.assertTrue(summary["ok"], summary.get("error"))
         result = {step["step"]: step.get("result") for step in summary["steps"]}
-        self.assertEqual(result["content"], {"copied": 1, "currency": "CHF", "pricesRewritten": {"files": 1, "prices": 3}, "built": None})
+        self.assertEqual(result["content"], {"copied": 2, "currency": "CHF", "pricesRewritten": {"files": 1, "prices": 3}, "built": None,
+                                             "shop": {"name": "Example Studio", "email": "hello@example.com", "phone": "", "address": None,
+                                                      "geo": {"lat": 47.3769, "lng": 8.5417}, "timeZone": "Europe/London"}})
         item = Path(summary["app"]) / "content" / "catalogue" / "Massage" / "Relaxing Massage.de.md"
         self.assertEqual(item.read_text(), EXAMPLE_ITEM.replace(",00 €", ",00 CHF"))
         self.assertEqual((Path(summary["app"]) / "examples" / "content" / "catalogue" / "Massage" / "Relaxing Massage.de.md").read_text(), EXAMPLE_ITEM)
@@ -747,7 +791,7 @@ class Steps(unittest.TestCase):
     def test_a_shop_in_euros_keeps_the_example_prices(self):
         summary = self.design("studio-on-own-machine", self.options(build_check=True))
         result = {step["step"]: step.get("result") for step in summary["steps"]}
-        self.assertEqual(result["content"], {"copied": 1, "currency": "EUR", "pricesRewritten": None, "built": None})
+        self.assertEqual(result["content"], {"copied": 2, "currency": "EUR", "pricesRewritten": None, "shop": {"name": "Example Studio", "email": "hello@example.com", "phone": "", "address": None, "geo": None, "timeZone": "Europe/London"}, "built": None})
         self.assertEqual((Path(summary["app"]) / "content" / "catalogue" / "Massage" / "Relaxing Massage.de.md").read_text(), EXAMPLE_ITEM)
 
     def test_a_live_answer_set_stops_at_the_health_answer(self):

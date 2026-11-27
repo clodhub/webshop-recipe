@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test, type TestContext } from 'node:test';
+import { emptyContact } from './e2e-shop.ts';
 
 const SHOP = process.env.SHOP_URL?.replace(/\/+$/, '');
 const ADMIN_PIN = process.env.ADMIN_PIN;
@@ -235,6 +236,7 @@ test('staff look a code up; the owner revokes, sends again, removes, and prices 
   assert.deepEqual(removed.json, { ok: true, email: moved, emailSent: true });
   const notice = await mailTo(admin, moved);
   assert.ok(!notice.html.includes(second), 'the notice of removal, which carries no code');
+  assert.deepEqual(emptyContact(notice.html), [], 'the notice leaves out the contact details the shop does not have');
   assert.equal((await call(`/api/member-pricing/members/${second}`, { cookie: admin })).status, 404);
 
   const custom = await call('/api/member-pricing/plans', {

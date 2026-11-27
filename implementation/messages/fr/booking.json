@@ -56,6 +56,7 @@
     "noSlots": "Il n'y a pas d'heure libre ce jour-là pour cette réservation. Essayez un autre jour, s'il vous plaît.",
     "closedDay": "Nous sommes fermés ce jour-là. Choisissez un autre jour, s'il vous plaît.",
     "byAppointmentDay": "Ce jour est sur rendez-vous uniquement. Pour le réserver, contactez-nous : {contact}.",
+    "byAppointmentDayNoContact": "Ce jour est sur rendez-vous uniquement.",
     "tooSoon": "Le premier jour réservable est le {date}.",
     "slotsError": "Nous n'avons pas pu vérifier les heures libres. Réessayez, s'il vous plaît.",
     "slotTaken": "Cette heure vient d'être réservée par quelqu'un d'autre. Choisissez une autre heure ; vos informations sont conservées.",

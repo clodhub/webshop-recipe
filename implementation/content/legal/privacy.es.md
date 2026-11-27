@@ -2,7 +2,12 @@
 
 Texto de ejemplo: sustitúyelo por el tuyo, revisado para tu país, antes de publicar el sitio.
 
-%shop.legalName% (%shop.address%, %shop.email%) es responsable de los datos personales que recoge este sitio.
+%shop.legalName% es responsable de los datos personales que recoge este sitio.
+
+## Contacto
+
+- Dirección: %shop.address%
+- Correo: %shop.email%
 
 ## Qué recogemos y para qué
 
@@ -16,4 +21,4 @@ Los registros de reservas y compras se guardan el tiempo que exige la ley para l
 
 ## Tus derechos
 
-Puedes pedir ver, corregir o borrar tus datos, u oponerte a su uso, escribiendo a %shop.email%. También puedes reclamar ante tu autoridad de protección de datos.
+Puedes pedir ver, corregir o borrar tus datos, u oponerte a su uso, escribiéndonos. También puedes reclamar ante tu autoridad de protección de datos.

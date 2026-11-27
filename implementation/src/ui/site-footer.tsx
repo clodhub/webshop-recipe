@@ -14,6 +14,8 @@ export async function SiteFooter({ locale }: { locale: string }) {
     ...(settings.booking ? [{ label: t('book'), href: '/reserve' }] : []),
   ];
   const legal = legalPages().map((name) => ({ label: t.has(`legal.${name}`) ? t(`legal.${name}`) : name, href: `/legal/${name}` }));
+  // A contact detail the shop does not have is left out, and so is the column when it has none.
+  const contact = Boolean(shop.email || shop.phone || shop.social?.length);
   return (
     <footer className="border-t border-shop-border bg-shop-background">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -44,30 +46,34 @@ export async function SiteFooter({ locale }: { locale: string }) {
               </ul>
             </div>
           )}
-          <div className="col-span-2">
-            <h2 className="text-sm font-semibold text-shop-text-soft">{t('contact')}</h2>
-            <ul className="mt-3 space-y-2 text-sm text-shop-muted">
-              <li>
-                <a href={`mailto:${shop.email}`} className="hover:text-shop-text-soft">
-                  {shop.email}
-                </a>
-              </li>
-              {shop.phone && (
-                <li>
-                  <a href={`tel:${shop.phone.replace(/\s+/g, '')}`} className="hover:text-shop-text-soft">
-                    {shop.phone}
-                  </a>
-                </li>
-              )}
-              {(shop.social ?? []).map((link) => (
-                <li key={link.href}>
-                  <a href={link.href} target="_blank" rel="noopener noreferrer" className="hover:text-shop-text-soft">
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {contact && (
+            <div className="col-span-2">
+              <h2 className="text-sm font-semibold text-shop-text-soft">{t('contact')}</h2>
+              <ul className="mt-3 space-y-2 text-sm text-shop-muted">
+                {shop.email && (
+                  <li>
+                    <a href={`mailto:${shop.email}`} className="hover:text-shop-text-soft">
+                      {shop.email}
+                    </a>
+                  </li>
+                )}
+                {shop.phone && (
+                  <li>
+                    <a href={`tel:${shop.phone.replace(/\s+/g, '')}`} className="hover:text-shop-text-soft">
+                      {shop.phone}
+                    </a>
+                  </li>
+                )}
+                {(shop.social ?? []).map((link) => (
+                  <li key={link.href}>
+                    <a href={link.href} target="_blank" rel="noopener noreferrer" className="hover:text-shop-text-soft">
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
         <p className="mt-8 border-t border-shop-border pt-8 text-sm text-shop-muted">
           {t('copyright', { year: new Date().getFullYear(), shop: shop.legalName || shop.name })}

@@ -2,7 +2,12 @@
 
 Example text: replace it with your own, checked for your country, before the site goes live.
 
-%shop.legalName% (%shop.address%, %shop.email%) is responsible for the personal data this site collects.
+%shop.legalName% is responsible for the personal data this site collects.
+
+## Contact
+
+- Address: %shop.address%
+- Email: %shop.email%
 
 ## What we collect and why
 
@@ -16,4 +21,4 @@ Booking and purchase records are kept for as long as the law requires for accoun
 
 ## Your rights
 
-You may ask to see, correct or delete your data, or object to its use, by writing to %shop.email%. You may also complain to your data protection authority.
+You may ask to see, correct or delete your data, or object to its use, by writing to us. You may also complain to your data protection authority.

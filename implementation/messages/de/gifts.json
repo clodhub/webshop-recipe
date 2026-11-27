@@ -92,6 +92,7 @@
     "message": "Ihr Gutschein ist unterwegs: Wir senden ihn per E-Mail an die beschenkte Person, sobald die Zahlung bestätigt ist, und Ihnen eine Quittung.",
     "messagePack": "Ihr Paket ist unterwegs: Wir senden Ihnen seinen Code per E-Mail, sobald die Zahlung bestätigt ist.",
     "emailNote": "Nach einigen Minuten nichts da? Sehen Sie im Spam-Ordner nach oder schreiben Sie uns an {email}.",
+    "emailNoteNoEmail": "Nach einigen Minuten nichts da? Sehen Sie im Spam-Ordner nach.",
     "buyAnother": "Noch einen Gutschein kaufen",
     "backHome": "Zur Startseite"
   },
@@ -194,6 +195,7 @@
     "qrNotePack": "Zeigen Sie diesen Code oder diesen QR-Code bei jedem Besuch.",
     "useOnline": "Um Ihren Gutschein einzulösen, buchen Sie online über die Schaltfläche unten und geben den Code ein, oder zeigen Sie ihn bei Ihrem Besuch.",
     "useAtVisit": "Um Ihren Gutschein einzulösen, schreiben Sie uns an {email}, um einen Termin zu vereinbaren, und zeigen Sie den Code bei Ihrem Besuch.",
+    "useAtVisitNoEmail": "Um Ihren Gutschein einzulösen, zeigen Sie den Code bei Ihrem Besuch.",
     "bookButton": "Jetzt buchen",
     "validUntil": "Gültig bis {date}.",
     "purchaserSubject": "Ihr Geschenk für {recipient} ist unterwegs",

@@ -5,6 +5,8 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { test } from "node:test";
+import { fillPage } from "../implementation/scripts/page-fill.ts";
+import { positionRule } from "../implementation/scripts/position-rule.ts";
 import { priceRule } from "../implementation/scripts/price-rule.ts";
 
 const root = new URL("../", import.meta.url).pathname;
@@ -116,7 +118,44 @@ test("the content step refuses a price that is not in the shop's currency, namin
   // The section the refusal points to says the rule.
   const section = read("INSTRUCTIONS.md").split("### Writing the shop's content")[1]?.split("\n### ")[0] ?? "";
   assert.match(section, /every price in the shop's currency/);
-  assert.match(read("implementation/scripts/build-content.ts"), /priceRule\(built, currency\)[\s\S]*prices\.refusal\.length\) \{[\s\S]*process\.exit\(1\)/);
+  assert.match(read("implementation/scripts/build-content.ts"), /priceRule\(built, currency\)[\s\S]*prices\.refusal\.length \|\| position\.length\) \{[\s\S]*process\.exit\(1\)/);
+});
+
+test("the content step refuses a shop that offers home visits without its map position, or a position that does not read", () => {
+  const fix = `Write geo from the position answer, as {"lat": 40.4168, "lng": -3.7038} ("Writing the shop's content" in the web shop recipe's INSTRUCTIONS.md), then build again.`;
+  assert.deepEqual(positionRule({}, true), ["content: the shop offers home visits, but content/shop.json has no map position:", "  geo is missing", fix]);
+  assert.deepEqual(positionRule({ geo: { lat: 95, lng: 8.5 } }, true).slice(0, 2),
+    ["content: the map position in content/shop.json does not read:", '  geo is {"lat":95,"lng":8.5}, not a latitude and a longitude in degrees']);
+  assert.equal(positionRule({ geo: { lat: "47.3769", lng: 8.5417 } }, true).length, 3);
+  assert.equal(positionRule({ geo: null }, true).length, 3);
+  // Without home visits a position that does not read is refused too, since the pages' structured data carries it.
+  assert.equal(positionRule({ geo: { lat: 40.4, lng: 200 } }, false).length, 3);
+  // A position passes, and a shop without home visits needs none.
+  assert.deepEqual(positionRule({ geo: { lat: 47.3769, lng: 8.5417 } }, true), []);
+  assert.deepEqual(positionRule({ geo: { lat: 47.3769, lng: 8.5417 } }, false), []);
+  assert.deepEqual(positionRule({}, false), []);
+  // The section the refusal points to says where geo comes from, and the build stops at the refusal.
+  const section = read("INSTRUCTIONS.md").split("### Writing the shop's content")[1]?.split("\n### ")[0] ?? "";
+  assert.match(section, /`geo` from `position`/);
+  assert.match(read("implementation/scripts/build-content.ts"), /positionRule\(shop, settings\.homeVisits && existsSync\(join\(root, 'components', 'home-visits'\)\)\)/);
+});
+
+test("a page's line whose shop detail is empty is left out, with a heading left empty, so no page shows an empty contact detail", () => {
+  const full = { name: "Example Studio", legalName: "Example Studio Ltd", email: "hello@example.com", phone: "+34 600 000 000", address: "Calle Ejemplo 1, 28001 Madrid" };
+  const empty = { ...full, email: "", phone: " ", address: "" };
+  const page = "# About\n\n%shop.name% is a studio.\n\n## Visit us\n\n- Address: %shop.address%\n- Email: %shop.email%\n\n## Hours\n\nTuesday to Saturday.";
+  assert.equal(fillPage(page, full, "about.en.md"),
+    "# About\n\nExample Studio is a studio.\n\n## Visit us\n\n- Address: Calle Ejemplo 1, 28001 Madrid\n- Email: hello@example.com\n\n## Hours\n\nTuesday to Saturday.");
+  assert.equal(fillPage(page, empty, "about.en.md"), "# About\n\nExample Studio is a studio.\n\n\n\n## Hours\n\nTuesday to Saturday.");
+  assert.equal(fillPage("# Contact\n\n## Write\n\n%shop.email%\n\n## Call\n\n%shop.phone%\n", empty, "x.md"), "# Contact\n\n\n\n\n");
+  assert.throws(() => fillPage("%shop.fax%", full, "x.md"), /x\.md: unknown placeholder %shop\.fax%/);
+  // Every example page, with no email, phone or address: no line keeps the punctuation an empty detail would leave.
+  for (const path of walk(join(app, "content")).filter((file) => /\/(pages|legal)\/[^/]+\.md$/.test(file))) {
+    const text = fillPage(read(path), empty, path);
+    assert.doesNotMatch(text, /\s[.,](\s|$)|\(\s*[,)]|[:,]\s*[.,)]|:\s*$/m, path);
+    assert.equal(fillPage(read(path), full, path).split("\n").length, read(path).split("\n").length, `${path} keeps every line with every detail`);
+  }
+  assert.match(read("implementation/scripts/build-content.ts"), /fillPage\(readFileSync\(join\(directory, file\), 'utf8'\), details, `\$\{folder\}\/\$\{file\}`\)/);
 });
 
 test("components are imported only by the feature adapters and the build files", () => {

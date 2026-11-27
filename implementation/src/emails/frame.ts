@@ -1,4 +1,5 @@
-// The frame every email shares: the shop's name, the theme's colours, a heading, the body and the shop's contact line.
+// The frame every email shares: the shop's name, the theme's colours, a heading, the body and the shop's contact lines,
+// each left out when the shop does not have it.
 // Emails are HTML built from escaped text; callers pass text through `escapeHtml` before putting it in `body`.
 import { theme } from '../features/theme.ts';
 import { escapeHtml } from '../features/mail.ts';
@@ -17,7 +18,7 @@ export function frame(input: { heading: string; body: string; footer?: string })
     ${input.body}
   </div>
   <div style="text-align:center;padding-top:20px;border-top:1px solid ${colour.border};color:${colour.muted};font-size:12px;line-height:1.6;">
-    ${input.footer ?? ''}${escapeHtml(shop.legalName || shop.name)}<br>${escapeHtml(postalAddress())}<br>${escapeHtml(shop.email)}${shop.phone ? ` · ${escapeHtml(shop.phone)}` : ''}
+    ${input.footer ?? ''}${[shop.legalName || shop.name, postalAddress(), [shop.email, shop.phone].filter(Boolean).join(' · ')].filter(Boolean).map(escapeHtml).join('<br>')}
   </div>
 </div></body></html>`;
 }

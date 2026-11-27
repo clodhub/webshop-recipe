@@ -353,11 +353,16 @@ test('an app\'s payment sheet for the deposit, simulated while the site is not l
 });
 
 test('a home visit: the call-out fee in the quote, and the address as the booking\'s place', needs('booking', 'homeVisits'), async () => {
-  const near = { lat: 40.4268, lng: -3.6838 };
+  // Points from the shop's own map position: about two kilometres away (the shop itself when its radius is smaller), and the
+  // far side of the earth.
+  const at = shop?.position as { lat: number; lng: number };
+  const degrees = (value: number) => Math.round(value * 10_000) / 10_000;
+  const near = shop?.booking.homeVisits.radiusKm > 3 ? { lat: degrees(at.lat + 0.01), lng: degrees(at.lng + 0.02) } : { lat: at.lat, lng: at.lng };
+  const far = { lat: -at.lat, lng: at.lng > 0 ? at.lng - 180 : at.lng + 180 };
   const quote = await api('/bookings/quote', { body: { language: 'en', lines: [line()], homeVisit: near }, record: 'reservations/booking-quote.home-visit' });
   assert.equal(quote.json.homeVisit.status, 'inside');
   assert.equal(quote.json.total.amount, 7000 + quote.json.calloutFee.amount);
-  assert.equal((await api('/bookings/quote', { body: { lines: [line()], homeVisit: { lat: 41.387, lng: 2.1701 } } })).json.homeVisit.status, 'outside');
+  assert.equal((await api('/bookings/quote', { body: { lines: [line()], homeVisit: far } })).json.homeVisit.status, 'outside');
   const { date, time } = await freeTime(2, 60, true);
   const home = { street: 'Calle Mayor 1', city: 'Madrid', postalCode: '28013', notes: 'Second floor', ...near };
   const made = await api('/bookings', { body: { ...customer('home'), lines: [line()], date, time, homeVisit: home } });
@@ -366,7 +371,7 @@ test('a home visit: the call-out fee in the quote, and the address as the bookin
   const booking = await api(`/bookings/${made.json.id}?token=${made.json.token}`, { record: 'reservations/booking-get.home-visit' });
   assert.deepEqual([booking.json.place.kind, booking.json.place.street, booking.json.place.notes], ['home', 'Calle Mayor 1', 'Second floor']);
   assert.equal(booking.json.calloutFee.amount, quote.json.calloutFee.amount);
-  refused(await api('/bookings', { body: { ...customer('far'), lines: [line()], date, time, homeVisit: { ...home, lat: 41.387, lng: 2.1701 } } }), 400, 'OUTSIDE_AREA');
+  refused(await api('/bookings', { body: { ...customer('far'), lines: [line()], date, time, homeVisit: { ...home, ...far } } }), 400, 'OUTSIDE_AREA');
 });
 
 let memberCode = '';

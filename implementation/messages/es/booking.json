@@ -56,6 +56,7 @@
     "noSlots": "No hay horas libres este día para esta reserva. Prueba otro día, por favor.",
     "closedDay": "Este día está cerrado. Elige otro día, por favor.",
     "byAppointmentDay": "Este día es solo con cita previa. Para reservarlo, contáctanos: {contact}.",
+    "byAppointmentDayNoContact": "Este día es solo con cita previa.",
     "tooSoon": "El primer día que puedes reservar es el {date}.",
     "slotsError": "No hemos podido consultar las horas libres. Inténtalo de nuevo.",
     "slotTaken": "Otra persona acaba de reservar esa hora. Elige otra hora, por favor; tus datos se mantienen.",

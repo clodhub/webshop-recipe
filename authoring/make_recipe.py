@@ -20,7 +20,7 @@ sys.path.insert(0, os.environ.get("CLOD_CHECKOUT") or str(WORKSPACE / "clod"))
 from clod.model import DEFAULT_NAMESPACE, PACKAGE_PREFIX, canonical, digest, short_name  # noqa: E402
 PREFIX = PACKAGE_PREFIX + DEFAULT_NAMESPACE
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 APPLICATION = "application"
 
 # slot id -> preferred component. The slot id is the class's short name.
@@ -108,7 +108,7 @@ QUESTIONS = [
      "askAgent": "Days counted on the shop's own calendar.", "askWhen": BOOKING,
      "type": "integer", "min": 0, "max": 60, "default": 1, "effects": [{"sets": {"opening-hours.leadDays": "$answer"}}]},
     {"id": "homeVisits", "ask": "default", "question": "Do you also visit customers at home for some services?",
-     "askAgent": "Yes when the owner travels to customers; the services offered at home are listed in content/shop.json.", "askWhen": BOOKING,
+     "askAgent": "Yes when the owner travels to customers; the services offered at home are listed in content/shop.json, and the shop's map position (the position answer) is needed.", "askWhen": BOOKING,
      "type": "boolean", "default": False, "effects": [{"sets": {"application.homeVisits": "$answer"}}]},
     {"id": "homeVisitRadiusKm", "ask": "default", "question": "How far from the shop do you travel, in kilometres?",
      "askAgent": "The service area's radius.", "askWhen": "booking && homeVisits",
@@ -183,7 +183,11 @@ QUESTIONS = [
     {"id": "phone", "ask": "default", "question": "Which phone number should the site show (with the country code)?",
      "askAgent": "Written into content/shop.json (phone, and whatsapp when the owner uses it).", "type": "text", "default": "", "effects": []},
     {"id": "address", "ask": "unless-settled", "question": "What is the shop's street address?",
-     "askAgent": "Written into content/shop.json (address and geo); empty for a business without premises.", "type": "text", "default": "", "effects": []},
+     "askAgent": "Written into content/shop.json (address); empty for a business without premises.", "type": "text", "default": "", "effects": []},
+    {"id": "position", "ask": "unless-settled", "question": "Where is the shop on the map: its latitude and longitude (for example 40.4168, -3.7038)?",
+     "askAgent": "Decimal degrees, latitude first, from a map of the shop's address; never invent one. Written into content/shop.json (geo). "
+                 "Home visits are measured from it: with home visits on and no position, npm run build stops.",
+     "askWhen": "booking && homeVisits", "type": "text", "default": "", "effects": []},
     {"id": "timeZone", "ask": "unless-settled", "question": "In which time zone is the shop (for example Europe/Madrid)?",
      "askAgent": "The IANA zone of the shop's address; written into content/shop.json (timeZone and hours.timeZone). Bookings are made on this clock.",
      "type": "text", "default": "Europe/London", "effects": []},
@@ -245,7 +249,8 @@ ANSWER_SETS = [
                                                          businessType="MedicalBusiness", memberPricing=True, siteAddress="https://clinic.example.org")},
     {"id": "brochure-only", "answers": answers(booking=False, giftCards=False, promotions=False, look="sage")},
     {"id": "gift-cards-only", "answers": answers(booking=False, promotions=False, languages=["en", "fr"])},
-    {"id": "home-visits", "answers": answers(homeVisits=True, homeVisitRadiusKm=15, homeVisitFee=3000, languages=["en", "de"], currency="CHF")},
+    {"id": "home-visits", "answers": answers(homeVisits=True, homeVisitRadiusKm=15, homeVisitFee=3000, position="47.3769, 8.5417", languages=["en", "de"],
+                                             currency="CHF")},
     {"id": "members-and-mongodb-on-own-machine", "answers": answers(memberPricing=True, database="mongodb", accentColour="hex 2F6B4F")},
     {"id": "large-on-vercel", "answers": answers(hosting="vercel", scale="large", live=True, languages=["en", "es", "fr", "de"], siteAddress="https://shop.example.net")},
     {"id": "no-deposit", "answers": answers(depositPercent=0, giftCards=False, promotions=False, leadDays=0)},

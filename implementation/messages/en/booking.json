@@ -56,6 +56,7 @@
     "noSlots": "There are no free times on this day for this booking. Please try another day.",
     "closedDay": "We are closed that day; please pick a different day.",
     "byAppointmentDay": "This day is by appointment only. To book it, contact us: {contact}.",
+    "byAppointmentDayNoContact": "This day is by appointment only.",
     "tooSoon": "The first day you can book is {date}.",
     "slotsError": "We could not check the free times. Please try again.",
     "slotTaken": "Someone else has just taken that time. Please choose another one; your details are kept.",

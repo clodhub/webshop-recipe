@@ -28,7 +28,14 @@ Prices and limits below were read on the providers' pages on 26 November 2026; c
 
 ### Hosting
 
-**Your own machine** (`own-hardware`): no account. You need a computer that stays on, with Node.js 26; a domain whose DNS A record (and AAAA record, for IPv6) points at the computer's public address; ports 80 and 443 reachable from the internet, forwarded by your router if needed; and Caddy, which obtains the HTTPS certificate by itself. The machine, its power, the address and the backups are yours to look after.
+**Your own machine** (`own-hardware`): no account. You need:
+
+- a computer that stays on, with Node.js 26;
+- a domain whose DNS A record (and AAAA record, for IPv6) points at the computer's public address;
+- ports 80 and 443 reachable from the internet, forwarded by your router if needed;
+- Caddy, which obtains the HTTPS certificate by itself.
+
+The machine, its power, the address and the backups are yours to look after.
 
 **Netlify** (`netlify`):
 
@@ -114,15 +121,17 @@ You need a Google Cloud service account when the site is live, takes bookings, a
 
 You need them in both modes: the admin pages and the staff pages ask for the PINs, and the secret signs what the shop gives to browsers and apps.
 
-- **`ADMIN_PIN`:** the owner's PIN, for promotions, member prices, gift cards, opening hours and, while the site is simulated, the outbox. Use at least 12 characters. Without it, the admin sign-in stays closed.
+- **`ADMIN_PIN`:** the owner's PIN, for promotions, member prices, gift cards, opening hours and, while the site is simulated, the outbox. Use 12 characters or more: it can give gift cards away. Without it, the admin sign-in stays closed.
 - **`STAFF_PIN`:** the PIN for staff at the desk, who look up and redeem gift cards. Without it, only the admin PIN opens the staff pages.
-- **The signing secret, in `STAFF_SESSION_SECRET` and `EMAIL_TOKEN_SECRET`:** a random value of at least 32 characters. Make one with `openssl rand -base64 32` and put the same value in both. The first signs staff sessions: without it nobody can sign in. The second signs the confirmation of a customer's email address: without it no gift card or pack can be bought and no app can bring back what an address has (its wallet). Keep it as secret as a PIN.
+- **The signing secret, in `STAFF_SESSION_SECRET` and `EMAIL_TOKEN_SECRET`:** a random value of at least 32 characters. Make one with `openssl rand -base64 32`, put the same value in both, and keep it as secret as a PIN.
+  - `STAFF_SESSION_SECRET` signs staff sessions: without it nobody can sign in.
+  - `EMAIL_TOKEN_SECRET` signs the confirmation of a customer's email address: without it no gift card or pack can be bought and no app can bring back what an address has (its wallet).
 
-A PIN needs at least 6 characters: the shop does not start with a shorter one. After five wrong PINs for a role from one address within fifteen minutes, that address is held back for the rest of the fifteen minutes. A sign-in lasts seven days. Changing a PIN signs out everyone who used it; changing the signing secret signs out everyone.
+The shop refuses a PIN shorter than 6 characters: it does not start with one. After five wrong PINs for a role from one address within fifteen minutes, that address is held back for the rest of the fifteen minutes. A sign-in lasts seven days. Changing a PIN signs out everyone who used it; changing the signing secret signs out everyone.
 
 ### Home visits: geocoding and map tiles
 
-Both are optional.
+Home visits are measured from the shop's map position, which the recipe asks for (`position`) and the shop keeps in `content/shop.json`. Geocoding and map tiles are optional.
 
 **Geocoding:** with `GEOCODER_URL` and `GEOCODER_USER_AGENT` set, the booking page finds the customer's address on the map; without them, the customer places the pin.
 
@@ -138,8 +147,8 @@ Both are optional.
 
 | Variable | What it holds | Needed when |
 |---|---|---|
-| `ADMIN_PIN` | the admin PIN, at least 6 characters | always |
-| `STAFF_PIN` | the staff PIN, at least 6 characters | staff sign in at the desk |
+| `ADMIN_PIN` | the admin PIN: 12 characters or more (the shop refuses fewer than 6) | always |
+| `STAFF_PIN` | the staff PIN: 6 characters or more | staff sign in at the desk |
 | `STAFF_SESSION_SECRET` | the shop's signing secret, at least 32 characters: make one with `openssl rand -base64 32` | always |
 | `EMAIL_TOKEN_SECRET` | the shop's signing secret again, the same value | bookings, gift cards, promotions or member prices |
 | `MONGODB_URI` | the MongoDB connection string | the records are in MongoDB |
@@ -162,7 +171,13 @@ Both are optional.
 
 Where the names come from:
 
-- From the components: `ADMIN_PIN`, `STAFF_PIN` and `STAFF_SESSION_SECRET` (staff-access), `EMAIL_TOKEN_SECRET` (email-verification), `MONGODB_URI` (mongodb-records), the three `STRIPE_` names (stripe-payments), `RESEND_API_KEY`, `EMAIL_FROM` and `EMAIL_BUSINESS` (resend-mail), and the two `GOOGLE_` names (google-calendar). These are the components' default names; an installation that changed a component's variable name uses that name instead.
+- From the components, under their default names (an installation that changed a component's variable name uses that name instead):
+  - `ADMIN_PIN`, `STAFF_PIN` and `STAFF_SESSION_SECRET` (staff-access);
+  - `EMAIL_TOKEN_SECRET` (email-verification);
+  - `MONGODB_URI` (mongodb-records);
+  - the three `STRIPE_` names (stripe-payments);
+  - `RESEND_API_KEY`, `EMAIL_FROM` and `EMAIL_BUSINESS` (resend-mail);
+  - the two `GOOGLE_` names (google-calendar).
 - From the storefront: the `CALENDAR_`, `GEOCODER_` and `MAP_TILE_` names.
 
 **The shop's own calendar:** with it, the bookings are at `https://www.yourshop.com/api/calendar/<CALENDAR_FEED_TOKEN>.ics`. Subscribe to that address from your calendar application:

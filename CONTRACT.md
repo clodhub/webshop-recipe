@@ -1,7 +1,7 @@
 # Web Shop application-specific component
 
 ## Purpose and facilities
-Package `pkg:clod/com.clodhub/webshop-recipe` version 0.1.0, kind `recipe`. It is the part of the Web Shop recipe that no general component provides: the storefront, a Next.js 15 application with next-intl and Tailwind. It holds the pages, server routes, emails, texts in English, Spanish, French and German, the example content of the invented Example Studio, the stand-ins and the end-to-end tests. Facility `application`. The recipe's page, questions and component list are in `recipe.json`; the installed shop is built from up to 24 components plus this one.
+Package `pkg:clod/com.clodhub/webshop-recipe` version 0.2.0, kind `recipe`. It is the part of the Web Shop recipe that no general component provides: the storefront, a Next.js 15 application with next-intl and Tailwind. It holds the pages, server routes, emails, texts in English, Spanish, French and German, the example content of the invented Example Studio, the stand-ins and the end-to-end tests. Facility `application`. The recipe's page, questions and component list are in `recipe.json`; the installed shop is built from up to 24 components plus this one.
 
 ## User inputs
 Eight settings, each with a default, written into `src/settings.ts` (the one template):
@@ -32,7 +32,7 @@ None. The storefront is the end of every connection.
 
 ## Integration
 See `INSTRUCTIONS.md` for what to answer, install, write and deploy.
-- Content: `npm run build` first runs `scripts/build-content.ts`, which builds the catalogue with shop-catalogue and money from `content/catalogue/` (stopping at a price that is not in the shop's currency, `scripts/price-rule.ts`), and renders `content/pages/` and `content/legal/` with the shop's details from `content/shop.json`.
+- Content: `npm run build` first runs `scripts/build-content.ts`, which builds the catalogue with shop-catalogue and money from `content/catalogue/` (stopping at a price that is not in the shop's currency, `scripts/price-rule.ts`, and at a shop that offers home visits without its map position, `scripts/position-rule.ts`), and renders `content/pages/` and `content/legal/` with the shop's details from `content/shop.json`.
 - Site frame: `next.config.mjs` takes site-host's security headers, `tailwind.config.ts` site-theme's preset, and the root layout site-theme's CSS variables, site-metadata's page data and the LocalBusiness data, and opening-hours' active schedule.
 - Payments: one webhook, `/api/payments/webhook`, sends each completed checkout on by its metadata `kind` (`reservation` or `gift`, `src/features/checkouts.ts`).
 - Mail: the client is created with the shop's name as sender. The owner gets a copy only when `EMAIL_BUSINESS` holds an address. While the site is not live, `/admin/outbox` and `GET /api/admin/outbox` show the emails it would have sent.
@@ -49,6 +49,8 @@ This package deploys nothing and needs no account. Hosting, records, payments, e
 `node --test tests/portable.test.ts` (required, package root) checks:
 - every text area has the same keys and placeholders in every language;
 - the shop's content file and opening hours are well formed;
+- the content step refuses a price that is not in the shop's currency, a shop that offers home visits without its map position, and a map position that does not read;
+- a page's line whose shop detail is empty is left out, with a heading left empty;
 - every catalogue and page file has a title;
 - components are imported only by the adapters and build files;
 - every stand-in exports what its adapter exports;
@@ -56,7 +58,7 @@ This package deploys nothing and needs no account. Hosting, records, payments, e
 - no em dash appears in any shown text;
 - the manifest lists every packaged file.
 
-Not run here: `tests/*.e2e.test.ts`, which need a running shop. With `SHOP_URL`, `ADMIN_PIN` and `STAFF_PIN` set to the server's values, they drive a booking with a simulated deposit and its cancellation, a gift card purchase and redemption, a promotion pack and a member price. The recipe repository's `authoring/try_install.py` installs designs with clod, builds and starts them, and runs these tests.
+Not run here: `tests/*.e2e.test.ts`, which need a running shop (`site.e2e.test.ts`, installed with every design, checks that the pages show no empty contact detail). With `SHOP_URL` and the server's `ADMIN_PIN`, `STAFF_PIN`, `EMAIL_BUSINESS` and `CALENDAR_FEED_TOKEN`, they drive a booking with a simulated deposit and its cancellation, a gift card purchase and redemption, a promotion pack and a member price. The recipe repository's `authoring/try_install.py` installs designs with clod, builds and starts them, and runs these tests.
 
 ## Scenarios and presentation
 A customer books two services, pays the simulated deposit and gets the confirmation email; the cancel link from that email refunds the deposit within the free cancellation time (`tests/booking.e2e.test.ts`). A buyer confirms an email address, buys a gift card and staff redeem it at the desk (`tests/gift-cards.e2e.test.ts`). A shop with nothing to sell installs the stand-ins and serves its catalogue, about page and legal pages only. The connected diagram shows the storefront taking every component's interface.

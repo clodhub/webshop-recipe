@@ -158,11 +158,13 @@ export default async function HomePage({ params }: Props) {
                 )}
               </p>
             )}
-            <p>
-              <a href={`mailto:${shop.email}`} className="text-shop-accent hover:text-shop-accent-light">
-                {shop.email}
-              </a>
-            </p>
+            {shop.email && (
+              <p>
+                <a href={`mailto:${shop.email}`} className="text-shop-accent hover:text-shop-accent-light">
+                  {shop.email}
+                </a>
+              </p>
+            )}
             <p className="text-shop-muted">{hoursText(schedule, locale, { byAppointment: common('byAppointment'), closed: common('closed') })}</p>
           </div>
         </Container>
