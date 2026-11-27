@@ -641,10 +641,10 @@ The website version is live on clodhub.com as 0.1.0: https://clodhub.com/recipes
 
 ### Changes queued for the next component versions (from the app slices, 27 November)
 Published components change only with new versions, so these wait to be batched with round C's class changes:
-- **booking-calendar:** the views take the theme's fonts (today `.font(.headline)` and the like are fixed); weekday names centred over their columns and kept on one line at large text; `BookingTimesView` takes a label per time, so the app formats times by the device's clock.
+- **booking-calendar:** TalkBack reads each day and time once, says "Selected" only on the chosen one and never reads the arrow signs (today: "Not selected. Monday, November 30, 2026, available. 30. Button"); the views take the theme's fonts (today `.font(.headline)` and the like are fixed); weekday names centred over their columns and kept on one line at large text; `BookingTimesView` takes a label per time, so the app formats times by the device's clock.
 - **site-theme:** Swift and Kotlin token outputs (the apps generate them in their `generate-project.ts` today), each font file's PostScript name, font files outside `web/`, Android-valid font resource names, and the mapping of the web type scale to iOS text styles.
 - **customer-wallet:** an `@Observable` store for iOS 17; a neutral name for the Keychain store, which the app also uses for the staff session.
-- **booking-reminders:** a stand-in point in Kotlin, as Swift's `ReminderCenter`, so the scheduling can be unit-tested.
+- **booking-reminders:** a stand-in point in Kotlin, as Swift's `ReminderCenter`, so the scheduling can be unit-tested; on Android, a window of about 10 minutes for each alarm instead of the system's hour (no exact-alarm permission needed).
 - **device-calendar:** the app passes the shop's product id, so the file matches the server's; the blank editor right after the notification question (seen twice on iOS) needs a look.
 - **staff-access:** a client part for Apple and Android (the session, the device marks and `Retry-After`), written in each app today.
 - **gift-cards API:** `Redemption` returns the updated `StaffGiftCard` (status, `redeemedAt`).
