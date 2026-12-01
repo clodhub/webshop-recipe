@@ -327,13 +327,13 @@
               "allOf": [
                 { "$ref": "#/$defs/OpaqueColourToken" }
               ],
-              "description": "Optional. The primary colour under a pointer: a fill under onPrimary, or text and borders. Opaque. Default: the primary colour with its lightness moved 0.1 away from the base (up on a dark look, down on a light one) and kept within 0.05 to 0.95, hue and saturation unchanged."
+              "description": "Optional. The primary colour under a pointer: a fill under onPrimary, or text and borders. Opaque. Default: the primary colour with its lightness raised by 0.1 on a dark look or lowered by 0.1 on a light one, limited to 0.05 to 0.95, hue and saturation unchanged. A derived colour must pass the readable pairs like a written one; when it fails, the look or the primary colour setting is refused."
             },
             "primaryPressed": {
               "allOf": [
                 { "$ref": "#/$defs/OpaqueColourToken" }
               ],
-              "description": "Optional. The primary colour while pressed: a fill under onPrimary, or text and borders. Opaque. Default: the primary colour with its lightness moved 0.2 away from the base, within 0.05 to 0.95."
+              "description": "Optional. The primary colour while pressed: a fill under onPrimary, or text and borders. Opaque. Default: the primary colour with its lightness raised by 0.2 on a dark look or lowered by 0.2 on a light one, limited to 0.05 to 0.95. Checked like the hover colour."
             }
           },
           "required": ["primary", "onPrimary"],
@@ -389,7 +389,7 @@
         },
         "extra": {
           "type": "object",
-          "description": "Optional named colours a consumer documents, such as OurPoker's table, tableEdge, paper, paperText and paperAccent, or the animated background's backgroundGlyph, backgroundGlow and backgroundSpeck. Names are camel case. The theme derives none: a consumer reads one with extraColour and derives its own default from the core roles when the look leaves it out.",
+          "description": "Optional named colours a consumer documents, such as table-layout's table and tableEdge, card-graphics' paper, paperText and paperAccent, or the animated background's backgroundGlyph, backgroundGlow and backgroundSpeck. Names are camel case. The theme derives none: a consumer reads one with extraColour and derives its own default from the core roles when the look leaves it out.",
           "properties": {
             "$description": { "type": "string" }
           },
@@ -748,7 +748,7 @@
       "properties": {
         "spdx": { "type": "string", "pattern": "^[A-Za-z0-9.+-]+$" },
         "packaged": { "type": "string", "pattern": "^(?!.*\\.\\.)[A-Za-z0-9_][A-Za-z0-9._/-]*$" },
-        "installed": { "type": "string", "pattern": "^fonts/[a-z0-9-]+/[A-Za-z0-9._-]+$" },
+        "installed": { "type": "string", "pattern": "^fonts/[a-z0-9-]+/[A-Za-z0-9_-][A-Za-z0-9._-]*\\.(txt|md)$" },
         "notice": { "type": "string", "pattern": "^(?!.*\\.\\.)[A-Za-z0-9_][A-Za-z0-9._/-]*$" },
         "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "copyright": { "type": "string", "minLength": 1 },

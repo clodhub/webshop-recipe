@@ -29,7 +29,7 @@
         "id": "accentColour",
         "ask": "default",
         "question": "Which accent colour, written hex and six hexadecimal digits (for example hex C9A84C)? Leave empty for the look's own.",
-        "askAgent": "The brand colour, written as `hex RRGGBB` (for example `hex C9A84C`); empty keeps the look's accent. It must read on the look's background at 4.5:1, or the build stops.",
+        "askAgent": "The brand colour, written as `hex RRGGBB` (for example `hex C9A84C`); empty keeps the look's accent. It must read at 4.5:1 on the look's surfaces, and so must the hover and pressed colours derived from it, or the build stops on every platform.",
         "type": "text",
         "default": "",
         "effects": [

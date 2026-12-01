@@ -3,7 +3,7 @@
   "info": {
     "title": "com.clodhub/theme",
     "version": "2.0.0",
-    "description": "One look: general colour roles, optional named extras, a dark or light scheme, two font stacks with the fonts the look packages, a type scale, spacing, radii, shadows and motion. A provider ships it as theme.tokens.json in the Design Tokens Format Module 2025.10 (TokenFile, also theme.tokens.schema.json) and its fonts under fonts/, both below the component's folder. Consumers read it resolved (Tokens): every optional general role the file leaves out is derived from the core colours, so a look made for one recipe serves another. Extras (colour.extra.<name>) belong to the consumers that document them: the theme passes them on and derives none, and offers the colour helpers a consumer needs to derive its own defaults. One component is one look; a recipe chooses the component, not a look inside it. Web and server: web/index.ts and server/index.ts export the methods tagged typescript. Apple: the public names tagged swift in apple/Sources. Android: the names tagged kotlin in package com.clodhub.theme. The schemas give colours in the web's form; in Swift a colour is a ThemeColour, in Kotlin a 0xAARRGGBB Long. The animated background is its own interface, com.clodhub/animated-background, which reads these tokens."
+    "description": "One look: general colour roles, optional named extras, a dark or light scheme, two font stacks with the fonts the look packages, a type scale, spacing, radii, shadows and motion. A provider ships it as theme.tokens.json in the Design Tokens Format Module 2025.10 (TokenFile, also theme.tokens.schema.json) and its fonts under fonts/, both below the component's folder. Consumers read it resolved (Tokens): every optional general role the file leaves out is derived from the core colours, so a look made for one recipe serves another. Extras (colour.extra.<name>) belong to the consumers that document them: the theme passes them on and derives none, and offers the colour helpers a consumer needs to derive its own defaults. One component is one look; a recipe chooses the component, not a look inside it. Web and server: web/index.ts and server/index.ts export the methods tagged typescript. Apple: the public names tagged swift in apple/Sources. Android: the names tagged kotlin in package com.clodhub.theme. The schemas give colours in the web's form; in Swift a colour is a ThemeColour, in Kotlin a 0xAARRGGBB Long. Errors are the same on every platform, by name, code and data (components.errors): TypeScript throws ThemeError, Swift throws ThemeError, Kotlin throws ThemeException. The animated background is its own interface, com.clodhub/animated-background, which reads these tokens."
   },
   "methods": [
     {
@@ -21,7 +21,7 @@
     },
     {
       "name": "validateTokenFile",
-      "description": "The problems with a token file, one sentence each; an empty list means a usable 2.0.0 file. It checks the shape against theme.tokens.schema.json, then the rules a schema cannot state (README, Validation), the readable pairs of the resolved tokens among them.",
+      "description": "The problems with a token file, one sentence each; an empty list means a usable 2.0.0 file. It checks the shape against theme.tokens.schema.json, then the rules a schema cannot state (README, Validation), among them the readable pairs of the resolved tokens, derived colours included: a problem with a derived colour marks it (derived), and the look can state that colour itself.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -44,7 +44,7 @@
     },
     {
       "name": "resolveTokens",
-      "description": "The tokens consumers read: the file's values as plain numbers and strings, the primary colour setting applied, and every optional general role the file leaves out (raised, secondary, hover, pressed, info) derived from the core colours (README, Derived roles and colour helpers). The extras are passed on as the file gives them; the theme derives none. A primary colour setting replaces colour.action.primary and drops the file's hover and pressed colours, which are then derived from it; colour.action.onPrimary stays when it reads on the new colour at 4.5:1, else it becomes black or white, whichever reads better. Throws when the file does not validate, the setting is not a colour, or a readable pair falls short. Swift and Kotlin: ThemeTokens.resolved.",
+      "description": "The tokens consumers read: the file's values as plain numbers and strings, the primary colour setting applied, and every optional general role the file leaves out (raised, secondary, hover, pressed, info) derived from the core colours (README, Derived roles and colour helpers). The extras are passed on as the file gives them; the theme derives none. A primary colour setting replaces colour.action.primary and drops the file's hover and pressed colours, which are then derived from it; colour.action.onPrimary stays when it reads on the new colour at 4.5:1, else it becomes black or white, whichever reads better. Throws ThemeError: InvalidTokenFile when the file does not validate, derived colours that do not read included; InvalidColour when the setting is not a colour; UnreadableTheme when a readable pair falls short with the setting applied, the hover and pressed derived from it included. Swift and Kotlin: ThemeTokens.resolved, which refuses the same settings with the same errors and data.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -102,6 +102,34 @@
       ],
       "tags": [
         { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "parseColourSetting",
+      "description": "A colour setting as #rrggbb in lower case, or null for none (none, empty, or a value still in its {{primaryColour}} form). A clod setting cannot hold # and starts with a letter, so a colour is written hex and six hexadecimal digits (hex C9A84C); #rrggbb and rrggbb are accepted too. Anything else is refused with InvalidColour, its data the value: TypeScript throws ThemeError, Kotlin throws ThemeException. Swift: ThemeColour.setting.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "value",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "result": {
+        "name": "colour",
+        "schema": {
+          "anyOf": [
+            { "$ref": "#/components/schemas/OpaqueColour" },
+            { "type": "null" }
+          ]
+        }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/InvalidColour" }
+      ],
+      "tags": [
+        { "name": "typescript" },
+        { "name": "kotlin" }
       ]
     },
     {
@@ -368,7 +396,7 @@
     },
     {
       "name": "applyTokens",
-      "description": "Sets color-scheme and every variable of cssVariables on an element, normally document.documentElement, as OurPoker does when the look of the screen changes. The page also carries a renderCss stylesheet, whose media blocks switch the sizes on narrow windows and stop motion when asked.",
+      "description": "Sets color-scheme and every variable of cssVariables on an element, normally document.documentElement, for example again when the look of a screen changes. The page also carries a renderCss stylesheet, whose media blocks switch the sizes on narrow windows and stop motion when asked.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -393,7 +421,7 @@
     },
     {
       "name": "fontFiles",
-      "description": "Every packaged font file with its family, installed path (below components/<slot>/), format, weights, style, PostScript name, SHA-256 and platforms. Hosts copy or register these (README, Fonts).",
+      "description": "The look's web font files with their licences, in the form web-host's webHostConfig takes as fonts (web-host 0.13.0), so an application passes the list unchanged: one entry per file whose platforms include web, in the order of tokens.fonts; an empty list when the look packages none. source: the file's path from the application root, components/<slot>/ and its installed path, <slot> being the folder the component is installed in, which the web module reads from its own location (import.meta.url). destination: its path in the build's output, theme- and its installed path (theme-fonts/<folder>/<file>). digest: its sha256, 64 lowercase hexadecimal characters. licence: the family's licence text in the same form (theme-fonts/<folder>/OFL.txt); the files of one family name the same licence. web-host checks every digest and copies the bytes in web and desktop builds (README, Fonts).",
       "paramStructure": "by-position",
       "params": [
         {
@@ -403,10 +431,10 @@
         }
       ],
       "result": {
-        "name": "files",
+        "name": "fonts",
         "schema": {
           "type": "array",
-          "items": { "$ref": "#/components/schemas/FontFileEntry" }
+          "items": { "$ref": "#/components/schemas/FontAsset" }
         }
       },
       "tags": [
@@ -415,7 +443,7 @@
     },
     {
       "name": "fontFaceRules",
-      "description": "@font-face rules for every file whose platforms include web: font-family, src url(<baseUrl><installed path>) format(<format>), font-weight (the range of a variable file), font-style and font-display swap. baseUrl is the address at which the application serves the component's folder, ending with /. web-host emits the files there; an application without web-host copies components/<slot>/fonts/ into its public folder and passes the address of that folder's parent.",
+      "description": "@font-face rules for every entry of fontFiles: font-family, src url(<base><destination>) format(<format>), font-weight (the range of a variable file), font-style and font-display swap. base is ./ by default, so each address resolves from theme-fonts.css at the build's root: the application passes the text to webHostConfig as fontCss, and web-host writes it to theme-fonts.css and links that from the page head. An application without web-host copies each fontFiles entry from its source to its destination below its public folder and puts fontFaceRules(tokens, \"/\") in its page head.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -424,9 +452,9 @@
           "schema": { "$ref": "#/components/schemas/Tokens" }
         },
         {
-          "name": "baseUrl",
-          "required": true,
-          "schema": { "type": "string", "pattern": "/$" }
+          "name": "base",
+          "required": false,
+          "schema": { "type": "string", "pattern": "/$", "default": "./" }
         }
       ],
       "result": {
@@ -471,7 +499,7 @@
     },
     {
       "name": "shellAppearance",
-      "description": "What every host reads at build time: the scheme, the tint (colour.action.primary), the background (colour.surface.base) and the foreground (colour.text.primary drawn over the base). apple-host writes UIUserInterfaceStyle and the launch screen's background colour from it; android-host the window's light or dark theme, its background and the system bar icons; web-host the color-scheme meta tag and the manifest's colours. Swift: ThemeTokens.shell.",
+      "description": "What every host reads at build time: the scheme, the tint (colour.action.primary), the background (colour.surface.base) and the foreground (colour.text.primary drawn over the base). apple-host writes UIUserInterfaceStyle and the launch screen's background colour from it; android-host the window's light or dark theme, its background and the system bar icons. The application passes the scheme to web-host's webHostConfig as scheme, and web-host writes the color-scheme meta tag. Swift: ThemeTokens.shell.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -509,7 +537,7 @@
     },
     {
       "name": "ThemeTokens.current",
-      "description": "The installed look resolved with the installed settings: the values tokens() gives. Swift: a static property of the struct ThemeTokens. Kotlin: a property of ThemeTokens' companion object. Both hold Tokens path for path: colours as ThemeColour (Swift: red, green, blue and alpha from 0 to 1; Kotlin: a 0xAARRGGBB Long, which Compose's Color(Long) takes), the extras as a map by name, lengths in points (CGFloat) or dp (Float), type sizes in rem, durations in milliseconds and easings as four numbers.",
+      "description": "The installed look resolved with the installed settings: the values tokens() gives. Swift: a static property of the struct ThemeTokens, computed once as try! ThemeTokens.resolved(primaryColour:) with the installed setting. Kotlin: a lazy property of ThemeTokens' companion object, computed by ThemeTokens.resolved. A refused setting never falls back to the look's own primary colour: the build refuses it first (each host's render step calls tokens()), and should code meet one anyway, Swift stops the program and Kotlin throws ThemeException, with the error ThemeTokens.resolved gives. Both hold Tokens path for path: colours as ThemeColour (Swift: red, green, blue and alpha from 0 to 1; Kotlin: a 0xAARRGGBB Long, which Compose's Color(Long) takes), the extras as a map by name, lengths in points (CGFloat) or dp (Float), type sizes in rem, durations in milliseconds and easings as four numbers.",
       "paramStructure": "by-position",
       "params": [],
       "result": {
@@ -523,7 +551,7 @@
     },
     {
       "name": "ThemeTokens.resolved",
-      "description": "The look with another primary colour setting, by the rules of resolveTokens. A setting that is not a colour, or with which a pair would not read, keeps the look's own primary colour: the build has refused it already. Swift: ThemeTokens.resolved(primaryColour:). Kotlin: ThemeTokens.resolved(primaryColour).",
+      "description": "The look with another primary colour setting, by the rules of resolveTokens, refusing exactly what resolveTokens refuses with the same error and data: InvalidColour (the value) for a setting that is not a colour, UnreadableTheme (the failing pairs, in readablePairs' order) when a readable pair falls short. Swift: static func resolved(primaryColour:) throws(ThemeError) -> ThemeTokens, ThemeError an enum with the cases invalidColour(value:) and unreadableTheme(pairs:). Kotlin: fun resolved(primaryColour: String?): ThemeTokens, throwing ThemeException, whose error is the sealed class ThemeError with the cases InvalidColour(value) and UnreadableTheme(pairs). Never the look's own primary colour in place of a refused one.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -536,6 +564,10 @@
         "name": "tokens",
         "schema": { "$ref": "#/components/schemas/Tokens" }
       },
+      "errors": [
+        { "$ref": "#/components/errors/InvalidColour" },
+        { "$ref": "#/components/errors/UnreadableTheme" }
+      ],
       "tags": [
         { "name": "swift" },
         { "name": "kotlin" }
@@ -700,7 +732,7 @@
     },
     {
       "name": "ThemeColour.setting",
-      "description": "parseColourSetting in Swift: the colour of a setting, or nil for none and for anything that is not a colour.",
+      "description": "parseColourSetting in Swift: static func setting(_:) throws(ThemeError) -> ThemeColour?, nil for none, and ThemeError.invalidColour(value:) for anything that is not a colour.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -718,6 +750,9 @@
           ]
         }
       },
+      "errors": [
+        { "$ref": "#/components/errors/InvalidColour" }
+      ],
       "tags": [
         { "name": "swift" }
       ]
@@ -1070,13 +1105,13 @@
                 "allOf": [
                   { "$ref": "#/components/schemas/OpaqueColourToken" }
                 ],
-                "description": "Optional. The primary colour under a pointer: a fill under onPrimary, or text and borders. Opaque. Default: the primary colour with its lightness moved 0.1 away from the base (up on a dark look, down on a light one) and kept within 0.05 to 0.95, hue and saturation unchanged."
+                "description": "Optional. The primary colour under a pointer: a fill under onPrimary, or text and borders. Opaque. Default: the primary colour with its lightness raised by 0.1 on a dark look or lowered by 0.1 on a light one, limited to 0.05 to 0.95, hue and saturation unchanged. A derived colour must pass the readable pairs like a written one; when it fails, the look or the primary colour setting is refused."
               },
               "primaryPressed": {
                 "allOf": [
                   { "$ref": "#/components/schemas/OpaqueColourToken" }
                 ],
-                "description": "Optional. The primary colour while pressed: a fill under onPrimary, or text and borders. Opaque. Default: the primary colour with its lightness moved 0.2 away from the base, within 0.05 to 0.95."
+                "description": "Optional. The primary colour while pressed: a fill under onPrimary, or text and borders. Opaque. Default: the primary colour with its lightness raised by 0.2 on a dark look or lowered by 0.2 on a light one, limited to 0.05 to 0.95. Checked like the hover colour."
               }
             },
             "required": ["primary", "onPrimary"],
@@ -1132,7 +1167,7 @@
           },
           "extra": {
             "type": "object",
-            "description": "Optional named colours a consumer documents, such as OurPoker's table, tableEdge, paper, paperText and paperAccent, or the animated background's backgroundGlyph, backgroundGlow and backgroundSpeck. Names are camel case. The theme derives none: a consumer reads one with extraColour and derives its own default from the core roles when the look leaves it out.",
+            "description": "Optional named colours a consumer documents, such as table-layout's table and tableEdge, card-graphics' paper, paperText and paperAccent, or the animated background's backgroundGlyph, backgroundGlow and backgroundSpeck. Names are camel case. The theme derives none: a consumer reads one with extraColour and derives its own default from the core roles when the look leaves it out.",
             "properties": {
               "$description": { "type": "string" }
             },
@@ -1491,7 +1526,7 @@
         "properties": {
           "spdx": { "type": "string", "pattern": "^[A-Za-z0-9.+-]+$" },
           "packaged": { "type": "string", "pattern": "^(?!.*\\.\\.)[A-Za-z0-9_][A-Za-z0-9._/-]*$" },
-          "installed": { "type": "string", "pattern": "^fonts/[a-z0-9-]+/[A-Za-z0-9._-]+$" },
+          "installed": { "type": "string", "pattern": "^fonts/[a-z0-9-]+/[A-Za-z0-9_-][A-Za-z0-9._-]*\\.(txt|md)$" },
           "notice": { "type": "string", "pattern": "^(?!.*\\.\\.)[A-Za-z0-9_][A-Za-z0-9._/-]*$" },
           "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
           "copyright": { "type": "string", "minLength": 1 },
@@ -1917,19 +1952,47 @@
         "type": "object",
         "description": "An object with style.setProperty(name, value), such as document.documentElement."
       },
-      "FontFileEntry": {
+      "FontAsset": {
         "type": "object",
-        "description": "A FontFile with the family it belongs to.",
-        "allOf": [
-          { "$ref": "#/components/schemas/FontFile" },
-          {
-            "type": "object",
-            "properties": {
-              "family": { "type": "string" }
-            },
-            "required": ["family"]
+        "description": "One entry of webHostConfig's fonts, web-host 0.13.0's FontAsset: a web font file and its licence. The destination is a path in the build's output.",
+        "properties": {
+          "source": {
+            "type": "string",
+            "pattern": "^components/[a-z][a-z0-9-]*/fonts/[a-z0-9-]+/[A-Za-z0-9._-]+$",
+            "description": "The path from the application root, with no .. part."
+          },
+          "destination": { "type": "string", "pattern": "^theme-fonts/[a-z0-9-]+/[A-Za-z0-9._-]+\\.(ttf|otf|woff2)$" },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "The source's sha256: 64 lowercase hexadecimal characters, no prefix."
+          },
+          "licence": { "$ref": "#/components/schemas/FontAssetLicence" }
+        },
+        "required": ["source", "destination", "digest", "licence"],
+        "additionalProperties": false
+      },
+      "FontAssetLicence": {
+        "type": "object",
+        "description": "The licence text of a FontAsset, copied beside the file. Several entries may name the same destination with the same digest.",
+        "properties": {
+          "source": {
+            "type": "string",
+            "pattern": "^components/[a-z][a-z0-9-]*/fonts/[a-z0-9-]+/[A-Za-z0-9._-]+$",
+            "description": "The path from the application root, with no .. part."
+          },
+          "destination": {
+            "type": "string",
+            "pattern": "^theme-fonts/[a-z0-9-]+/[A-Za-z0-9_-][A-Za-z0-9._-]*\\.(txt|md)$"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "The source's sha256: 64 lowercase hexadecimal characters, no prefix."
           }
-        ]
+        },
+        "required": ["source", "destination", "digest"],
+        "additionalProperties": false
       },
       "TailwindPreset": {
         "type": "object",
@@ -2048,15 +2111,15 @@
     "errors": {
       "InvalidTokenFile": {
         "code": 1,
-        "message": "the token file does not validate; data lists validateTokenFile's problems"
+        "message": "the token file does not validate; data: validateTokenFile's problems"
       },
       "InvalidColour": {
         "code": 2,
-        "message": "the setting is not a colour: write hex and six hexadecimal digits, such as hex C9A84C"
+        "message": "the setting is not a colour: write hex and six hexadecimal digits, such as hex C9A84C; data: the value as given"
       },
       "UnreadableTheme": {
         "code": 3,
-        "message": "a readable pair falls short of its minimum; data lists readablePairs' failures"
+        "message": "a readable pair falls short of its minimum; data: the failing pairs, in readablePairs' order, ratios rounded down to two decimals"
       }
     }
   },

@@ -3,12 +3,12 @@
   "info": {
     "title": "com.clodhub/animated-background",
     "version": "1.0.0",
-    "description": "A backdrop that fills the screen: glyphs drifting towards the viewer under a glow, with specks, a vignette, an optional picture behind and figures in front. It requires com.clodhub/theme 2.0.0: every method that draws takes that interface's resolved Tokens, and the colours (backgroundColours: the look's extras backgroundGlyph, backgroundGlow and backgroundSpeck, else defaults from the core roles) and the fades (motion.duration.long, motion.easing.standard) come from them. Its own settings, style, density and speed, shape the movement. It stops while it cannot be seen and shows a still frame, never an empty one, while stopped or when the reader asks for reduced motion (README, Animated background). OurPoker shows it behind the home, lobby, table and end screens; the front figures show away from the table. Web: web/index.ts. Apple: apple/Sources. Android: package com.clodhub.background."
+    "description": "A backdrop that fills the screen: glyphs drifting towards the viewer under a glow, with specks, a vignette, an optional picture behind and figures in front. It requires com.clodhub/theme 2.0.0: every method that draws takes that interface's resolved Tokens, and the colours (backgroundColours: the look's extras backgroundGlyph, backgroundGlow and backgroundSpeck, else defaults from the core roles) and the fades (motion.duration.long, motion.easing.standard) come from them. Its own settings, style, density and speed, shape the movement. It stops while it cannot be seen and shows a still frame, never an empty one, while stopped or when the reader asks for reduced motion (README, Animated background). The application chooses where to show it, with which scene and glyphs, and whether its front figures show. Errors are the same on every platform, by name, code and data: TypeScript throws BackgroundError, Swift throws BackgroundError, Kotlin throws BackgroundException. Web: web/index.ts. Apple: apple/Sources. Android: package com.clodhub.background."
   },
   "methods": [
     {
       "name": "installedSettings",
-      "description": "The settings clod rendered at install (web/settings.ts), checked; a value still in its {{name}} form takes the default (rising, 100, 100). Swift and Kotlin: BackgroundSettings.installed.",
+      "description": "The settings clod rendered at install (web/settings.ts), checked; a value still in its {{name}} form takes the default (rising, 100, 100). A value out of range is refused with InvalidSettings, its data the setting's name and value: TypeScript throws BackgroundError. Swift and Kotlin: BackgroundSettings.installed, which refuses the same values with the same error and data.",
       "paramStructure": "by-position",
       "params": [],
       "result": {
@@ -24,7 +24,7 @@
     },
     {
       "name": "backgroundStyle",
-      "description": "The numbers the drawing uses. rising puts the glow below and makes the specks rise; settling puts the glow above and lets them fall. Density d gives round(0.8 times d) specks, at most 120, and a glyph opacity of 0.2 + 0.003 times d. Speed s multiplies the drift by s / 100. Density 100 and speed 100 draw as OurPoker's night look does today; density 50 and speed 50 as its lounge look. Swift and Kotlin: BackgroundMath.style.",
+      "description": "The numbers the drawing uses. rising puts the glow below and makes the specks rise; settling puts the glow above and lets them fall. Density d gives round(0.8 times d) specks, at most 120, and a glyph opacity of 0.2 + 0.003 times d. Speed s multiplies the drift by s / 100. Swift and Kotlin: BackgroundMath.style.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -43,7 +43,7 @@
     },
     {
       "name": "backgroundColours",
-      "description": "The colours, all from the look. The fill is colour.surface.base. The glyphs, glow and specks are the look's extras backgroundGlyph, backgroundGlow and backgroundSpeck (read with the theme's extraColour); a look without one gets its default from the core roles: the glyphs colour.action.primary, the glow colour.action.primary with its lightness moved 0.1 away from the base (adjustLightness, up on a dark look and down on a light one), the specks colour.text.primary. Each is drawn over the base. The vignette darkens the edges with black at 0.75 on a dark look and with the text colour at 0.15 on a light one. There are no colour settings: the look carries the colours. Swift and Kotlin: BackgroundMath.colours.",
+      "description": "The colours, all from the look. The fill is colour.surface.base. The glyphs, glow and specks are the look's extras backgroundGlyph, backgroundGlow and backgroundSpeck (read with the theme's extraColour); a look without one gets its default from the core roles: the glyphs colour.action.primary, the glow colour.action.primary with its lightness raised by 0.1 on a dark look or lowered by 0.1 on a light one (adjustLightness), the specks colour.text.primary. Each is drawn over the base. The vignette darkens the edges with black at 0.75 on a dark look and with the text colour at 0.15 on a light one. There are no colour settings: the look carries the colours. Swift and Kotlin: BackgroundMath.colours.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -365,7 +365,7 @@
     },
     {
       "name": "AnimatedBackground.setFigures",
-      "description": "Shows or hides the front figures: shown on the home, lobby and other screens away from play, hidden at the table.",
+      "description": "Shows or hides the front figures. The application chooses on which of its screens they show.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -412,7 +412,7 @@
     },
     {
       "name": "AnimatedBackgroundView",
-      "description": "The SwiftUI view, behind a screen's content: AnimatedBackgroundView(tokens:scene:figures:running:settings:), every argument but tokens with a default (the empty scene, figures true, running true, the installed settings). running: false stops it; other tokens or another scene take effect with the fade of setTokens. It stops by itself while the scene phase is not active, while the view is off screen and under Reduce Motion (accessibilityReduceMotion), showing the still frame. UIKit targets: iPhone, iPad, Mac Catalyst and Apple TV.",
+      "description": "The SwiftUI view, behind a screen's content: AnimatedBackgroundView(tokens:scene:figures:running:settings:), every argument but tokens with a default (the empty scene, figures true, running true, the installed settings, refused as BackgroundSettings.installed refuses them). The application chooses on which screens to show it. running: false stops it; other tokens or another scene take effect with the fade of setTokens. It stops by itself while the scene phase is not active, while the view is off screen and under Reduce Motion (accessibilityReduceMotion), showing the still frame. UIKit targets: iPhone, iPad, Mac Catalyst and Apple TV.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -451,7 +451,7 @@
     },
     {
       "name": "AnimatedBackground",
-      "description": "The Compose function: AnimatedBackground(tokens, scene, figures, running, settings, modifier), every argument but tokens with a default. running = false stops it. It stops by itself while its lifecycle is below STARTED, when it leaves the composition, and while animations are off (ValueAnimator.areAnimatorsEnabled() is false, as when the animator duration scale is 0; read again each time the lifecycle resumes), showing the still frame.",
+      "description": "The Compose function: AnimatedBackground(tokens, scene, figures, running, settings, modifier), every argument but tokens with a default, the installed settings refused as BackgroundSettings.installed refuses them. The application chooses on which screens to show it. running = false stops it. It stops by itself while its lifecycle is below STARTED, when it leaves the composition, and while animations are off (ValueAnimator.areAnimatorsEnabled() is false, as when the animator duration scale is 0; read again each time the lifecycle resumes), showing the still frame.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -516,13 +516,16 @@
     },
     {
       "name": "BackgroundSettings.installed",
-      "description": "The installed settings, as installedSettings gives them.",
+      "description": "The installed settings, as installedSettings gives them, refusing the same values with the same error and data. Swift: static func installed() throws(BackgroundError) -> BackgroundSettings, BackgroundError.invalidSettings(name:value:). Kotlin: fun installed(): BackgroundSettings, throwing BackgroundException.",
       "paramStructure": "by-position",
       "params": [],
       "result": {
         "name": "settings",
         "schema": { "$ref": "#/components/schemas/BackgroundSettings" }
       },
+      "errors": [
+        { "$ref": "#/components/errors/InvalidSettings" }
+      ],
       "tags": [
         { "name": "swift" },
         { "name": "kotlin" }
@@ -798,7 +801,7 @@
           "glyphs": {
             "type": "string",
             "maxLength": 8,
-            "description": "Up to eight characters that drift towards the viewer; empty draws none. OurPoker passes its four suits."
+            "description": "Up to eight characters that drift towards the viewer, chosen by the application; empty draws none."
           }
         },
         "required": ["anchor", "fronts"],
@@ -842,7 +845,7 @@
     "errors": {
       "InvalidSettings": {
         "code": 1,
-        "message": "a setting is out of range: style is rising or settling, density 0 to 150, speed 1 to 200"
+        "message": "a setting is out of range: style is rising or settling, density 0 to 150, speed 1 to 200; data: the setting's name and value"
       }
     }
   },

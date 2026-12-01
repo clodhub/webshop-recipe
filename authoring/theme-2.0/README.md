@@ -11,6 +11,7 @@ Drafts for ClodHub's review of the shared theme class (root `.opencode/knowledge
 | `examples/night.tokens.json`, `contrast-night.tokens.json` | OurPoker's `night` from `theme` and from `theme-high-contrast`, today's game and background colours carried as extras |
 | `examples/daylight.tokens.json` | A light OurPoker look with the ten core colours only: the theme derives its optional roles, the consumers their own defaults |
 | `examples/recipe-selection.json` | Both recipes' look slot, job and questions under the current job rules, with checked outcomes |
+| `examples/ourpoker-background.json` | An example, not the contract: where OurPoker shows the animated background, the scenes and glyphs it passes, and its settings per look |
 
 ## 1. Decisions
 
@@ -66,17 +67,24 @@ Game colours are not theme roles: a new trade needs no new theme version, and a 
 
 `resolveTokens` (and Swift and Kotlin `ThemeTokens.resolved`) fills every optional general role the file leaves out, in this order. `Tokens.derived` lists the derived paths; it never holds an extra.
 
-Terms: B is `colour.surface.base`. "Over" draws a colour with alpha on an opaque ground, per channel `round(colour × a + ground × (1 - a))` with `a` the alpha byte divided by 255. S is `colour.surface.default` over B. mix(x, y, t) is per channel `round(x + (y - x) × t)`. Lightness is that of CSS Color 4's HSL; channels round half up. "Away from the base" is up on a dark look and down on a light one. Every derived colour is opaque.
+Terms: B is `colour.surface.base`. "Over" draws a colour with alpha on an opaque ground, per channel `round(colour × a + ground × (1 - a))` with `a` the alpha byte divided by 255. S is `colour.surface.default` over B. mix(x, y, t) is per channel `round(x + (y - x) × t)`. Lightness is that of CSS Color 4's HSL; channels round half up.
 
 | Role | Default |
 |---|---|
 | `surface.raised` | mix(S, `text.primary` over S, 0.08) |
-| `text.secondary` | `text.primary` |
-| `action.primaryHover` | `action.primary` with lightness moved 0.1 away from the base, kept within 0.05 to 0.95 |
-| `action.primaryPressed` | `action.primary` with lightness moved 0.2 away from the base, kept within 0.05 to 0.95 |
+| `text.secondary` | `text.primary`, its alpha included |
+| `action.primaryHover` | `action.primary` with its lightness raised by 0.1 on a dark look or lowered by 0.1 on a light one, then limited to 0.05 to 0.95 |
+| `action.primaryPressed` | the same with 0.2 |
 | `status.info` | `action.primary` |
 
-Hover and pressed move away from the base, so they gain contrast on both kinds of look: as text, and under `onPrimary`.
+Every derived colour but `text.secondary` is opaque.
+
+The rule fixes the direction, not the contrast. Whether a derived colour reads depends on the look: on its surfaces; on `onPrimary`, which may be lighter or darker than the primary colour; and on the limit, which gives a primary with lightness above 0.95 a darker hover on a dark look, and one below 0.05 a lighter hover on a light look. So derived colours are checked like written ones, in the readable pairs of 1.6:
+
+- **A look:** when a derived colour fails a pair, the look is refused. `validateTokenFile` names the pair and marks the colour derived, and `resolveTokens` throws `InvalidTokenFile`. The look can then state that colour itself.
+- **A primary colour setting:** the setting drops the file's hover and pressed colours (1.5). When the colours derived from it fail a pair, the setting is refused with `UnreadableTheme`, and stating them in the file does not help.
+
+No example meets either case; the fixtures of section 4, check 3, do.
 
 The colour helpers consumers use for their own defaults, the same on the web, in Swift and in Kotlin:
 
@@ -106,8 +114,23 @@ Where derived, secondary is the primary text colour and info the primary colour.
 ### 1.5 The primary colour setting
 
 - `none`, empty, or a value still in its `{{primaryColour}}` form: no change.
-- `hex rrggbb` (also `#rrggbb`, `rrggbb`): it replaces `colour.action.primary`. The file's hover and pressed colours are dropped and derived from the new colour, and so is info when the file leaves it out. `colour.action.onPrimary` stays when it reads on the new colour at 4.5:1, else it becomes black or white, whichever reads better.
-- The minimum stays 4.5:1, as for all text drawn in the primary colour. A brand colour that falls short stops the build: `tokens()` throws in the build of every platform. The web shop accepts that a low-contrast accent is refused: `hex 2F7F86` on sage, accepted today, now reads at 4.27:1 and is refused. Should Swift or Kotlin code still be given such a value, it keeps the look's own primary colour.
+- `hex rrggbb` (also `#rrggbb`, `rrggbb`): it replaces `colour.action.primary`. The file's hover and pressed colours are dropped and derived from the new colour (1.4), and so is info when the file leaves it out. `colour.action.onPrimary` stays when it reads on the new colour at 4.5:1, else it becomes black or white, whichever reads better (white on a tie).
+- Anything else is refused. So is a colour with which a readable pair of the result falls short, the derived hover and pressed included: the minimum stays 4.5:1, as for all text drawn in the primary colour. The web shop accepts that a low-contrast accent is refused: `hex 2F7F86` on sage, accepted today, now reads at 4.27:1 and is refused.
+- Every platform refuses the same values with the same error, code and data, and none falls back to the look's own primary colour:
+
+  | Refused | Error | Data |
+  |---|---|---|
+  | a value that is not a colour (`hex C9A84`) | `InvalidColour`, code 2 | the value as given |
+  | a readable pair falls short | `UnreadableTheme`, code 3 | the failing pairs in `readablePairs` order, ratios rounded down to two decimals |
+
+  | Platform | Call | Refusal |
+  |---|---|---|
+  | TypeScript | `resolveTokens(file, settings)`, `tokens()`, `parseColourSetting` | throws `ThemeError`, with `name`, `code` and `data` |
+  | Swift | `ThemeTokens.resolved(primaryColour:) throws(ThemeError)`, `ThemeColour.setting(_:)` | `ThemeError.invalidColour(value:)` or `.unreadableTheme(pairs:)` |
+  | Kotlin | `ThemeTokens.resolved(primaryColour)`, `parseColourSetting` | throws `ThemeException`, whose `error` is the sealed class `ThemeError`: `InvalidColour(value)` or `UnreadableTheme(pairs)` |
+
+  `resolveTokens` also throws `InvalidTokenFile` for a file that does not validate. Swift and Kotlin carry the installed look, which its build has validated, so they meet only the two refusals above.
+- The build refuses first: every platform's build calls `tokens()` for its host (section 3), so a refused setting stops it. `ThemeTokens.current` resolves the installed setting with `ThemeTokens.resolved`; should it still meet a refused one, Swift stops the program (`try!`) and Kotlin throws `ThemeException`.
 
 ### 1.6 Readable text
 
@@ -190,16 +213,27 @@ A font record (`FontRecord`) per packaged family:
   - `weight`: min and max, the wght axis range for a variable file;
   - `axes`: every axis with its default;
   - `platforms`: Apple and Android load TrueType and OpenType only.
-- `licence`: the SPDX identifier, the licence text beside the files (packaged and installed), its copy under `notices/`, its sha256, the copyright line, and the names the licence reserves. A converted or subset file must not carry those names, under the SIL Open Font Licence.
+- `licence`: the SPDX identifier, the licence text beside the files (packaged and installed, the installed name ending in `.txt` or `.md`), its copy under `notices/`, its sha256, the copyright line, and the names the licence reserves. A converted or subset file must not carry those names, under the SIL Open Font Licence.
 - `source`: repository, revision, path and package URL.
 
 Rules: a packaged family is the first name of its stack, so every platform shows the same family; every record has a TrueType or OpenType file for Apple and Android and a file for the web; each type step's weight lies in a file of its family.
 
 | Platform | Where the files go | How the theme loads them | Without a packaged family |
 |---|---|---|---|
-| Web | web-host emits each web file at `<base><installed>`; an application without web-host copies `components/<slot>/fonts/` into its public folder in its own build | `fontFaceRules(tokens, base)` in the page head | the stack, name by name |
+| Web | the application passes `fontFiles(tokens())` to web-host as `fonts`; web-host checks each file's and licence's digest and copies the bytes from source to destination, in web and desktop builds. An application without web-host copies the same list below its public folder | `fontFaceRules(tokens())`, which the application passes to web-host as `fontCss`: web-host writes it to `theme-fonts.css` at the build's root and links that from the page head. Without web-host, `fontFaceRules(tokens(), "/")` in the head | the stack, name by name |
 | Apple | apple-host adds `components/<slot>/fonts` to the bundle as the folder `fonts` | `ThemeFonts.register()`: `CTFontManagerRegisterFontsForURL`, process scope, once; `ThemeFonts.font(step)` sets the wght axis | the generic family's system design: serif, monospaced, rounded, else default |
 | Android | android-host adds `components/<slot>/fonts` as an assets folder | `ThemeFonts.fontFamily(role, assets)`: `Font(path, assets, weight, FontVariation.Settings(weight))` | `FontFamily.Serif`, `SansSerif`, `Monospace` or `Cursive` |
+
+`fontFiles(tokens)` is the list web-host 0.13.0's `webHostConfig` takes as `fonts`, unchanged: an entry per file whose platforms include web, in the order of the records.
+
+| Field | Value | Example |
+|---|---|---|
+| `source` | `components/<slot>/` and the installed path, from the application root; the web module reads `<slot>` from its own location | `components/theme/fonts/inter/Inter-Variable.ttf` |
+| `destination` | `theme-` and the installed path, in the build's output | `theme-fonts/inter/Inter-Variable.ttf` |
+| `digest` | the sha256, 64 lowercase hexadecimal characters | |
+| `licence` | the family's licence text, in the same three fields; the files of one family name the same licence | `theme-fonts/inter/OFL.txt` |
+
+`fontFaceRules(tokens, base)` points each rule at `base` and the destination, `base` being `./` unless given, so the addresses resolve from `theme-fonts.css` at the build's root.
 
 Named system families inside a stack (Georgia, Segoe UI, Roboto) are web fallbacks only. The axis matters: the default instances of Cormorant Garamond, Fraunces and Nunito Sans are weights 300, 900 and 200, so a font made from the name alone draws the wrong weight.
 
@@ -211,7 +245,7 @@ Named system families inside a stack (Georgia, Segoe UI, Roboto) are web fallbac
 |---|---|---|
 | apple-host | `shellAppearance(tokens())` at build time; Swift `ThemeTokens.current.shell` at run time | `UIUserInterfaceStyle` Dark or Light and a launch screen background of the base colour in Info.plist; `ShellConfiguration` gets the tint, the colour scheme and a window background |
 | android-host | `shellAppearance(tokens())` at build time; Kotlin `ThemeTokens.current.shellPalette()` at run time | a window theme with parent `Theme.Material.NoActionBar` or `Theme.Material.Light.NoActionBar`, `windowBackground` the base, light status icons on dark looks and dark icons on light ones; `toColorScheme()` gives `darkColorScheme` or `lightColorScheme` from all 19 roles |
-| web-host | `colourTable`, `shellAppearance`, `fontFiles`, `fontFaceRules` at build time | the manifest's `theme_color` and `background_color` from the colour names its settings give, `<meta name="color-scheme">`, the font files and their rules |
+| web-host 0.13.0 | what the application's `vite.config.ts` passes to `webHostConfig`, the theme's values: `colours` (`colourTable(tokens())`), `scheme` (`shellAppearance(tokens()).scheme`), `fontCss` (`fontFaceRules(tokens())`) and `fonts` (`fontFiles(tokens())`) | in web builds, the manifest's `theme_color` and `background_color` from the colour names its settings give; in web and desktop builds, `<meta name="color-scheme">`, the font files and licences after checking their digests, and `theme-fonts.css`, linked from the head |
 
 android-host's palette (`shellPalette`, Kotlin `ThemeTokens.shellPalette`), each colour drawn over its ground:
 
@@ -240,7 +274,7 @@ Its seven pairs read at 4.5:1 or more in every example, as written and with core
 5. Each type step's weight lies in a file of its family.
 6. Sizes do not grow from `display` to `subheading`, nor from `bodyLarge` to `caption`, regular or compact; no compact size exceeds its regular size.
 7. A dark look's base is darker than its text; a light look's is lighter.
-8. Every readable pair of the resolved tokens passes (1.6).
+8. Every readable pair of the resolved tokens passes (1.6). A problem with a derived colour marks it derived, and the look can state that colour itself (1.4).
 
 ### 1.13 Animated background
 
@@ -251,7 +285,7 @@ Its seven pairs read at 4.5:1 or more in every example, as written and with core
   |---|---|---|
   | Fill | none | `colour.surface.base` |
   | Glyphs | `backgroundGlyph` | `colour.action.primary` |
-  | Glow | `backgroundGlow` | `colour.action.primary` with lightness moved 0.1 away from the base |
+  | Glow | `backgroundGlow` | `colour.action.primary` with its lightness raised by 0.1 on a dark look or lowered by 0.1 on a light one (`adjustLightness`) |
   | Specks | `backgroundSpeck` | `colour.text.primary` |
   | Vignette | none | black at 0.75 on a dark look, the text colour at 0.15 on a light one |
 
@@ -264,8 +298,9 @@ Its seven pairs read at 4.5:1 or more in every example, as written and with core
   | `density` | 0 to 150: round(0.8 × d) specks (at most 120), glyph opacity 0.2 + 0.003 × d | `specks`, `suitAlpha` |
   | `speed` | 1 to 200 percent | `speed` |
 
-  Night is rising, 100, 100; lounge settling, 50, 50. OurPoker's look question maps them.
-- **Scene** (from the application): the picture behind, the figure picture, the anchor, the front figures and the glyphs (up to eight characters; OurPoker passes its four suits). OurPoker shows it behind its home, name, lobby, table and end screens; the figures show away from the table.
+  A recipe sets them, for instance from its look question.
+- **Scene** (from the application): the picture behind, the figure picture, the anchor, the front figures and the glyphs (up to eight characters).
+- **Placement:** the application chooses where to show the background, with which scene, and whether its figures show. OurPoker's choices are an example, in `examples/ourpoker-background.json`.
 - **Stopping:** it pauses while a rule holds and runs again when none does; its clock counts running time only, so the drift goes on from where it stopped.
 
   | Platform | Stops when |
@@ -382,9 +417,9 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
 - `renderAndroid` takes `shellAppearance(tokens())` and writes the window theme and `windowBackground` from it, so a light app no longer opens on a dark window.
 - It adds `components/<slot>/fonts` as an assets folder.
 
-**web-host** (requires theme 2.0.0)
+**web-host** (0.13.0, requiring theme 2.0.0)
 - The colour names become `surfaceBase`, `actionPrimary` and the other camel case paths; OurPoker's `themeColour` and `backgroundColour` configuration becomes `actionPrimary` and `surfaceBase`.
-- It writes `<meta name="color-scheme">` and emits the theme's web font files with `fontFaceRules`.
+- The 0.13.0 candidate's `webHostConfig` already takes `scheme`, `fontCss` and `fonts`. The application passes the theme's values, and web-host checks the font files and licences against their digests, copies them, and writes `theme-fonts.css` and the `color-scheme` meta tag, in web and desktop builds. Every application's `vite.config.ts` reads the same, whatever the look: `webHostConfig({ mode, root, settings, colours: colourTable(tokens()), scheme: shellAppearance(tokens()).scheme, fontCss: fontFaceRules(tokens()), fonts: fontFiles(tokens()) })`.
 
 **OurPoker's theme providers**
 - `theme` becomes `theme-night` and `theme-lounge`; `theme-high-contrast` becomes `theme-contrast-night` and `theme-contrast-lounge`; `daylight` would be a fifth.
@@ -418,8 +453,8 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
   - `ThemeSet.named(look)`, `AppSettings.LOOK` and `look.theme` become `ThemeTokens.current` and `tokens()`;
   - `Palette.surface` (a fixed colour) becomes `colour.surface.default`, and `Palette.cardFace` and `cardRed` read card-graphics' colours;
   - `colourScheme: .dark` in `OurPokerApp` and the fixed `0xFF9FB3C8` secondary in `MainActivity` come from the theme;
-  - `vite.config.ts` uses `colourTable(tokens())`;
-  - `Background` and `PokerBackground` become `AnimatedBackground` and `AnimatedBackgroundView` with `glyphs: "♠♥♦♣"`;
+  - `vite.config.ts` passes the theme's values to `webHostConfig`, as above; OurPoker's looks package no fonts, so its lists are empty until a look with fonts fills the slot;
+  - `Background` and `PokerBackground` become `AnimatedBackground` and `AnimatedBackgroundView`, on the screens and with the scenes and glyphs of `examples/ourpoker-background.json`;
   - places that draw a fixed white on the base read `colour.text.primary`, so a light look works.
 - `recipe.json`: the `theme` slot of class 2.0.0, the look job, a `background` slot, the look question without `theme.themeName` and `application.look`, and web-host's colour names. `INSTRUCTIONS.md`'s `--substitute theme=theme-high-contrast@0.7.0` names a look component instead.
 
@@ -427,7 +462,7 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
 - site-theme becomes theme-noir, theme-ivory and theme-sage; each ships its token file (the examples), its two families' files under `fonts/` and their notices. The slot `site-theme` becomes `theme`, filled by the look job; `accentColour` sets `theme.primaryColour`.
 - Storefront:
   - `features/theme.ts` uses `tokens()` and `renderCss`, whose narrow-window block gives phones the compact sizes.
-  - Fonts are the shop's decision: `features/fonts.ts` (next/font with every look's file paths written out) goes. In its place, the storefront's build copies `components/theme/fonts/` to `public/theme/fonts/`, and the layout puts `fontFaceRules(tokens(), "/theme/")` in the head. No line names a look.
+  - Fonts are the shop's decision: `features/fonts.ts` (next/font with every look's file paths written out) goes. In its place, the storefront's build copies each `fontFiles(tokens())` entry and its licence from the source to `public/` and the destination, checking the digest as web-host does, and the layout puts `fontFaceRules(tokens(), "/")` in the head. No line names a look.
   - `tailwind.config.ts` takes `tailwindPreset` from `components/theme/web/index.ts`; class names change by the table in 2.2; `globals.css` reads `--colour-surface-base` and the other new variables.
 - Apps:
   - `generate-project.ts` (Apple and Android) stops writing `ShopTheme.swift`, `ShopTheme.kt` and the font copies; the Android launcher icon reads `colourTable(tokens())`.
@@ -451,9 +486,12 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
 3. Resolution: `resolveTokens` equals the reference for:
    - the file;
    - the file with core colours only;
-   - the primary colour fixtures: dark looks accept `hex D4A843` and refuse `hex 1D2B53`, light looks accept `hex 1D4ED8` and refuse `hex F5E6C8`.
+   - the primary colour fixtures: dark looks accept `hex D4A843`, light looks accept `hex 1D4ED8`.
 
-   `colour.extra` holds exactly the file's extras, and `derived` never names one.
+   `colour.extra` holds exactly the file's extras, and `derived` never names one. The refusal fixtures give the reference's error, code and data:
+   - `hex C9A84`, which is not a colour: `InvalidColour`;
+   - `hex 1D2B53` on dark looks and `hex F5E6C8` on light ones: `UnreadableTheme`;
+   - derived colours: a dark fixture look with black surfaces, primary `#757575` and onPrimary `#ffffff` is refused for its derived hover and pressed (`InvalidTokenFile`). Stating both as `#757575` makes it valid; on that look the setting `hex 767676`, which reads on the surfaces and under onPrimary, is refused for the hover and pressed derived from it (`UnreadableTheme`).
 4. Readable text: the 29 pairs of 1.6 pass for each of those resolutions, and the palette's seven pairs reach 4.5.
 5. Colour helpers: `extraColour`, `colourOver`, `colourMix`, `adjustLightness`, `withLightness`, `contrastRatio` and `moreReadable` equal the reference for fixtures in TypeScript, Swift and Kotlin.
 6. Host views:
@@ -463,13 +501,16 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
 7. Web:
    - `applyTokens` sets exactly `cssVariables`;
    - `renderCss` holds them, the narrow-window block with each compact size and the reduced-motion block;
-   - `fontFaceRules` names every web file with its format and weight range;
+   - with each setting refused in check 3 as the installed setting, `tokens()` throws its error, so the web build stops;
+   - `fontFiles(tokens())` of every example and of the component's own look passes web-host 0.13.0's own `fontAssets` checks (its `fonts.ts`), and `webHostConfig` given the theme's `scheme`, `fontCss` and `fonts` emits every file, its licence and `theme-fonts.css` in web and desktop builds;
+   - `fontFaceRules` names every web file with its format and weight range, and each address, resolved from `theme-fonts.css` at the build's root, is that file's destination;
    - every Tailwind preset value reads a variable `cssVariables` sets.
 8. Apple values (swiftc on macOS, as today's `apple.mjs`):
    - `ThemeTokens.current` and `ThemeTokens.resolved(primaryColour:)` equal TypeScript's, colour by colour, for the fixtures;
+   - the settings refused in check 3 (`hex C9A84`, the scheme's refused colour, and `hex 767676` on the fixture look with its hover and pressed stated) throw the same `ThemeError` with the same data from `ThemeTokens.resolved(primaryColour:)`, and `hex C9A84` from `ThemeColour.setting`;
    - `ThemeFonts.register()` returns every Apple file's PostScript name from a fixture bundle folder;
    - `ThemeFonts.font` carries each step's weight on the wght axis (read back with `CTFontCopyVariation`) and the compact size when compact.
-9. Kotlin values (kotlinc on the JVM): the same comparisons, `shellPalette()` equal to TypeScript's, and `textStyle` with compact sizes.
+9. Kotlin values (kotlinc on the JVM): the same comparisons, the same refused settings throwing `ThemeException` with the same error and data from `ThemeTokens.resolved` and `hex C9A84` from `parseColourSetting`, `shellPalette()` equal to TypeScript's, and `textStyle` with compact sizes.
 10. Platform scope:
     - headless Chrome loads every web file through `fontFaceRules` (`document.fonts.check`) and reads the compact sizes in a narrow viewport;
     - an Android instrumented test loads every Android file from assets at each step's weight.
@@ -508,12 +549,21 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
 ## 5. How these drafts were checked
 
 - `node tools/standards/validate-interface.mjs` on `theme.json`, `animated-background.json` and `theme.tokens.schema.json`: all three valid.
-- Every example against `theme.tokens.schema.json` (Ajv 2020, strict) and the eight rules of 1.12: all valid, no problems. The schema refuses 17 malformed files, among them a game colour outside `colour.extra` and badly named extras; the rules refuse 11 more.
+- Every example against `theme.tokens.schema.json` (Ajv 2020, strict) and the eight rules of 1.12: all valid, no problems. The schema refuses 18 malformed files, among them a game colour outside `colour.extra`, badly named extras and a licence that is not a text file; the rules refuse 12 more, among them derived hover and pressed colours that do not read.
 - Values against today's sources:
   - noir, ivory and sage hold 33 values each equal to site-theme's, plus the three readability changes of section 3;
   - night and contrast-night hold 33 each equal to their providers', the background drawing today's colours from the extras;
   - every font file's sha256, header, PostScript name, weights and axes match the files in `components/site-theme`, as do the licences and notices.
-- Readable pairs, for every example as written and with core colours only: the theme's 29 all pass (lowest 4.60), the consumers' 3 all pass (lowest 4.63), and every palette pair reaches 4.5. Every example accepts its scheme's accepted primary colour fixture and refuses the other.
+- Readable pairs, for every example as written and with core colours only: the theme's 29 all pass (lowest 4.60), the consumers' 3 all pass (lowest 4.63), and every palette pair reaches 4.5.
+- Refusals, through a reference `resolveTokens` that validates the file and throws the errors of 1.5:
+  - every example accepts its scheme's accepted primary colour fixture; it refuses its scheme's refused one with `UnreadableTheme` (9 failing pairs on the shop looks, 11 on the others, each a valid `ReadablePair`) and `hex C9A84` with `InvalidColour`, the value as data;
+  - the derived-colour fixture look is refused for its derived hover (3.23:1 under onPrimary) and pressed (2.37:1), and accepted with both stated; on it, `hex 767676` reads (4.54:1 under onPrimary, 4.62:1 on the base) and is refused for its derived hover (3.19:1) and pressed (2.35:1).
+- Fonts through web-host 0.13.0's own code (`fonts.ts`, `render.ts`, `vite.ts`, copied below the temporary folder), the font files installed below `components/theme/`:
+  - `fontFiles` of all six examples matches `theme.json`'s `FontAsset` and passes `fontAssets`: 7 font files and 6 licences, ivory's two Lato files sharing one; OurPoker's looks give empty lists;
+  - `webHostConfig` emits every file, its licence, `theme-fonts.css` and the `color-scheme` meta tag in web and desktop builds;
+  - every `fontFaceRules` address resolves from `theme-fonts.css` to its file's destination, and with base `/` to the same path from the site's root;
+  - a changed digest is refused.
+- `examples/ourpoker-background.json`: its six scenes and its settings validate against `animated-background.json`; the settings equal `recipe-selection.json`'s and draw today's night and lounge numbers in both providers. `animated-background.json` names no OurPoker screen or look.
 - `theme.json`'s `TokenFile` and its 27 parts equal `theme.tokens.schema.json`; every resolved example, with and without its optional colours, matches `theme.json`'s `Tokens`; every reference resolves.
 - `examples/recipe-selection.json`'s five outcomes, through clod's `World`, `select` and `settings` with the fit check left out (the class is a draft): all match.
 
@@ -530,3 +580,4 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
    - **The cost:** a second slot in each recipe, and a port whose interface is a data file with no methods. clod may not accept such a port today: does it?
 2. **Extra names.** Names are free camel case, so two consumers that both document `paper` would share one colour. Keep a list of documented names in the class, or prefix each by its consumer?
 3. **Naming.** Look components named `theme-<look>`; the slot `theme` in both recipes; OurPoker's four looks, and `daylight`, as components?
+4. **onPrimary under a setting.** The look's onPrimary stays when it reads on the new primary colour, whatever the derived hover and pressed. So a setting can be refused although black or white would read on all three fills: in the fixture of section 4, black reads at 4.62, 6.58 and 8.94. Choose onPrimary over the three fills instead?
