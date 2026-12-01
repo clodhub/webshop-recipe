@@ -605,7 +605,7 @@ Each is a component in the new formats (`components/<name>/`, class `classes/<na
 - **Tested here:**
   - Xcode 27.2 with XcodeGen 2.46: iPhone and iPad simulators on iOS 26.5 and 27.0, an Apple TV simulator on tvOS 27.0, and Mac Catalyst on this Mac.
   - The Android emulator, which already has two virtual devices.
-  - `kotlinc` is not installed; Kotlin checks use Gradle, or kotlinc once George allows installing it.
+  - `kotlinc` is not installed; Kotlin checks use Gradle with the Kotlin plugin 2.4.21. A standalone check declares `kotlinc` 2.4 (ClodHub's shared requirement), once George allows installing it.
 
 - Components go into the shared `components/` as their own repositories, classes into `classes/` as untracked folders; our own list is `recipes/webshop/library.json` (our components, the recipe, and every class the slots use, ours plus `random-source` and `language`).
 - Never edit `tools/library.json` or `classes/categories.json`: our entries reach them by pull request from a clone outside the workspace, never by switching the branch of the shared checkouts.
