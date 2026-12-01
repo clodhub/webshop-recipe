@@ -25,6 +25,14 @@ For each component in your batch:
    It runs ClodHub's commands in ClodHub's order (scaffold, `classes/generate.py`, the required-interface sync, `check_scaffolder.py`, `check_component.py`, the class suites, `vulnerabilities.py`). Repeat until every step passes. Add a new component to `recipes/webshop/library.json` first, and a new class there too.
 4. Write `SOURCE.md` by hand (no TODO left), and edit `CONTRACT.md` and `INSTRUCTIONS.md` where the generated text is generic. Rebuild once more at the end.
 
+## Generic, not the source
+
+A recipe installs a generic version of the source app that still works. Change the implementation where it carries the source's domain; do not keep the app as it was.
+- **Models carry no domain.** A field, section or rule that only the source's trade needs becomes generic (for example, an item's sections named by its content rather than fixed in the model).
+- **Examples, fixtures, installed example content and screenshots are placeholders:** "Example Shop", "Example service 1" and the like, lorem ipsum text under generic headings, round prices, and neutral generated images with no text. No name, wording, price, picture or trade word of the source.
+- **Installed example content carries a placeholder marker,** and a live install refuses to build while any remains.
+- **Tests read the shop they run against;** they never name an example item.
+
 ## Things the tools enforce that are easy to miss
 
 - The build fails while a class you require is not yet in `classes/` and in `library.json`. Your batch lists which classes another builder is writing now: build the components that need only existing classes first, and build the others once that class's `class.json` and interface document appear (look again every few minutes; do not write their class yourself).

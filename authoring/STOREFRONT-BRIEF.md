@@ -24,6 +24,14 @@ The storefront is the recipe's application-specific component: the Next.js site 
 - Emails are sent in the language stored with the booking or purchase (`languageFor(...)`), customer copy and business copy (`mail().business`), and never break the action that caused them.
 - Keep the source's flows and checks; leave out its brand, contact details, prices, images, logos and wording.
 
+## Generic, not the source
+
+A recipe installs a generic version of the source app that still works. Change the implementation where it carries the source's domain; do not keep the app as it was.
+- **Models carry no domain.** A field, section or rule that only the source's trade needs becomes generic (for example, an item's sections named by its content rather than fixed in the model).
+- **Examples, fixtures, installed example content and screenshots are placeholders:** "Example Shop", "Example service 1" and the like, lorem ipsum text under generic headings, round prices, and neutral generated images with no text. No name, wording, price, picture or trade word of the source.
+- **Installed example content carries a placeholder marker,** and a live install refuses to build while any remains.
+- **Tests read the shop they run against;** they never name an example item.
+
 ## Your files
 
 You own the files of your feature: its adapter and stand-in, its pages and API routes, its emails (`src/emails/<feature>.ts`), its text area files and its end-to-end test `tests/<feature>.e2e.test.ts`. Shared files (`src/config.ts`, `src/content/`, the other adapters, `src/ui/*`, `src/emails/frame.ts`, layouts, `messages/*/common.json` and `admin.json`) belong to the recipe author: ask in your report for any change, with the exact edit.
