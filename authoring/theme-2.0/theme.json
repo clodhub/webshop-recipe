@@ -421,7 +421,7 @@
     },
     {
       "name": "fontFiles",
-      "description": "The font records a host takes as fonts, unchanged: web-host's webHostConfig, apple-host's renderApple and android-host's renderAndroid all take this shape. One entry per file whose platforms include the platform, in the order of tokens.fonts; an empty list when the look packages none. web: any format, destination theme- and the installed path (theme-fonts/<folder>/<file>). apple and android: TrueType or OpenType files, destination the installed path (fonts/<folder>/<file>). source: prefix, then components/<slot>/ and the installed path, <slot> being the folder the component is installed in, which the module reads from its own location (import.meta.url). Sources are relative to the application root; android-host resolves them from its Gradle project's folder, so an application whose Gradle project sits in a subfolder, as OurPoker's android/, passes prefix ../. digest: the sha256, 64 lowercase hexadecimal characters. licence: the family's licence text in the same form; the files of one family name the same licence. Each host checks every digest before it copies (README, Fonts).",
+      "description": "The font records a host takes as fonts, unchanged: web-host's webHostConfig, apple-host's renderApple and android-host's renderAndroid all take this shape. One entry per file whose platforms include the platform, in the order of tokens.fonts; an empty list when the look packages none. web: any format, destination theme- and the installed path (theme-fonts/<folder>/<file>). apple and android: TrueType or OpenType files, destination the installed path (fonts/<folder>/<file>). source: components/<slot>/ and the installed path, relative to the application root, the same for every platform; <slot> is the folder the component is installed in, which the module reads from its own location (import.meta.url). android-host takes the application root as applicationRoot, relative to its Gradle project: \".\" when the Gradle project is the application root, \"..\" when it sits in the application's android/ folder, as OurPoker's does. digest: the sha256, 64 lowercase hexadecimal characters. licence: the family's licence text in the same form; the files of one family name the same licence. Each host checks every digest before it copies (README, Fonts).",
       "paramStructure": "by-position",
       "params": [
         {
@@ -433,12 +433,6 @@
           "name": "platform",
           "required": true,
           "schema": { "enum": ["web", "apple", "android"] }
-        },
-        {
-          "name": "prefix",
-          "description": "../ for android-host when its Gradle project sits in a subfolder of the application.",
-          "required": false,
-          "schema": { "enum": ["", "../"], "default": "" }
         }
       ],
       "result": {
@@ -1969,8 +1963,8 @@
         "properties": {
           "source": {
             "type": "string",
-            "pattern": "^(\\.\\./)?components/[a-z][a-z0-9-]*/fonts/[a-z0-9-]+/[A-Za-z0-9._-]+$",
-            "description": "The path from the application root, or from android-host's Gradle project folder after ../ when that sits in a subfolder of the application."
+            "pattern": "^components/[a-z][a-z0-9-]*/fonts/[a-z0-9-]+/[A-Za-z0-9._-]+$",
+            "description": "The path from the application root, with no .. part, for every host."
           },
           "destination": {
             "type": "string",
@@ -1992,8 +1986,8 @@
         "properties": {
           "source": {
             "type": "string",
-            "pattern": "^(\\.\\./)?components/[a-z][a-z0-9-]*/fonts/[a-z0-9-]+/[A-Za-z0-9._-]+$",
-            "description": "The path from the application root, or from android-host's Gradle project folder after ../ when that sits in a subfolder of the application."
+            "pattern": "^components/[a-z][a-z0-9-]*/fonts/[a-z0-9-]+/[A-Za-z0-9._-]+$",
+            "description": "The path from the application root, with no .. part, for every host."
           },
           "destination": {
             "type": "string",
