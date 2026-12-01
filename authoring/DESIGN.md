@@ -518,12 +518,57 @@ The recipe must install a generic version of the app that still works: no domain
 - **Placeholders are marked, and a live shop refuses them.** Every example file carries a marker. The content step refuses to build a live shop while any marker remains, naming the files. The instructions tell the agent to replace each file with the shop's own, or remove it, and then remove the marker.
 - **No domain words in the shop's texts or the recipe:** the UI texts, the recipe's summary, tags and question texts, the default business type (`LocalBusiness`), and the example answer sets' names and shops.
 - **The theme follows ClodHub's theme class** (proposed to @my:clodhub-dev, 1 December). `com.clodhub/theme` 2.0.0 would hold plain design tokens: core colour roles plus extra named colours, scheme, fonts with their files, type scale, spacing, radii and shadows. OurPoker's animated background would move to a class of its own. The shop's looks would become theme components implementing it, chosen by the look question as the hosting job chooses a component. The hosts would then take the shop's theme directly. Until ClodHub decides, `site-theme` stays as it is. The drafts are in `authoring/theme-2.0/`, under ClodHub's review.
-- **Icons join with the theme migration** (ClodHub, 1 December).
-  - **The slot:** `icons`, of `icon-collection-class` 1.0.0, web only. lucide-icons 0.1.0 is preferred, and tabler-icons 0.1.0 is chosen by an answer, as the look is.
-  - **What uses it:** the storefront, through `src/features/icons.ts` and a stand-in. It replaces the header's inline menu and close icons, and draws the basket, back, booking and confirmation icons, using only the twelve common names in `classes/icon-collection-class/icons.json`.
-  - **What stays as it is:** a catalogue item's `icon` stays an image, and the apps keep their platform icons.
+- **The theme, icons and shop files** follow in "Shared foundations in the shop" below.
 - **Tests and screenshots** read the shop they run against rather than naming example items. The 12 package images are taken again on the placeholder shop.
 - **Versions:** the recipe 0.3.0, shop-catalogue 0.2.0, and the components that require it at their next versions. The apps follow in their next slice.
+
+## Shared foundations in the shop (ClodHub's round, 1 and 2 December)
+
+George authorised ClodHub's foundation round: themes, icon collections, forms, transactional email and object storage. The shop is the reference application for their substitution proofs, so each joins it as a slot the proofs can swap with no change outside the slot's folder. This work starts after the generic batch is committed.
+
+- **Theme** (slot `theme`): the look components `theme-noir`, `theme-ivory` and `theme-sage` replace `site-theme`, chosen by the look answer through a job, as in `authoring/theme-2.0/` section 3. This waits for ClodHub's `theme-class` 2.0.0 and `animated-background-class` 1.0.0 in `classes/`, and its decisions on that README's open questions.
+  - **Storefront files:** `src/features/theme.ts`, `src/app/[locale]/layout.tsx` (the `@font-face` rules), `tailwind.config.ts`, `src/app/globals.css`, and a build step that copies the look's web fonts into `public/theme-fonts/`.
+  - **Apps:** `apple/generate-project.ts` and `android/generate-project.ts` pass the look's font records and stop writing `ShopTheme` files.
+- **Icons** (slot `icons`, `icon-collection-class` 1.0.0, web only): lucide-icons 0.1.0 is preferred, and tabler-icons 0.1.0 is chosen by an answer, as the look is.
+  - **Storefront files:** `src/features/icons.ts` with its stand-in, and `src/ui/icon.tsx`.
+  - **What uses it:** the header's menu and close icons, and the basket, back, booking and confirmation icons, using only the twelve common names in `classes/icon-collection-class/icons.json`.
+  - **What stays as it is:** a catalogue item's `icon` stays an image, and the apps keep their platform icons.
+- **Shop files** (slot `files`, `object-storage-class` 1.0.0, server only, optional): staff upload pictures and documents that pages and promotions can show.
+  - **When it is installed:** only when the answer `files` is `yes`; the default is `no`.
+  - **Which component:**
+    - filesystem-objects 0.1.0 on the owner's machine, in `data/files/` under the application (runtime data, which updates keep);
+    - s3-objects 0.1.0 on Netlify or Vercel, whose file systems do not last. Its settings come from `S3_BUCKET`, `S3_ENDPOINT`, `AWS_REGION`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, kept in the hosting's environment and never in files.
+
+    Either can be substituted.
+  - **Live requests are opt-in:** a simulated shop gives s3-objects `simulate: true`, an in-memory store with no network. A live one creates the client only when every variable is set; otherwise the files page says storage is not set up.
+  - **The staff page `admin/files`:**
+    - **What it does:** lists files (newest first, a page at a time), uploads them and deletes them.
+    - **What it accepts:** PNG, JPEG, WebP or PDF, recognised by their first bytes, at most 5 MB each. Never SVG or HTML.
+    - **Keys and metadata:** each file is stored as `files/<slug>-<six random characters>.<extension>`, with `name` and `uploadedat` metadata.
+    - **Protection:** a staff session is required, cross-site requests are refused, and each session may upload 30 files an hour.
+  - **Showing a file:** `GET /files/<name>` serves it with:
+    - its stored type;
+    - `X-Content-Type-Options: nosniff`;
+    - `Content-Security-Policy: sandbox`;
+    - `Cache-Control: public, max-age=86400`;
+    - an `ETag` from its digest.
+
+    A missing file, or a shop without the slot, gives 404. Content refers to a file as `/files/<name>`.
+  - **Moving between providers:** `npm run files:export -- FILE` and `npm run files:import -- FILE`, the class's streamed export and import, keep bytes and metadata.
+  - **Files:**
+    - `src/features/files.ts` with its stand-in;
+    - `src/app/[locale]/admin/files/page.tsx`;
+    - `src/app/api/files/route.ts` and `src/app/api/files/[name]/route.ts`;
+    - `src/app/files/[name]/route.ts`;
+    - `scripts/files-export.ts` and `scripts/files-import.ts`;
+    - `tests/files.e2e.test.ts`.
+- **Proofs:**
+  - **Answer sets:** one installs files with filesystem-objects on the owner's machine, and one installs them with s3-objects on Netlify, simulated.
+  - **Each provider swap must keep the shop working with no file changed outside the slot:** lucide-icons and tabler-icons, filesystem-objects and s3-objects (through export and import), and the dark and light looks.
+  - **The e2e tests check:**
+    - the icons render with their labels;
+    - every refusal on the files page;
+    - a round trip between the two storage providers, with identical bytes and metadata.
 
 ## Native apps (requested 26 November; part of the first published version, built on the renamed shared components)
 
