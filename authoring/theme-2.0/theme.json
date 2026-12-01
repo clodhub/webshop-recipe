@@ -421,13 +421,24 @@
     },
     {
       "name": "fontFiles",
-      "description": "The look's web font files with their licences, in the form web-host's webHostConfig takes as fonts (web-host 0.13.0), so an application passes the list unchanged: one entry per file whose platforms include web, in the order of tokens.fonts; an empty list when the look packages none. source: the file's path from the application root, components/<slot>/ and its installed path, <slot> being the folder the component is installed in, which the web module reads from its own location (import.meta.url). destination: its path in the build's output, theme- and its installed path (theme-fonts/<folder>/<file>). digest: its sha256, 64 lowercase hexadecimal characters. licence: the family's licence text in the same form (theme-fonts/<folder>/OFL.txt); the files of one family name the same licence. web-host checks every digest and copies the bytes in web and desktop builds (README, Fonts).",
+      "description": "The font records a host takes as fonts, unchanged: web-host's webHostConfig, apple-host's renderApple and android-host's renderAndroid all take this shape. One entry per file whose platforms include the platform, in the order of tokens.fonts; an empty list when the look packages none. web: any format, destination theme- and the installed path (theme-fonts/<folder>/<file>). apple and android: TrueType or OpenType files, destination the installed path (fonts/<folder>/<file>). source: prefix, then components/<slot>/ and the installed path, <slot> being the folder the component is installed in, which the module reads from its own location (import.meta.url). Sources are relative to the application root; android-host resolves them from its Gradle project's folder, so an application whose Gradle project sits in a subfolder, as OurPoker's android/, passes prefix ../. digest: the sha256, 64 lowercase hexadecimal characters. licence: the family's licence text in the same form; the files of one family name the same licence. Each host checks every digest before it copies (README, Fonts).",
       "paramStructure": "by-position",
       "params": [
         {
           "name": "tokens",
           "required": true,
           "schema": { "$ref": "#/components/schemas/Tokens" }
+        },
+        {
+          "name": "platform",
+          "required": true,
+          "schema": { "enum": ["web", "apple", "android"] }
+        },
+        {
+          "name": "prefix",
+          "description": "../ for android-host when its Gradle project sits in a subfolder of the application.",
+          "required": false,
+          "schema": { "enum": ["", "../"], "default": "" }
         }
       ],
       "result": {
@@ -600,8 +611,8 @@
       ]
     },
     {
-      "name": "ThemeFonts.register",
-      "description": "Registers, once, every packaged font file whose platforms include apple, from the app bundle's fonts folder (apple-host adds components/<slot>/fonts to the bundle as the folder fonts), with CTFontManagerRegisterFontsForURL in process scope. Returns the PostScript names registered. ThemeFonts.font calls it first, so an application calls it itself only to use the fonts through UIKit before any SwiftUI text.",
+      "name": "ThemeFonts.missing",
+      "description": "The PostScript names of the look's Apple font files that the system cannot load (UIFont(name:size:) gives nil), empty when all are available. The theme registers nothing at run time: apple-host copies fontFiles(tokens, \"apple\") into the bundle's clod-theme-assets folder and lists each font in Info.plist's UIAppFonts, so the system registers them at launch. For tests and diagnostics.",
       "paramStructure": "by-position",
       "params": [],
       "result": {
@@ -660,7 +671,7 @@
     },
     {
       "name": "ThemeFonts.fontFamily",
-      "description": "A Compose FontFamily for a role. When the role's stack starts with a packaged family, its files from the application's assets (android-host adds components/<slot>/fonts to the assets, so a file's asset path is its installed path without fonts/), a variable file once for each hundred of its weight range with FontVariation.weight set. Else FontFamily.Serif, SansSerif, Monospace or Cursive for the stack's generic family.",
+      "description": "A Compose FontFamily for a role. When the role's stack starts with a packaged family, its files from the application's assets, each at its installed path (fonts/<folder>/<file>), where android-host's Gradle task copies fontFiles(tokens, \"android\") after checking each digest, a variable file once for each hundred of its weight range with FontVariation.weight set. Else FontFamily.Serif, SansSerif, Monospace or Cursive for the stack's generic family.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -1954,14 +1965,17 @@
       },
       "FontAsset": {
         "type": "object",
-        "description": "One entry of webHostConfig's fonts, web-host 0.13.0's FontAsset: a web font file and its licence. The destination is a path in the build's output.",
+        "description": "One font record, the FontAsset that web-host, apple-host and android-host all take: a font file and its licence. The destination is the file's path in what the host builds: theme-fonts/<folder>/<file> in a web build, fonts/<folder>/<file> below the bundle's clod-theme-assets folder on Apple and in the assets on Android, TrueType or OpenType there.",
         "properties": {
           "source": {
             "type": "string",
-            "pattern": "^components/[a-z][a-z0-9-]*/fonts/[a-z0-9-]+/[A-Za-z0-9._-]+$",
-            "description": "The path from the application root, with no .. part."
+            "pattern": "^(\\.\\./)?components/[a-z][a-z0-9-]*/fonts/[a-z0-9-]+/[A-Za-z0-9._-]+$",
+            "description": "The path from the application root, or from android-host's Gradle project folder after ../ when that sits in a subfolder of the application."
           },
-          "destination": { "type": "string", "pattern": "^theme-fonts/[a-z0-9-]+/[A-Za-z0-9._-]+\\.(ttf|otf|woff2)$" },
+          "destination": {
+            "type": "string",
+            "pattern": "^(theme-)?fonts/[a-z0-9-]+/[A-Za-z0-9._-]+\\.(ttf|otf|woff2)$"
+          },
           "digest": {
             "type": "string",
             "pattern": "^[0-9a-f]{64}$",
@@ -1978,12 +1992,12 @@
         "properties": {
           "source": {
             "type": "string",
-            "pattern": "^components/[a-z][a-z0-9-]*/fonts/[a-z0-9-]+/[A-Za-z0-9._-]+$",
-            "description": "The path from the application root, with no .. part."
+            "pattern": "^(\\.\\./)?components/[a-z][a-z0-9-]*/fonts/[a-z0-9-]+/[A-Za-z0-9._-]+$",
+            "description": "The path from the application root, or from android-host's Gradle project folder after ../ when that sits in a subfolder of the application."
           },
           "destination": {
             "type": "string",
-            "pattern": "^theme-fonts/[a-z0-9-]+/[A-Za-z0-9_-][A-Za-z0-9._-]*\\.(txt|md)$"
+            "pattern": "^(theme-)?fonts/[a-z0-9-]+/[A-Za-z0-9_-][A-Za-z0-9._-]*\\.(txt|md)$"
           },
           "digest": {
             "type": "string",

@@ -225,18 +225,19 @@ Rules 3 to 5 of 1.12 tie the records to the stacks and the type steps. A package
 
 | Platform | Where the files go | How the theme loads them | Without a packaged family |
 |---|---|---|---|
-| Web | the application passes `fontFiles(tokens())` to web-host as `fonts`; web-host checks each file's and licence's digest and copies the bytes from source to destination, in web and desktop builds. An application without web-host copies the same list below its public folder | `fontFaceRules(tokens())`, which the application passes to web-host as `fontCss`: web-host writes it to `theme-fonts.css` at the build's root and links that from the page head. Without web-host, `fontFaceRules(tokens(), "/")` in the head | the stack, name by name |
-| Apple | apple-host adds `components/<slot>/fonts` to the bundle as the folder `fonts` | `ThemeFonts.register()`: `CTFontManagerRegisterFontsForURL`, process scope, once; `ThemeFonts.font(step)` sets the wght axis | the generic family's system design: serif, monospaced, rounded, else default |
-| Android | android-host adds `components/<slot>/fonts` as an assets folder | `ThemeFonts.fontFamily(role, assets)`: `Font(path, assets, weight, FontVariation.Settings(weight))` | `FontFamily.Serif`, `SansSerif`, `Monospace` or `Cursive` |
+| Web | the application passes `fontFiles(tokens(), "web")` to web-host as `fonts`; web-host checks each file's and licence's digest and copies the bytes to their destinations, in web and desktop builds. An application without web-host copies the same list below its public folder | `fontFaceRules(tokens())`, which the application passes to web-host as `fontCss`: web-host writes it to `theme-fonts.css` at the build's root and links that from the page head. Without web-host, `fontFaceRules(tokens(), "/")` in the head | the stack, name by name |
+| Apple | the application passes `fontFiles(tokens(), "apple")` to apple-host's `renderApple` as `fonts`; on every build apple-host's copy step checks each digest and copies the files and licences into the bundle's `clod-theme-assets/` folder, and Info.plist lists each font file in `UIAppFonts` | the system registers the fonts at launch; the theme registers nothing. `ThemeFonts.font(step)` uses the file's PostScript name and sets the wght axis; `ThemeFonts.missing()` lists any name the system cannot load | the generic family's system design: serif, monospaced, rounded, else default |
+| Android | the application passes `fontFiles(tokens(), "android", prefix)` to android-host's `renderAndroid` as `fonts`; a Gradle task checks each digest and copies the files and licences into the app's assets, each at its destination | `ThemeFonts.fontFamily(role, assets)`: `Font("fonts/<folder>/<file>", assets, weight, FontVariation.Settings(weight))` | `FontFamily.Serif`, `SansSerif`, `Monospace` or `Cursive` |
 
-`fontFiles(tokens)` is the list web-host 0.13.0's `webHostConfig` takes as `fonts`, unchanged: an entry per file whose platforms include web, in the order of the records.
+`fontFiles(tokens, platform, prefix)` gives each host its records, which all three hosts take in the same shape, `{source, destination, digest, licence: {source, destination, digest}}`: an entry per file whose platforms include the platform, in the order of the records, with the family's licence.
 
-| Field | Value | Example |
-|---|---|---|
-| `source` | `components/<slot>/` and the installed path, from the application root; the web module reads `<slot>` from its own location | `components/theme/fonts/inter/Inter-Variable.ttf` |
-| `destination` | `theme-` and the installed path, in the build's output | `theme-fonts/inter/Inter-Variable.ttf` |
-| `digest` | the sha256, 64 lowercase hexadecimal characters | |
-| `licence` | the family's licence text, in the same three fields; the files of one family name the same licence | `theme-fonts/inter/OFL.txt` |
+| Platform | Files | `destination` | `source` |
+|---|---|---|---|
+| `web` | any format | `theme-` and the installed path: `theme-fonts/inter/Inter-Variable.ttf` | `components/<slot>/` and the installed path, from the application root: `components/theme/fonts/inter/Inter-Variable.ttf` |
+| `apple` | TrueType or OpenType | the installed path: `fonts/inter/Inter-Variable.ttf`, in the bundle below `clod-theme-assets/` | the same as the web's |
+| `android` | TrueType or OpenType | the installed path: `fonts/inter/Inter-Variable.ttf`, in the assets | from the Gradle project's folder: the web's when the Gradle project is the application root; with `prefix` `../` when it sits in a subfolder of the application, as OurPoker's `android/` does: `../components/theme/fonts/inter/Inter-Variable.ttf` |
+
+`digest` is the sha256, 64 lowercase hexadecimal characters; a licence's destination sits beside its files (`fonts/inter/OFL.txt`, on the web `theme-fonts/inter/OFL.txt`). The module reads `<slot>` from its own location.
 
 `fontFaceRules(tokens, base)` points each rule at `base` and the destination, `base` being `./` unless given, so the addresses resolve from `theme-fonts.css` at the build's root.
 
@@ -248,9 +249,9 @@ Named system families inside a stack (Georgia, Segoe UI, Roboto) are web fallbac
 
 | Host | Reads | Does |
 |---|---|---|
-| apple-host | `shellAppearance(tokens())` at build time; Swift `ThemeTokens.current.shell` at run time | `UIUserInterfaceStyle` Dark or Light and a launch screen background of the base colour in Info.plist; `ShellConfiguration` gets the tint, the colour scheme and a window background |
-| android-host | `shellAppearance(tokens())` at build time; Kotlin `ThemeTokens.current.shellPalette()` at run time | a window theme with parent `Theme.Material.NoActionBar` or `Theme.Material.Light.NoActionBar`, `windowBackground` the base, light status icons on dark looks and dark icons on light ones; `toColorScheme()` gives `darkColorScheme` or `lightColorScheme` from all 19 roles |
-| web-host 0.13.0 | what the application's `vite.config.ts` passes to `webHostConfig`, the theme's values: `colours` (`colourTable(tokens())`), `scheme` (`shellAppearance(tokens()).scheme`), `fontCss` (`fontFaceRules(tokens())`) and `fonts` (`fontFiles(tokens())`) | in web builds, the manifest's `theme_color` and `background_color` from the colour names its settings give; in web and desktop builds, `<meta name="color-scheme">`, the font files and licences after checking their digests, and `theme-fonts.css`, linked from the head |
+| apple-host | `shellAppearance(tokens())` and `fontFiles(tokens(), "apple")` (as `fonts`) at build time; Swift `ThemeTokens.current.shell` at run time | `UIUserInterfaceStyle` Dark or Light and a launch screen background of the base colour in Info.plist; the font files and licences, after checking their digests, in the bundle's `clod-theme-assets/`, the fonts listed in `UIAppFonts`, so the system registers them at launch; `ShellConfiguration` gets the tint, the colour scheme and a window background |
+| android-host | `shellAppearance(tokens())` and `fontFiles(tokens(), "android", prefix)` (as `fonts`) at build time; Kotlin `ThemeTokens.current.shellPalette()` at run time | a window theme with parent `Theme.Material.NoActionBar` or `Theme.Material.Light.NoActionBar`, `windowBackground` the base, light status icons on dark looks and dark icons on light ones; the font files and licences, after checking their digests, in the assets at their destinations; `toColorScheme()` gives `darkColorScheme` or `lightColorScheme` from all 19 roles |
+| web-host 0.13.0 | what the application's `vite.config.ts` passes to `webHostConfig`, the theme's values: `colours` (`colourTable(tokens())`), `scheme` (`shellAppearance(tokens()).scheme`), `fontCss` (`fontFaceRules(tokens())`) and `fonts` (`fontFiles(tokens(), "web")`) | in web builds, the manifest's `theme_color` and `background_color` from the colour names its settings give; in web and desktop builds, `<meta name="color-scheme">`, the font files and licences after checking their digests, and `theme-fonts.css`, linked from the head |
 
 android-host's palette (`shellPalette`, Kotlin `ThemeTokens.shellPalette`), each colour drawn over its ground:
 
@@ -414,17 +415,17 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
 **apple-host** (requires theme 2.0.0)
 - `ShellConfiguration` gains a window background. The application passes `ThemeTokens.current.shell`'s tint, colour scheme and background, the same code for every look.
 - `renderApple` takes `shellAppearance(tokens())` from the application, as web-host takes the colour table today, and writes `UIUserInterfaceStyle` and a launch screen background colour from it.
-- It adds `components/<slot>/fonts` as the bundle folder `fonts`.
+- Fonts, as apple-host already does locally: `renderApple` takes `fontFiles(tokens(), "apple")` as `fonts`. A build step checks each digest and copies the files and licences into the bundle's `clod-theme-assets/`, and both Info.plist files list the fonts in `UIAppFonts`, so the system registers them at launch.
 
 **android-host** (requires theme 2.0.0)
 - `ShellPalette` gains the 19 roles and `dark`, and `toColorScheme()` chooses `darkColorScheme` or `lightColorScheme`.
 - `ShellActivity` sets the system bar icons by scheme.
 - `renderAndroid` takes `shellAppearance(tokens())` and writes the window theme and `windowBackground` from it, so a light app no longer opens on a dark window.
-- It adds `components/<slot>/fonts` as an assets folder.
+- Fonts, as android-host already does locally: `renderAndroid` takes `fontFiles(tokens(), "android", prefix)` as `fonts`, `prefix` being `../` when the Gradle project sits in a subfolder of the application. A Gradle task checks each digest and copies the files and licences into the app's assets at their destinations (`fonts/<folder>/<file>`).
 
 **web-host** (0.13.0, requiring theme 2.0.0)
 - The colour names become `surfaceBase`, `actionPrimary` and the other camel case paths; OurPoker's `themeColour` and `backgroundColour` configuration becomes `actionPrimary` and `surfaceBase`.
-- The 0.13.0 candidate's `webHostConfig` already takes `scheme`, `fontCss` and `fonts`. The application passes the theme's values, and web-host checks the font files and licences against their digests, copies them, and writes `theme-fonts.css` and the `color-scheme` meta tag, in web and desktop builds. Every application's `vite.config.ts` reads the same, whatever the look: `webHostConfig({ mode, root, settings, colours: colourTable(tokens()), scheme: shellAppearance(tokens()).scheme, fontCss: fontFaceRules(tokens()), fonts: fontFiles(tokens()) })`.
+- The 0.13.0 candidate's `webHostConfig` already takes `scheme`, `fontCss` and `fonts`. The application passes the theme's values, and web-host checks the font files and licences against their digests, copies them, and writes `theme-fonts.css` and the `color-scheme` meta tag, in web and desktop builds. Every application's `vite.config.ts` reads the same, whatever the look: `webHostConfig({ mode, root, settings, colours: colourTable(tokens()), scheme: shellAppearance(tokens()).scheme, fontCss: fontFaceRules(tokens()), fonts: fontFiles(tokens(), "web") })`.
 
 **OurPoker's theme providers**
 - `theme` becomes `theme-night` and `theme-lounge`; `theme-high-contrast` becomes `theme-contrast-night` and `theme-contrast-lounge`; `daylight` would be a fifth.
@@ -458,7 +459,7 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
   - `ThemeSet.named(look)`, `AppSettings.LOOK` and `look.theme` become `ThemeTokens.current` and `tokens()`;
   - `Palette.surface` (a fixed colour) becomes `colour.surface.default`, and `Palette.cardFace` and `cardRed` read card-graphics' colours;
   - `colourScheme: .dark` in `OurPokerApp` and the fixed `0xFF9FB3C8` secondary in `MainActivity` come from the theme;
-  - `vite.config.ts` passes the theme's values to `webHostConfig`, as above; OurPoker's looks package no fonts, so its lists are empty until a look with fonts fills the slot;
+  - `vite.config.ts` passes the theme's values to `webHostConfig`, as above; `apple/generate-project.ts` passes `fonts: fontFiles(tokens(), "apple")` to `renderApple`, and `android/generate-project.ts` passes `fonts: fontFiles(tokens(), "android", "../")` to `renderAndroid`, its Gradle project being `android/`. OurPoker's looks package no fonts, so the lists are empty until a look with fonts fills the slot;
   - `Background` and `PokerBackground` become `AnimatedBackground` and `AnimatedBackgroundView`, on the screens and with the scenes and glyphs of `examples/ourpoker-background.json`;
   - places that draw a fixed white on the base read `colour.text.primary`, so a light look works.
 - `recipe.json`: the `theme` slot of class 2.0.0, the look job, a `background` slot, the look question without `theme.themeName` and `application.look`, and web-host's colour names. `INSTRUCTIONS.md`'s `--substitute theme=theme-high-contrast@0.7.0` names a look component instead.
@@ -467,10 +468,11 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
 - site-theme becomes theme-noir, theme-ivory and theme-sage; each ships its token file (the examples), its two families' files under `fonts/` and their notices. The slot `site-theme` becomes `theme`, filled by the look job; `accentColour` sets `theme.primaryColour`.
 - Storefront:
   - `features/theme.ts` uses `tokens()` and `renderCss`, whose narrow-window block gives phones the compact sizes.
-  - Fonts are the shop's decision: `features/fonts.ts` (next/font with every look's file paths written out) goes. In its place, the storefront's build copies each `fontFiles(tokens())` entry and its licence from the source to `public/` and the destination, checking the digest as web-host does, and the layout puts `fontFaceRules(tokens(), "/")` in the head. No line names a look.
+  - Fonts are the shop's decision: `features/fonts.ts` (next/font with every look's file paths written out) goes. In its place, the storefront's build copies each `fontFiles(tokens(), "web")` entry and its licence from the source to `public/` and the destination, checking the digest as web-host does, and the layout puts `fontFaceRules(tokens(), "/")` in the head. No line names a look.
   - `tailwind.config.ts` takes `tailwindPreset` from `components/theme/web/index.ts`; class names change by the table in 2.2; `globals.css` reads `--colour-surface-base` and the other new variables.
 - Apps:
-  - `generate-project.ts` (Apple and Android) stops writing `ShopTheme.swift`, `ShopTheme.kt` and the font copies; the Android launcher icon reads `colourTable(tokens())`.
+  - `generate-project.ts` (Apple and Android) stops writing `ShopTheme.swift` and `ShopTheme.kt`; the Android launcher icon reads `colourTable(tokens())`.
+  - The shop uses no Apple or Android host, so its generators deliver the fonts as the hosts do, in place of their own font copies: each digest checked, then `fontFiles(tokens(), "apple")` copied into the bundle's `clod-theme-assets/` and listed in `UIAppFonts`, and `fontFiles(tokens(), "android")` copied into the assets at their destinations.
   - `Look.swift` and `Look.kt` read `ThemeTokens.current`, `themeFont` and `ThemeFonts.style`, so phones get the compact sizes; `ShopFonts.register()` goes.
   - `MainActivity` takes `shellPalette()` and the bar style from the scheme; `ShopApp` takes `shell`.
 - Readability:
@@ -509,18 +511,25 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
    - `applyTokens` sets exactly `cssVariables`;
    - `renderCss` holds them, the narrow-window block with each compact size and the reduced-motion block;
    - with each setting refused in check 3 as the installed setting, `tokens()` throws its error, so the web build stops;
-   - `fontFiles(tokens())` of every example and of the component's own look passes web-host 0.13.0's own `fontAssets` checks (its `fonts.ts`), and `webHostConfig` given the theme's `scheme`, `fontCss` and `fonts` emits every file, its licence and `theme-fonts.css` in web and desktop builds;
+   - `webHostConfig` given the theme's `scheme`, `fontCss` and `fonts` emits every web file, its licence and `theme-fonts.css` in web and desktop builds;
    - `fontFaceRules` names every web file with its format and weight range, and each address, resolved from `theme-fonts.css` at the build's root, is that file's destination;
    - every Tailwind preset value reads a variable `cssVariables` sets.
 8. Apple values (swiftc on macOS, as today's `apple.mjs`):
    - `ThemeTokens.current` and `ThemeTokens.resolved(primaryColour:)` equal TypeScript's, colour by colour, for the accepted fixtures of check 3, `hex 767676` on the black fixture look among them;
    - the settings refused in check 3 (`hex C9A84`, the scheme's refused colour, and `hex 000000` on the grey fixture look) throw the same `ThemeError` with the same data from `ThemeTokens.resolved(primaryColour:)`, and `hex C9A84` from `ThemeColour.setting`;
-   - `ThemeFonts.register()` returns every Apple file's PostScript name from a fixture bundle folder;
+   - with the fixture fonts registered by the test, as `UIAppFonts` registers them in an app, `ThemeFonts.missing()` is empty, and it names a font left unregistered;
    - `ThemeFonts.font` carries each step's weight on the wght axis (read back with `CTFontCopyVariation`) and the compact size when compact.
 9. Kotlin values (kotlinc on the JVM): the same comparisons, the same refused settings throwing `ThemeException` with the same error and data from `ThemeTokens.resolved` and `hex C9A84` from `parseColourSetting`, `shellPalette()` equal to TypeScript's, and `textStyle` with compact sizes.
 10. Platform scope:
     - headless Chrome loads every web file through `fontFaceRules` (`document.fonts.check`) and reads the compact sizes in a narrow viewport;
-    - an Android instrumented test loads every Android file from assets at each step's weight.
+    - an app built with apple-host and an example's fonts finds them all at launch (`ThemeFonts.missing()` is empty);
+    - an Android instrumented test loads every Android file from the assets, at `fonts/<folder>/<file>`, at each step's weight.
+11. Hosts: each example's records pass all three hosts' own checks, run on copies of their code:
+    - `fontFiles(tokens, "web")`: web-host's `fontAssets`;
+    - `fontFiles(tokens, "apple")`: apple-host's `renderApple`, whose two Info.plist files list exactly the fonts in `UIAppFonts`, and its copy step into a bundle;
+    - `fontFiles(tokens, "android", "../")` and `fontFiles(tokens, "android")`: android-host's `renderFontAssets`, and the Gradle check it writes, from a Gradle project in a subfolder and at the application root.
+
+    apple-host and android-host refuse the web records.
 
 **The consumers' checks** (section 3): card-graphics' and table-layout's three pairs, and animated-background's colours, equal to the extras when the look has them and to the defaults otherwise. They run for every look the recipe offers and for each with no extras.
 
@@ -549,8 +558,8 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
    - the Android `MaterialTheme.colorScheme` is the light or dark one.
 7. Fonts:
    - the web build serves every web file at the address its rule names, and `document.fonts.check` finds the first family of each stack;
-   - the Apple bundle holds every Apple file under `fonts/`, and `ThemeFonts.register()` returns their PostScript names;
-   - the APK's assets hold every Android file;
+   - the Apple bundle holds every Apple file under `clod-theme-assets/fonts/`, both Info.plist files list them in `UIAppFonts`, and `ThemeFonts.missing()` is empty;
+   - the APK's assets hold every Android file under `fonts/`;
    - a look without packaged fonts uses the generic family on each platform.
 
 ## 5. How these drafts were checked
@@ -568,11 +577,12 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
   - every example accepts its scheme's accepted primary colour fixture; it refuses its scheme's refused one with `UnreadableTheme` (9 failing pairs on the shop looks, 11 on the others, each a valid `ReadablePair`) and `hex C9A84` with `InvalidColour`, the value as data;
   - the black fixture look is refused for its derived hover (3.23:1 under onPrimary) and pressed (2.37:1), and accepted with both stated. On it, `hex 767676` is accepted with onPrimary `#000000`: the look's white reads at 4.54, 3.19 and 2.35 on the primary, hover and pressed colours, black at 4.62, 6.58 and 8.94;
   - the grey fixture look is valid. On it, `hex 000000` keeps the look's white onPrimary (12.63:1 or more) and is refused for its derived hover (3.83:1 as text on the surfaces) and pressed (2.78:1).
-- Fonts through web-host 0.13.0's own code (`fonts.ts`, `render.ts`, `vite.ts`, copied below the temporary folder), the font files installed below `components/theme/`:
-  - `fontFiles` of all six examples matches `theme.json`'s `FontAsset` and passes `fontAssets`: 7 font files and 6 licences, ivory's two Lato files sharing one; OurPoker's looks give empty lists;
-  - `webHostConfig` emits every file, its licence, `theme-fonts.css` and the `color-scheme` meta tag in web and desktop builds;
-  - every `fontFaceRules` address resolves from `theme-fonts.css` to its file's destination, and with base `/` to the same path from the site's root;
-  - a changed digest is refused.
+- Fonts through the three hosts' own code, copied below the temporary folder (web-host's `fonts.ts`, `render.ts` and `vite.ts`; apple-host's `render.ts`, `fonts.ts` and templates; android-host's `fonts.ts`), the font files installed below `components/theme/` of a test application:
+  - every example's web, Apple and Android records match `theme.json`'s `FontAsset`; each host takes 7 font files and 6 licences, ivory's two Lato files sharing one; OurPoker's looks give empty lists;
+  - web-host: `fontAssets` and `webHostConfig` emit every file, its licence, `theme-fonts.css` and the `color-scheme` meta tag in web and desktop builds; every `fontFaceRules` address resolves from `theme-fonts.css` to its file's destination, and with base `/` to the same path from the site's root;
+  - apple-host: `renderApple` accepts the Apple records, both Info.plist files list exactly the fonts in `UIAppFonts` as `clod-theme-assets/fonts/<folder>/<file>`, and its copy step puts every file and licence in a bundle with its digest;
+  - android-host: `renderFontAssets` accepts the Android records with `../` and without, and the Gradle check it writes finds every source with its digest, from a Gradle project in `android/` and at the application root;
+  - a changed digest is refused by web-host and by apple-host's copy step; apple-host and android-host refuse the web records.
 - `examples/ourpoker-background.json`: its six scenes and its settings validate against `animated-background.json`; the settings equal `recipe-selection.json`'s and draw today's night and lounge numbers in both providers. `animated-background.json` names no OurPoker screen or look.
 - `theme.json`'s `TokenFile` and its 27 parts equal `theme.tokens.schema.json`; every resolved example, with and without its optional colours, matches `theme.json`'s `Tokens`; every reference resolves.
 - `examples/recipe-selection.json`'s five outcomes, through clod's `World`, `select` and `settings` with the fit check left out (the class is a draft): all match.
