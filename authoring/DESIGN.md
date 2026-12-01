@@ -10,7 +10,7 @@ Workspace: every path `components/...`, `classes/...` and `tools/...` in this do
 - Source paths are relative to the source's application folder (for example `src/lib/booking-rules.ts:14-33`); `packages/` names its shared packages and `web:` a file of its repository's `web/` folder.
 - The source's product markdown is not in git; its format is what `packages/content/src/parser.ts` reads. Never copy the source's text, prices, names, addresses, hours, images or logos into anything we publish, and never describe the source's weaknesses in a public file: examples and fixtures use the invented shop below.
 
-Invented example shop for every fixture and example: "Example Studio", languages `en` and `es`, time zone `Europe/Madrid`, currency `EUR`, contact `hello@example.com`, services such as "Relaxing Massage" (45 min 6000, 60 min 7500) and "Deep Facial" (60 min 8000).
+Invented example shop for every fixture and example: "Example Shop", time zone `Europe/Madrid`, currency `EUR`, contact `hello@example.com`, phone `+1 202 555 0123`, services named "Example service 1" to "Example service 7" in categories "Example category 1" to "Example category 3", with round prices (see "A generic shop" below).
 
 ## Rules for every component
 
@@ -129,14 +129,15 @@ Class check: formatting for en/es in EUR and GBP with and without decimals, pars
 
 ### shop-catalogue
 Source: `packages/content/src/{types,scanner,parser,slugify,asset-mapping,build-catalog,query,index}.ts`, `src/app/api/{treatments,catalog-search}/route.ts` (parseDurationMinutes, duration lists, search items), `src/components/catalog-search.tsx` (search behaviour), `src/lib/category-images.ts`.
-Generalised: remark replaced by a dependency-free reader of the subset the format uses (`#` title, first paragraph, `##` sections, pipe tables, `-` lists, paragraphs); prices through `money.parseMoney` (passed in); pairing of language files by file stem, then by the single pair in a folder (the source paired by index); category names from an optional `categories.json` in the content root (`{"<folder>": {"es": "..."}}`) instead of the hard-coded `CATEGORY_NAMES_ES`; section headings per language as data (`defaultHeadings` for en and es from the source, plus fr and de); asset folders and public URLs as options.
+Generalised: remark replaced by a dependency-free reader of the subset the format uses (`#` title, first paragraph, `##` sections, pipe tables, `-` lists, paragraphs); prices through `money.parseMoney` (passed in); pairing of language files by file stem, then by the single pair in a folder (the source paired by index); category names from an optional `categories.json` in the content root (`{"<folder>": {"es": "..."}}`) instead of the hard-coded `CATEGORY_NAMES_ES`; no fixed section headings: every `##` heading opens a section in the content's own words, and the section holding a table is the price section; asset folders and public URLs as options.
 Settings: `fileLanguage` (slug, default `en`): the language of files without a language suffix (`Item.md`); others are `Item.<lang>.md`.
 ```ts
 export type PriceOption = { label: string; minutes: number | null; price: Money; priceText: string };
-export type CatalogueItem = { slug: string; categorySlug: string; title: string; description: string; options: PriceOption[];
-  benefits: string[]; whatToExpect: string | null; recommendedFor: string[]; aftercare: string[]; icon: string | null; image: string | null };
+export type ItemSection = { heading: string; paragraphs: string[]; bullets: string[] };
+export type CatalogueItem = { slug: string; categorySlug: string; title: string; summary: string; options: PriceOption[]; sections: ItemSection[];
+  icon: string | null; image: string | null };
 export type CatalogueCategory = { slug: string; name: string; image: string | null; items: CatalogueItem[] };
-export type Catalogue = { format: 1; language: string; categories: CatalogueCategory[] };
+export type Catalogue = { format: 2; language: string; currency: string; categories: CatalogueCategory[] };
 // web
 createCatalogueQuery(catalogues: Record<string, Catalogue>, options?: { fallbackLanguage?: string }): {
   languages(): string[];
@@ -150,9 +151,9 @@ createCatalogueQuery(catalogues: Record<string, Catalogue>, options?: { fallback
 }
 minutesOf(label: string): number | null;  validateCatalogue(value: unknown): string[];  slugify(name): string
 // server (build time, node:fs)
-defaultHeadings: Record<string, { details: string[]; benefits: string[]; expect: string[]; recommended: string[]; aftercare: string[] }>
-parseItemMarkdown(markdown: string, headings, parsePrice: (text: string) => Money | null): ParsedItem
-buildCatalogues(options: { root: string; languages: string[]; fileLanguage: string; parsePrice; headings?; assets?: { iconDir?; imageDir?; iconUrl?; imageUrl?; categoryImageDir?; categoryImageUrl? } }): Promise<{ catalogues: Record<string, Catalogue>; warnings: string[]; errors: string[] }>
+// Every ## heading opens a section; the section holding a table is the price section, in any language.
+parseItemMarkdown(markdown: string, parsePrice: (text: string, currency: string) => Money | null, currency: string): { title; summary; options; sections; warnings }
+buildCatalogues(options: { root: string; languages: string[]; fileLanguage?: string; currency: string; parsePrice; assets?: { iconDir?; imageDir?; iconUrl?; imageUrl?; categoryImageDir?; categoryImageUrl? } }): Promise<{ catalogues: Record<string, Catalogue>; warnings: string[]; errors: string[] }>
 writeCatalogues(outDir, catalogues): Promise<string[]>
 ```
 Class check: parse an en and an es fixture (class-owned markdown), build a two-category fixture folder, query summaries (minPrice), search, fallback language, minutesOf.
@@ -190,7 +191,7 @@ settingsFrom, installedSettings
 
 ### member-pricing
 Source: `lib/special-pricing-rules.ts`, `app/api/special-pricing/{route,inscribe/route,approve/route,lookup/route,validate/route,vouchers/route,de-inscribe/route,resend/route,resend-all/route}.ts`, `lib/collections.ts:141-199`, `lib/db-init.ts:33-41`, `app/api/reserve/route.ts:165-175`, `app/[locale]/inscribe/[sessionId]/page.tsx` (session states), `app/[locale]/admin/special-pricing/page.tsx` (operations used).
-Generalised: "special pricing" becomes member pricing (plans and member vouchers); treatment slugs become item slugs; euros become minor units; the fixed-price and duration bounds become settings; codes from voucher-codes; the per-route PIN checks are not here (staff-access); email sending is not here (the application sends after `approve`, `resend`, `remove`).
+Generalised: "special pricing" becomes member pricing (plans and member vouchers); the source's `treatmentSlug` becomes `itemSlug`; euros become minor units; the fixed-price and duration bounds become settings; codes from voucher-codes; the per-route PIN checks are not here (staff-access); email sending is not here (the application sends after `approve`, `resend`, `remove`).
 Settings: `minimumFixedPrice` (500), `maximumFixedPrice` (50000), `fixedPriceStep` (500), `minimumMinutes` (5), `maximumMinutes` (180), `minutesStep` (5), `sessionMinutes` (15).
 ```ts
 export type ItemPrice = { minutes: number; price: Money; type?: "discount" | "fixed"; discountPercent?: number };
@@ -233,7 +234,7 @@ createPromotions(deps: { records; now?; settings? }): { ensureIndexes(); applySc
 
 ### gift-cards
 Source: `lib/gift-card-rules.ts`, `lib/gift-fulfilment.ts`, `lib/voucher-code.ts`, `app/api/gift-cards/{checkout,webhook,lookup,redeem,validate,admin-create}/route.ts`, `app/api/reserve/route.ts:179-212`, `app/api/reservations/cancel/route.ts:56-77`, `lib/collections.ts:4-25`, `lib/db-init.ts:6-11`, `lib/email.ts:35-66` (booking link with `gift=`), `app/[locale]/gift-cards/page.tsx` (purchase flow), `app/[locale]/admin/gift-cards/*` (lookup, redeem, free gift).
-Generalised: monetary and treatment cards become `amount` and `item` cards; bounds and validity are settings; checkout through `com.clodhub/payments` with metadata `kind: "gift"`; codes from voucher-codes; the deposit arithmetic moves to booking-policy (`giftCardAmounts`).
+Generalised: the source's two kinds of card become `amount` and `item` cards; bounds and validity are settings; checkout through `com.clodhub/payments` with metadata `kind: "gift"`; codes from voucher-codes; the deposit arithmetic moves to booking-policy (`giftCardAmounts`).
 Settings: `minimumAmount` (3000), `maximumAmount` (50000), `validityDays` (365).
 ```ts
 export type GiftCard = { _id; code; kind: "amount" | "item"; amount: Money; currency; itemName: string; itemSlug: string | null; minutes: number | null;
@@ -516,7 +517,11 @@ The recipe must install a generic version of the app that still works: no domain
   - **Images:** neutral placeholder images (hero, logo, a picture per category and service), generated, the same for every look.
 - **Placeholders are marked, and a live shop refuses them.** Every example file carries a marker. The content step refuses to build a live shop while any marker remains, naming the files. The instructions tell the agent to replace each file with the shop's own, or remove it, and then remove the marker.
 - **No domain words in the shop's texts or the recipe:** the UI texts, the recipe's summary, tags and question texts, the default business type (`LocalBusiness`), and the example answer sets' names and shops.
-- **The theme follows ClodHub's theme class** (proposed to @my:clodhub-dev, 1 December). `com.clodhub/theme` 2.0.0 would hold plain design tokens: core colour roles plus extra named colours, scheme, fonts with their files, type scale, spacing, radii and shadows. OurPoker's animated background would move to a class of its own. The shop's looks would become theme components implementing it, chosen by the look question as the hosting job chooses a component. The hosts would then take the shop's theme directly. Until ClodHub decides, `site-theme` stays as it is.
+- **The theme follows ClodHub's theme class** (proposed to @my:clodhub-dev, 1 December). `com.clodhub/theme` 2.0.0 would hold plain design tokens: core colour roles plus extra named colours, scheme, fonts with their files, type scale, spacing, radii and shadows. OurPoker's animated background would move to a class of its own. The shop's looks would become theme components implementing it, chosen by the look question as the hosting job chooses a component. The hosts would then take the shop's theme directly. Until ClodHub decides, `site-theme` stays as it is. The drafts are in `authoring/theme-2.0/`, under ClodHub's review.
+- **Icons join with the theme migration** (ClodHub, 1 December).
+  - **The slot:** `icons`, of `icon-collection-class` 1.0.0, web only. lucide-icons 0.1.0 is preferred, and tabler-icons 0.1.0 is chosen by an answer, as the look is.
+  - **What uses it:** the storefront, through `src/features/icons.ts` and a stand-in. It replaces the header's inline menu and close icons, and draws the basket, back, booking and confirmation icons, using only the twelve common names in `classes/icon-collection-class/icons.json`.
+  - **What stays as it is:** a catalogue item's `icon` stays an image, and the apps keep their platform icons.
 - **Tests and screenshots** read the shop they run against rather than naming example items. The 12 package images are taken again on the placeholder shop.
 - **Versions:** the recipe 0.3.0, shop-catalogue 0.2.0, and the components that require it at their next versions. The apps follow in their next slice.
 
