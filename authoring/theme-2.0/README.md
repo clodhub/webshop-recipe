@@ -27,7 +27,7 @@ Drafts for ClodHub's review of the shared theme class (root `.opencode/knowledge
 
 - The Design Tokens Format Module 2025.10, limited to what every platform reads the same way:
   - every token carries `$type`; groups carry only `$description`;
-  - colours use the Color module's object form, sRGB only, with `hex` required and agreeing with `components`, and `alpha` optional;
+  - colours use the Color module's object form, sRGB only, with `hex` required and agreeing with `components`, and `alpha` optional: any number from 0 to 1, which every platform uses as one byte, `floor(alpha × 255 + 0.5)` (1.7);
   - aliases appear only in type steps (`"{font.heading}"`, `"{font.body}"`).
 - Groups: `colour`, `font`, `type`, `space`, `radius`, `shadow`, `motion`, and `$extensions["com.clodhub.theme"]` with `name`, `scheme` (`dark` or `light`) and `fonts` (the font records).
 - Token names are the semantic paths of ClodHub's plan (`papers/library-sourcing-and-population-plan.md`, section 2), `colour` spelt the British way: `colour.text.primary`, `colour.surface.default`, `colour.action.primary`, `colour.status.error`, `space.control.gap`, `type.heading`, `motion.duration.short`.
@@ -67,7 +67,7 @@ Game colours are not theme roles: a new trade needs no new theme version, and a 
 
 `resolveTokens` (and Swift and Kotlin `ThemeTokens.resolved`) fills every optional general role the file leaves out, in this order. `Tokens.derived` lists the derived paths; it never holds an extra.
 
-Terms: B is `colour.surface.base`. "Over" draws a colour with alpha on an opaque ground, per channel `round(colour × a + ground × (1 - a))` with `a` the alpha byte divided by 255. S is `colour.surface.default` over B. mix(x, y, t) is per channel `round(x + (y - x) × t)`. Lightness is that of CSS Color 4's HSL; channels round half up.
+Terms: B is `colour.surface.base`. "Over" draws a colour with alpha on an opaque ground, per channel `round(colour × a + ground × (1 - a))` with `a` the alpha byte (1.7) divided by 255. S is `colour.surface.default` over B. mix(x, y, t) is per channel `round(x + (y - x) × t)`. Lightness is that of CSS Color 4's HSL; channels round half up.
 
 | Role | Default |
 |---|---|
@@ -137,7 +137,7 @@ Where derived, secondary is the primary text colour and info the primary colour.
 
 ### 1.6 Readable text
 
-Contrast ratio as the Web Content Accessibility Guidelines 2 define it. A foreground with alpha is drawn over its ground first; the grounds are opaque: the panel over the base, the raised colour over the panel.
+Contrast ratio as the Web Content Accessibility Guidelines 2 define it, given in this document rounded down to two decimals. A foreground with alpha is drawn over its ground first; the grounds are opaque: the panel over the base, the raised colour over the panel.
 
 | Foreground | Drawn on | Minimum |
 |---|---|---|
@@ -151,7 +151,7 @@ That is 29 pairs, all passing in every example, as written and with core colours
 
 | Value | In the file | Web | Apple | Android |
 |---|---|---|---|---|
-| Colour | sRGB object, `hex` and `alpha` | `#rrggbb` or `#rrggbbaa`; `-rgb` companions drawn over the base | `ThemeColour` (0 to 1), `Color(.sRGB, ...)` | `0xAARRGGBB` `Long`, `Color(Long)` |
+| Colour | sRGB object, `hex` and `alpha` (any number from 0 to 1, 1 when absent) | `#rrggbb` or `#rrggbbaa`, `aa` the alpha byte; byte ÷ 255 where CSS takes an `rgb()` alpha; `-rgb` companions drawn over the base | `ThemeColour` (0 to 1), its alpha byte ÷ 255; `Color(.sRGB, ...)` | `0xAARRGGBB` `Long`, `AA` the alpha byte; `Color(Long)` |
 | Length (`space`, `radius`, shadow lengths) | `px` | px | points, 1 px = 1 pt | dp, 1 px = 1 dp |
 | Letter spacing | `px` | px | points (`tracking`) | sp |
 | Type size | `rem` | rem | 16 pt per rem at the default text size, scaled by Dynamic Type relative to the step's text style (1.8) | 16 sp per rem |
@@ -161,6 +161,8 @@ That is 29 pairs, all passing in every example, as written and with core colours
 | Duration | `ms` or `s` | ms | seconds | milliseconds |
 | Easing | `cubicBezier` | `cubic-bezier()` | `Animation.timingCurve(...)` | `CubicBezierEasing(...)` |
 | Shadow | shadow objects | `box-shadow` | `.shadow(color:radius:x:y:)`, radius = blur ÷ 2, spread not drawn | `Modifier.dropShadow` with `Shadow(radius = blur, spread, offset, color)` |
+
+**The alpha byte.** Every platform uses a colour's alpha, shadow colours included, as one byte: `floor(alpha × 255 + 0.5)`, computed with 64-bit floating-point numbers. Every platform value and "over" (1.4) come from that byte, never from the written alpha: 0.349 gives 89 (88.995 rounds up), 0.5 gives 128, 0 gives 0 and 1 gives 255.
 
 ### 1.8 Type scale
 
@@ -178,7 +180,7 @@ Nine steps, each a `typography` token: family (`{font.heading}` or `{font.body}`
 | `bodySmall` | Second lines, dense lists | subheadline | body-sm | small |
 | `caption` | Captions and small print | caption | caption | caption |
 
-- OurPoker's six sizes become rem (points ÷ 16); the three steps it lacks get sizes between their neighbours. No OurPoker consumer reads the type scale today.
+- OurPoker's six sizes become rem (points ÷ 16); the table gives the three steps it lacks. No OurPoker consumer reads the type scale today.
 - **Compact sizes:** a step may carry `$extensions["com.clodhub.theme"].compactFontSize`, its size on a narrow window; without it, the regular size applies there too.
   - On the web, `renderCss` switches `--type-<step>-size` to the compact size below 600px.
   - On Apple, `ThemeFonts.font(step, compact:)` and the view modifier `themeFont(_:)` use it in the compact horizontal size class.
@@ -196,7 +198,7 @@ Nine steps, each a `typography` token: family (`{font.heading}` or `{font.body}`
 | `space.section.gap` | Between sections of a screen | spacing.xl 24 | 24 |
 
 - Radii: `radius.tag` (tags, badges), `radius.control` (buttons, fields, notices), `radius.panel` (panels, cards, dialogs), `radius.pill` (fully rounded ends). From site-theme's sm, md, lg, full and OurPoker's sm, md, lg, pill.
-- Shadows: `shadow.raised` (cards and buttons at rest), `shadow.floating` (menus, popovers, bars that stay while the page scrolls), `shadow.overlay` (dialogs and sheets). From site-theme's sm, md, lg; the OurPoker looks get noir's dark shadows, since they had none.
+- Shadows: `shadow.raised` (cards and buttons at rest), `shadow.floating` (menus, popovers, bars that stay while the page scrolls), `shadow.overlay` (dialogs and sheets). From site-theme's sm, md, lg. The night and contrast-night looks get noir's dark shadows, since OurPoker's looks had none; daylight gets the light looks' shadows in its own text colour.
 - Motion:
   - durations `motion.duration.short` (presses, hovers, switches: 150ms), `.medium` (panels appearing: 250ms) and `.long` (screen changes, dealing or turning a card: 400ms);
   - easings `motion.easing.standard` (0.2, 0, 0, 1), `.enter` (0, 0, 0, 1) and `.exit` (0.3, 0, 1, 1);
@@ -213,13 +215,13 @@ A font record (`FontRecord`) per packaged family:
   - `format` (truetype, opentype or woff2) and `sha256`;
   - `postScriptName`, from the file's name table;
   - `style`;
-  - `weight`: min and max, the wght axis range for a variable file;
+  - `weight`: min and max, the wght axis range when the file has one, else a single weight;
   - `axes`: every axis with its default;
   - `platforms`: Apple and Android load TrueType and OpenType only.
 - `licence`: the SPDX identifier, the licence text beside the files (packaged and installed, the installed name ending in `.txt` or `.md`), its copy under `notices/`, its sha256, the copyright line, and the names the licence reserves. A converted or subset file must not carry those names, under the SIL Open Font Licence.
 - `source`: repository, revision, path and package URL.
 
-Rules: a packaged family is the first name of its stack, so every platform shows the same family; every record has a TrueType or OpenType file for Apple and Android and a file for the web; each type step's weight lies in a file of its family.
+Rules 3 to 5 of 1.12 tie the records to the stacks and the type steps. A packaged family is the first name of its stack, so every platform shows the same family.
 
 | Platform | Where the files go | How the theme loads them | Without a packaged family |
 |---|---|---|---|
@@ -271,12 +273,12 @@ Its seven pairs read at 4.5:1 or more in every example, as written and with core
 `validateTokenFile` returns a sentence per problem:
 
 1. The shape (`theme.tokens.schema.json`), including camel case extra names.
-2. Each colour's components agree with its hex to within half of 1/255; alpha × 255 is a whole byte.
+2. Each colour's components, shadow colours included, agree with its hex to within half of 1/255. Alpha may be any number from 0 to 1; the platforms use its byte (1.7).
 3. Each stack ends with a generic family; a packaged family is the first name of its stack.
-4. Each font record's family is in a stack, and its fallbacks are the names after it there. It has a TrueType or OpenType file for Apple and Android and a file for the web. Its files sit beside the licence, and a variable file's weight range equals its wght axis.
-5. Each type step's weight lies in a file of its family.
+4. Each font record's family is in a stack, and its fallbacks are the names after it there. It has a TrueType or OpenType file for Apple and Android and a file for the web. Its files sit in the licence's folder, packaged and installed. A file's weight range is its wght axis's range when it has one, else a single weight.
+5. Each type step's weight lies in a file of its family, when that family is packaged.
 6. Sizes do not grow from `display` to `subheading`, nor from `bodyLarge` to `caption`, regular or compact; no compact size exceeds its regular size.
-7. A dark look's base is darker than its text; a light look's is lighter.
+7. A dark look's base has a lower luminance than its primary text drawn over it; a light look's has a higher one.
 8. Every readable pair of the resolved tokens passes (1.6). A problem with a derived colour marks it derived, and the look can state that colour itself (1.4).
 
 ### 1.13 Animated background
@@ -473,9 +475,9 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
   - `MainActivity` takes `shellPalette()` and the bar style from the scheme; `ShopApp` takes `shell`.
 - Readability:
   - three written values that did not read under the new pairs take the 2.0.0 derivation's:
-    - ivory's hover `#b5825f` (3.11:1 as link text) becomes `#68432d` (8.08:1);
+    - ivory's hover `#b5825f` (3.10:1 as link text) becomes `#68432d` (8.08:1);
     - sage's hover `#6f9878` (2.99:1) becomes `#325139` (8.12:1);
-    - noir's pressed `#9a7b2f` (4.35:1 on panels, 3.59:1 on raised areas) becomes `#e1ce9a` (11.18:1 and 9.22:1).
+    - noir's pressed `#9a7b2f` (4.34:1 on panels, 3.58:1 on raised areas) becomes `#e1ce9a` (11.18:1 and 9.22:1).
   - the schedule's active badge draws `status.success` on a raised surface, which reads at 4.23:1 on ivory and 4.24:1 on sage; it moves to a panel or the base.
 
 ## 4. Class checks for 2.0.0
@@ -498,7 +500,7 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
      - black: surfaces `#000000`, primary `#757575`, onPrimary `#ffffff`. Refused for its derived hover and pressed (`InvalidTokenFile`), valid once it states both as `#757575`. On it, the setting `hex 767676` is accepted with onPrimary `#000000`: the look's white does not read on the derived hover and pressed, and black reads on all three;
      - grey: surfaces `#767676`, white text, primary, hover and pressed `#000000`. Valid, but the setting `hex 000000` is refused (`UnreadableTheme`): the hover and pressed derived from it fail as text on the surfaces.
 4. Readable text: the 29 pairs of 1.6 pass for each of those resolutions, and the palette's seven pairs reach 4.5.
-5. Colour helpers: `extraColour`, `colourOver`, `colourMix`, `adjustLightness`, `withLightness`, `contrastRatio` and `moreReadable` equal the reference for fixtures in TypeScript, Swift and Kotlin.
+5. Colour helpers: `extraColour`, `colourOver`, `colourMix`, `adjustLightness`, `withLightness`, `contrastRatio` and `moreReadable` equal the reference for fixtures in TypeScript, Swift and Kotlin. So does the alpha byte (1.7), the same on all three: alpha 0.349 gives 89, 0.5 gives 128, 0 gives 0 and 1 gives 255, as the web's `aa`, Swift's alpha (byte ÷ 255) and Kotlin's `AA`.
 6. Host views:
    - `colourTable` has 15 opaque entries;
    - `shellAppearance.scheme` and `shellPalette.dark` follow the scheme;
@@ -554,7 +556,9 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
 ## 5. How these drafts were checked
 
 - `node tools/standards/validate-interface.mjs` on `theme.json`, `animated-background.json` and `theme.tokens.schema.json`: all three valid.
-- Every example against `theme.tokens.schema.json` (Ajv 2020, strict) and the eight rules of 1.12: all valid, no problems. The schema refuses 18 malformed files, among them a game colour outside `colour.extra`, badly named extras and a licence that is not a text file; the rules refuse 12 more, among them derived hover and pressed colours that do not read.
+- Every example against `theme.tokens.schema.json` (Ajv 2020, strict) and the eight rules of 1.12: all valid, no problems. The schema refuses 21 malformed files, among them a game colour outside `colour.extra`, badly named extras, a licence that is not a text file and alpha above 1. The rules refuse 21 more, at least one for each clause of rules 2 to 8, each breaking exactly the rules it targets.
+- Alpha: the byte fixtures hold. The examples' 21 alphas (night's three colours, 0.349 among them, and every shadow) resolve to their bytes and are drawn over the base with byte ÷ 255; where a look comes from today's sources, the bytes equal theirs.
+- As 1.4 and 1.11 state: every derived colour but `text.secondary` is opaque, and with each accepted primary colour setting the palette's seven pairs reach 4.5.
 - Values against today's sources:
   - noir, ivory and sage hold 33 values each equal to site-theme's, plus the three readability changes of section 3;
   - night and contrast-night hold 33 each equal to their providers', the background drawing today's colours from the extras;

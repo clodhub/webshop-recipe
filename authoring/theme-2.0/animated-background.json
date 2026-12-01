@@ -43,7 +43,7 @@
     },
     {
       "name": "backgroundColours",
-      "description": "The colours, all from the look. The fill is colour.surface.base. The glyphs, glow and specks are the look's extras backgroundGlyph, backgroundGlow and backgroundSpeck (read with the theme's extraColour); a look without one gets its default from the core roles: the glyphs colour.action.primary, the glow colour.action.primary with its lightness raised by 0.1 on a dark look or lowered by 0.1 on a light one (adjustLightness), the specks colour.text.primary. Each is drawn over the base. The vignette darkens the edges with black at 0.75 on a dark look and with the text colour at 0.15 on a light one. There are no colour settings: the look carries the colours. Swift and Kotlin: BackgroundMath.colours.",
+      "description": "The colours, all from the look. The fill is colour.surface.base. The glyphs, glow and specks are the look's extras backgroundGlyph, backgroundGlow and backgroundSpeck (read with the theme's extraColour); a look without one gets its default from the core roles: the glyphs colour.action.primary, the glow colour.action.primary with its lightness raised by 0.1 on a dark look or lowered by 0.1 on a light one (adjustLightness), the specks colour.text.primary. Each is drawn over the base with the theme's colourOver, a colour's alpha used as its byte, floor(alpha times 255 plus 0.5), as everywhere in the theme. The vignette darkens the edges with black at 0.75 on a dark look and with the text colour at 0.15 on a light one. There are no colour settings: the look carries the colours. Swift and Kotlin: BackgroundMath.colours.",
       "paramStructure": "by-position",
       "params": [
         {

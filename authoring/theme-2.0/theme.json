@@ -3,7 +3,7 @@
   "info": {
     "title": "com.clodhub/theme",
     "version": "2.0.0",
-    "description": "One look: general colour roles, optional named extras, a dark or light scheme, two font stacks with the fonts the look packages, a type scale, spacing, radii, shadows and motion. A provider ships it as theme.tokens.json in the Design Tokens Format Module 2025.10 (TokenFile, also theme.tokens.schema.json) and its fonts under fonts/, both below the component's folder. Consumers read it resolved (Tokens): every optional general role the file leaves out is derived from the core colours, so a look made for one recipe serves another. Extras (colour.extra.<name>) belong to the consumers that document them: the theme passes them on and derives none, and offers the colour helpers a consumer needs to derive its own defaults. One component is one look; a recipe chooses the component, not a look inside it. Web and server: web/index.ts and server/index.ts export the methods tagged typescript. Apple: the public names tagged swift in apple/Sources. Android: the names tagged kotlin in package com.clodhub.theme. The schemas give colours in the web's form; in Swift a colour is a ThemeColour, in Kotlin a 0xAARRGGBB Long. Errors are the same on every platform, by name, code and data (components.errors): TypeScript throws ThemeError, Swift throws ThemeError, Kotlin throws ThemeException. The animated background is its own interface, com.clodhub/animated-background, which reads these tokens."
+    "description": "One look: general colour roles, optional named extras, a dark or light scheme, two font stacks with the fonts the look packages, a type scale, spacing, radii, shadows and motion. A provider ships it as theme.tokens.json in the Design Tokens Format Module 2025.10 (TokenFile, also theme.tokens.schema.json) and its fonts under fonts/, both below the component's folder. Consumers read it resolved (Tokens): every optional general role the file leaves out is derived from the core colours, so a look made for one recipe serves another. Extras (colour.extra.<name>) belong to the consumers that document them: the theme passes them on and derives none, and offers the colour helpers a consumer needs to derive its own defaults. One component is one look; a recipe chooses the component, not a look inside it. Web and server: web/index.ts and server/index.ts export the methods tagged typescript. Apple: the public names tagged swift in apple/Sources. Android: the names tagged kotlin in package com.clodhub.theme. The schemas give colours in the web's form; in Swift a colour is a ThemeColour, in Kotlin a 0xAARRGGBB Long. Every platform uses a colour's alpha as one byte, floor(alpha times 255 plus 0.5) (README, Units and platforms): the last two digits of the web's #rrggbbaa, byte divided by 255 where CSS takes an rgb() alpha, Swift's alpha as byte divided by 255, Kotlin's AA. Errors are the same on every platform, by name, code and data (components.errors): TypeScript throws ThemeError, Swift throws ThemeError, Kotlin throws ThemeException. The animated background is its own interface, com.clodhub/animated-background, which reads these tokens."
   },
   "methods": [
     {
@@ -165,7 +165,7 @@
     },
     {
       "name": "colourOver",
-      "description": "A colour drawn over an opaque ground in sRGB, per channel round(colour times a plus ground times (1 minus a)), a the colour's alpha byte divided by 255. The result is opaque.",
+      "description": "A colour drawn over an opaque ground in sRGB, per channel round(colour times a plus ground times (1 minus a)), a the colour's alpha byte, floor(alpha times 255 plus 0.5), divided by 255. The result is opaque.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -274,7 +274,7 @@
     },
     {
       "name": "contrastRatio",
-      "description": "The contrast ratio of a foreground on a ground, from 1 to 21, as the Web Content Accessibility Guidelines 2 define it. A foreground with alpha below 1 is first drawn over the ground.",
+      "description": "The contrast ratio of a foreground on a ground, from 1 to 21, as the Web Content Accessibility Guidelines 2 define it. A foreground with alpha below 1 is first drawn over the ground with colourOver, so its alpha byte counts.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -353,7 +353,7 @@
     },
     {
       "name": "cssVariables",
-      "description": "The tokens as CSS custom properties. A token's property is its path in kebab case, joined by hyphens: --colour-surface-base, --colour-action-on-primary, --colour-extra-paper-accent, --space-control-gap, --radius-panel, --shadow-raised, --motion-duration-short, --motion-easing-standard. Each colour also has --colour-<path>-rgb, the three channels of the colour drawn over the base, for opacity modifiers. --font-heading and --font-body are CSS font stacks. Each type step has --type-<step>-family (var(--font-heading) or var(--font-body)), -weight, -line-height, -letter-spacing, -size-regular, -size-compact (the regular size when the look gives none) and -size, which is var(--type-<step>-size-regular); renderCss's stylesheet switches -size to the compact one on narrow windows. --scheme is dark or light.",
+      "description": "The tokens as CSS custom properties. A token's property is its path in kebab case, joined by hyphens: --colour-surface-base, --colour-action-on-primary, --colour-extra-paper-accent, --space-control-gap, --radius-panel, --shadow-raised, --motion-duration-short, --motion-easing-standard. Each colour also has --colour-<path>-rgb, the three channels of the colour drawn over the base with colourOver, for opacity modifiers. --font-heading and --font-body are CSS font stacks. Each type step has --type-<step>-family (var(--font-heading) or var(--font-body)), -weight, -line-height, -letter-spacing, -size-regular, -size-compact (the regular size when the look gives none) and -size, which is var(--type-<step>-size-regular); renderCss's stylesheet switches -size to the compact one on narrow windows. --scheme is dark or light.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -480,7 +480,7 @@
     },
     {
       "name": "colourTable",
-      "description": "web-host's colour map: every general colour role, named by its path below colour in camel case (surfaceBase, actionPrimary, textPrimary), to #rrggbb, a colour with alpha drawn over the base. web-host's themeColour and backgroundColour settings name entries; a setting cannot hold dots, hence the camel case.",
+      "description": "web-host's colour map: every general colour role, named by its path below colour in camel case (surfaceBase, actionPrimary, textPrimary), to #rrggbb, a colour with alpha drawn over the base with colourOver. web-host's themeColour and backgroundColour settings name entries; a setting cannot hold dots, hence the camel case.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -518,7 +518,7 @@
     },
     {
       "name": "shellPalette",
-      "description": "android-host's palette: dark, and the Material 3 colour scheme roles as 0xAARRGGBB numbers, each colour with alpha drawn over its ground (README, Scheme and hosts). Kotlin: ThemeTokens.shellPalette.",
+      "description": "android-host's palette: dark, and the Material 3 colour scheme roles as 0xAARRGGBB numbers, each colour with alpha drawn over its ground with colourOver (README, Scheme and hosts). Kotlin: ThemeTokens.shellPalette.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -537,7 +537,7 @@
     },
     {
       "name": "ThemeTokens.current",
-      "description": "The installed look resolved with the installed settings: the values tokens() gives. Swift: a static property of the struct ThemeTokens, computed once as try! ThemeTokens.resolved(primaryColour:) with the installed setting. Kotlin: a lazy property of ThemeTokens' companion object, computed by ThemeTokens.resolved. A refused setting never falls back to the look's own primary colour: the build refuses it first (each host's render step calls tokens()), and should code meet one anyway, Swift stops the program and Kotlin throws ThemeException, with the error ThemeTokens.resolved gives. Both hold Tokens path for path: colours as ThemeColour (Swift: red, green, blue and alpha from 0 to 1; Kotlin: a 0xAARRGGBB Long, which Compose's Color(Long) takes), the extras as a map by name, lengths in points (CGFloat) or dp (Float), type sizes in rem, durations in milliseconds and easings as four numbers.",
+      "description": "The installed look resolved with the installed settings: the values tokens() gives. Swift: a static property of the struct ThemeTokens, computed once as try! ThemeTokens.resolved(primaryColour:) with the installed setting. Kotlin: a lazy property of ThemeTokens' companion object, computed by ThemeTokens.resolved. A refused setting never falls back to the look's own primary colour: the build refuses it first (each host's render step calls tokens()), and should code meet one anyway, Swift stops the program and Kotlin throws ThemeException, with the error ThemeTokens.resolved gives. Both hold Tokens path for path: colours as ThemeColour (Swift: red, green, blue and alpha from 0 to 1, the alpha its byte divided by 255; Kotlin: a 0xAARRGGBB Long, AA the alpha byte, which Compose's Color(Long) takes), the extras as a map by name, lengths in points (CGFloat) or dp (Float), type sizes in rem, durations in milliseconds and easings as four numbers.",
       "paramStructure": "by-position",
       "params": [],
       "result": {
@@ -759,7 +759,7 @@
     },
     {
       "name": "ThemeColour.init",
-      "description": "A ThemeColour from #rrggbb or #rrggbbaa (init?(hex:)), nil for anything else; init(rgba:) takes 0xRRGGBBAA, as chip-graphics uses it.",
+      "description": "A ThemeColour from #rrggbb or #rrggbbaa (init?(hex:)), its alpha the aa byte divided by 255, nil for anything else; init(rgba:) takes 0xRRGGBBAA, as chip-graphics uses it.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -805,7 +805,7 @@
     "schemas": {
       "ColourValue": {
         "type": "object",
-        "description": "A colour in the form of the Design Tokens Color Module 2025.10, limited to sRGB. components: red, green and blue from 0 to 1. alpha: from 0 (clear) to 1 (opaque, also its meaning when absent). hex: the same colour as #rrggbb in lower case; components and hex agree to within half of 1/255, and alpha times 255 rounds to the byte the platforms use.",
+        "description": "A colour in the form of the Design Tokens Color Module 2025.10, limited to sRGB. components: red, green and blue from 0 to 1. alpha: any number from 0 (clear) to 1 (opaque, also its meaning when absent); every platform uses it as one byte, floor(alpha times 255 plus 0.5) (README, Units and platforms). hex: the same colour as #rrggbb in lower case; components and hex agree to within half of 1/255.",
         "properties": {
           "colorSpace": { "const": "srgb" },
           "components": {
@@ -1615,7 +1615,7 @@
       "Colour": {
         "type": "string",
         "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$",
-        "description": "#rrggbb or #rrggbbaa in lower case (alpha in the last two digits)."
+        "description": "#rrggbb or #rrggbbaa in lower case, the last two digits the alpha byte, floor(alpha times 255 plus 0.5) (README, Units and platforms)."
       },
       "OpaqueColour": { "type": "string", "pattern": "^#[0-9a-f]{6}$", "description": "#rrggbb in lower case." },
       "TypeStepName": {

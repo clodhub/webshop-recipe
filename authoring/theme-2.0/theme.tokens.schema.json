@@ -27,7 +27,7 @@
   "$defs": {
     "ColourValue": {
       "type": "object",
-      "description": "A colour in the form of the Design Tokens Color Module 2025.10, limited to sRGB. components: red, green and blue from 0 to 1. alpha: from 0 (clear) to 1 (opaque, also its meaning when absent). hex: the same colour as #rrggbb in lower case; components and hex agree to within half of 1/255, and alpha times 255 rounds to the byte the platforms use.",
+      "description": "A colour in the form of the Design Tokens Color Module 2025.10, limited to sRGB. components: red, green and blue from 0 to 1. alpha: any number from 0 (clear) to 1 (opaque, also its meaning when absent); every platform uses it as one byte, floor(alpha times 255 plus 0.5) (README, Units and platforms). hex: the same colour as #rrggbb in lower case; components and hex agree to within half of 1/255.",
       "properties": {
         "colorSpace": { "const": "srgb" },
         "components": {
