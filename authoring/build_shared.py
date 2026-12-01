@@ -13,7 +13,8 @@ From the workspace root, with PYTHONPATH, CLOD_CHECKOUT and CLOD naming its clod
 4. tools/sync_required_interfaces.py --check, classes/check_scaffolder.py, classes/check_reproduction.py;
 5. tools/check_component.py --allow-network for each NAME, or --all when no NAME is given;
 6. classes/check_local.py: each implemented class's own suites against its components, with the CLOD_ variables;
-7. tools/vulnerabilities.py for each component.
+7. tools/tests/test_class_documents.py's library test: every listed component holds its classes' current documents;
+8. tools/vulnerabilities.py for each component.
 
 Every file of ClodHub's checkouts is recorded first (shared_guard.py) and compared after each command; in the shared
 workspace a difference stops the build at once and nothing is restored. --workspace DIR builds a rehearsal copy instead
@@ -126,6 +127,11 @@ class Build:
         print(output[-6000:])
         if code:
             self.failures.append("classes/check_local.py")
+        code, output = self.run("test_class_documents", ["-m", "unittest", "discover", "-s", "tools/tests", "-p", "test_class_documents.py",
+                                                         "-k", "test_the_library_holds_its_classes_documents"])
+        print(output[-3000:])
+        if code:
+            self.failures.append("tools/tests/test_class_documents.py")
         code, output = self.run("vulnerabilities.py", ["tools/vulnerabilities.py", *[f"components/{name}" for name in self.names]])
         print(output[-6000:])
         if code:

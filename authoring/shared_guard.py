@@ -1,6 +1,6 @@
 #!/usr/bin/env python3.12
 """Find writes into ClodHub's checkouts without git: the size and SHA-256 of every file under clod/, tools/, classes/ (less
-the class folders our list adds) and the components tools/library.json lists, .git/ left out.
+the class folders our components implement) and the components tools/library.json lists other than ours, .git/ left out.
 
 Usage: python3.12 -B recipes/webshop/authoring/shared_guard.py save FILE [--workspace DIR]
        python3.12 -B recipes/webshop/authoring/shared_guard.py compare FILE [--workspace DIR]   (exit 1 on any difference)
@@ -17,19 +17,30 @@ WORKSPACE = RECIPE.parent.parent
 OUR_LIST = RECIPE / "library.json"
 
 
+def our_components():
+    """The components our list names: our own repositories, also where tools/library.json lists them."""
+    return set(json.loads(OUR_LIST.read_text(encoding="utf-8"))["components"]) if OUR_LIST.is_file() else set()
+
+
 def our_classes(workspace):
-    """The class folders our list names that the workspace's tools/library.json does not."""
-    listed = set(json.loads((workspace / "tools/library.json").read_text(encoding="utf-8"))["classes"])
-    names = set(json.loads(OUR_LIST.read_text(encoding="utf-8"))["classes"]) if OUR_LIST.is_file() else set()
-    return names - listed
+    """The class folders our components implement, read from their manifests (the workspace's, else the shared one's)."""
+    folders = set()
+    for name in our_components():
+        manifest = next((base / "components" / name / "component.json" for base in (workspace, WORKSPACE)
+                         if (base / "components" / name / "component.json").is_file()), None)
+        if manifest:
+            folders.update(entry["name"].rsplit("/", 1)[-1] for entry in json.loads(manifest.read_text(encoding="utf-8")).get("implements", []))
+    return folders
 
 
 def roots(workspace):
     yield workspace / "clod", set()
     yield workspace / "tools", set()
     yield workspace / "classes", our_classes(workspace)
+    ours = our_components()
     for name in json.loads((workspace / "tools/library.json").read_text(encoding="utf-8"))["components"]:
-        yield workspace / "components" / name, set()
+        if name not in ours:
+            yield workspace / "components" / name, set()
 
 
 def snapshot(workspace=WORKSPACE):
