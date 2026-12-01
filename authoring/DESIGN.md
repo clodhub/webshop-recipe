@@ -503,6 +503,23 @@ Each one stays only until the rule or tool named changes; then it comes out.
 
 Next.js 15.5.12, React 19.2.4, next-intl 4.8.3, Tailwind 3.4.19, TypeScript 5.9.3, mongodb 7.1.0, leaflet 1.9.4 and react-leaflet 5.0.0, qrcode 1.5.4 (the versions the source runs). One Next.js project at the application root; components install in `components/<slot>/` inside it and are imported as `@/../components/<slot>/{web,server}/index.ts` only through `src/features/*.ts` adapters. Each optional feature has a stand-in adapter (`withoutComponent`) so pages compile when the feature is left out. Pages and API routes are the source's, generalised: brand, contact and hours from `content/shop.json`; catalogue from `content/catalogue/`; texts in `messages/<lang>.json`; legal pages from `content/legal/<page>.<lang>.md`; emails rendered by `src/emails/*.ts`.
 
+## A generic shop (George, 1 December)
+
+The recipe must install a generic version of the app that still works: no domain of the source in its content, its models or its look. Extraction changes the implementation where it carries the domain; it does not keep the app as it was.
+
+- **The catalogue model carries no domain.** An item is a title, a summary, its options (length and price), an image and a list of sections, each a heading with paragraphs and bullet points, in the content's own words. The fixed sections (benefits, what to expect, recommended for, aftercare) go. shop-catalogue-class becomes 2.0.0 and shop-catalogue 0.2.0. Every component requiring `com.clodhub/shop-catalogue` takes the new version. The API document `shop-catalogue-http` becomes 2.0.0, and the website and the apps show the sections as they come.
+- **The example content is placeholders.** It is written by `authoring/make_example_content.py`, in four languages:
+  - "Example Shop" with a lorem ipsum tagline and description;
+  - categories and services named as examples ("Example service 1" and the like, in each language), with lorem ipsum summaries and sections under generic headings;
+  - round prices;
+  - an about page, legal page skeletons with their usual headings, testimonials by "A. Customer", all lorem ipsum.
+  - **Images:** neutral placeholder images (hero, logo, a picture per category and service), generated, the same for every look.
+- **Placeholders are marked, and a live shop refuses them.** Every example file carries a marker. The content step refuses to build a live shop while any marker remains, naming the files. The instructions tell the agent to replace each file with the shop's own, or remove it, and then remove the marker.
+- **No domain words in the shop's texts or the recipe:** the UI texts, the recipe's summary, tags and question texts, the default business type (`LocalBusiness`), and the example answer sets' names and shops.
+- **The theme follows ClodHub's theme class** (proposed to @my:clodhub-dev, 1 December). `com.clodhub/theme` 2.0.0 would hold plain design tokens: core colour roles plus extra named colours, scheme, fonts with their files, type scale, spacing, radii and shadows. OurPoker's animated background would move to a class of its own. The shop's looks would become theme components implementing it, chosen by the look question as the hosting job chooses a component. The hosts would then take the shop's theme directly. Until ClodHub decides, `site-theme` stays as it is.
+- **Tests and screenshots** read the shop they run against rather than naming example items. The 12 package images are taken again on the placeholder shop.
+- **Versions:** the recipe 0.3.0, shop-catalogue 0.2.0, and the components that require it at their next versions. The apps follow in their next slice.
+
 ## Native apps (requested 26 November; part of the first published version, built on the renamed shared components)
 
 George, 26 November: no separate website release; the website and the apps are published together as one first version. Local commits are allowed (the website version is commit 8e8f26d); nothing is pushed or published without his go.
