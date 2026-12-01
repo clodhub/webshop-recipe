@@ -82,7 +82,7 @@ Every derived colour but `text.secondary` is opaque.
 The rule fixes the direction, not the contrast. Whether a derived colour reads depends on the look: on its surfaces; on `onPrimary`, which may be lighter or darker than the primary colour; and on the limit, which gives a primary with lightness above 0.95 a darker hover on a dark look, and one below 0.05 a lighter hover on a light look. So derived colours are checked like written ones, in the readable pairs of 1.6:
 
 - **A look:** when a derived colour fails a pair, the look is refused. `validateTokenFile` names the pair and marks the colour derived, and `resolveTokens` throws `InvalidTokenFile`. The look can then state that colour itself.
-- **A primary colour setting:** the setting drops the file's hover and pressed colours (1.5). When the colours derived from it fail a pair, the setting is refused with `UnreadableTheme`, and stating them in the file does not help.
+- **A primary colour setting:** the setting drops the file's hover and pressed colours, and onPrimary is chosen to read on the primary, hover and pressed colours (1.5). When a pair still fails, such as a derived hover or pressed colour as text on a surface, the setting is refused with `UnreadableTheme`; stating hover and pressed in the file does not help.
 
 No example meets either case; the fixtures of section 4, check 3, do.
 
@@ -114,7 +114,10 @@ Where derived, secondary is the primary text colour and info the primary colour.
 ### 1.5 The primary colour setting
 
 - `none`, empty, or a value still in its `{{primaryColour}}` form: no change.
-- `hex rrggbb` (also `#rrggbb`, `rrggbb`): it replaces `colour.action.primary`. The file's hover and pressed colours are dropped and derived from the new colour (1.4), and so is info when the file leaves it out. `colour.action.onPrimary` stays when it reads on the new colour at 4.5:1, else it becomes black or white, whichever reads better (white on a tie).
+- `hex rrggbb` (also `#rrggbb`, `rrggbb`): it replaces `colour.action.primary`. The file's hover and pressed colours are dropped and derived from the new colour (1.4), and so is info when the file leaves it out. Then `colour.action.onPrimary`:
+  - the look's own stays when it reads at 4.5:1 on the primary, hover and pressed colours;
+  - else it becomes black or white, whichever has the higher lowest ratio on the three (white on a tie);
+  - when neither reaches 4.5:1 on all three, the setting is refused, the error's pairs being those of that higher one.
 - Anything else is refused. So is a colour with which a readable pair of the result falls short, the derived hover and pressed included: the minimum stays 4.5:1, as for all text drawn in the primary colour. The web shop accepts that a low-contrast accent is refused: `hex 2F7F86` on sage, accepted today, now reads at 4.27:1 and is refused.
 - Every platform refuses the same values with the same error, code and data, and none falls back to the look's own primary colour:
 
@@ -261,7 +264,7 @@ android-host's palette (`shellPalette`, Kotlin `ThemeTokens.shellPalette`), each
 | `outline`, `outlineVariant` | `border.default` |
 | `error`, `onError` | `status.error`; black or white, whichever reads better |
 
-Its seven pairs read at 4.5:1 or more in every example, as written and with core colours only. web-host's colour names are the general role paths in camel case (`surfaceBase`, `actionPrimary`), since a setting cannot hold dots; extras are not in its table.
+Its seven pairs read at 4.5:1 or more in every example, as written and with core colours only. Under a primary colour setting, `onSecondary` reads on `secondary` because onPrimary is chosen on the hover colour too (1.5). web-host's colour names are the general role paths in camel case (`surfaceBase`, `actionPrimary`), since a setting cannot hold dots; extras are not in its table.
 
 ### 1.12 Validation
 
@@ -491,7 +494,9 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
    `colour.extra` holds exactly the file's extras, and `derived` never names one. The refusal fixtures give the reference's error, code and data:
    - `hex C9A84`, which is not a colour: `InvalidColour`;
    - `hex 1D2B53` on dark looks and `hex F5E6C8` on light ones: `UnreadableTheme`;
-   - derived colours: a dark fixture look with black surfaces, primary `#757575` and onPrimary `#ffffff` is refused for its derived hover and pressed (`InvalidTokenFile`). Stating both as `#757575` makes it valid; on that look the setting `hex 767676`, which reads on the surfaces and under onPrimary, is refused for the hover and pressed derived from it (`UnreadableTheme`).
+   - derived colours, on two dark fixture looks:
+     - black: surfaces `#000000`, primary `#757575`, onPrimary `#ffffff`. Refused for its derived hover and pressed (`InvalidTokenFile`), valid once it states both as `#757575`. On it, the setting `hex 767676` is accepted with onPrimary `#000000`: the look's white does not read on the derived hover and pressed, and black reads on all three;
+     - grey: surfaces `#767676`, white text, primary, hover and pressed `#000000`. Valid, but the setting `hex 000000` is refused (`UnreadableTheme`): the hover and pressed derived from it fail as text on the surfaces.
 4. Readable text: the 29 pairs of 1.6 pass for each of those resolutions, and the palette's seven pairs reach 4.5.
 5. Colour helpers: `extraColour`, `colourOver`, `colourMix`, `adjustLightness`, `withLightness`, `contrastRatio` and `moreReadable` equal the reference for fixtures in TypeScript, Swift and Kotlin.
 6. Host views:
@@ -506,8 +511,8 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
    - `fontFaceRules` names every web file with its format and weight range, and each address, resolved from `theme-fonts.css` at the build's root, is that file's destination;
    - every Tailwind preset value reads a variable `cssVariables` sets.
 8. Apple values (swiftc on macOS, as today's `apple.mjs`):
-   - `ThemeTokens.current` and `ThemeTokens.resolved(primaryColour:)` equal TypeScript's, colour by colour, for the fixtures;
-   - the settings refused in check 3 (`hex C9A84`, the scheme's refused colour, and `hex 767676` on the fixture look with its hover and pressed stated) throw the same `ThemeError` with the same data from `ThemeTokens.resolved(primaryColour:)`, and `hex C9A84` from `ThemeColour.setting`;
+   - `ThemeTokens.current` and `ThemeTokens.resolved(primaryColour:)` equal TypeScript's, colour by colour, for the accepted fixtures of check 3, `hex 767676` on the black fixture look among them;
+   - the settings refused in check 3 (`hex C9A84`, the scheme's refused colour, and `hex 000000` on the grey fixture look) throw the same `ThemeError` with the same data from `ThemeTokens.resolved(primaryColour:)`, and `hex C9A84` from `ThemeColour.setting`;
    - `ThemeFonts.register()` returns every Apple file's PostScript name from a fixture bundle folder;
    - `ThemeFonts.font` carries each step's weight on the wght axis (read back with `CTFontCopyVariation`) and the compact size when compact.
 9. Kotlin values (kotlinc on the JVM): the same comparisons, the same refused settings throwing `ThemeException` with the same error and data from `ThemeTokens.resolved` and `hex C9A84` from `parseColourSetting`, `shellPalette()` equal to TypeScript's, and `textStyle` with compact sizes.
@@ -557,7 +562,8 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
 - Readable pairs, for every example as written and with core colours only: the theme's 29 all pass (lowest 4.60), the consumers' 3 all pass (lowest 4.63), and every palette pair reaches 4.5.
 - Refusals, through a reference `resolveTokens` that validates the file and throws the errors of 1.5:
   - every example accepts its scheme's accepted primary colour fixture; it refuses its scheme's refused one with `UnreadableTheme` (9 failing pairs on the shop looks, 11 on the others, each a valid `ReadablePair`) and `hex C9A84` with `InvalidColour`, the value as data;
-  - the derived-colour fixture look is refused for its derived hover (3.23:1 under onPrimary) and pressed (2.37:1), and accepted with both stated; on it, `hex 767676` reads (4.54:1 under onPrimary, 4.62:1 on the base) and is refused for its derived hover (3.19:1) and pressed (2.35:1).
+  - the black fixture look is refused for its derived hover (3.23:1 under onPrimary) and pressed (2.37:1), and accepted with both stated. On it, `hex 767676` is accepted with onPrimary `#000000`: the look's white reads at 4.54, 3.19 and 2.35 on the primary, hover and pressed colours, black at 4.62, 6.58 and 8.94;
+  - the grey fixture look is valid. On it, `hex 000000` keeps the look's white onPrimary (12.63:1 or more) and is refused for its derived hover (3.83:1 as text on the surfaces) and pressed (2.78:1).
 - Fonts through web-host 0.13.0's own code (`fonts.ts`, `render.ts`, `vite.ts`, copied below the temporary folder), the font files installed below `components/theme/`:
   - `fontFiles` of all six examples matches `theme.json`'s `FontAsset` and passes `fontAssets`: 7 font files and 6 licences, ivory's two Lato files sharing one; OurPoker's looks give empty lists;
   - `webHostConfig` emits every file, its licence, `theme-fonts.css` and the `color-scheme` meta tag in web and desktop builds;
@@ -580,4 +586,3 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
    - **The cost:** a second slot in each recipe, and a port whose interface is a data file with no methods. clod may not accept such a port today: does it?
 2. **Extra names.** Names are free camel case, so two consumers that both document `paper` would share one colour. Keep a list of documented names in the class, or prefix each by its consumer?
 3. **Naming.** Look components named `theme-<look>`; the slot `theme` in both recipes; OurPoker's four looks, and `daylight`, as components?
-4. **onPrimary under a setting.** The look's onPrimary stays when it reads on the new primary colour, whatever the derived hover and pressed. So a setting can be refused although black or white would read on all three fills: in the fixture of section 4, black reads at 4.62, 6.58 and 8.94. Choose onPrimary over the three fills instead?
