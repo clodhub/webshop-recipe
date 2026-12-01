@@ -1,0 +1,379 @@
+{
+  "colour": {
+    "surface": {
+      "base": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.9529, 0.9647, 0.9451], "hex": "#f3f6f1" }
+      },
+      "default": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" }
+      },
+      "raised": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.8941, 0.9255, 0.8824], "hex": "#e4ece1" }
+      }
+    },
+    "text": {
+      "primary": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.0902, 0.1412, 0.1098], "hex": "#17241c" }
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.1843, 0.2549, 0.2118], "hex": "#2f4136" }
+      },
+      "muted": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.3529, 0.4196, 0.3765], "hex": "#5a6b60" }
+      }
+    },
+    "action": {
+      "primary": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.2745, 0.4392, 0.3098], "hex": "#46704f" }
+      },
+      "onPrimary": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" }
+      },
+      "primaryHover": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.1961, 0.3176, 0.2235], "hex": "#325139" }
+      },
+      "primaryPressed": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.1725, 0.2902, 0.2], "hex": "#2c4a33" }
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.8235, 0.8667, 0.8157], "hex": "#d2ddd0" }
+      }
+    },
+    "status": {
+      "error": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.7059, 0.1373, 0.0941], "hex": "#b42318" }
+      },
+      "success": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.1804, 0.4902, 0.1961], "hex": "#2e7d32" }
+      },
+      "warning": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.6039, 0.3569, 0], "hex": "#9a5b00" }
+      },
+      "info": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.1176, 0.3529, 0.6118], "hex": "#1e5a9c" }
+      }
+    }
+  },
+  "font": {
+    "heading": { "$type": "fontFamily", "$value": ["Fraunces", "Georgia", "serif"] },
+    "body": { "$type": "fontFamily", "$value": ["Nunito Sans", "Avenir Next", "Segoe UI", "sans-serif"] }
+  },
+  "type": {
+    "display": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.heading}",
+        "fontSize": { "value": 3.5, "unit": "rem" },
+        "fontWeight": 600,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.1
+      },
+      "$extensions": {
+        "com.clodhub.theme": {
+          "compactFontSize": { "value": 2.125, "unit": "rem" }
+        }
+      }
+    },
+    "title": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.heading}",
+        "fontSize": { "value": 2.5, "unit": "rem" },
+        "fontWeight": 600,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.2
+      },
+      "$extensions": {
+        "com.clodhub.theme": {
+          "compactFontSize": { "value": 1.75, "unit": "rem" }
+        }
+      }
+    },
+    "heading": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.heading}",
+        "fontSize": { "value": 2, "unit": "rem" },
+        "fontWeight": 600,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.25
+      },
+      "$extensions": {
+        "com.clodhub.theme": {
+          "compactFontSize": { "value": 1.375, "unit": "rem" }
+        }
+      }
+    },
+    "subheading": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.heading}",
+        "fontSize": { "value": 1.5, "unit": "rem" },
+        "fontWeight": 600,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.3
+      },
+      "$extensions": {
+        "com.clodhub.theme": {
+          "compactFontSize": { "value": 1.25, "unit": "rem" }
+        }
+      }
+    },
+    "label": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.heading}",
+        "fontSize": { "value": 1.25, "unit": "rem" },
+        "fontWeight": 600,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.4
+      }
+    },
+    "bodyLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontSize": { "value": 1.125, "unit": "rem" },
+        "fontWeight": 400,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.6
+      }
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontSize": { "value": 1, "unit": "rem" },
+        "fontWeight": 400,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.6
+      }
+    },
+    "bodySmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontSize": { "value": 0.875, "unit": "rem" },
+        "fontWeight": 400,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.5
+      }
+    },
+    "caption": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontSize": { "value": 0.75, "unit": "rem" },
+        "fontWeight": 400,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.5
+      }
+    }
+  },
+  "space": {
+    "inline": {
+      "gap": {
+        "$type": "dimension",
+        "$value": { "value": 4, "unit": "px" }
+      }
+    },
+    "control": {
+      "gap": {
+        "$type": "dimension",
+        "$value": { "value": 8, "unit": "px" }
+      },
+      "padding": {
+        "$type": "dimension",
+        "$value": { "value": 12, "unit": "px" }
+      }
+    },
+    "panel": {
+      "padding": {
+        "$type": "dimension",
+        "$value": { "value": 16, "unit": "px" }
+      }
+    },
+    "section": {
+      "gap": {
+        "$type": "dimension",
+        "$value": { "value": 24, "unit": "px" }
+      }
+    }
+  },
+  "radius": {
+    "tag": {
+      "$type": "dimension",
+      "$value": { "value": 6, "unit": "px" }
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": { "value": 12, "unit": "px" }
+    },
+    "panel": {
+      "$type": "dimension",
+      "$value": { "value": 20, "unit": "px" }
+    },
+    "pill": {
+      "$type": "dimension",
+      "$value": { "value": 9999, "unit": "px" }
+    }
+  },
+  "shadow": {
+    "raised": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": { "colorSpace": "srgb", "components": [0.0902, 0.1412, 0.1098], "alpha": 0.0588, "hex": "#17241c" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 1, "unit": "px" },
+          "blur": { "value": 2, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ]
+    },
+    "floating": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": { "colorSpace": "srgb", "components": [0.0902, 0.1412, 0.1098], "alpha": 0.0784, "hex": "#17241c" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 4, "unit": "px" },
+          "blur": { "value": 12, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ]
+    },
+    "overlay": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": { "colorSpace": "srgb", "components": [0.0902, 0.1412, 0.1098], "alpha": 0.1216, "hex": "#17241c" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 12, "unit": "px" },
+          "blur": { "value": 32, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ]
+    }
+  },
+  "motion": {
+    "duration": {
+      "short": {
+        "$type": "duration",
+        "$value": { "value": 150, "unit": "ms" }
+      },
+      "medium": {
+        "$type": "duration",
+        "$value": { "value": 250, "unit": "ms" }
+      },
+      "long": {
+        "$type": "duration",
+        "$value": { "value": 400, "unit": "ms" }
+      }
+    },
+    "easing": {
+      "standard": { "$type": "cubicBezier", "$value": [0.2, 0, 0, 1] },
+      "enter": { "$type": "cubicBezier", "$value": [0, 0, 0, 1] },
+      "exit": { "$type": "cubicBezier", "$value": [0.3, 0, 1, 1] }
+    }
+  },
+  "$extensions": {
+    "com.clodhub.theme": {
+      "name": "sage",
+      "scheme": "light",
+      "fonts": [
+        {
+          "family": "Fraunces",
+          "files": [
+            {
+              "packaged": "implementation/fonts/fraunces/Fraunces-Variable.ttf",
+              "installed": "fonts/fraunces/Fraunces-Variable.ttf",
+              "format": "truetype",
+              "sha256": "177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb",
+              "postScriptName": "Fraunces-9ptBlack",
+              "style": "normal",
+              "weight": { "min": 100, "max": 900 },
+              "axes": [
+                { "tag": "opsz", "min": 9, "max": 144, "default": 9 },
+                { "tag": "wght", "min": 100, "max": 900, "default": 900 },
+                { "tag": "SOFT", "min": 0, "max": 100, "default": 0 },
+                { "tag": "WONK", "min": 0, "max": 1, "default": 1 }
+              ],
+              "platforms": ["web", "apple", "android"]
+            }
+          ],
+          "fallbacks": ["Georgia", "serif"],
+          "licence": {
+            "spdx": "OFL-1.1",
+            "packaged": "implementation/fonts/fraunces/OFL.txt",
+            "installed": "fonts/fraunces/OFL.txt",
+            "notice": "notices/fonts/fraunces/OFL.txt",
+            "sha256": "bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b",
+            "copyright": "Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)",
+            "reservedNames": []
+          },
+          "source": {
+            "repository": "https://github.com/google/fonts",
+            "revision": "5026800714d07231937d92eb4cceabf06e05d74e",
+            "path": "ofl/fraunces",
+            "purl": "pkg:github/google/fonts@5026800714d07231937d92eb4cceabf06e05d74e#ofl/fraunces"
+          }
+        },
+        {
+          "family": "Nunito Sans",
+          "files": [
+            {
+              "packaged": "implementation/fonts/nunitosans/NunitoSans-Variable.ttf",
+              "installed": "fonts/nunitosans/NunitoSans-Variable.ttf",
+              "format": "truetype",
+              "sha256": "f934d7142fb4784bf828da485b7dcbd90c0c80d514e9d49a5da0ed3a1ae2491d",
+              "postScriptName": "NunitoSans-12ptExtraLight",
+              "style": "normal",
+              "weight": { "min": 200, "max": 1000 },
+              "axes": [
+                { "tag": "wght", "min": 200, "max": 1000, "default": 200 },
+                { "tag": "wdth", "min": 75, "max": 125, "default": 100 },
+                { "tag": "opsz", "min": 6, "max": 12, "default": 12 },
+                { "tag": "YTLC", "min": 440, "max": 540, "default": 500 }
+              ],
+              "platforms": ["web", "apple", "android"]
+            }
+          ],
+          "fallbacks": ["Avenir Next", "Segoe UI", "sans-serif"],
+          "licence": {
+            "spdx": "OFL-1.1",
+            "packaged": "implementation/fonts/nunitosans/OFL.txt",
+            "installed": "fonts/nunitosans/OFL.txt",
+            "notice": "notices/fonts/nunitosans/OFL.txt",
+            "sha256": "efbb0c9e864cef973982d9a17567e6be5c3d1759695574586f3f18c7ecca064b",
+            "copyright": "Copyright 2016 The Nunito Sans Project Authors (https://github.com/Fonthausen/NunitoSans)",
+            "reservedNames": []
+          },
+          "source": {
+            "repository": "https://github.com/google/fonts",
+            "revision": "5026800714d07231937d92eb4cceabf06e05d74e",
+            "path": "ofl/nunitosans",
+            "purl": "pkg:github/google/fonts@5026800714d07231937d92eb4cceabf06e05d74e#ofl/nunitosans"
+          }
+        }
+      ]
+    }
+  }
+}

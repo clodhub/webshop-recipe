@@ -1,0 +1,532 @@
+# Theme 2.0.0 and animated background 1.0.0: contract drafts
+
+Drafts for ClodHub's review of the shared theme class (root `.opencode/knowledge/backlog.md`, "Shared theme class: contract drafting"). Nothing here is published or installed.
+
+| File | What it is |
+|---|---|
+| `theme.json` | `com.clodhub/theme` 2.0.0, OpenRPC 1.3.2 |
+| `theme.tokens.schema.json` | The token file a theme component ships, JSON Schema 2020-12 (`com.clodhub/theme-tokens`) |
+| `animated-background.json` | `com.clodhub/animated-background` 1.0.0, OpenRPC 1.3.2 |
+| `examples/noir.tokens.json`, `ivory.tokens.json`, `sage.tokens.json` | The web shop's three looks, from site-theme's `themes.ts`, with their fonts and compact type sizes |
+| `examples/night.tokens.json`, `contrast-night.tokens.json` | OurPoker's `night` from `theme` and from `theme-high-contrast`, today's game and background colours carried as extras |
+| `examples/daylight.tokens.json` | A light OurPoker look with the ten core colours only: the theme derives its optional roles, the consumers their own defaults |
+| `examples/recipe-selection.json` | Both recipes' look slot, job and questions under the current job rules, with checked outcomes |
+
+## 1. Decisions
+
+### 1.1 One look per component
+
+- A theme component ships one look: `theme.tokens.json` and its fonts under `fonts/`, both below the component's folder (`components/<slot>/`).
+- Both recipes name the slot `theme`. The `look` answer selects the component through a job whose candidates carry `includedWhen` conditions (`examples/recipe-selection.json`); the question sets nothing in the theme.
+- The class has one setting, `primaryColour` (label grammar, default `none`), a brand colour written `hex C9A84C`. The web shop's `accentColour` question sets it.
+- Proposed `theme-class` 2.0.0: provides `com.clodhub/theme` 2.0.0 with today's module map (web and windows `web/index.ts`, server `server/index.ts`, android `android/src/main/java`, ios, macos and tvos `apple/Sources`); requires nothing; settings `primaryColour` only.
+- Proposed `animated-background-class` 1.0.0: provides `com.clodhub/animated-background` 1.0.0 (web, windows, android, ios, macos, tvos); requires `com.clodhub/theme` 2.0.0; settings `style` (slug), `density` and `speed` (integers).
+
+### 1.2 The token file
+
+- The Design Tokens Format Module 2025.10, limited to what every platform reads the same way:
+  - every token carries `$type`; groups carry only `$description`;
+  - colours use the Color module's object form, sRGB only, with `hex` required and agreeing with `components`, and `alpha` optional;
+  - aliases appear only in type steps (`"{font.heading}"`, `"{font.body}"`).
+- Groups: `colour`, `font`, `type`, `space`, `radius`, `shadow`, `motion`, and `$extensions["com.clodhub.theme"]` with `name`, `scheme` (`dark` or `light`) and `fonts` (the font records).
+- Token names are the semantic paths of ClodHub's plan (`papers/library-sourcing-and-population-plan.md`, section 2), `colour` spelt the British way: `colour.text.primary`, `colour.surface.default`, `colour.action.primary`, `colour.status.error`, `space.control.gap`, `type.heading`, `motion.duration.short`.
+- The shape is closed except `colour.extra`: an unknown group or role elsewhere is refused, so every consumer can rely on every general path.
+
+### 1.3 Colour roles
+
+General roles. Core roles are required; optional ones get the default in 1.4 when the file leaves them out.
+
+| Path | Kind | Meaning |
+|---|---|---|
+| `colour.surface.base` | core, opaque | Behind everything: the page, window or screen |
+| `colour.surface.default` | core | Panels, cards, bars and sheets on the base |
+| `colour.surface.raised` | optional | A step up from a panel: fields, selected rows, chips |
+| `colour.text.primary` | core | Body text and headings |
+| `colour.text.secondary` | optional | Text one step softer: bar titles, second lines |
+| `colour.text.muted` | core | Hints, captions, placeholders, disabled labels |
+| `colour.action.primary` | core, opaque | Buttons, links, selection, focus, and text drawn in it |
+| `colour.action.onPrimary` | core, opaque | Text and icons on the primary colour |
+| `colour.action.primaryHover` | optional, opaque | The primary colour under a pointer: a fill under onPrimary, or text |
+| `colour.action.primaryPressed` | optional, opaque | The primary colour while pressed: a fill under onPrimary, or text |
+| `colour.border.default` | core | Lines between and around panels, fields and rows |
+| `colour.status.error`, `.success`, `.warning` | core | Errors and refusals; done and confirmed; needs attention |
+| `colour.status.info` | optional | Neutral notices |
+
+Extras: `colour.extra.<name>` holds optional named colours for particular consumers, any camel case name a consumer documents. The theme passes them on and derives none; a consumer reads one with `extraColour` and derives its own default from the core roles when the look leaves it out. Names documented in these drafts:
+
+| Extra | Documented by | Default when absent |
+|---|---|---|
+| `table`, `tableEdge` | table-layout | section 3 |
+| `paper`, `paperText`, `paperAccent` | card-graphics | section 3 |
+| `backgroundGlyph`, `backgroundGlow`, `backgroundSpeck` | animated-background | 1.13 |
+
+Game colours are not theme roles: a new trade needs no new theme version, and a shop look fills a poker slot as it is.
+
+### 1.4 Derived roles and colour helpers
+
+`resolveTokens` (and Swift and Kotlin `ThemeTokens.resolved`) fills every optional general role the file leaves out, in this order. `Tokens.derived` lists the derived paths; it never holds an extra.
+
+Terms: B is `colour.surface.base`. "Over" draws a colour with alpha on an opaque ground, per channel `round(colour × a + ground × (1 - a))` with `a` the alpha byte divided by 255. S is `colour.surface.default` over B. mix(x, y, t) is per channel `round(x + (y - x) × t)`. Lightness is that of CSS Color 4's HSL; channels round half up. "Away from the base" is up on a dark look and down on a light one. Every derived colour is opaque.
+
+| Role | Default |
+|---|---|
+| `surface.raised` | mix(S, `text.primary` over S, 0.08) |
+| `text.secondary` | `text.primary` |
+| `action.primaryHover` | `action.primary` with lightness moved 0.1 away from the base, kept within 0.05 to 0.95 |
+| `action.primaryPressed` | `action.primary` with lightness moved 0.2 away from the base, kept within 0.05 to 0.95 |
+| `status.info` | `action.primary` |
+
+Hover and pressed move away from the base, so they gain contrast on both kinds of look: as text, and under `onPrimary`.
+
+The colour helpers consumers use for their own defaults, the same on the web, in Swift and in Kotlin:
+
+| Helper | Gives |
+|---|---|
+| `extraColour(tokens, name)` | the extra, or nothing when the look has none of that name |
+| `colourOver(colour, ground)` | the colour drawn over an opaque ground |
+| `colourMix(from, to, amount)` | mix(from, to, amount) |
+| `adjustLightness(colour, delta)` | lightness plus delta, kept within 0.05 to 0.95 |
+| `withLightness(colour, lightness)` | the colour at that lightness |
+| `contrastRatio(foreground, ground)` | the contrast ratio, the foreground drawn over the ground first |
+| `moreReadable(first, second, ground)` | whichever reads better on the ground, the first on a tie |
+
+Derived roles in the examples (validation run):
+
+| Look | Derived with the file as written | With core colours only |
+|---|---|---|
+| noir | none | raised `#2c2c2c`, hover `#d5bb73`, pressed `#e1ce9a` |
+| ivory | none | raised `#ededec`, hover `#68432d`, pressed `#452c1d` |
+| sage | none | raised `#eceded`, hover `#325139`, pressed `#1f3123` |
+| night | raised `#2a2425`, hover `#e8c785`, pressed `#f0dbb0` | the same |
+| contrast-night | raised `#272727`, hover `#ffdf3d`, pressed `#ffe770` | the same |
+| daylight | raised `#ededec`, hover `#144332`, pressed `#081c15` | the same |
+
+Where derived, secondary is the primary text colour and info the primary colour.
+
+### 1.5 The primary colour setting
+
+- `none`, empty, or a value still in its `{{primaryColour}}` form: no change.
+- `hex rrggbb` (also `#rrggbb`, `rrggbb`): it replaces `colour.action.primary`. The file's hover and pressed colours are dropped and derived from the new colour, and so is info when the file leaves it out. `colour.action.onPrimary` stays when it reads on the new colour at 4.5:1, else it becomes black or white, whichever reads better.
+- The minimum stays 4.5:1, as for all text drawn in the primary colour. A brand colour that falls short stops the build: `tokens()` throws in the build of every platform. The web shop accepts that a low-contrast accent is refused: `hex 2F7F86` on sage, accepted today, now reads at 4.27:1 and is refused. Should Swift or Kotlin code still be given such a value, it keeps the look's own primary colour.
+
+### 1.6 Readable text
+
+Contrast ratio as the Web Content Accessibility Guidelines 2 define it. A foreground with alpha is drawn over its ground first; the grounds are opaque: the panel over the base, the raised colour over the panel.
+
+| Foreground | Drawn on | Minimum |
+|---|---|---|
+| `text.primary`, `text.secondary`, `text.muted`, `action.primary`, `action.primaryHover`, `action.primaryPressed` | `surface.base`, `surface.default`, `surface.raised` | 4.5 |
+| `action.onPrimary` | `action.primary`, `action.primaryHover`, `action.primaryPressed` | 4.5 |
+| `status.error`, `.success`, `.warning`, `.info` | `surface.base`, `surface.default` | 4.5 |
+
+That is 29 pairs, all passing in every example, as written and with core colours only (lowest: ivory's `status.warning` on the base, 4.60). Not checked: borders, status colours on raised surfaces, and extras, whose consumers check their own pairs (section 3).
+
+### 1.7 Units and platforms
+
+| Value | In the file | Web | Apple | Android |
+|---|---|---|---|---|
+| Colour | sRGB object, `hex` and `alpha` | `#rrggbb` or `#rrggbbaa`; `-rgb` companions drawn over the base | `ThemeColour` (0 to 1), `Color(.sRGB, ...)` | `0xAARRGGBB` `Long`, `Color(Long)` |
+| Length (`space`, `radius`, shadow lengths) | `px` | px | points, 1 px = 1 pt | dp, 1 px = 1 dp |
+| Letter spacing | `px` | px | points (`tracking`) | sp |
+| Type size | `rem` | rem | 16 pt per rem at the default text size, scaled by Dynamic Type relative to the step's text style (1.8) | 16 sp per rem |
+| Compact type size | `rem`, optional | below 600px wide (`renderCss`) | the compact horizontal size class | windows narrower than 600dp |
+| Font weight | 1 to 1000 | `font-weight` | the wght axis value; the nearest `Font.Weight` | `FontWeight(n)`, `FontVariation.weight(n)` |
+| Line height | a multiple of the size | unitless `line-height` | `lineSpacing` = size × multiple - the font's own line height | size × multiple, in sp |
+| Duration | `ms` or `s` | ms | seconds | milliseconds |
+| Easing | `cubicBezier` | `cubic-bezier()` | `Animation.timingCurve(...)` | `CubicBezierEasing(...)` |
+| Shadow | shadow objects | `box-shadow` | `.shadow(color:radius:x:y:)`, radius = blur ÷ 2, spread not drawn | `Modifier.dropShadow` with `Shadow(radius = blur, spread, offset, color)` |
+
+### 1.8 Type scale
+
+Nine steps, each a `typography` token: family (`{font.heading}` or `{font.body}`), size in rem, weight, letter spacing, line height.
+
+| Step | Meaning | Apple text style | site-theme step | OurPoker step |
+|---|---|---|---|---|
+| `display` | The largest text: a hero line | largeTitle | display | display |
+| `title` | A page or screen title | title | h1 | title |
+| `heading` | A section heading | title2 | h2 | (none: 1.25rem) |
+| `subheading` | A heading inside a section | title3 | h3 | subtitle |
+| `label` | Bar titles, button text, strong amounts | headline | h4 | (none: body size, 600) |
+| `bodyLarge` | Lead paragraphs | body | body-lg | (none: 1.0625rem) |
+| `body` | Running text | body | body | body |
+| `bodySmall` | Second lines, dense lists | subheadline | body-sm | small |
+| `caption` | Captions and small print | caption | caption | caption |
+
+- OurPoker's six sizes become rem (points ÷ 16); the three steps it lacks get sizes between their neighbours. No OurPoker consumer reads the type scale today.
+- **Compact sizes:** a step may carry `$extensions["com.clodhub.theme"].compactFontSize`, its size on a narrow window; without it, the regular size applies there too.
+  - On the web, `renderCss` switches `--type-<step>-size` to the compact size below 600px.
+  - On Apple, `ThemeFonts.font(step, compact:)` and the view modifier `themeFont(_:)` use it in the compact horizontal size class.
+  - On Android, `ThemeFonts.style(step)` uses it in windows narrower than 600dp.
+- The shop's looks set display 34, title 28, heading 22 and subheading 20 points (2.125, 1.75, 1.375 and 1.25rem), close to the platforms' own (Apple's large title, title, title 2 and title 3). Subheading's is set so it stays below heading's: its regular 24 would otherwise show above heading's 22 on a phone. OurPoker's looks set none.
+
+### 1.9 Spacing, radii, shadows, motion
+
+| Token | Meaning | OurPoker today | Shop looks (added) |
+|---|---|---|---|
+| `space.inline.gap` | Between an icon and its text | spacing.xs 4 | 4 |
+| `space.control.gap` | Between neighbouring controls and list items | spacing.sm 8 | 8 |
+| `space.control.padding` | Inside buttons, fields, notices | spacing.md 12 | 12 |
+| `space.panel.padding` | Inside panels and cards | spacing.lg 16 | 16 |
+| `space.section.gap` | Between sections of a screen | spacing.xl 24 | 24 |
+
+- Radii: `radius.tag` (tags, badges), `radius.control` (buttons, fields, notices), `radius.panel` (panels, cards, dialogs), `radius.pill` (fully rounded ends). From site-theme's sm, md, lg, full and OurPoker's sm, md, lg, pill.
+- Shadows: `shadow.raised` (cards and buttons at rest), `shadow.floating` (menus, popovers, bars that stay while the page scrolls), `shadow.overlay` (dialogs and sheets). From site-theme's sm, md, lg; the OurPoker looks get noir's dark shadows, since they had none.
+- Motion:
+  - durations `motion.duration.short` (presses, hovers, switches: 150ms), `.medium` (panels appearing: 250ms) and `.long` (screen changes, dealing or turning a card: 400ms);
+  - easings `motion.easing.standard` (0.2, 0, 0, 1), `.enter` (0, 0, 0, 1) and `.exit` (0.3, 0, 1, 1);
+  - under reduced motion, `renderCss` sets the durations to 0ms and native consumers skip movement.
+
+### 1.10 Fonts
+
+A font record (`FontRecord`) per packaged family:
+
+- `family`, and `fallbacks`: the names after it in its stack, ending with a generic family.
+- `files`, each with:
+  - `packaged`: its path in the package;
+  - `installed`: below `components/<slot>/`, always `fonts/<folder>/<file>`;
+  - `format` (truetype, opentype or woff2) and `sha256`;
+  - `postScriptName`, from the file's name table;
+  - `style`;
+  - `weight`: min and max, the wght axis range for a variable file;
+  - `axes`: every axis with its default;
+  - `platforms`: Apple and Android load TrueType and OpenType only.
+- `licence`: the SPDX identifier, the licence text beside the files (packaged and installed), its copy under `notices/`, its sha256, the copyright line, and the names the licence reserves. A converted or subset file must not carry those names, under the SIL Open Font Licence.
+- `source`: repository, revision, path and package URL.
+
+Rules: a packaged family is the first name of its stack, so every platform shows the same family; every record has a TrueType or OpenType file for Apple and Android and a file for the web; each type step's weight lies in a file of its family.
+
+| Platform | Where the files go | How the theme loads them | Without a packaged family |
+|---|---|---|---|
+| Web | web-host emits each web file at `<base><installed>`; an application without web-host copies `components/<slot>/fonts/` into its public folder in its own build | `fontFaceRules(tokens, base)` in the page head | the stack, name by name |
+| Apple | apple-host adds `components/<slot>/fonts` to the bundle as the folder `fonts` | `ThemeFonts.register()`: `CTFontManagerRegisterFontsForURL`, process scope, once; `ThemeFonts.font(step)` sets the wght axis | the generic family's system design: serif, monospaced, rounded, else default |
+| Android | android-host adds `components/<slot>/fonts` as an assets folder | `ThemeFonts.fontFamily(role, assets)`: `Font(path, assets, weight, FontVariation.Settings(weight))` | `FontFamily.Serif`, `SansSerif`, `Monospace` or `Cursive` |
+
+Named system families inside a stack (Georgia, Segoe UI, Roboto) are web fallbacks only. The axis matters: the default instances of Cormorant Garamond, Fraunces and Nunito Sans are weights 300, 900 and 200, so a font made from the name alone draws the wrong weight.
+
+### 1.11 Scheme and hosts
+
+`scheme` is `dark` (light text on a dark base) or `light`. Hosts read it with the colours they need; the theme provides the values, the hosts do the rest.
+
+| Host | Reads | Does |
+|---|---|---|
+| apple-host | `shellAppearance(tokens())` at build time; Swift `ThemeTokens.current.shell` at run time | `UIUserInterfaceStyle` Dark or Light and a launch screen background of the base colour in Info.plist; `ShellConfiguration` gets the tint, the colour scheme and a window background |
+| android-host | `shellAppearance(tokens())` at build time; Kotlin `ThemeTokens.current.shellPalette()` at run time | a window theme with parent `Theme.Material.NoActionBar` or `Theme.Material.Light.NoActionBar`, `windowBackground` the base, light status icons on dark looks and dark icons on light ones; `toColorScheme()` gives `darkColorScheme` or `lightColorScheme` from all 19 roles |
+| web-host | `colourTable`, `shellAppearance`, `fontFiles`, `fontFaceRules` at build time | the manifest's `theme_color` and `background_color` from the colour names its settings give, `<meta name="color-scheme">`, the font files and their rules |
+
+android-host's palette (`shellPalette`, Kotlin `ThemeTokens.shellPalette`), each colour drawn over its ground:
+
+| Role | From |
+|---|---|
+| `primary`, `onPrimary` | `action.primary`, `action.onPrimary` |
+| `primaryContainer`, `onPrimaryContainer` | `surface.raised`; `text.primary` |
+| `secondary`, `onSecondary` | `action.primaryHover`; `action.onPrimary` |
+| `background`, `onBackground` | `surface.base`; `text.primary` |
+| `surface`, `onSurface` | `surface.default`; `text.primary` |
+| `surfaceVariant`, `onSurfaceVariant` | `surface.raised`; `text.secondary` |
+| `surfaceContainer`, `surfaceContainerHigh`, `surfaceContainerHighest` | `surface.default`, `surface.raised`, `surface.raised` |
+| `outline`, `outlineVariant` | `border.default` |
+| `error`, `onError` | `status.error`; black or white, whichever reads better |
+
+Its seven pairs read at 4.5:1 or more in every example, as written and with core colours only. web-host's colour names are the general role paths in camel case (`surfaceBase`, `actionPrimary`), since a setting cannot hold dots; extras are not in its table.
+
+### 1.12 Validation
+
+`validateTokenFile` returns a sentence per problem:
+
+1. The shape (`theme.tokens.schema.json`), including camel case extra names.
+2. Each colour's components agree with its hex to within half of 1/255; alpha × 255 is a whole byte.
+3. Each stack ends with a generic family; a packaged family is the first name of its stack.
+4. Each font record's family is in a stack, and its fallbacks are the names after it there. It has a TrueType or OpenType file for Apple and Android and a file for the web. Its files sit beside the licence, and a variable file's weight range equals its wght axis.
+5. Each type step's weight lies in a file of its family.
+6. Sizes do not grow from `display` to `subheading`, nor from `bodyLarge` to `caption`, regular or compact; no compact size exceeds its regular size.
+7. A dark look's base is darker than its text; a light look's is lighter.
+8. Every readable pair of the resolved tokens passes (1.6).
+
+### 1.13 Animated background
+
+- **Relation:** it requires `com.clodhub/theme` 2.0.0 and takes the resolved `Tokens`; the theme carries nothing of the background.
+- **Colours:** the look's extras, else defaults from the core roles. There are no colour settings: the look answer chooses the component, and the look carries its colours.
+
+  | Colour | Extra | Default |
+  |---|---|---|
+  | Fill | none | `colour.surface.base` |
+  | Glyphs | `backgroundGlyph` | `colour.action.primary` |
+  | Glow | `backgroundGlow` | `colour.action.primary` with lightness moved 0.1 away from the base |
+  | Specks | `backgroundSpeck` | `colour.text.primary` |
+  | Vignette | none | black at 0.75 on a dark look, the text colour at 0.15 on a light one |
+
+  The converted OurPoker looks carry today's colours as extras (night: `#e0b35a`, `#ffa03c`, `#ffdc96`), so OurPoker's look does not change.
+- **Settings** (integers, since clod settings carry no fractions):
+
+  | Setting | Values | Today's `BackgroundStyle` |
+  |---|---|---|
+  | `style` | `rising` (glow below, specks rise), `settling` (glow above, specks fall) | `glowFromTop`, `speckUp` |
+  | `density` | 0 to 150: round(0.8 × d) specks (at most 120), glyph opacity 0.2 + 0.003 × d | `specks`, `suitAlpha` |
+  | `speed` | 1 to 200 percent | `speed` |
+
+  Night is rising, 100, 100; lounge settling, 50, 50. OurPoker's look question maps them.
+- **Scene** (from the application): the picture behind, the figure picture, the anchor, the front figures and the glyphs (up to eight characters; OurPoker passes its four suits). OurPoker shows it behind its home, name, lobby, table and end screens; the figures show away from the table.
+- **Stopping:** it pauses while a rule holds and runs again when none does; its clock counts running time only, so the drift goes on from where it stopped.
+
+  | Platform | Stops when |
+  |---|---|
+  | Web | `stop()`; the page is hidden (`visibilitychange`, `pagehide`); the canvas is off screen (an `IntersectionObserver`) or out of the document; `prefers-reduced-motion: reduce`, followed when it changes |
+  | Apple | `running: false`; the scene phase is not active; the view disappears; Reduce Motion (`accessibilityReduceMotion`) |
+  | Android | `running = false`; the lifecycle is below STARTED; it leaves the composition; `ValueAnimator.areAnimatorsEnabled()` is false (animator duration scale 0), read again each time the lifecycle resumes |
+
+- **Still frame, never a blank one:** while not running it shows the fill, picture, glyphs, specks, glow, vignette and figures at the clock's current time (0 before its first run). It redraws at once after a resize, a theme, scene or figures change, or a picture that finishes loading.
+- **Reduced motion:** the still frame; theme and scene changes swap at once.
+- **Fades:** otherwise a theme or scene change fades over `motion.duration.long` with `motion.easing.standard`.
+
+## 2. Mapping from today's classes
+
+### 2.1 theme-class 1.1.0 (`com.clodhub/theme` 1.0.0)
+
+| 1.0.0 | 2.0.0 |
+|---|---|
+| `ThemeFile` (`format`, `default`, `themes`) | one look per component: `TokenFile` |
+| `name` | `$extensions["com.clodhub.theme"].name` |
+| (none) | `scheme` (OurPoker's looks are `dark`) |
+| `colour.background`, `.surface`, `.edge` | `colour.surface.base`, `colour.surface.default`, `colour.border.default` |
+| `colour.primary`, `.onPrimary` | `colour.action.primary`, `colour.action.onPrimary` |
+| `colour.text`, `.muted` | `colour.text.primary`, `colour.text.muted` |
+| `colour.danger`, `.good`, `.warning` | `colour.status.error`, `.success`, `.warning` |
+| `colour.table`, `.tableEdge` | extras `colour.extra.table`, `colour.extra.tableEdge` (table-layout's) |
+| `colour.paper`, `.paperAccent`; card ink was `onPrimary` | extras `colour.extra.paper`, `colour.extra.paperAccent`, and `colour.extra.paperText` for the ink (card-graphics') |
+| `spacing.xs`, `sm`, `md`, `lg`, `xl` | `space.inline.gap`, `space.control.gap`, `space.control.padding`, `space.panel.padding`, `space.section.gap` |
+| `radii.sm`, `md`, `lg`, `pill` | `radius.tag`, `radius.control`, `radius.panel`, `radius.pill` |
+| `type.family` (CSS text) | `font.heading` and `font.body` (lists) |
+| `type.caption`, `small`, `body`, `subtitle`, `title`, `display` (points) | `type.caption`, `bodySmall`, `body`, `subheading`, `title`, `display` (rem) |
+| `background.tint`, `glow`, `speckColour` | extras `colour.extra.backgroundGlyph`, `backgroundGlow`, `backgroundSpeck` (animated-background's) |
+| `background.glowFromTop`, `speckUp`, `suitAlpha`, `specks`, `speed` | the background's `style`, `density`, `speed` settings |
+| `background.glyphs` | `Scene.glyphs`, passed by the application |
+| settings `themeName` | gone: the look answer selects the component |
+| settings `primaryColour` | `primaryColour` |
+| settings `tableColour` | gone: no question or configuration sets it |
+
+| 1.0.0 method | 2.0.0 |
+|---|---|
+| `validateTokens` | `validateTokenFile` |
+| `resolveTheme`, Swift `ThemeSet.named(_:).resolved(...)`, Kotlin `ThemeSet.named(...).resolved(...)` | `resolveTokens`; the installed look is `tokens()`, Swift and Kotlin `ThemeTokens.current` |
+| `themeNames` | gone |
+| `colourTable` | `colourTable` (general roles, camel case paths) |
+| `accentColour`, Swift `ThemeSet.accent` | `shellAppearance(...).tint`, Swift `ThemeTokens.shell` |
+| `shellPalette`, Kotlin `ThemeSet.palette()` | `shellPalette`, Kotlin `ThemeTokens.shellPalette()`, 19 roles and `dark` |
+| `cssVariables`, `renderCss`, `applyTheme` | `cssVariables`, `renderCss`, `applyTokens` |
+| `renderSwift`, `renderKotlin`, `buildAll` | gone from the interface: a provider's own build step |
+| `isColour`, `parseColour` | gone; Swift `ThemeColour(hex:)` stays |
+| `parseColourSetting` | `parseColourSetting`; Swift `ThemeColour.setting` |
+| Kotlin `composeColours()` | gone: `Color(tokens.colour.action.primary)` |
+| (none) | `extraColour`, `colourOver`, `colourMix`, `adjustLightness`, `withLightness`, `contrastRatio`, `moreReadable` on all three platforms |
+| `makeParticles` to `Background.stop`, Swift `ThemeBackgroundView`, Kotlin `ThemeBackground` | `com.clodhub/animated-background` |
+
+CSS: `--<role>` becomes `--colour-<path>` (`--primary` to `--colour-action-primary`, `--on-primary` to `--colour-action-on-primary`, `--edge` to `--colour-border-default`); the game colours become extras (`--table-edge` to `--colour-extra-table-edge`, `--paper-accent` to `--colour-extra-paper-accent`); `--space-xs` to `--space-inline-gap` and so on; `--radius-sm`, `-md`, `-lg`, `-pill` to `--radius-tag`, `-control`, `-panel`, `-pill`; `--font-family` to `--font-heading` and `--font-body`; `--font-<size>` to `--type-<step>-size`; `--glow` and `--tint` gone.
+
+### 2.2 site-theme-class 1.0.0 (`com.clodhub/site-theme` 1.0.0)
+
+| 1.0.0 | 2.0.0 |
+|---|---|
+| `ThemeFile`, `SiteTheme.name`, `scheme` | one look per component; `$extensions["com.clodhub.theme"].name`, `.scheme` |
+| `colour.background`, `surface`, `raised` | `colour.surface.base`, `.default`, `.raised` |
+| `colour.text`, `textSoft`, `muted` | `colour.text.primary`, `.secondary`, `.muted` |
+| `colour.accent`, `onAccent` | `colour.action.primary`, `.onPrimary` |
+| `colour.accentLight`, `accentDark` | `colour.action.primaryHover`, `.primaryPressed`; ivory's and sage's hover and noir's pressed take new, readable values (section 3) |
+| `colour.border` | `colour.border.default` |
+| `colour.borderAccent` | `colour.action.primary` (equal in every look) |
+| `colour.success`, `error`, `warning`, `info` | `colour.status.success`, `.error`, `.warning`, `.info` |
+| `font.heading`, `font.body` | `font.heading`, `font.body` |
+| `radius.sm`, `md`, `lg`, `full` | `radius.tag`, `control`, `panel`, `pill` |
+| `shadow.sm`, `md`, `lg` (CSS text) | `shadow.raised`, `floating`, `overlay` (shadow objects) |
+| `scale.display`, `h1`, `h2`, `h3`, `h4`, `body-lg`, `body`, `body-sm`, `caption` | `type.display`, `title`, `heading`, `subheading`, `label`, `bodyLarge`, `body`, `bodySmall`, `caption` |
+| `ScaleStep.size`, `lineHeight`, `weight` (text), `family` | `fontSize` (rem), `lineHeight`, `fontWeight` (numbers), `fontFamily` alias |
+| (none) | compact sizes for display, title, heading, subheading; `space`, `motion` |
+| `FontFamily` (`family`, `files`, `licence`), `FONT_SOURCE` | `FontRecord` (`family`, `files`, `fallbacks`, `licence`, `source`) |
+| `FontFile` (`path`, `weight` "400 900", `style`, `digest`) | `FontFile` (`packaged`, `installed`, `format`, `sha256`, `postScriptName`, `style`, `weight`, `axes`, `platforms`) |
+| settings `themeName` | gone: the look answer selects the component |
+| settings `accentColour` | `primaryColour`; an accent must now read at 4.5:1, not 3 |
+
+| 1.0.0 method | 2.0.0 |
+|---|---|
+| `themeNames` | gone |
+| `resolveTheme`, `settingsFrom`, `installedSettings` | `resolveTokens`, `installedSettings`, `tokens()` |
+| `parseColour` | `parseColourSetting` |
+| `validateTheme` | `validateTokenFile` |
+| `cssVariables`, `renderCss`, `tailwindPreset` | the same names, new variables |
+| `themeFonts`, `fontFamilies` | `fontFiles`, `fontFaceRules`, `tokens().fonts` |
+
+CSS and Tailwind: `--colour-<name>` becomes `--colour-<path>` and Tailwind's `shop-<name>` becomes the path below `colour`:
+
+| site-theme | 2.0.0 |
+|---|---|
+| `shop-background`, `shop-surface`, `shop-raised` | `surface-base`, `surface-default`, `surface-raised` |
+| `shop-text`, `shop-text-soft`, `shop-muted` | `text-primary`, `text-secondary`, `text-muted` |
+| `shop-accent`, `shop-on-accent`, `shop-accent-light`, `shop-accent-dark`, `shop-border-accent` | `action-primary`, `action-on-primary`, `action-primary-hover`, `action-primary-pressed`, `action-primary` |
+| `shop-border` | `border-default` |
+| `shop-success`, `shop-error`, `shop-warning`, `shop-info` | `status-success`, `status-error`, `status-warning`, `status-info` |
+| `--font-heading-loaded`, `--font-body-loaded` | gone: the theme's `@font-face` rules name the families |
+| `--colour-scheme` | `--scheme`, and `color-scheme` on `:root` |
+| `rounded-sm` to `rounded-full`, `shadow-sm` to `shadow-lg`, `font-heading`, `font-body` | unchanged names, read from the new variables |
+
+So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` becomes `text-text-secondary`.
+
+## 3. What each consumer changes
+
+**apple-host** (requires theme 2.0.0)
+- `ShellConfiguration` gains a window background. The application passes `ThemeTokens.current.shell`'s tint, colour scheme and background, the same code for every look.
+- `renderApple` takes `shellAppearance(tokens())` from the application, as web-host takes the colour table today, and writes `UIUserInterfaceStyle` and a launch screen background colour from it.
+- It adds `components/<slot>/fonts` as the bundle folder `fonts`.
+
+**android-host** (requires theme 2.0.0)
+- `ShellPalette` gains the 19 roles and `dark`, and `toColorScheme()` chooses `darkColorScheme` or `lightColorScheme`.
+- `ShellActivity` sets the system bar icons by scheme.
+- `renderAndroid` takes `shellAppearance(tokens())` and writes the window theme and `windowBackground` from it, so a light app no longer opens on a dark window.
+- It adds `components/<slot>/fonts` as an assets folder.
+
+**web-host** (requires theme 2.0.0)
+- The colour names become `surfaceBase`, `actionPrimary` and the other camel case paths; OurPoker's `themeColour` and `backgroundColour` configuration becomes `actionPrimary` and `surfaceBase`.
+- It writes `<meta name="color-scheme">` and emits the theme's web font files with `fontFaceRules`.
+
+**OurPoker's theme providers**
+- `theme` becomes `theme-night` and `theme-lounge`; `theme-high-contrast` becomes `theme-contrast-night` and `theme-contrast-lounge`; `daylight` would be a fifth.
+- Each ships its `theme.tokens.json`, with today's game and background colours as extras (lounge's background extras: `#e2cdaa`, `#ffc878`, `#f0e1c8`). It also ships the web and server modules, and public Swift and Kotlin (package `com.clodhub.theme`): the derivation, the `primaryColour` override and the colour helpers.
+- `themes.json`, `ThemeSet`, `build-tokens.ts` and the background code leave them.
+- A new `animated-background` component takes `background.ts`, `BackgroundMath`, `ThemeBackgroundView` and `ThemeBackground`, and adds the extras, the stopping and the reduced-motion behaviour of 1.13.
+
+**OurPoker's theme consumers**
+- controls, table-layout, card-graphics and chip-graphics require theme 2.0.0; guided-tour reads it through controls' `controlsTheme`, so it changes with controls' interface (`controlsTheme` takes `Tokens`, and `THEME_VARIABLES` lists the new variables).
+  - `ThemeSet.named(nil)` becomes `ThemeTokens.current`, with the field names of 2.1.
+  - Kotlin `composeColours()` becomes `Color(...)`.
+  - CSS `var(--primary)` becomes `var(--colour-action-primary)`, and so on.
+- table-layout documents `table` and `tableEdge`, and derives them with the theme's helpers when the look leaves them out:
+  - `table`: withLightness(`colour.action.primary`, 0.2);
+  - `tableEdge`: `colour.action.primary`.
+- card-graphics documents `paper`, `paperText` and `paperAccent` and inks card faces with `paperText`, never `onPrimary`. Its defaults, with T `colour.text.primary` over the base and S the panel over the base:
+  - `paper`: T on a dark look, S on a light one;
+  - `paperText`: the base on a dark look, T on a light one;
+  - `paperAccent`: the first of colourMix(`colour.status.error` over the paper, `paperText`, k / 10), k from 0 to 10, that reads on the paper at 4.5:1.
+
+  Its web code sets its own CSS variables from them, since CSS cannot compute them.
+- Their readable pairs are their own checks: `paperText` and `paperAccent` on `paper` at 4.5:1, and `paper` on `table` at 3:1 with table-layout's `table`. They run for every look the recipe offers and for each such look with no extras. They pass in all six examples both ways (lowest: contrast-night without extras, `paperAccent` at 4.63).
+
+  | Look | Without extras: table, edge, paper, ink, accent |
+  |---|---|
+  | noir | `#4e4018`, `#c9a84c`, `#ffffff`, `#0a0a0a`, `#b15252` |
+  | ivory | `#472e1f`, `#8c5a3c`, `#ffffff`, `#1c1917`, `#b91c1c` |
+  | sage | `#273f2c`, `#46704f`, `#ffffff`, `#17241c`, `#b42318` |
+  | daylight | `#174f3a`, `#1f6b4f`, `#ffffff`, `#1f1a14`, `#b3261e` |
+- The recipe's application:
+  - `ThemeSet.named(look)`, `AppSettings.LOOK` and `look.theme` become `ThemeTokens.current` and `tokens()`;
+  - `Palette.surface` (a fixed colour) becomes `colour.surface.default`, and `Palette.cardFace` and `cardRed` read card-graphics' colours;
+  - `colourScheme: .dark` in `OurPokerApp` and the fixed `0xFF9FB3C8` secondary in `MainActivity` come from the theme;
+  - `vite.config.ts` uses `colourTable(tokens())`;
+  - `Background` and `PokerBackground` become `AnimatedBackground` and `AnimatedBackgroundView` with `glyphs: "♠♥♦♣"`;
+  - places that draw a fixed white on the base read `colour.text.primary`, so a light look works.
+- `recipe.json`: the `theme` slot of class 2.0.0, the look job, a `background` slot, the look question without `theme.themeName` and `application.look`, and web-host's colour names. `INSTRUCTIONS.md`'s `--substitute theme=theme-high-contrast@0.7.0` names a look component instead.
+
+**The web shop**
+- site-theme becomes theme-noir, theme-ivory and theme-sage; each ships its token file (the examples), its two families' files under `fonts/` and their notices. The slot `site-theme` becomes `theme`, filled by the look job; `accentColour` sets `theme.primaryColour`.
+- Storefront:
+  - `features/theme.ts` uses `tokens()` and `renderCss`, whose narrow-window block gives phones the compact sizes.
+  - Fonts are the shop's decision: `features/fonts.ts` (next/font with every look's file paths written out) goes. In its place, the storefront's build copies `components/theme/fonts/` to `public/theme/fonts/`, and the layout puts `fontFaceRules(tokens(), "/theme/")` in the head. No line names a look.
+  - `tailwind.config.ts` takes `tailwindPreset` from `components/theme/web/index.ts`; class names change by the table in 2.2; `globals.css` reads `--colour-surface-base` and the other new variables.
+- Apps:
+  - `generate-project.ts` (Apple and Android) stops writing `ShopTheme.swift`, `ShopTheme.kt` and the font copies; the Android launcher icon reads `colourTable(tokens())`.
+  - `Look.swift` and `Look.kt` read `ThemeTokens.current`, `themeFont` and `ThemeFonts.style`, so phones get the compact sizes; `ShopFonts.register()` goes.
+  - `MainActivity` takes `shellPalette()` and the bar style from the scheme; `ShopApp` takes `shell`.
+- Readability:
+  - three written values that did not read under the new pairs take the 2.0.0 derivation's:
+    - ivory's hover `#b5825f` (3.11:1 as link text) becomes `#68432d` (8.08:1);
+    - sage's hover `#6f9878` (2.99:1) becomes `#325139` (8.12:1);
+    - noir's pressed `#9a7b2f` (4.35:1 on panels, 3.59:1 on raised areas) becomes `#e1ce9a` (11.18:1 and 9.22:1).
+  - the schedule's active badge draws `status.success` on a raised surface, which reads at 4.23:1 on ivory and 4.24:1 on sage; it moves to a panel or the base.
+
+## 4. Class checks for 2.0.0
+
+**theme-class 2.0.0** (the class ships the reference resolver, helpers and fixtures):
+1. `tokenFile()` validates against `theme.tokens.schema.json` (Ajv 2020, strict) and `validateTokenFile(tokenFile())` is empty.
+2. Fonts, at byte level:
+   - each file is in the package with its sha256 and has a TrueType, OpenType or WOFF2 header;
+   - its PostScript name, family, weight range and axes equal its name and fvar tables (or its weight class for a static file);
+   - the licence text and its notice copy match their sha256 and copyright line.
+3. Resolution: `resolveTokens` equals the reference for:
+   - the file;
+   - the file with core colours only;
+   - the primary colour fixtures: dark looks accept `hex D4A843` and refuse `hex 1D2B53`, light looks accept `hex 1D4ED8` and refuse `hex F5E6C8`.
+
+   `colour.extra` holds exactly the file's extras, and `derived` never names one.
+4. Readable text: the 29 pairs of 1.6 pass for each of those resolutions, and the palette's seven pairs reach 4.5.
+5. Colour helpers: `extraColour`, `colourOver`, `colourMix`, `adjustLightness`, `withLightness`, `contrastRatio` and `moreReadable` equal the reference for fixtures in TypeScript, Swift and Kotlin.
+6. Host views:
+   - `colourTable` has 15 opaque entries;
+   - `shellAppearance.scheme` and `shellPalette.dark` follow the scheme;
+   - every value equals the reference.
+7. Web:
+   - `applyTokens` sets exactly `cssVariables`;
+   - `renderCss` holds them, the narrow-window block with each compact size and the reduced-motion block;
+   - `fontFaceRules` names every web file with its format and weight range;
+   - every Tailwind preset value reads a variable `cssVariables` sets.
+8. Apple values (swiftc on macOS, as today's `apple.mjs`):
+   - `ThemeTokens.current` and `ThemeTokens.resolved(primaryColour:)` equal TypeScript's, colour by colour, for the fixtures;
+   - `ThemeFonts.register()` returns every Apple file's PostScript name from a fixture bundle folder;
+   - `ThemeFonts.font` carries each step's weight on the wght axis (read back with `CTFontCopyVariation`) and the compact size when compact.
+9. Kotlin values (kotlinc on the JVM): the same comparisons, `shellPalette()` equal to TypeScript's, and `textStyle` with compact sizes.
+10. Platform scope:
+    - headless Chrome loads every web file through `fontFaceRules` (`document.fonts.check`) and reads the compact sizes in a narrow viewport;
+    - an Android instrumented test loads every Android file from assets at each step's weight.
+
+**The consumers' checks** (section 3): card-graphics' and table-layout's three pairs, and animated-background's colours, equal to the extras when the look has them and to the defaults otherwise. They run for every look the recipe offers and for each with no extras.
+
+**animated-background-class 1.0.0:**
+1. `backgroundStyle` for settings fixtures (both styles; density 0, 50, 100, 150; speed 1, 100, 200).
+2. `backgroundColours` for the theme examples, with and without their extras.
+3. Placement: glyph and speck frames equal the TypeScript fixtures in Swift and Kotlin, as today's `tests/fixtures/background.json`.
+4. Web behaviour in headless Chrome:
+   - `state()` follows `stop()`, a hidden page, a canvas scrolled away, a canvas removed and emulated reduced motion;
+   - no frame is requested while stopped;
+   - after a stop, a resize, `setTokens` or `setScene`, the canvas holds pixels other than the fill colour.
+5. Apple and Android (platform scope): with Reduce Motion or an animator duration scale of 0, two screenshots a second apart are equal and differ from a plain fill.
+
+**The swap test, in both recipes.** A theme-token swap needs no page translation, so after a swap no file of the application changes outside the theme slot.
+1. Pairs to swap:
+   - OurPoker: `night` and `daylight` (its own dark and light looks), and `night` and `ivory` (a shop look in OurPoker, which has no extras);
+   - the web shop: `noir` and `ivory`, and `ivory` and `night` (a poker look in the shop).
+2. Install with the pair's dark look and build every client the recipe builds: OurPoker web, Apple and Android; the shop web and its apps.
+3. Design again with `--substitute theme=<light look>` and update the installed application in place.
+4. Comparing the application's files with the first install shows changes only below `components/theme/` and in clod's own records. The same builds pass with no code change, and no recipe-specific step generates theme code (the shop's `ShopTheme` files are gone).
+5. Readable text: `readablePairs(tokens())` and the consumers' pairs all pass. Screenshots of the first screens in both looks (home, a list, a form, the table) go to review, on a phone and on a wide window.
+6. Hosts follow the look:
+   - the web manifest's `theme_color` and `background_color` equal the colour table entries its settings name;
+   - `<meta name="color-scheme">` names the scheme;
+   - Info.plist's `UIUserInterfaceStyle` and Android's window theme and `windowBackground` match it;
+   - the Android `MaterialTheme.colorScheme` is the light or dark one.
+7. Fonts:
+   - the web build serves every web file at the address its rule names, and `document.fonts.check` finds the first family of each stack;
+   - the Apple bundle holds every Apple file under `fonts/`, and `ThemeFonts.register()` returns their PostScript names;
+   - the APK's assets hold every Android file;
+   - a look without packaged fonts uses the generic family on each platform.
+
+## 5. How these drafts were checked
+
+- `node tools/standards/validate-interface.mjs` on `theme.json`, `animated-background.json` and `theme.tokens.schema.json`: all three valid.
+- Every example against `theme.tokens.schema.json` (Ajv 2020, strict) and the eight rules of 1.12: all valid, no problems. The schema refuses 17 malformed files, among them a game colour outside `colour.extra` and badly named extras; the rules refuse 11 more.
+- Values against today's sources:
+  - noir, ivory and sage hold 33 values each equal to site-theme's, plus the three readability changes of section 3;
+  - night and contrast-night hold 33 each equal to their providers', the background drawing today's colours from the extras;
+  - every font file's sha256, header, PostScript name, weights and axes match the files in `components/site-theme`, as do the licences and notices.
+- Readable pairs, for every example as written and with core colours only: the theme's 29 all pass (lowest 4.60), the consumers' 3 all pass (lowest 4.63), and every palette pair reaches 4.5. Every example accepts its scheme's accepted primary colour fixture and refuses the other.
+- `theme.json`'s `TokenFile` and its 27 parts equal `theme.tokens.schema.json`; every resolved example, with and without its optional colours, matches `theme.json`'s `Tokens`; every reference resolves.
+- `examples/recipe-selection.json`'s five outcomes, through clod's `World`, `select` and `settings` with the fit check left out (the class is a draft): all match.
+
+## 6. Open questions for ClodHub
+
+1. **Shared code.** Every look component carries the same resolver, colour helpers, font loading and host views on three platforms. Ship them once, or keep copies that the class checks hold equal? These drafts keep copies.
+   - **The web shop's recommendation:**
+     - look components hold data only (the token file, fonts and licences) and provide a data port such as `com.clodhub/theme-look`;
+     - one component implements `com.clodhub/theme` on every platform, once, and requires that port;
+     - a recipe has a fixed `theme` slot and a `look` slot, which the answer chooses;
+     - in the swap test, files change only below the look slot's folder.
+
+     Importing a design system's themes, as the population plan intends, is then data only.
+   - **The cost:** a second slot in each recipe, and a port whose interface is a data file with no methods. clod may not accept such a port today: does it?
+2. **Extra names.** Names are free camel case, so two consumers that both document `paper` would share one colour. Keep a list of documented names in the class, or prefix each by its consumer?
+3. **Naming.** Look components named `theme-<look>`; the slot `theme` in both recipes; OurPoker's four looks, and `daylight`, as components?

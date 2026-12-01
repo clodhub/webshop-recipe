@@ -1,0 +1,2069 @@
+{
+  "openrpc": "1.3.2",
+  "info": {
+    "title": "com.clodhub/theme",
+    "version": "2.0.0",
+    "description": "One look: general colour roles, optional named extras, a dark or light scheme, two font stacks with the fonts the look packages, a type scale, spacing, radii, shadows and motion. A provider ships it as theme.tokens.json in the Design Tokens Format Module 2025.10 (TokenFile, also theme.tokens.schema.json) and its fonts under fonts/, both below the component's folder. Consumers read it resolved (Tokens): every optional general role the file leaves out is derived from the core colours, so a look made for one recipe serves another. Extras (colour.extra.<name>) belong to the consumers that document them: the theme passes them on and derives none, and offers the colour helpers a consumer needs to derive its own defaults. One component is one look; a recipe chooses the component, not a look inside it. Web and server: web/index.ts and server/index.ts export the methods tagged typescript. Apple: the public names tagged swift in apple/Sources. Android: the names tagged kotlin in package com.clodhub.theme. The schemas give colours in the web's form; in Swift a colour is a ThemeColour, in Kotlin a 0xAARRGGBB Long. The animated background is its own interface, com.clodhub/animated-background, which reads these tokens."
+  },
+  "methods": [
+    {
+      "name": "tokenFile",
+      "description": "The look's token file as the component ships it (theme.tokens.json below the component's folder), as a copy.",
+      "paramStructure": "by-position",
+      "params": [],
+      "result": {
+        "name": "file",
+        "schema": { "$ref": "#/components/schemas/TokenFile" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "validateTokenFile",
+      "description": "The problems with a token file, one sentence each; an empty list means a usable 2.0.0 file. It checks the shape against theme.tokens.schema.json, then the rules a schema cannot state (README, Validation), the readable pairs of the resolved tokens among them.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "file",
+          "description": "Any value.",
+          "required": true,
+          "schema": {}
+        }
+      ],
+      "result": {
+        "name": "problems",
+        "schema": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "resolveTokens",
+      "description": "The tokens consumers read: the file's values as plain numbers and strings, the primary colour setting applied, and every optional general role the file leaves out (raised, secondary, hover, pressed, info) derived from the core colours (README, Derived roles and colour helpers). The extras are passed on as the file gives them; the theme derives none. A primary colour setting replaces colour.action.primary and drops the file's hover and pressed colours, which are then derived from it; colour.action.onPrimary stays when it reads on the new colour at 4.5:1, else it becomes black or white, whichever reads better. Throws when the file does not validate, the setting is not a colour, or a readable pair falls short. Swift and Kotlin: ThemeTokens.resolved.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "file",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/TokenFile" }
+        },
+        {
+          "name": "settings",
+          "required": false,
+          "schema": { "$ref": "#/components/schemas/ThemeSettings" }
+        }
+      ],
+      "result": {
+        "name": "tokens",
+        "schema": { "$ref": "#/components/schemas/Tokens" }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/InvalidTokenFile" },
+        { "$ref": "#/components/errors/InvalidColour" },
+        { "$ref": "#/components/errors/UnreadableTheme" }
+      ],
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "installedSettings",
+      "description": "The settings clod rendered at install (web/settings.ts): primaryColour as written, or null for an empty value, none, or a value still in its {{primaryColour}} form.",
+      "paramStructure": "by-position",
+      "params": [],
+      "result": {
+        "name": "settings",
+        "schema": { "$ref": "#/components/schemas/ThemeSettings" }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/InvalidColour" }
+      ],
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "tokens",
+      "description": "The installed look: resolveTokens(tokenFile(), installedSettings()). Swift and Kotlin: ThemeTokens.current.",
+      "paramStructure": "by-position",
+      "params": [],
+      "result": {
+        "name": "tokens",
+        "schema": { "$ref": "#/components/schemas/Tokens" }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/InvalidColour" },
+        { "$ref": "#/components/errors/UnreadableTheme" }
+      ],
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "extraColour",
+      "description": "A named extra of the look (colour.extra.<name>), or null when the look has none of that name. The theme derives no extra: the consumer that documents the name derives its own default from the core roles with the colour helpers below. Swift: extraColour(_:_:) giving ThemeColour?; Kotlin: extraColour(tokens, name) giving Long?.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "tokens",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Tokens" }
+        },
+        {
+          "name": "name",
+          "required": true,
+          "schema": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]{0,63}$" }
+        }
+      ],
+      "result": {
+        "name": "colour",
+        "schema": {
+          "anyOf": [
+            { "$ref": "#/components/schemas/Colour" },
+            { "type": "null" }
+          ]
+        }
+      },
+      "tags": [
+        { "name": "typescript" },
+        { "name": "swift" },
+        { "name": "kotlin" }
+      ]
+    },
+    {
+      "name": "colourOver",
+      "description": "A colour drawn over an opaque ground in sRGB, per channel round(colour times a plus ground times (1 minus a)), a the colour's alpha byte divided by 255. The result is opaque.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "colour",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Colour" }
+        },
+        {
+          "name": "ground",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/OpaqueColour" }
+        }
+      ],
+      "result": {
+        "name": "colour",
+        "schema": { "$ref": "#/components/schemas/OpaqueColour" }
+      },
+      "tags": [
+        { "name": "typescript" },
+        { "name": "swift" },
+        { "name": "kotlin" }
+      ]
+    },
+    {
+      "name": "colourMix",
+      "description": "Two opaque colours mixed, per channel round(from plus (to minus from) times amount), amount from 0 (from) to 1 (to).",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "from",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/OpaqueColour" }
+        },
+        {
+          "name": "to",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/OpaqueColour" }
+        },
+        {
+          "name": "amount",
+          "required": true,
+          "schema": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      ],
+      "result": {
+        "name": "colour",
+        "schema": { "$ref": "#/components/schemas/OpaqueColour" }
+      },
+      "tags": [
+        { "name": "typescript" },
+        { "name": "swift" },
+        { "name": "kotlin" }
+      ]
+    },
+    {
+      "name": "adjustLightness",
+      "description": "An opaque colour with its lightness (HSL, as CSS Color 4 defines it, from 0 to 1) changed by delta and kept within 0.05 to 0.95; hue and saturation unchanged.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "colour",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/OpaqueColour" }
+        },
+        {
+          "name": "delta",
+          "required": true,
+          "schema": { "type": "number", "minimum": -1, "maximum": 1 }
+        }
+      ],
+      "result": {
+        "name": "colour",
+        "schema": { "$ref": "#/components/schemas/OpaqueColour" }
+      },
+      "tags": [
+        { "name": "typescript" },
+        { "name": "swift" },
+        { "name": "kotlin" }
+      ]
+    },
+    {
+      "name": "withLightness",
+      "description": "An opaque colour at the given lightness (HSL, from 0 to 1); hue and saturation unchanged.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "colour",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/OpaqueColour" }
+        },
+        {
+          "name": "lightness",
+          "required": true,
+          "schema": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      ],
+      "result": {
+        "name": "colour",
+        "schema": { "$ref": "#/components/schemas/OpaqueColour" }
+      },
+      "tags": [
+        { "name": "typescript" },
+        { "name": "swift" },
+        { "name": "kotlin" }
+      ]
+    },
+    {
+      "name": "contrastRatio",
+      "description": "The contrast ratio of a foreground on a ground, from 1 to 21, as the Web Content Accessibility Guidelines 2 define it. A foreground with alpha below 1 is first drawn over the ground.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "foreground",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Colour" }
+        },
+        {
+          "name": "ground",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/OpaqueColour" }
+        }
+      ],
+      "result": {
+        "name": "ratio",
+        "schema": { "type": "number", "minimum": 1, "maximum": 21 }
+      },
+      "tags": [
+        { "name": "typescript" },
+        { "name": "swift" },
+        { "name": "kotlin" }
+      ]
+    },
+    {
+      "name": "moreReadable",
+      "description": "Whichever of two colours has the higher contrast ratio on the ground, the first on a tie; moreReadable(white, black, ground) is the text colour that reads best on a fill.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "first",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Colour" }
+        },
+        {
+          "name": "second",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Colour" }
+        },
+        {
+          "name": "ground",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/OpaqueColour" }
+        }
+      ],
+      "result": {
+        "name": "colour",
+        "schema": { "$ref": "#/components/schemas/Colour" }
+      },
+      "tags": [
+        { "name": "typescript" },
+        { "name": "swift" },
+        { "name": "kotlin" }
+      ]
+    },
+    {
+      "name": "readablePairs",
+      "description": "The 29 readable pairs of the tokens (README, Readable text): the foreground, the ground it is drawn on, the ratio, the minimum (4.5) and whether it passes. The grounds are opaque: the panel drawn over the base, the raised colour over the panel. Extras are not among them: the consumers that document extras check their own pairs.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "tokens",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Tokens" }
+        }
+      ],
+      "result": {
+        "name": "pairs",
+        "schema": {
+          "type": "array",
+          "items": { "$ref": "#/components/schemas/ReadablePair" }
+        }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "cssVariables",
+      "description": "The tokens as CSS custom properties. A token's property is its path in kebab case, joined by hyphens: --colour-surface-base, --colour-action-on-primary, --colour-extra-paper-accent, --space-control-gap, --radius-panel, --shadow-raised, --motion-duration-short, --motion-easing-standard. Each colour also has --colour-<path>-rgb, the three channels of the colour drawn over the base, for opacity modifiers. --font-heading and --font-body are CSS font stacks. Each type step has --type-<step>-family (var(--font-heading) or var(--font-body)), -weight, -line-height, -letter-spacing, -size-regular, -size-compact (the regular size when the look gives none) and -size, which is var(--type-<step>-size-regular); renderCss's stylesheet switches -size to the compact one on narrow windows. --scheme is dark or light.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "tokens",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Tokens" }
+        }
+      ],
+      "result": {
+        "name": "variables",
+        "schema": { "$ref": "#/components/schemas/CssVariables" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "renderCss",
+      "description": "A stylesheet: the selector with color-scheme and every variable of cssVariables; then @media (width < 600px), which sets each --type-<step>-size to var(--type-<step>-size-compact); then @media (prefers-reduced-motion: reduce), which sets the three durations to 0ms. Both media blocks mark their values !important, so they also hold over variables applyTokens sets on an element.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "tokens",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Tokens" }
+        },
+        {
+          "name": "selector",
+          "required": false,
+          "schema": { "type": "string", "default": ":root" }
+        }
+      ],
+      "result": {
+        "name": "css",
+        "schema": { "type": "string" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "applyTokens",
+      "description": "Sets color-scheme and every variable of cssVariables on an element, normally document.documentElement, as OurPoker does when the look of the screen changes. The page also carries a renderCss stylesheet, whose media blocks switch the sizes on narrow windows and stop motion when asked.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "tokens",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Tokens" }
+        },
+        {
+          "name": "element",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/StyleTarget" }
+        }
+      ],
+      "result": {
+        "name": "none",
+        "description": "Nothing is returned.",
+        "schema": { "type": "null" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "fontFiles",
+      "description": "Every packaged font file with its family, installed path (below components/<slot>/), format, weights, style, PostScript name, SHA-256 and platforms. Hosts copy or register these (README, Fonts).",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "tokens",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Tokens" }
+        }
+      ],
+      "result": {
+        "name": "files",
+        "schema": {
+          "type": "array",
+          "items": { "$ref": "#/components/schemas/FontFileEntry" }
+        }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "fontFaceRules",
+      "description": "@font-face rules for every file whose platforms include web: font-family, src url(<baseUrl><installed path>) format(<format>), font-weight (the range of a variable file), font-style and font-display swap. baseUrl is the address at which the application serves the component's folder, ending with /. web-host emits the files there; an application without web-host copies components/<slot>/fonts/ into its public folder and passes the address of that folder's parent.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "tokens",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Tokens" }
+        },
+        {
+          "name": "baseUrl",
+          "required": true,
+          "schema": { "type": "string", "pattern": "/$" }
+        }
+      ],
+      "result": {
+        "name": "css",
+        "schema": { "type": "string" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "tailwindPreset",
+      "description": "A Tailwind CSS 3 preset that reads the variables, so one build serves any look: the general colour roles by their path below colour (bg-surface-default, text-text-muted, bg-action-primary, text-action-on-primary, border-border-default, text-status-error), each with opacity modifiers; font families heading and body; a font size per type step (text-display to text-caption) reading --type-<step>-size, with its line height, weight and letter spacing; spacing inline-gap, control-gap, control-padding, panel-padding and section-gap; radii tag, control, panel and pill, also as Tailwind's sm, md, lg and full; shadows raised, floating and overlay, also as sm, md and lg; durations short, medium and long; easings standard, enter and exit. Extras are not in it; a consumer reads var(--colour-extra-<name>) itself.",
+      "paramStructure": "by-position",
+      "params": [],
+      "result": {
+        "name": "preset",
+        "schema": { "$ref": "#/components/schemas/TailwindPreset" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "colourTable",
+      "description": "web-host's colour map: every general colour role, named by its path below colour in camel case (surfaceBase, actionPrimary, textPrimary), to #rrggbb, a colour with alpha drawn over the base. web-host's themeColour and backgroundColour settings name entries; a setting cannot hold dots, hence the camel case.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "tokens",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Tokens" }
+        }
+      ],
+      "result": {
+        "name": "colours",
+        "schema": { "$ref": "#/components/schemas/ColourTable" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "shellAppearance",
+      "description": "What every host reads at build time: the scheme, the tint (colour.action.primary), the background (colour.surface.base) and the foreground (colour.text.primary drawn over the base). apple-host writes UIUserInterfaceStyle and the launch screen's background colour from it; android-host the window's light or dark theme, its background and the system bar icons; web-host the color-scheme meta tag and the manifest's colours. Swift: ThemeTokens.shell.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "tokens",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Tokens" }
+        }
+      ],
+      "result": {
+        "name": "appearance",
+        "schema": { "$ref": "#/components/schemas/ShellAppearance" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "shellPalette",
+      "description": "android-host's palette: dark, and the Material 3 colour scheme roles as 0xAARRGGBB numbers, each colour with alpha drawn over its ground (README, Scheme and hosts). Kotlin: ThemeTokens.shellPalette.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "tokens",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Tokens" }
+        }
+      ],
+      "result": {
+        "name": "palette",
+        "schema": { "$ref": "#/components/schemas/ShellPalette" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "ThemeTokens.current",
+      "description": "The installed look resolved with the installed settings: the values tokens() gives. Swift: a static property of the struct ThemeTokens. Kotlin: a property of ThemeTokens' companion object. Both hold Tokens path for path: colours as ThemeColour (Swift: red, green, blue and alpha from 0 to 1; Kotlin: a 0xAARRGGBB Long, which Compose's Color(Long) takes), the extras as a map by name, lengths in points (CGFloat) or dp (Float), type sizes in rem, durations in milliseconds and easings as four numbers.",
+      "paramStructure": "by-position",
+      "params": [],
+      "result": {
+        "name": "tokens",
+        "schema": { "$ref": "#/components/schemas/Tokens" }
+      },
+      "tags": [
+        { "name": "swift" },
+        { "name": "kotlin" }
+      ]
+    },
+    {
+      "name": "ThemeTokens.resolved",
+      "description": "The look with another primary colour setting, by the rules of resolveTokens. A setting that is not a colour, or with which a pair would not read, keeps the look's own primary colour: the build has refused it already. Swift: ThemeTokens.resolved(primaryColour:). Kotlin: ThemeTokens.resolved(primaryColour).",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "primaryColour",
+          "required": false,
+          "schema": { "type": "string" }
+        }
+      ],
+      "result": {
+        "name": "tokens",
+        "schema": { "$ref": "#/components/schemas/Tokens" }
+      },
+      "tags": [
+        { "name": "swift" },
+        { "name": "kotlin" }
+      ]
+    },
+    {
+      "name": "ThemeTokens.shell",
+      "description": "apple-host's values: tint (a SwiftUI Color of colour.action.primary), colourScheme (ColorScheme .dark or .light), background and foreground (Colors of shellAppearance). ApplicationShell applies the tint and the colour scheme and fills the window with the background.",
+      "paramStructure": "by-position",
+      "params": [],
+      "result": {
+        "name": "appearance",
+        "schema": { "$ref": "#/components/schemas/ShellAppearance" }
+      },
+      "tags": [
+        { "name": "swift" }
+      ]
+    },
+    {
+      "name": "ThemeTokens.shellPalette",
+      "description": "android-host's palette as a ThemePalette: dark, and the colour scheme roles as 0xAARRGGBB Longs, equal to shellPalette's. android-host's ShellPalette has the same fields in the same order.",
+      "paramStructure": "by-position",
+      "params": [],
+      "result": {
+        "name": "palette",
+        "schema": { "$ref": "#/components/schemas/ShellPalette" }
+      },
+      "tags": [
+        { "name": "kotlin" }
+      ]
+    },
+    {
+      "name": "ThemeFonts.register",
+      "description": "Registers, once, every packaged font file whose platforms include apple, from the app bundle's fonts folder (apple-host adds components/<slot>/fonts to the bundle as the folder fonts), with CTFontManagerRegisterFontsForURL in process scope. Returns the PostScript names registered. ThemeFonts.font calls it first, so an application calls it itself only to use the fonts through UIKit before any SwiftUI text.",
+      "paramStructure": "by-position",
+      "params": [],
+      "result": {
+        "name": "postScriptNames",
+        "schema": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "tags": [
+        { "name": "swift" }
+      ]
+    },
+    {
+      "name": "ThemeFonts.font",
+      "description": "A SwiftUI Font for a type step. Family: the first name of the step's stack when the look packages it, else the system font in the design of the stack's generic family (serif, monospaced, rounded for ui-rounded, default otherwise). Size: compactSize when compact is true, else size, times 16 points, relative to the step's text style (README, Type scale), so Dynamic Type applies. Weight: the step's, set on the wght axis of a variable file, never left at the file's default instance.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "step",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/TypeStepName" }
+        },
+        {
+          "name": "compact",
+          "required": false,
+          "schema": { "type": "boolean", "default": false }
+        }
+      ],
+      "result": {
+        "name": "font",
+        "schema": { "description": "SwiftUI Font." }
+      },
+      "tags": [
+        { "name": "swift" }
+      ]
+    },
+    {
+      "name": "View.themeFont",
+      "description": "Sets ThemeFonts.font(step, compact:) on a view, compact when the environment's horizontalSizeClass is .compact.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "step",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/TypeStepName" }
+        }
+      ],
+      "result": {
+        "name": "view",
+        "schema": { "description": "SwiftUI View." }
+      },
+      "tags": [
+        { "name": "swift" }
+      ]
+    },
+    {
+      "name": "ThemeFonts.fontFamily",
+      "description": "A Compose FontFamily for a role. When the role's stack starts with a packaged family, its files from the application's assets (android-host adds components/<slot>/fonts to the assets, so a file's asset path is its installed path without fonts/), a variable file once for each hundred of its weight range with FontVariation.weight set. Else FontFamily.Serif, SansSerif, Monospace or Cursive for the stack's generic family.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "role",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/FontRole" }
+        },
+        {
+          "name": "assets",
+          "required": true,
+          "schema": { "description": "android.content.res.AssetManager." }
+        }
+      ],
+      "result": {
+        "name": "family",
+        "schema": { "description": "Compose FontFamily." }
+      },
+      "tags": [
+        { "name": "kotlin" }
+      ]
+    },
+    {
+      "name": "ThemeFonts.textStyle",
+      "description": "A Compose TextStyle for a type step: fontFamily from ThemeFonts.fontFamily, fontWeight, fontSize (compactSize when compact, else size) times 16 sp, lineHeight that size times lineHeight, letterSpacing in sp.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "step",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/TypeStepName" }
+        },
+        {
+          "name": "assets",
+          "required": true,
+          "schema": { "description": "android.content.res.AssetManager." }
+        },
+        {
+          "name": "compact",
+          "required": false,
+          "schema": { "type": "boolean", "default": false }
+        }
+      ],
+      "result": {
+        "name": "style",
+        "schema": { "description": "Compose TextStyle." }
+      },
+      "tags": [
+        { "name": "kotlin" }
+      ]
+    },
+    {
+      "name": "ThemeFonts.style",
+      "description": "The @Composable form of textStyle: the assets from LocalContext, compact when the window is narrower than 600dp (LocalConfiguration's screenWidthDp).",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "step",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/TypeStepName" }
+        }
+      ],
+      "result": {
+        "name": "style",
+        "schema": { "description": "Compose TextStyle." }
+      },
+      "tags": [
+        { "name": "kotlin" }
+      ]
+    },
+    {
+      "name": "ThemeColour.setting",
+      "description": "parseColourSetting in Swift: the colour of a setting, or nil for none and for anything that is not a colour.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "value",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "result": {
+        "name": "colour",
+        "schema": {
+          "anyOf": [
+            { "$ref": "#/components/schemas/OpaqueColour" },
+            { "type": "null" }
+          ]
+        }
+      },
+      "tags": [
+        { "name": "swift" }
+      ]
+    },
+    {
+      "name": "ThemeColour.init",
+      "description": "A ThemeColour from #rrggbb or #rrggbbaa (init?(hex:)), nil for anything else; init(rgba:) takes 0xRRGGBBAA, as chip-graphics uses it.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "hex",
+          "required": true,
+          "schema": { "type": "string" }
+        }
+      ],
+      "result": {
+        "name": "colour",
+        "schema": {
+          "anyOf": [
+            { "$ref": "#/components/schemas/Colour" },
+            { "type": "null" }
+          ]
+        }
+      },
+      "tags": [
+        { "name": "swift" }
+      ]
+    },
+    {
+      "name": "Color.init",
+      "description": "A SwiftUI Color in the sRGB colour space from a ThemeColour: Color(_:).",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "colour",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Colour" }
+        }
+      ],
+      "result": {
+        "name": "color",
+        "schema": { "description": "SwiftUI Color." }
+      },
+      "tags": [
+        { "name": "swift" }
+      ]
+    }
+  ],
+  "components": {
+    "schemas": {
+      "ColourValue": {
+        "type": "object",
+        "description": "A colour in the form of the Design Tokens Color Module 2025.10, limited to sRGB. components: red, green and blue from 0 to 1. alpha: from 0 (clear) to 1 (opaque, also its meaning when absent). hex: the same colour as #rrggbb in lower case; components and hex agree to within half of 1/255, and alpha times 255 rounds to the byte the platforms use.",
+        "properties": {
+          "colorSpace": { "const": "srgb" },
+          "components": {
+            "type": "array",
+            "items": { "type": "number", "minimum": 0, "maximum": 1 },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "alpha": { "type": "number", "minimum": 0, "maximum": 1 },
+          "hex": { "type": "string", "pattern": "^#[0-9a-f]{6}$" }
+        },
+        "required": ["colorSpace", "components", "hex"],
+        "additionalProperties": false
+      },
+      "OpaqueColourValue": {
+        "type": "object",
+        "description": "A ColourValue whose alpha is absent or 1.",
+        "allOf": [
+          { "$ref": "#/components/schemas/ColourValue" },
+          {
+            "type": "object",
+            "properties": {
+              "alpha": { "const": 1 }
+            }
+          }
+        ]
+      },
+      "ColourToken": {
+        "type": "object",
+        "description": "A colour token.",
+        "properties": {
+          "$type": { "const": "color" },
+          "$value": { "$ref": "#/components/schemas/ColourValue" },
+          "$description": { "type": "string" },
+          "$extensions": { "type": "object" }
+        },
+        "required": ["$type", "$value"],
+        "additionalProperties": false
+      },
+      "OpaqueColourToken": {
+        "type": "object",
+        "description": "A colour token with no transparency.",
+        "properties": {
+          "$type": { "const": "color" },
+          "$value": { "$ref": "#/components/schemas/OpaqueColourValue" },
+          "$description": { "type": "string" },
+          "$extensions": { "type": "object" }
+        },
+        "required": ["$type", "$value"],
+        "additionalProperties": false
+      },
+      "PxDimension": {
+        "type": "object",
+        "description": "A length in px: CSS pixels on the web, points on Apple, dp on Android.",
+        "properties": {
+          "value": { "type": "number" },
+          "unit": { "const": "px" }
+        },
+        "required": ["value", "unit"],
+        "additionalProperties": false
+      },
+      "PositivePxDimension": {
+        "type": "object",
+        "description": "A length in px of at least 0.",
+        "properties": {
+          "value": { "type": "number", "minimum": 0 },
+          "unit": { "const": "px" }
+        },
+        "required": ["value", "unit"],
+        "additionalProperties": false
+      },
+      "RemDimension": {
+        "type": "object",
+        "description": "A text size in rem: multiples of the reader's default text size, 16 px when unchanged.",
+        "properties": {
+          "value": { "type": "number", "exclusiveMinimum": 0 },
+          "unit": { "const": "rem" }
+        },
+        "required": ["value", "unit"],
+        "additionalProperties": false
+      },
+      "DimensionToken": {
+        "type": "object",
+        "description": "A dimension token in px.",
+        "properties": {
+          "$type": { "const": "dimension" },
+          "$value": { "$ref": "#/components/schemas/PositivePxDimension" },
+          "$description": { "type": "string" },
+          "$extensions": { "type": "object" }
+        },
+        "required": ["$type", "$value"],
+        "additionalProperties": false
+      },
+      "FontFamilyToken": {
+        "type": "object",
+        "description": "A font stack, most preferred first; the last name is a generic family (serif, sans-serif, monospace, cursive, system-ui, ui-serif, ui-sans-serif, ui-monospace, ui-rounded and the other generic names of CSS Fonts).",
+        "properties": {
+          "$type": { "const": "fontFamily" },
+          "$value": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^-?[A-Za-z0-9][A-Za-z0-9 -]{0,63}$" },
+            "minItems": 1,
+            "maxItems": 8
+          },
+          "$description": { "type": "string" },
+          "$extensions": { "type": "object" }
+        },
+        "required": ["$type", "$value"],
+        "additionalProperties": false
+      },
+      "TypographyToken": {
+        "type": "object",
+        "description": "A step of the type scale. $extensions[\"com.clodhub.theme\"].compactFontSize, optional, is its size on a narrow window: the web below 600px, Apple's compact horizontal size class, Android below 600dp. Without it, the regular size applies there too.",
+        "properties": {
+          "$type": { "const": "typography" },
+          "$value": {
+            "type": "object",
+            "properties": {
+              "fontFamily": {
+                "enum": ["{font.heading}", "{font.body}"],
+                "description": "An alias of one of the two font stacks."
+              },
+              "fontSize": { "$ref": "#/components/schemas/RemDimension" },
+              "fontWeight": { "type": "integer", "minimum": 1, "maximum": 1000 },
+              "letterSpacing": { "$ref": "#/components/schemas/PxDimension" },
+              "lineHeight": { "type": "number", "exclusiveMinimum": 0, "description": "A multiple of the font size." }
+            },
+            "required": ["fontFamily", "fontSize", "fontWeight", "letterSpacing", "lineHeight"],
+            "additionalProperties": false
+          },
+          "$description": { "type": "string" },
+          "$extensions": {
+            "type": "object",
+            "properties": {
+              "com.clodhub.theme": {
+                "type": "object",
+                "properties": {
+                  "compactFontSize": { "$ref": "#/components/schemas/RemDimension" }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "required": ["$type", "$value"],
+        "additionalProperties": false
+      },
+      "ShadowValue": {
+        "type": "object",
+        "description": "One shadow; the colour usually has an alpha below 1.",
+        "properties": {
+          "color": { "$ref": "#/components/schemas/ColourValue" },
+          "offsetX": { "$ref": "#/components/schemas/PxDimension" },
+          "offsetY": { "$ref": "#/components/schemas/PxDimension" },
+          "blur": { "$ref": "#/components/schemas/PositivePxDimension" },
+          "spread": { "$ref": "#/components/schemas/PxDimension" },
+          "inset": { "type": "boolean" }
+        },
+        "required": ["color", "offsetX", "offsetY", "blur", "spread"],
+        "additionalProperties": false
+      },
+      "ShadowToken": {
+        "type": "object",
+        "description": "One or more shadows, drawn in order.",
+        "properties": {
+          "$type": { "const": "shadow" },
+          "$value": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ShadowValue" },
+            "minItems": 1
+          },
+          "$description": { "type": "string" },
+          "$extensions": { "type": "object" }
+        },
+        "required": ["$type", "$value"],
+        "additionalProperties": false
+      },
+      "DurationToken": {
+        "type": "object",
+        "description": "A duration.",
+        "properties": {
+          "$type": { "const": "duration" },
+          "$value": {
+            "type": "object",
+            "properties": {
+              "value": { "type": "number", "minimum": 0 },
+              "unit": { "enum": ["ms", "s"] }
+            },
+            "required": ["value", "unit"],
+            "additionalProperties": false
+          },
+          "$description": { "type": "string" },
+          "$extensions": { "type": "object" }
+        },
+        "required": ["$type", "$value"],
+        "additionalProperties": false
+      },
+      "CubicBezierToken": {
+        "type": "object",
+        "description": "An easing curve: P1x, P1y, P2x, P2y, with both x values from 0 to 1.",
+        "properties": {
+          "$type": { "const": "cubicBezier" },
+          "$value": {
+            "type": "array",
+            "prefixItems": [
+              { "type": "number", "minimum": 0, "maximum": 1 },
+              { "type": "number" },
+              { "type": "number", "minimum": 0, "maximum": 1 },
+              { "type": "number" }
+            ],
+            "items": false,
+            "minItems": 4
+          },
+          "$description": { "type": "string" },
+          "$extensions": { "type": "object" }
+        },
+        "required": ["$type", "$value"],
+        "additionalProperties": false
+      },
+      "ColourGroup": {
+        "type": "object",
+        "description": "The colour roles. Core roles are required; optional general roles get the defaults their descriptions give; extra holds named colours for particular consumers, which the theme does not derive.",
+        "properties": {
+          "$description": { "type": "string" },
+          "surface": {
+            "type": "object",
+            "description": "Grounds, from the back: the base, panels on it, raised areas on panels.",
+            "properties": {
+              "$description": { "type": "string" },
+              "base": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/OpaqueColourToken" }
+                ],
+                "description": "Core. Behind everything: the page, window or screen. Opaque."
+              },
+              "default": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/ColourToken" }
+                ],
+                "description": "Core. Panels, cards, bars and sheets on the base."
+              },
+              "raised": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/ColourToken" }
+                ],
+                "description": "Optional. A step up from a panel: fields, selected rows, chips and hovered rows. Default: the panel colour moved 8 percent of the way towards the text colour."
+              }
+            },
+            "required": ["base", "default"],
+            "additionalProperties": false
+          },
+          "text": {
+            "type": "object",
+            "description": "Text and icons on the surfaces.",
+            "properties": {
+              "$description": { "type": "string" },
+              "primary": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/ColourToken" }
+                ],
+                "description": "Core. Body text and headings."
+              },
+              "secondary": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/ColourToken" }
+                ],
+                "description": "Optional. Text one step softer: bar titles, second lines. Default: the primary text colour."
+              },
+              "muted": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/ColourToken" }
+                ],
+                "description": "Core. Hints, captions, placeholders and labels of disabled controls."
+              }
+            },
+            "required": ["primary", "muted"],
+            "additionalProperties": false
+          },
+          "action": {
+            "type": "object",
+            "description": "The colour that marks what can be pressed or is chosen.",
+            "properties": {
+              "$description": { "type": "string" },
+              "primary": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/OpaqueColourToken" }
+                ],
+                "description": "Core. Buttons, links, selection and focus, and text drawn in it: links, amounts, headings. Opaque."
+              },
+              "onPrimary": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/OpaqueColourToken" }
+                ],
+                "description": "Core. Text and icons on the primary colour. Opaque."
+              },
+              "primaryHover": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/OpaqueColourToken" }
+                ],
+                "description": "Optional. The primary colour under a pointer: a fill under onPrimary, or text and borders. Opaque. Default: the primary colour with its lightness moved 0.1 away from the base (up on a dark look, down on a light one) and kept within 0.05 to 0.95, hue and saturation unchanged."
+              },
+              "primaryPressed": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/OpaqueColourToken" }
+                ],
+                "description": "Optional. The primary colour while pressed: a fill under onPrimary, or text and borders. Opaque. Default: the primary colour with its lightness moved 0.2 away from the base, within 0.05 to 0.95."
+              }
+            },
+            "required": ["primary", "onPrimary"],
+            "additionalProperties": false
+          },
+          "border": {
+            "type": "object",
+            "description": "Lines.",
+            "properties": {
+              "$description": { "type": "string" },
+              "default": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/ColourToken" }
+                ],
+                "description": "Core. Lines between and around panels, fields and rows."
+              }
+            },
+            "required": ["default"],
+            "additionalProperties": false
+          },
+          "status": {
+            "type": "object",
+            "description": "Colours that report a state; drawn as text on the base and on panels.",
+            "properties": {
+              "$description": { "type": "string" },
+              "error": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/ColourToken" }
+                ],
+                "description": "Core. Errors, refusals and destructive actions."
+              },
+              "success": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/ColourToken" }
+                ],
+                "description": "Core. Done, confirmed, active."
+              },
+              "warning": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/ColourToken" }
+                ],
+                "description": "Core. Needs attention soon."
+              },
+              "info": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/ColourToken" }
+                ],
+                "description": "Optional. Neutral notices. Default: the primary colour."
+              }
+            },
+            "required": ["error", "success", "warning"],
+            "additionalProperties": false
+          },
+          "extra": {
+            "type": "object",
+            "description": "Optional named colours a consumer documents, such as OurPoker's table, tableEdge, paper, paperText and paperAccent, or the animated background's backgroundGlyph, backgroundGlow and backgroundSpeck. Names are camel case. The theme derives none: a consumer reads one with extraColour and derives its own default from the core roles when the look leaves it out.",
+            "properties": {
+              "$description": { "type": "string" }
+            },
+            "patternProperties": {
+              "^[a-z][A-Za-z0-9]{0,63}$": { "$ref": "#/components/schemas/ColourToken" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": ["surface", "text", "action", "border", "status"],
+        "additionalProperties": false
+      },
+      "FontGroup": {
+        "type": "object",
+        "description": "The two font stacks.",
+        "properties": {
+          "$description": { "type": "string" },
+          "heading": {
+            "allOf": [
+              { "$ref": "#/components/schemas/FontFamilyToken" }
+            ],
+            "description": "Headings and large text; the type steps that name it use it."
+          },
+          "body": {
+            "allOf": [
+              { "$ref": "#/components/schemas/FontFamilyToken" }
+            ],
+            "description": "Running and small text."
+          }
+        },
+        "required": ["heading", "body"],
+        "additionalProperties": false
+      },
+      "TypeGroup": {
+        "type": "object",
+        "description": "The type scale.",
+        "properties": {
+          "$description": { "type": "string" },
+          "display": {
+            "allOf": [
+              { "$ref": "#/components/schemas/TypographyToken" }
+            ],
+            "description": "The largest text: a hero line."
+          },
+          "title": {
+            "allOf": [
+              { "$ref": "#/components/schemas/TypographyToken" }
+            ],
+            "description": "A page or screen title."
+          },
+          "heading": {
+            "allOf": [
+              { "$ref": "#/components/schemas/TypographyToken" }
+            ],
+            "description": "A section heading."
+          },
+          "subheading": {
+            "allOf": [
+              { "$ref": "#/components/schemas/TypographyToken" }
+            ],
+            "description": "A heading inside a section."
+          },
+          "label": {
+            "allOf": [
+              { "$ref": "#/components/schemas/TypographyToken" }
+            ],
+            "description": "Short emphasised text: bar titles, button text, strong amounts."
+          },
+          "bodyLarge": {
+            "allOf": [
+              { "$ref": "#/components/schemas/TypographyToken" }
+            ],
+            "description": "Lead paragraphs."
+          },
+          "body": {
+            "allOf": [
+              { "$ref": "#/components/schemas/TypographyToken" }
+            ],
+            "description": "Running text."
+          },
+          "bodySmall": {
+            "allOf": [
+              { "$ref": "#/components/schemas/TypographyToken" }
+            ],
+            "description": "Second lines and dense lists."
+          },
+          "caption": {
+            "allOf": [
+              { "$ref": "#/components/schemas/TypographyToken" }
+            ],
+            "description": "Captions, footnotes and small print."
+          }
+        },
+        "required": ["display", "title", "heading", "subheading", "label", "bodyLarge", "body", "bodySmall", "caption"],
+        "additionalProperties": false
+      },
+      "SpaceGroup": {
+        "type": "object",
+        "description": "Spacing.",
+        "properties": {
+          "$description": { "type": "string" },
+          "inline": {
+            "type": "object",
+            "properties": {
+              "$description": { "type": "string" },
+              "gap": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/DimensionToken" }
+                ],
+                "description": "Between an icon and its text within one line."
+              }
+            },
+            "required": ["gap"],
+            "additionalProperties": false
+          },
+          "control": {
+            "type": "object",
+            "properties": {
+              "$description": { "type": "string" },
+              "gap": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/DimensionToken" }
+                ],
+                "description": "Between neighbouring controls and list items."
+              },
+              "padding": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/DimensionToken" }
+                ],
+                "description": "Inside a control: buttons, fields, notices."
+              }
+            },
+            "required": ["gap", "padding"],
+            "additionalProperties": false
+          },
+          "panel": {
+            "type": "object",
+            "properties": {
+              "$description": { "type": "string" },
+              "padding": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/DimensionToken" }
+                ],
+                "description": "Inside panels and cards."
+              }
+            },
+            "required": ["padding"],
+            "additionalProperties": false
+          },
+          "section": {
+            "type": "object",
+            "properties": {
+              "$description": { "type": "string" },
+              "gap": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/DimensionToken" }
+                ],
+                "description": "Between the sections of a screen."
+              }
+            },
+            "required": ["gap"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["inline", "control", "panel", "section"],
+        "additionalProperties": false
+      },
+      "RadiusGroup": {
+        "type": "object",
+        "description": "Corner radii.",
+        "properties": {
+          "$description": { "type": "string" },
+          "tag": {
+            "allOf": [
+              { "$ref": "#/components/schemas/DimensionToken" }
+            ],
+            "description": "Tags, badges and other small marks."
+          },
+          "control": {
+            "allOf": [
+              { "$ref": "#/components/schemas/DimensionToken" }
+            ],
+            "description": "Buttons, fields and notices."
+          },
+          "panel": {
+            "allOf": [
+              { "$ref": "#/components/schemas/DimensionToken" }
+            ],
+            "description": "Panels, cards and dialogs."
+          },
+          "pill": {
+            "allOf": [
+              { "$ref": "#/components/schemas/DimensionToken" }
+            ],
+            "description": "Fully rounded ends: pills and round pictures."
+          }
+        },
+        "required": ["tag", "control", "panel", "pill"],
+        "additionalProperties": false
+      },
+      "ShadowGroup": {
+        "type": "object",
+        "description": "Shadows.",
+        "properties": {
+          "$description": { "type": "string" },
+          "raised": {
+            "allOf": [
+              { "$ref": "#/components/schemas/ShadowToken" }
+            ],
+            "description": "Cards and buttons at rest."
+          },
+          "floating": {
+            "allOf": [
+              { "$ref": "#/components/schemas/ShadowToken" }
+            ],
+            "description": "Menus, popovers and bars that stay in place while the page scrolls."
+          },
+          "overlay": {
+            "allOf": [
+              { "$ref": "#/components/schemas/ShadowToken" }
+            ],
+            "description": "Dialogs and sheets."
+          }
+        },
+        "required": ["raised", "floating", "overlay"],
+        "additionalProperties": false
+      },
+      "MotionGroup": {
+        "type": "object",
+        "description": "Motion.",
+        "properties": {
+          "$description": { "type": "string" },
+          "duration": {
+            "type": "object",
+            "description": "Durations.",
+            "properties": {
+              "$description": { "type": "string" },
+              "short": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/DurationToken" }
+                ],
+                "description": "Feedback on a press, a hover or a switch."
+              },
+              "medium": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/DurationToken" }
+                ],
+                "description": "Panels and small elements appearing or leaving."
+              },
+              "long": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/DurationToken" }
+                ],
+                "description": "Screen changes and larger moves, such as dealing or turning a card."
+              }
+            },
+            "required": ["short", "medium", "long"],
+            "additionalProperties": false
+          },
+          "easing": {
+            "type": "object",
+            "description": "Easing curves.",
+            "properties": {
+              "$description": { "type": "string" },
+              "standard": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/CubicBezierToken" }
+                ],
+                "description": "Moves that start and end on screen."
+              },
+              "enter": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/CubicBezierToken" }
+                ],
+                "description": "Elements arriving: a quick start and a gentle stop."
+              },
+              "exit": {
+                "allOf": [
+                  { "$ref": "#/components/schemas/CubicBezierToken" }
+                ],
+                "description": "Elements leaving: a gentle start and a quick end."
+              }
+            },
+            "required": ["standard", "enter", "exit"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["duration", "easing"],
+        "additionalProperties": false
+      },
+      "FontAxis": {
+        "type": "object",
+        "description": "A variation axis of a variable font file, as its fvar table gives it.",
+        "properties": {
+          "tag": { "type": "string", "pattern": "^[A-Za-z0-9]{4}$" },
+          "min": { "type": "number" },
+          "max": { "type": "number" },
+          "default": { "type": "number" }
+        },
+        "required": ["tag", "min", "max", "default"],
+        "additionalProperties": false
+      },
+      "FontFile": {
+        "type": "object",
+        "description": "One packaged font file. packaged: its path in the package. installed: its path below the component's installed folder (components/<slot>/ in the application). format: truetype, opentype or woff2. postScriptName: the name in the file's name table, which Apple uses to address it. weight: the weight it covers (min equals max for a static file, the range of the wght axis for a variable one). axes: every axis of a variable file, with its default. platforms: where it is loaded; Apple and Android load TrueType and OpenType only.",
+        "properties": {
+          "packaged": { "type": "string", "pattern": "^(?!.*\\.\\.)[A-Za-z0-9_][A-Za-z0-9._/-]*$" },
+          "installed": { "type": "string", "pattern": "^fonts/[a-z0-9-]+/[A-Za-z0-9._-]+\\.(ttf|otf|woff2)$" },
+          "format": { "enum": ["truetype", "opentype", "woff2"] },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "postScriptName": { "type": "string", "pattern": "^[A-Za-z0-9-]{1,63}$" },
+          "style": { "enum": ["normal", "italic"] },
+          "weight": {
+            "type": "object",
+            "properties": {
+              "min": { "type": "integer", "minimum": 1, "maximum": 1000 },
+              "max": { "type": "integer", "minimum": 1, "maximum": 1000 }
+            },
+            "required": ["min", "max"],
+            "additionalProperties": false
+          },
+          "axes": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FontAxis" },
+            "minItems": 1
+          },
+          "platforms": {
+            "type": "array",
+            "items": { "enum": ["web", "apple", "android"] },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": ["packaged", "installed", "format", "sha256", "postScriptName", "style", "weight", "platforms"],
+        "additionalProperties": false,
+        "if": {
+          "type": "object",
+          "properties": {
+            "format": { "const": "woff2" }
+          },
+          "required": ["format"]
+        },
+        "then": {
+          "type": "object",
+          "properties": {
+            "platforms": {
+              "type": "array",
+              "items": { "const": "web" }
+            }
+          }
+        }
+      },
+      "FontLicence": {
+        "type": "object",
+        "description": "The licence the files come under. spdx: its SPDX identifier. packaged and installed: the licence text beside the files; notice: its copy under notices/. copyright: the copyright line. reservedNames: names the licence reserves, which a changed file (subset or converted) must not carry.",
+        "properties": {
+          "spdx": { "type": "string", "pattern": "^[A-Za-z0-9.+-]+$" },
+          "packaged": { "type": "string", "pattern": "^(?!.*\\.\\.)[A-Za-z0-9_][A-Za-z0-9._/-]*$" },
+          "installed": { "type": "string", "pattern": "^fonts/[a-z0-9-]+/[A-Za-z0-9._-]+$" },
+          "notice": { "type": "string", "pattern": "^(?!.*\\.\\.)[A-Za-z0-9_][A-Za-z0-9._/-]*$" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "copyright": { "type": "string", "minLength": 1 },
+          "reservedNames": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        },
+        "required": ["spdx", "packaged", "installed", "notice", "sha256", "copyright", "reservedNames"],
+        "additionalProperties": false
+      },
+      "FontSource": {
+        "type": "object",
+        "description": "Where the files were taken from, unchanged: repository, revision (a commit), path in the repository and package URL.",
+        "properties": {
+          "repository": { "type": "string", "format": "uri" },
+          "revision": { "type": "string", "minLength": 1 },
+          "path": { "type": "string", "minLength": 1 },
+          "purl": { "type": "string", "pattern": "^pkg:[a-z][a-z0-9.+-]*/" }
+        },
+        "required": ["repository", "revision", "path", "purl"],
+        "additionalProperties": false
+      },
+      "FontRecord": {
+        "type": "object",
+        "description": "A font family the look packages. family: the name its stacks use. fallbacks: the names after it in the stack that names it, ending with a generic family. Registration on each platform follows from files (README, Fonts).",
+        "properties": {
+          "family": { "type": "string", "pattern": "^-?[A-Za-z0-9][A-Za-z0-9 -]{0,63}$" },
+          "files": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FontFile" },
+            "minItems": 1
+          },
+          "fallbacks": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^-?[A-Za-z0-9][A-Za-z0-9 -]{0,63}$" },
+            "minItems": 1
+          },
+          "licence": { "$ref": "#/components/schemas/FontLicence" },
+          "source": { "$ref": "#/components/schemas/FontSource" }
+        },
+        "required": ["family", "files", "fallbacks", "licence", "source"],
+        "additionalProperties": false
+      },
+      "ThemeExtension": {
+        "type": "object",
+        "description": "The look's own data under $extensions, key com.clodhub.theme: its name, its scheme and its packaged fonts.",
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$" },
+          "scheme": {
+            "enum": ["dark", "light"],
+            "description": "dark: light text on a dark base. light: dark text on a light base."
+          },
+          "fonts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FontRecord" }
+          }
+        },
+        "required": ["name", "scheme", "fonts"],
+        "additionalProperties": false
+      },
+      "TokenFile": {
+        "type": "object",
+        "description": "theme.tokens.json: one look, in the Design Tokens Format Module 2025.10. Every token carries $type. Groups may carry $description; tokens $description and $extensions.",
+        "properties": {
+          "$description": { "type": "string" },
+          "colour": { "$ref": "#/components/schemas/ColourGroup" },
+          "font": { "$ref": "#/components/schemas/FontGroup" },
+          "type": { "$ref": "#/components/schemas/TypeGroup" },
+          "space": { "$ref": "#/components/schemas/SpaceGroup" },
+          "radius": { "$ref": "#/components/schemas/RadiusGroup" },
+          "shadow": { "$ref": "#/components/schemas/ShadowGroup" },
+          "motion": { "$ref": "#/components/schemas/MotionGroup" },
+          "$extensions": {
+            "type": "object",
+            "description": "com.clodhub.theme is required; other keys belong to other tools and are kept.",
+            "properties": {
+              "com.clodhub.theme": { "$ref": "#/components/schemas/ThemeExtension" }
+            },
+            "required": ["com.clodhub.theme"]
+          }
+        },
+        "required": ["colour", "font", "type", "space", "radius", "shadow", "motion", "$extensions"],
+        "additionalProperties": false
+      },
+      "Colour": {
+        "type": "string",
+        "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$",
+        "description": "#rrggbb or #rrggbbaa in lower case (alpha in the last two digits)."
+      },
+      "OpaqueColour": { "type": "string", "pattern": "^#[0-9a-f]{6}$", "description": "#rrggbb in lower case." },
+      "TypeStepName": {
+        "enum": ["display", "title", "heading", "subheading", "label", "bodyLarge", "body", "bodySmall", "caption"]
+      },
+      "FontRole": { "enum": ["heading", "body"] },
+      "TypeStep": {
+        "type": "object",
+        "description": "One step: the font role it uses, its size and its size on a narrow window in rem (the size when the file gives no compact size), weight, line height (a multiple of the size) and letter spacing in px.",
+        "properties": {
+          "family": { "$ref": "#/components/schemas/FontRole" },
+          "size": { "type": "number", "exclusiveMinimum": 0 },
+          "compactSize": { "type": "number", "exclusiveMinimum": 0 },
+          "weight": { "type": "integer", "minimum": 1, "maximum": 1000 },
+          "lineHeight": { "type": "number", "exclusiveMinimum": 0 },
+          "letterSpacing": { "type": "number" }
+        },
+        "required": ["family", "size", "compactSize", "weight", "lineHeight", "letterSpacing"],
+        "additionalProperties": false
+      },
+      "Shadow": {
+        "type": "object",
+        "description": "One shadow, lengths in px.",
+        "properties": {
+          "colour": { "$ref": "#/components/schemas/Colour" },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "blur": { "type": "number", "minimum": 0 },
+          "spread": { "type": "number" },
+          "inset": { "type": "boolean" }
+        },
+        "required": ["colour", "x", "y", "blur", "spread", "inset"],
+        "additionalProperties": false
+      },
+      "Tokens": {
+        "type": "object",
+        "description": "A look resolved for use, path for path like the token file: every general colour role present (derived when the file leaves it out), the extras as given, lengths as numbers in px, type sizes in rem, durations in milliseconds, easings as four numbers. Swift and Kotlin hold the same paths (README, Units and platforms).",
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$" },
+          "scheme": { "enum": ["dark", "light"] },
+          "colour": {
+            "type": "object",
+            "description": "Every general colour role, and the extras.",
+            "properties": {
+              "surface": {
+                "type": "object",
+                "properties": {
+                  "base": { "$ref": "#/components/schemas/OpaqueColour" },
+                  "default": { "$ref": "#/components/schemas/Colour" },
+                  "raised": { "$ref": "#/components/schemas/Colour" }
+                },
+                "required": ["base", "default", "raised"],
+                "additionalProperties": false
+              },
+              "text": {
+                "type": "object",
+                "properties": {
+                  "primary": { "$ref": "#/components/schemas/Colour" },
+                  "secondary": { "$ref": "#/components/schemas/Colour" },
+                  "muted": { "$ref": "#/components/schemas/Colour" }
+                },
+                "required": ["primary", "secondary", "muted"],
+                "additionalProperties": false
+              },
+              "action": {
+                "type": "object",
+                "properties": {
+                  "primary": { "$ref": "#/components/schemas/OpaqueColour" },
+                  "onPrimary": { "$ref": "#/components/schemas/OpaqueColour" },
+                  "primaryHover": { "$ref": "#/components/schemas/OpaqueColour" },
+                  "primaryPressed": { "$ref": "#/components/schemas/OpaqueColour" }
+                },
+                "required": ["primary", "onPrimary", "primaryHover", "primaryPressed"],
+                "additionalProperties": false
+              },
+              "border": {
+                "type": "object",
+                "properties": {
+                  "default": { "$ref": "#/components/schemas/Colour" }
+                },
+                "required": ["default"],
+                "additionalProperties": false
+              },
+              "status": {
+                "type": "object",
+                "properties": {
+                  "error": { "$ref": "#/components/schemas/Colour" },
+                  "success": { "$ref": "#/components/schemas/Colour" },
+                  "warning": { "$ref": "#/components/schemas/Colour" },
+                  "info": { "$ref": "#/components/schemas/Colour" }
+                },
+                "required": ["error", "success", "warning", "info"],
+                "additionalProperties": false
+              },
+              "extra": {
+                "type": "object",
+                "description": "The file's extras by name, and only those: the theme derives none (extraColour).",
+                "propertyNames": { "pattern": "^[a-z][A-Za-z0-9]{0,63}$" },
+                "additionalProperties": { "$ref": "#/components/schemas/Colour" }
+              }
+            },
+            "required": ["surface", "text", "action", "border", "status", "extra"],
+            "additionalProperties": false
+          },
+          "derived": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^colour\\.(surface|text|action|status)\\.[A-Za-z]+$" },
+            "description": "The colour paths this resolution derived: optional general roles the file left out, the hover and pressed colours after a primary colour setting, and an onPrimary replaced to stay readable. Never an extra."
+          },
+          "font": {
+            "type": "object",
+            "description": "The two stacks.",
+            "properties": {
+              "heading": {
+                "type": "array",
+                "items": { "type": "string" },
+                "minItems": 1
+              },
+              "body": {
+                "type": "array",
+                "items": { "type": "string" },
+                "minItems": 1
+              }
+            },
+            "required": ["heading", "body"],
+            "additionalProperties": false
+          },
+          "type": {
+            "type": "object",
+            "description": "The nine steps.",
+            "properties": {
+              "display": { "$ref": "#/components/schemas/TypeStep" },
+              "title": { "$ref": "#/components/schemas/TypeStep" },
+              "heading": { "$ref": "#/components/schemas/TypeStep" },
+              "subheading": { "$ref": "#/components/schemas/TypeStep" },
+              "label": { "$ref": "#/components/schemas/TypeStep" },
+              "bodyLarge": { "$ref": "#/components/schemas/TypeStep" },
+              "body": { "$ref": "#/components/schemas/TypeStep" },
+              "bodySmall": { "$ref": "#/components/schemas/TypeStep" },
+              "caption": { "$ref": "#/components/schemas/TypeStep" }
+            },
+            "required": [
+              "display",
+              "title",
+              "heading",
+              "subheading",
+              "label",
+              "bodyLarge",
+              "body",
+              "bodySmall",
+              "caption"
+            ],
+            "additionalProperties": false
+          },
+          "space": {
+            "type": "object",
+            "description": "Spacing in px.",
+            "properties": {
+              "inline": {
+                "type": "object",
+                "properties": {
+                  "gap": { "type": "number", "description": "px: points on Apple, dp on Android." }
+                },
+                "required": ["gap"],
+                "additionalProperties": false
+              },
+              "control": {
+                "type": "object",
+                "properties": {
+                  "gap": { "type": "number", "description": "px: points on Apple, dp on Android." },
+                  "padding": { "type": "number", "description": "px: points on Apple, dp on Android." }
+                },
+                "required": ["gap", "padding"],
+                "additionalProperties": false
+              },
+              "panel": {
+                "type": "object",
+                "properties": {
+                  "padding": { "type": "number", "description": "px: points on Apple, dp on Android." }
+                },
+                "required": ["padding"],
+                "additionalProperties": false
+              },
+              "section": {
+                "type": "object",
+                "properties": {
+                  "gap": { "type": "number", "description": "px: points on Apple, dp on Android." }
+                },
+                "required": ["gap"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["inline", "control", "panel", "section"],
+            "additionalProperties": false
+          },
+          "radius": {
+            "type": "object",
+            "description": "Radii in px.",
+            "properties": {
+              "tag": { "type": "number", "description": "px: points on Apple, dp on Android." },
+              "control": { "type": "number", "description": "px: points on Apple, dp on Android." },
+              "panel": { "type": "number", "description": "px: points on Apple, dp on Android." },
+              "pill": { "type": "number", "description": "px: points on Apple, dp on Android." }
+            },
+            "required": ["tag", "control", "panel", "pill"],
+            "additionalProperties": false
+          },
+          "shadow": {
+            "type": "object",
+            "description": "Shadows.",
+            "properties": {
+              "raised": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/Shadow" },
+                "minItems": 1
+              },
+              "floating": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/Shadow" },
+                "minItems": 1
+              },
+              "overlay": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/Shadow" },
+                "minItems": 1
+              }
+            },
+            "required": ["raised", "floating", "overlay"],
+            "additionalProperties": false
+          },
+          "motion": {
+            "type": "object",
+            "description": "Motion.",
+            "properties": {
+              "duration": {
+                "type": "object",
+                "description": "Milliseconds.",
+                "properties": {
+                  "short": { "type": "number", "minimum": 0 },
+                  "medium": { "type": "number", "minimum": 0 },
+                  "long": { "type": "number", "minimum": 0 }
+                },
+                "required": ["short", "medium", "long"],
+                "additionalProperties": false
+              },
+              "easing": {
+                "type": "object",
+                "description": "P1x, P1y, P2x, P2y.",
+                "properties": {
+                  "standard": {
+                    "type": "array",
+                    "items": { "type": "number" },
+                    "minItems": 4,
+                    "maxItems": 4
+                  },
+                  "enter": {
+                    "type": "array",
+                    "items": { "type": "number" },
+                    "minItems": 4,
+                    "maxItems": 4
+                  },
+                  "exit": {
+                    "type": "array",
+                    "items": { "type": "number" },
+                    "minItems": 4,
+                    "maxItems": 4
+                  }
+                },
+                "required": ["standard", "enter", "exit"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["duration", "easing"],
+            "additionalProperties": false
+          },
+          "fonts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FontRecord" }
+          }
+        },
+        "required": [
+          "name",
+          "scheme",
+          "colour",
+          "derived",
+          "font",
+          "type",
+          "space",
+          "radius",
+          "shadow",
+          "motion",
+          "fonts"
+        ],
+        "additionalProperties": false
+      },
+      "ColourSetting": {
+        "type": "string",
+        "pattern": "^\\s*(([hH][eE][xX]\\s+)|#)?[0-9a-fA-F]{6}\\s*$",
+        "description": "A colour as a clod setting holds it: hex and six hexadecimal digits (hex C9A84C); #rrggbb and rrggbb are accepted too."
+      },
+      "ThemeSettings": {
+        "type": "object",
+        "properties": {
+          "primaryColour": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/ColourSetting" },
+              { "enum": ["none", ""] },
+              { "type": "null" }
+            ],
+            "description": "Replaces colour.action.primary; none, empty or null keeps the look's own."
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReadablePair": {
+        "type": "object",
+        "properties": {
+          "foreground": { "type": "string", "pattern": "^colour\\." },
+          "background": { "type": "string", "pattern": "^colour\\." },
+          "ratio": { "type": "number", "minimum": 1, "maximum": 21 },
+          "minimum": { "type": "number" },
+          "passes": { "type": "boolean" }
+        },
+        "required": ["foreground", "background", "ratio", "minimum", "passes"],
+        "additionalProperties": false
+      },
+      "CssVariables": {
+        "type": "object",
+        "propertyNames": { "pattern": "^--[a-z][a-z0-9-]*$" },
+        "additionalProperties": { "type": "string" },
+        "description": "CSS custom property name to value."
+      },
+      "StyleTarget": {
+        "type": "object",
+        "description": "An object with style.setProperty(name, value), such as document.documentElement."
+      },
+      "FontFileEntry": {
+        "type": "object",
+        "description": "A FontFile with the family it belongs to.",
+        "allOf": [
+          { "$ref": "#/components/schemas/FontFile" },
+          {
+            "type": "object",
+            "properties": {
+              "family": { "type": "string" }
+            },
+            "required": ["family"]
+          }
+        ]
+      },
+      "TailwindPreset": {
+        "type": "object",
+        "description": "presets: [tailwindPreset()] in tailwind.config.ts; every value is a var() of cssVariables.",
+        "properties": {
+          "theme": {
+            "type": "object",
+            "properties": {
+              "extend": { "type": "object" }
+            },
+            "required": ["extend"]
+          }
+        },
+        "required": ["theme"]
+      },
+      "ColourTable": {
+        "type": "object",
+        "description": "Every general colour role by its camel case name to #rrggbb.",
+        "properties": {
+          "surfaceBase": { "$ref": "#/components/schemas/OpaqueColour" },
+          "surfaceDefault": { "$ref": "#/components/schemas/OpaqueColour" },
+          "surfaceRaised": { "$ref": "#/components/schemas/OpaqueColour" },
+          "textPrimary": { "$ref": "#/components/schemas/OpaqueColour" },
+          "textSecondary": { "$ref": "#/components/schemas/OpaqueColour" },
+          "textMuted": { "$ref": "#/components/schemas/OpaqueColour" },
+          "actionPrimary": { "$ref": "#/components/schemas/OpaqueColour" },
+          "actionOnPrimary": { "$ref": "#/components/schemas/OpaqueColour" },
+          "actionPrimaryHover": { "$ref": "#/components/schemas/OpaqueColour" },
+          "actionPrimaryPressed": { "$ref": "#/components/schemas/OpaqueColour" },
+          "borderDefault": { "$ref": "#/components/schemas/OpaqueColour" },
+          "statusError": { "$ref": "#/components/schemas/OpaqueColour" },
+          "statusSuccess": { "$ref": "#/components/schemas/OpaqueColour" },
+          "statusWarning": { "$ref": "#/components/schemas/OpaqueColour" },
+          "statusInfo": { "$ref": "#/components/schemas/OpaqueColour" }
+        },
+        "required": [
+          "surfaceBase",
+          "surfaceDefault",
+          "surfaceRaised",
+          "textPrimary",
+          "textSecondary",
+          "textMuted",
+          "actionPrimary",
+          "actionOnPrimary",
+          "actionPrimaryHover",
+          "actionPrimaryPressed",
+          "borderDefault",
+          "statusError",
+          "statusSuccess",
+          "statusWarning",
+          "statusInfo"
+        ],
+        "additionalProperties": false
+      },
+      "ShellAppearance": {
+        "type": "object",
+        "properties": {
+          "scheme": { "enum": ["dark", "light"] },
+          "tint": { "$ref": "#/components/schemas/OpaqueColour" },
+          "background": { "$ref": "#/components/schemas/OpaqueColour" },
+          "foreground": { "$ref": "#/components/schemas/OpaqueColour" }
+        },
+        "required": ["scheme", "tint", "background", "foreground"],
+        "additionalProperties": false
+      },
+      "ShellPalette": {
+        "type": "object",
+        "description": "dark chooses darkColorScheme or lightColorScheme; the colours are opaque 0xAARRGGBB numbers.",
+        "properties": {
+          "dark": { "type": "boolean" },
+          "primary": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          "onPrimary": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          "primaryContainer": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          "onPrimaryContainer": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          "secondary": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          "onSecondary": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          "background": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          "onBackground": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          "surface": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          "onSurface": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          "surfaceVariant": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          "onSurfaceVariant": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          "surfaceContainer": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          "surfaceContainerHigh": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          "surfaceContainerHighest": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          "outline": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          "outlineVariant": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          "error": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+          "onError": { "type": "integer", "minimum": 0, "maximum": 4294967295 }
+        },
+        "required": [
+          "dark",
+          "primary",
+          "onPrimary",
+          "primaryContainer",
+          "onPrimaryContainer",
+          "secondary",
+          "onSecondary",
+          "background",
+          "onBackground",
+          "surface",
+          "onSurface",
+          "surfaceVariant",
+          "onSurfaceVariant",
+          "surfaceContainer",
+          "surfaceContainerHigh",
+          "surfaceContainerHighest",
+          "outline",
+          "outlineVariant",
+          "error",
+          "onError"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "errors": {
+      "InvalidTokenFile": {
+        "code": 1,
+        "message": "the token file does not validate; data lists validateTokenFile's problems"
+      },
+      "InvalidColour": {
+        "code": 2,
+        "message": "the setting is not a colour: write hex and six hexadecimal digits, such as hex C9A84C"
+      },
+      "UnreadableTheme": {
+        "code": 3,
+        "message": "a readable pair falls short of its minimum; data lists readablePairs' failures"
+      }
+    }
+  },
+  "x-clodhub-modules": {
+    "web": "web/index.ts",
+    "server": "server/index.ts",
+    "android": "android/src/main/java",
+    "apple": "apple/Sources"
+  }
+}

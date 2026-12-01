@@ -1,0 +1,850 @@
+{
+  "openrpc": "1.3.2",
+  "info": {
+    "title": "com.clodhub/animated-background",
+    "version": "1.0.0",
+    "description": "A backdrop that fills the screen: glyphs drifting towards the viewer under a glow, with specks, a vignette, an optional picture behind and figures in front. It requires com.clodhub/theme 2.0.0: every method that draws takes that interface's resolved Tokens, and the colours (backgroundColours: the look's extras backgroundGlyph, backgroundGlow and backgroundSpeck, else defaults from the core roles) and the fades (motion.duration.long, motion.easing.standard) come from them. Its own settings, style, density and speed, shape the movement. It stops while it cannot be seen and shows a still frame, never an empty one, while stopped or when the reader asks for reduced motion (README, Animated background). OurPoker shows it behind the home, lobby, table and end screens; the front figures show away from the table. Web: web/index.ts. Apple: apple/Sources. Android: package com.clodhub.background."
+  },
+  "methods": [
+    {
+      "name": "installedSettings",
+      "description": "The settings clod rendered at install (web/settings.ts), checked; a value still in its {{name}} form takes the default (rising, 100, 100). Swift and Kotlin: BackgroundSettings.installed.",
+      "paramStructure": "by-position",
+      "params": [],
+      "result": {
+        "name": "settings",
+        "schema": { "$ref": "#/components/schemas/BackgroundSettings" }
+      },
+      "errors": [
+        { "$ref": "#/components/errors/InvalidSettings" }
+      ],
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "backgroundStyle",
+      "description": "The numbers the drawing uses. rising puts the glow below and makes the specks rise; settling puts the glow above and lets them fall. Density d gives round(0.8 times d) specks, at most 120, and a glyph opacity of 0.2 + 0.003 times d. Speed s multiplies the drift by s / 100. Density 100 and speed 100 draw as OurPoker's night look does today; density 50 and speed 50 as its lounge look. Swift and Kotlin: BackgroundMath.style.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "settings",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/BackgroundSettings" }
+        }
+      ],
+      "result": {
+        "name": "style",
+        "schema": { "$ref": "#/components/schemas/BackgroundStyle" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "backgroundColours",
+      "description": "The colours, all from the look. The fill is colour.surface.base. The glyphs, glow and specks are the look's extras backgroundGlyph, backgroundGlow and backgroundSpeck (read with the theme's extraColour); a look without one gets its default from the core roles: the glyphs colour.action.primary, the glow colour.action.primary with its lightness moved 0.1 away from the base (adjustLightness, up on a dark look and down on a light one), the specks colour.text.primary. Each is drawn over the base. The vignette darkens the edges with black at 0.75 on a dark look and with the text colour at 0.15 on a light one. There are no colour settings: the look carries the colours. Swift and Kotlin: BackgroundMath.colours.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "tokens",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/ThemeTokens" }
+        }
+      ],
+      "result": {
+        "name": "colours",
+        "schema": { "$ref": "#/components/schemas/BackgroundColours" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "makeParticles",
+      "description": "The seeded drifting glyphs. Each platform seeds its own generator, so positions differ between platforms; the placement maths is the same.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "count",
+          "required": false,
+          "schema": { "type": "integer", "minimum": 0, "default": 14 }
+        },
+        {
+          "name": "glyphCount",
+          "required": false,
+          "schema": { "type": "integer", "minimum": 1, "default": 4 }
+        }
+      ],
+      "result": {
+        "name": "particles",
+        "schema": {
+          "type": "array",
+          "items": { "$ref": "#/components/schemas/Particle" }
+        }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "makeSpecks",
+      "description": "The seeded specks.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "count",
+          "required": false,
+          "schema": { "type": "integer", "minimum": 0, "default": 120 }
+        }
+      ],
+      "result": {
+        "name": "specks",
+        "schema": {
+          "type": "array",
+          "items": { "$ref": "#/components/schemas/Speck" }
+        }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "flicker",
+      "description": "The glow's brightness at time t in seconds, about 0.4 to 0.85.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "style",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/BackgroundStyle" }
+        },
+        {
+          "name": "t",
+          "required": true,
+          "schema": { "type": "number" }
+        }
+      ],
+      "result": {
+        "name": "light",
+        "schema": { "type": "number" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "glyphFrame",
+      "description": "Where a glyph is drawn at time t (already multiplied by the speed), or null when it is off screen or fainter than 0.01. Swift and Kotlin: BackgroundMath.glyphFrame.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "particle",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Particle" }
+        },
+        {
+          "name": "style",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/BackgroundStyle" }
+        },
+        {
+          "name": "t",
+          "required": true,
+          "schema": { "type": "number" }
+        },
+        {
+          "name": "light",
+          "required": true,
+          "schema": { "type": "number" }
+        },
+        {
+          "name": "width",
+          "required": true,
+          "schema": { "type": "number" }
+        },
+        {
+          "name": "height",
+          "required": true,
+          "schema": { "type": "number" }
+        },
+        {
+          "name": "sizeBase",
+          "description": "Size reference; the width when absent.",
+          "required": false,
+          "schema": { "type": "number" }
+        }
+      ],
+      "result": {
+        "name": "frame",
+        "schema": {
+          "anyOf": [
+            { "$ref": "#/components/schemas/GlyphFrame" },
+            { "type": "null" }
+          ]
+        }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "speckFrame",
+      "description": "Where a speck is drawn at time t in seconds. Swift and Kotlin: BackgroundMath.speckFrame.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "speck",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Speck" }
+        },
+        {
+          "name": "style",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/BackgroundStyle" }
+        },
+        {
+          "name": "t",
+          "required": true,
+          "schema": { "type": "number" }
+        },
+        {
+          "name": "width",
+          "required": true,
+          "schema": { "type": "number" }
+        },
+        {
+          "name": "height",
+          "required": true,
+          "schema": { "type": "number" }
+        }
+      ],
+      "result": {
+        "name": "frame",
+        "schema": { "$ref": "#/components/schemas/SpeckFrame" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "figureBox",
+      "description": "The box of a front figure: the largest that fits its height and width fractions, in its corner.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "front",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Front" }
+        },
+        {
+          "name": "imageWidth",
+          "required": true,
+          "schema": { "type": "number", "exclusiveMinimum": 0 }
+        },
+        {
+          "name": "imageHeight",
+          "required": true,
+          "schema": { "type": "number", "exclusiveMinimum": 0 }
+        },
+        {
+          "name": "width",
+          "required": true,
+          "schema": { "type": "number" }
+        },
+        {
+          "name": "height",
+          "required": true,
+          "schema": { "type": "number" }
+        }
+      ],
+      "result": {
+        "name": "box",
+        "schema": { "$ref": "#/components/schemas/Box" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "AnimatedBackground.constructor",
+      "description": "new AnimatedBackground(canvas, tokens, options): a background on a canvas that fills the window. It draws the still frame at once and runs only after start().",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "canvas",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Canvas" }
+        },
+        {
+          "name": "tokens",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/ThemeTokens" }
+        },
+        {
+          "name": "options",
+          "required": false,
+          "schema": { "$ref": "#/components/schemas/BackgroundOptions" }
+        }
+      ],
+      "result": {
+        "name": "background",
+        "schema": { "$ref": "#/components/schemas/BackgroundInstance" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "AnimatedBackground.start",
+      "description": "Runs the animation. While a stopping rule holds (the page is hidden, the canvas is off screen or out of the document, or reduced motion is asked for), it shows the still frame and runs as soon as none holds. Its clock counts running time only, so the drift goes on from where it stopped.",
+      "paramStructure": "by-position",
+      "params": [],
+      "result": {
+        "name": "none",
+        "description": "Nothing is returned.",
+        "schema": { "type": "null" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "AnimatedBackground.stop",
+      "description": "Stops the animation; the frame on screen stays as the still frame. Nothing runs until start().",
+      "paramStructure": "by-position",
+      "params": [],
+      "result": {
+        "name": "none",
+        "description": "Nothing is returned.",
+        "schema": { "type": "null" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "AnimatedBackground.setTokens",
+      "description": "Draws with another look's tokens. The change fades over motion.duration.long with motion.easing.standard, or happens at once under reduced motion; while not running, the still frame is redrawn at once.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "tokens",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/ThemeTokens" }
+        }
+      ],
+      "result": {
+        "name": "none",
+        "description": "Nothing is returned.",
+        "schema": { "type": "null" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "AnimatedBackground.setScene",
+      "description": "Sets the picture behind, the figure picture, the anchor, the front figures and the glyphs. A picture that does not load is left out; one that loads while not running redraws the still frame.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "scene",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Scene" }
+        }
+      ],
+      "result": {
+        "name": "none",
+        "description": "Nothing is returned.",
+        "schema": { "type": "null" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "AnimatedBackground.setFigures",
+      "description": "Shows or hides the front figures: shown on the home, lobby and other screens away from play, hidden at the table.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "figures",
+          "required": true,
+          "schema": { "type": "boolean" }
+        }
+      ],
+      "result": {
+        "name": "none",
+        "description": "Nothing is returned.",
+        "schema": { "type": "null" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "AnimatedBackground.state",
+      "description": "Whether it runs and, if not, why.",
+      "paramStructure": "by-position",
+      "params": [],
+      "result": {
+        "name": "state",
+        "schema": { "$ref": "#/components/schemas/BackgroundState" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "AnimatedBackground.destroy",
+      "description": "Stops for good and removes its listeners: visibility, page hide, resize, intersection and reduced motion.",
+      "paramStructure": "by-position",
+      "params": [],
+      "result": {
+        "name": "none",
+        "description": "Nothing is returned.",
+        "schema": { "type": "null" }
+      },
+      "tags": [
+        { "name": "typescript" }
+      ]
+    },
+    {
+      "name": "AnimatedBackgroundView",
+      "description": "The SwiftUI view, behind a screen's content: AnimatedBackgroundView(tokens:scene:figures:running:settings:), every argument but tokens with a default (the empty scene, figures true, running true, the installed settings). running: false stops it; other tokens or another scene take effect with the fade of setTokens. It stops by itself while the scene phase is not active, while the view is off screen and under Reduce Motion (accessibilityReduceMotion), showing the still frame. UIKit targets: iPhone, iPad, Mac Catalyst and Apple TV.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "tokens",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/ThemeTokens" }
+        },
+        {
+          "name": "scene",
+          "required": false,
+          "schema": { "$ref": "#/components/schemas/Scene" }
+        },
+        {
+          "name": "figures",
+          "required": false,
+          "schema": { "type": "boolean", "default": true }
+        },
+        {
+          "name": "running",
+          "required": false,
+          "schema": { "type": "boolean", "default": true }
+        },
+        {
+          "name": "settings",
+          "required": false,
+          "schema": { "$ref": "#/components/schemas/BackgroundSettings" }
+        }
+      ],
+      "result": {
+        "name": "view",
+        "schema": { "description": "SwiftUI View." }
+      },
+      "tags": [
+        { "name": "swift" }
+      ]
+    },
+    {
+      "name": "AnimatedBackground",
+      "description": "The Compose function: AnimatedBackground(tokens, scene, figures, running, settings, modifier), every argument but tokens with a default. running = false stops it. It stops by itself while its lifecycle is below STARTED, when it leaves the composition, and while animations are off (ValueAnimator.areAnimatorsEnabled() is false, as when the animator duration scale is 0; read again each time the lifecycle resumes), showing the still frame.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "tokens",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/ThemeTokens" }
+        },
+        {
+          "name": "scene",
+          "required": false,
+          "schema": { "$ref": "#/components/schemas/Scene" }
+        },
+        {
+          "name": "figures",
+          "required": false,
+          "schema": { "type": "boolean", "default": true }
+        },
+        {
+          "name": "running",
+          "required": false,
+          "schema": { "type": "boolean", "default": true }
+        },
+        {
+          "name": "settings",
+          "required": false,
+          "schema": { "$ref": "#/components/schemas/BackgroundSettings" }
+        },
+        {
+          "name": "modifier",
+          "required": false,
+          "schema": { "description": "Compose Modifier." }
+        }
+      ],
+      "result": {
+        "name": "none",
+        "description": "A composable; it draws.",
+        "schema": { "type": "null" }
+      },
+      "tags": [
+        { "name": "kotlin" }
+      ]
+    },
+    {
+      "name": "BackgroundScene",
+      "description": "The scene: back and front pictures the application loads (Swift UIImage, Kotlin ImageBitmap), anchor, fronts and glyphs. Swift also takes an id, the key of the cached scaled picture.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "scene",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Scene" }
+        }
+      ],
+      "result": {
+        "name": "scene",
+        "schema": { "description": "BackgroundScene." }
+      },
+      "tags": [
+        { "name": "swift" },
+        { "name": "kotlin" }
+      ]
+    },
+    {
+      "name": "BackgroundSettings.installed",
+      "description": "The installed settings, as installedSettings gives them.",
+      "paramStructure": "by-position",
+      "params": [],
+      "result": {
+        "name": "settings",
+        "schema": { "$ref": "#/components/schemas/BackgroundSettings" }
+      },
+      "tags": [
+        { "name": "swift" },
+        { "name": "kotlin" }
+      ]
+    },
+    {
+      "name": "BackgroundMath.style",
+      "description": "backgroundStyle's numbers.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "settings",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/BackgroundSettings" }
+        }
+      ],
+      "result": {
+        "name": "style",
+        "schema": { "$ref": "#/components/schemas/BackgroundStyle" }
+      },
+      "tags": [
+        { "name": "swift" },
+        { "name": "kotlin" }
+      ]
+    },
+    {
+      "name": "BackgroundMath.colours",
+      "description": "backgroundColours' colours.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "tokens",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/ThemeTokens" }
+        }
+      ],
+      "result": {
+        "name": "colours",
+        "schema": { "$ref": "#/components/schemas/BackgroundColours" }
+      },
+      "tags": [
+        { "name": "swift" },
+        { "name": "kotlin" }
+      ]
+    },
+    {
+      "name": "BackgroundMath.glyphFrame",
+      "description": "glyphFrame's placement.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "particle",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Particle" }
+        },
+        {
+          "name": "style",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/BackgroundStyle" }
+        },
+        {
+          "name": "t",
+          "required": true,
+          "schema": { "type": "number" }
+        },
+        {
+          "name": "light",
+          "required": true,
+          "schema": { "type": "number" }
+        },
+        {
+          "name": "width",
+          "required": true,
+          "schema": { "type": "number" }
+        },
+        {
+          "name": "height",
+          "required": true,
+          "schema": { "type": "number" }
+        }
+      ],
+      "result": {
+        "name": "frame",
+        "schema": {
+          "anyOf": [
+            { "$ref": "#/components/schemas/GlyphFrame" },
+            { "type": "null" }
+          ]
+        }
+      },
+      "tags": [
+        { "name": "swift" },
+        { "name": "kotlin" }
+      ]
+    },
+    {
+      "name": "BackgroundMath.speckFrame",
+      "description": "speckFrame's placement.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "speck",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/Speck" }
+        },
+        {
+          "name": "style",
+          "required": true,
+          "schema": { "$ref": "#/components/schemas/BackgroundStyle" }
+        },
+        {
+          "name": "t",
+          "required": true,
+          "schema": { "type": "number" }
+        },
+        {
+          "name": "width",
+          "required": true,
+          "schema": { "type": "number" }
+        },
+        {
+          "name": "height",
+          "required": true,
+          "schema": { "type": "number" }
+        }
+      ],
+      "result": {
+        "name": "frame",
+        "schema": { "$ref": "#/components/schemas/SpeckFrame" }
+      },
+      "tags": [
+        { "name": "swift" },
+        { "name": "kotlin" }
+      ]
+    }
+  ],
+  "components": {
+    "schemas": {
+      "ThemeTokens": {
+        "type": "object",
+        "description": "The resolved Tokens of com.clodhub/theme 2.0.0, as tokens() or ThemeTokens.current gives them (that document's Tokens schema)."
+      },
+      "BackgroundSettings": {
+        "type": "object",
+        "properties": {
+          "style": {
+            "enum": ["rising", "settling"],
+            "default": "rising",
+            "description": "rising: the glow below, the specks rising. settling: the glow above, the specks falling."
+          },
+          "density": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 150,
+            "default": 100,
+            "description": "How full the scene is: the number of specks and the glyphs' opacity."
+          },
+          "speed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 100,
+            "description": "Drift speed in percent."
+          }
+        },
+        "required": ["style", "density", "speed"],
+        "additionalProperties": false
+      },
+      "BackgroundStyle": {
+        "type": "object",
+        "properties": {
+          "glowFromTop": { "type": "boolean" },
+          "speckUp": { "type": "boolean" },
+          "speed": { "type": "number", "exclusiveMinimum": 0 },
+          "glyphOpacity": { "type": "number", "minimum": 0, "maximum": 1 },
+          "specks": { "type": "integer", "minimum": 0, "maximum": 120 }
+        },
+        "required": ["glowFromTop", "speckUp", "speed", "glyphOpacity", "specks"],
+        "additionalProperties": false
+      },
+      "BackgroundColours": {
+        "type": "object",
+        "properties": {
+          "fill": { "$ref": "#/components/schemas/OpaqueColour" },
+          "glyph": { "$ref": "#/components/schemas/OpaqueColour" },
+          "glow": { "$ref": "#/components/schemas/OpaqueColour" },
+          "speck": { "$ref": "#/components/schemas/OpaqueColour" },
+          "vignette": { "$ref": "#/components/schemas/OpaqueColour" },
+          "vignetteAlpha": { "type": "number", "minimum": 0, "maximum": 1 }
+        },
+        "required": ["fill", "glyph", "glow", "speck", "vignette", "vignetteAlpha"],
+        "additionalProperties": false
+      },
+      "OpaqueColour": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+      "Particle": {
+        "type": "object",
+        "properties": {
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "period": { "type": "number", "exclusiveMinimum": 0 },
+          "phase": { "type": "number" },
+          "spin": { "type": "number" },
+          "sway": { "type": "number" },
+          "sprite": { "type": "integer", "minimum": 0 }
+        },
+        "required": ["x", "y", "period", "phase", "spin", "sway", "sprite"],
+        "additionalProperties": false,
+        "description": "One drifting glyph: start position, cycle in seconds, phase from 0 to 1, spin, sway and glyph index."
+      },
+      "Speck": {
+        "type": "object",
+        "properties": {
+          "x": { "type": "number" },
+          "phase": { "type": "number" },
+          "period": { "type": "number", "exclusiveMinimum": 0 },
+          "size": { "type": "number" },
+          "wobble": { "type": "number" }
+        },
+        "required": ["x", "phase", "period", "size", "wobble"],
+        "additionalProperties": false
+      },
+      "GlyphFrame": {
+        "type": "object",
+        "properties": {
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "size": { "type": "number" },
+          "alpha": { "type": "number" },
+          "rotation": { "type": "number", "description": "Degrees." },
+          "sprite": { "type": "integer", "minimum": 0 }
+        },
+        "required": ["x", "y", "size", "alpha", "rotation", "sprite"],
+        "additionalProperties": false
+      },
+      "SpeckFrame": {
+        "type": "object",
+        "properties": {
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "radius": { "type": "number" },
+          "alpha": { "type": "number" }
+        },
+        "required": ["x", "y", "radius", "alpha"],
+        "additionalProperties": false
+      },
+      "Front": {
+        "type": "object",
+        "properties": {
+          "at": { "enum": ["tl", "bl", "br"], "description": "Corner: top left, bottom left, bottom right." },
+          "h": { "type": "number", "description": "Height as a fraction of the screen's height." },
+          "maxW": { "type": "number", "description": "Largest width as a fraction of the screen's width." },
+          "flipX": { "type": "boolean" },
+          "flipY": { "type": "boolean" }
+        },
+        "required": ["at", "h", "maxW"],
+        "additionalProperties": false
+      },
+      "Scene": {
+        "type": "object",
+        "properties": {
+          "back": { "type": "string", "description": "Address of the picture behind." },
+          "front": { "type": "string", "description": "Address of the figure picture." },
+          "anchor": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "0 shows the top of a picture taller than the screen, 1 the bottom."
+          },
+          "fronts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Front" }
+          },
+          "glyphs": {
+            "type": "string",
+            "maxLength": 8,
+            "description": "Up to eight characters that drift towards the viewer; empty draws none. OurPoker passes its four suits."
+          }
+        },
+        "required": ["anchor", "fronts"],
+        "additionalProperties": false
+      },
+      "Box": {
+        "type": "object",
+        "properties": {
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "w": { "type": "number" },
+          "h": { "type": "number" }
+        },
+        "required": ["x", "y", "w", "h"],
+        "additionalProperties": false
+      },
+      "Canvas": { "type": "object", "description": "A browser HTMLCanvasElement that fills the window." },
+      "BackgroundOptions": {
+        "type": "object",
+        "properties": {
+          "scene": { "$ref": "#/components/schemas/Scene" },
+          "figures": { "type": "boolean", "default": true },
+          "settings": { "$ref": "#/components/schemas/BackgroundSettings" }
+        },
+        "additionalProperties": false
+      },
+      "BackgroundState": {
+        "type": "object",
+        "properties": {
+          "running": { "type": "boolean" },
+          "reason": { "enum": ["running", "stopped", "hidden", "off-screen", "detached", "reduced-motion"] }
+        },
+        "required": ["running", "reason"],
+        "additionalProperties": false
+      },
+      "BackgroundInstance": {
+        "type": "object",
+        "description": "The background; the methods named AnimatedBackground.* act on it."
+      }
+    },
+    "errors": {
+      "InvalidSettings": {
+        "code": 1,
+        "message": "a setting is out of range: style is rising or settling, density 0 to 150, speed 1 to 200"
+      }
+    }
+  },
+  "x-clodhub-modules": { "web": "web/index.ts", "android": "android/src/main/java", "apple": "apple/Sources" }
+}

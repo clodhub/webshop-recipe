@@ -1,0 +1,267 @@
+{
+  "description": "How a recipe chooses a look under the current job rules (component standard, rules 4, 7, 14, 15 and 23; clod/clod/recipe.py, select). The look question has no effects on the theme: each look is its own component, and the job's candidates carry includedWhen conditions on the answer, so exactly one candidate is left and rule 7 selects it (lowest cost among those that fit; every look's profile is any, cost none). The slot is named theme in both recipes, so the look installs at components/theme/ whichever it is. A substitution (clod design --substitute theme=NAME@VERSION) fixes the slot and skips the job, which is how the swap test puts a light look into a recipe whose answers name a dark one. The class digest is all zeros until theme-class 2.0.0 is published. Every look component ships the suitability given here. Checked with clod's evaluator code (World, select, settings) against these fragments, the fit check left out because the class is a draft.",
+  "suitability": {
+    "format": 1,
+    "jobs": ["look"],
+    "profiles": [
+      {
+        "id": "any",
+        "load": {},
+        "cost": "none",
+        "regions": ["any"],
+        "compliance": []
+      }
+    ]
+  },
+  "webShop": {
+    "questions": [
+      {
+        "id": "look",
+        "ask": "default",
+        "question": "Which look: noir (dark with a gold accent), ivory (light and warm) or sage (light with green)?",
+        "askAgent": "Match the owner's brand or current site: dark brands noir, light ones ivory or sage.",
+        "type": "choice",
+        "options": ["noir", "ivory", "sage"],
+        "default": "noir",
+        "effects": []
+      },
+      {
+        "id": "accentColour",
+        "ask": "default",
+        "question": "Which accent colour, written hex and six hexadecimal digits (for example hex C9A84C)? Leave empty for the look's own.",
+        "askAgent": "The brand colour, written as `hex RRGGBB` (for example `hex C9A84C`); empty keeps the look's accent. It must read on the look's background at 4.5:1, or the build stops.",
+        "type": "text",
+        "default": "",
+        "effects": [
+          {
+            "sets": { "theme.primaryColour": "$answer" }
+          }
+        ]
+      }
+    ],
+    "components": [
+      {
+        "id": "theme",
+        "class": {
+          "name": "pkg:clod/com.clodhub/theme-class",
+          "version": "2.0.0",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "preferred": { "name": "pkg:clod/com.clodhub/theme-noir", "version": "1.0.0" },
+        "configuration": {},
+        "includedWhen": null
+      }
+    ],
+    "jobs": [
+      {
+        "id": "look",
+        "slot": "theme",
+        "candidates": [
+          {
+            "component": "pkg:clod/com.clodhub/theme-noir",
+            "profile": "any",
+            "version": "1.0.0",
+            "includedWhen": "look == 'noir'"
+          },
+          {
+            "component": "pkg:clod/com.clodhub/theme-ivory",
+            "profile": "any",
+            "version": "1.0.0",
+            "includedWhen": "look == 'ivory'"
+          },
+          {
+            "component": "pkg:clod/com.clodhub/theme-sage",
+            "profile": "any",
+            "version": "1.0.0",
+            "includedWhen": "look == 'sage'"
+          }
+        ]
+      }
+    ],
+    "connections": [
+      {
+        "source": { "instance": "theme", "port": "theme" },
+        "target": { "instance": "application", "port": "theme" }
+      }
+    ]
+  },
+  "ourPoker": {
+    "questions": [
+      {
+        "id": "look",
+        "ask": "default",
+        "question": "Which look should the game have: night (dark green felt, gold, striped card backs), lounge (warm brown, plain card backs) or daylight (light, with a deep green table)?",
+        "askAgent": "The look of the whole application on every device. Pick from any style the request gives; otherwise keep night.",
+        "type": "choice",
+        "options": ["night", "lounge", "daylight"],
+        "default": "night",
+        "effects": [
+          {
+            "sets": {
+              "background.style": {
+                "map": { "night": "rising", "lounge": "settling", "daylight": "settling" }
+              },
+              "background.density": {
+                "map": { "night": 100, "lounge": 50, "daylight": 50 }
+              },
+              "background.speed": {
+                "map": { "night": 100, "lounge": 50, "daylight": 50 }
+              },
+              "card-graphics.backStyle": {
+                "map": { "night": "stripes", "lounge": "plain", "daylight": "plain" }
+              },
+              "application.cardBack": {
+                "map": { "night": "stripes", "lounge": "plain", "daylight": "plain" }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "components": [
+      {
+        "id": "theme",
+        "class": {
+          "name": "pkg:clod/com.clodhub/theme-class",
+          "version": "2.0.0",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "preferred": { "name": "pkg:clod/com.clodhub/theme-night", "version": "1.0.0" },
+        "configuration": {},
+        "includedWhen": null
+      },
+      {
+        "id": "background",
+        "class": {
+          "name": "pkg:clod/com.clodhub/animated-background-class",
+          "version": "1.0.0",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "preferred": { "name": "pkg:clod/com.clodhub/animated-background", "version": "1.0.0" },
+        "configuration": {},
+        "includedWhen": null
+      }
+    ],
+    "jobs": [
+      {
+        "id": "look",
+        "slot": "theme",
+        "candidates": [
+          {
+            "component": "pkg:clod/com.clodhub/theme-night",
+            "profile": "any",
+            "version": "1.0.0",
+            "includedWhen": "look == 'night'"
+          },
+          {
+            "component": "pkg:clod/com.clodhub/theme-lounge",
+            "profile": "any",
+            "version": "1.0.0",
+            "includedWhen": "look == 'lounge'"
+          },
+          {
+            "component": "pkg:clod/com.clodhub/theme-daylight",
+            "profile": "any",
+            "version": "1.0.0",
+            "includedWhen": "look == 'daylight'"
+          }
+        ]
+      }
+    ],
+    "connections": [
+      {
+        "source": { "instance": "theme", "port": "theme" },
+        "target": { "instance": "web-host", "port": "theme" }
+      },
+      {
+        "source": { "instance": "theme", "port": "theme" },
+        "target": { "instance": "apple-host", "port": "theme" }
+      },
+      {
+        "source": { "instance": "theme", "port": "theme" },
+        "target": { "instance": "android-host", "port": "theme" }
+      },
+      {
+        "source": { "instance": "theme", "port": "theme" },
+        "target": { "instance": "controls", "port": "theme" }
+      },
+      {
+        "source": { "instance": "theme", "port": "theme" },
+        "target": { "instance": "table-layout", "port": "theme" }
+      },
+      {
+        "source": { "instance": "theme", "port": "theme" },
+        "target": { "instance": "card-graphics", "port": "theme" }
+      },
+      {
+        "source": { "instance": "theme", "port": "theme" },
+        "target": { "instance": "chip-graphics", "port": "theme" }
+      },
+      {
+        "source": { "instance": "theme", "port": "theme" },
+        "target": { "instance": "background", "port": "theme" }
+      },
+      {
+        "source": { "instance": "theme", "port": "theme" },
+        "target": { "instance": "application", "port": "theme" }
+      },
+      {
+        "source": { "instance": "background", "port": "animated-background" },
+        "target": { "instance": "application", "port": "animated-background" }
+      }
+    ]
+  },
+  "outcomes": [
+    {
+      "recipe": "webShop",
+      "answers": {},
+      "selections": {
+        "look": { "component": "pkg:clod/com.clodhub/theme-noir", "version": "1.0.0", "profile": "any" }
+      },
+      "settings": {
+        "theme": { "primaryColour": "none" }
+      }
+    },
+    {
+      "recipe": "webShop",
+      "answers": { "look": "ivory", "accentColour": "hex 1D4ED8" },
+      "selections": {
+        "look": { "component": "pkg:clod/com.clodhub/theme-ivory", "version": "1.0.0", "profile": "any" }
+      },
+      "settings": {
+        "theme": { "primaryColour": "hex 1D4ED8" }
+      }
+    },
+    {
+      "recipe": "webShop",
+      "answers": { "look": "sage" },
+      "selections": {
+        "look": { "component": "pkg:clod/com.clodhub/theme-sage", "version": "1.0.0", "profile": "any" }
+      },
+      "settings": {
+        "theme": { "primaryColour": "none" }
+      }
+    },
+    {
+      "recipe": "ourPoker",
+      "answers": { "look": "lounge" },
+      "selections": {
+        "look": { "component": "pkg:clod/com.clodhub/theme-lounge", "version": "1.0.0", "profile": "any" }
+      },
+      "settings": {
+        "background": { "style": "settling", "density": 50, "speed": 50 }
+      }
+    },
+    {
+      "recipe": "ourPoker",
+      "answers": { "look": "night" },
+      "substitute": { "theme": "pkg:clod/com.clodhub/theme-ivory@1.0.0" },
+      "selections": {
+        "theme": { "component": "pkg:clod/com.clodhub/theme-ivory", "version": "1.0.0", "reason": "substituted" }
+      },
+      "settings": {
+        "background": { "style": "rising", "density": 100, "speed": 100 }
+      }
+    }
+  ]
+}

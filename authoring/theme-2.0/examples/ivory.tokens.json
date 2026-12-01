@@ -1,0 +1,380 @@
+{
+  "colour": {
+    "surface": {
+      "base": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.9804, 0.9686, 0.949], "hex": "#faf7f2" }
+      },
+      "default": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" }
+      },
+      "raised": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.9451, 0.9216, 0.8863], "hex": "#f1ebe2" }
+      }
+    },
+    "text": {
+      "primary": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.1098, 0.098, 0.0902], "hex": "#1c1917" }
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.2314, 0.2039, 0.1804], "hex": "#3b342e" }
+      },
+      "muted": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.4196, 0.3843, 0.349], "hex": "#6b6259" }
+      }
+    },
+    "action": {
+      "primary": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.549, 0.3529, 0.2353], "hex": "#8c5a3c" }
+      },
+      "onPrimary": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" }
+      },
+      "primaryHover": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.4078, 0.2627, 0.1765], "hex": "#68432d" }
+      },
+      "primaryPressed": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.3725, 0.2314, 0.149], "hex": "#5f3b26" }
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.8902, 0.8549, 0.8078], "hex": "#e3dace" }
+      }
+    },
+    "status": {
+      "error": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.7255, 0.1098, 0.1098], "hex": "#b91c1c" }
+      },
+      "success": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.0824, 0.502, 0.2392], "hex": "#15803d" }
+      },
+      "warning": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.6314, 0.3843, 0.0275], "hex": "#a16207" }
+      },
+      "info": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.1137, 0.3059, 0.8471], "hex": "#1d4ed8" }
+      }
+    }
+  },
+  "font": {
+    "heading": { "$type": "fontFamily", "$value": ["Cormorant Garamond", "Garamond", "Georgia", "serif"] },
+    "body": { "$type": "fontFamily", "$value": ["Lato", "Helvetica Neue", "Arial", "sans-serif"] }
+  },
+  "type": {
+    "display": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.heading}",
+        "fontSize": { "value": 3.5, "unit": "rem" },
+        "fontWeight": 600,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.1
+      },
+      "$extensions": {
+        "com.clodhub.theme": {
+          "compactFontSize": { "value": 2.125, "unit": "rem" }
+        }
+      }
+    },
+    "title": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.heading}",
+        "fontSize": { "value": 2.5, "unit": "rem" },
+        "fontWeight": 600,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.2
+      },
+      "$extensions": {
+        "com.clodhub.theme": {
+          "compactFontSize": { "value": 1.75, "unit": "rem" }
+        }
+      }
+    },
+    "heading": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.heading}",
+        "fontSize": { "value": 2, "unit": "rem" },
+        "fontWeight": 600,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.25
+      },
+      "$extensions": {
+        "com.clodhub.theme": {
+          "compactFontSize": { "value": 1.375, "unit": "rem" }
+        }
+      }
+    },
+    "subheading": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.heading}",
+        "fontSize": { "value": 1.5, "unit": "rem" },
+        "fontWeight": 600,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.3
+      },
+      "$extensions": {
+        "com.clodhub.theme": {
+          "compactFontSize": { "value": 1.25, "unit": "rem" }
+        }
+      }
+    },
+    "label": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.heading}",
+        "fontSize": { "value": 1.25, "unit": "rem" },
+        "fontWeight": 600,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.4
+      }
+    },
+    "bodyLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontSize": { "value": 1.125, "unit": "rem" },
+        "fontWeight": 400,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.6
+      }
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontSize": { "value": 1, "unit": "rem" },
+        "fontWeight": 400,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.6
+      }
+    },
+    "bodySmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontSize": { "value": 0.875, "unit": "rem" },
+        "fontWeight": 400,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.5
+      }
+    },
+    "caption": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontSize": { "value": 0.75, "unit": "rem" },
+        "fontWeight": 400,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.5
+      }
+    }
+  },
+  "space": {
+    "inline": {
+      "gap": {
+        "$type": "dimension",
+        "$value": { "value": 4, "unit": "px" }
+      }
+    },
+    "control": {
+      "gap": {
+        "$type": "dimension",
+        "$value": { "value": 8, "unit": "px" }
+      },
+      "padding": {
+        "$type": "dimension",
+        "$value": { "value": 12, "unit": "px" }
+      }
+    },
+    "panel": {
+      "padding": {
+        "$type": "dimension",
+        "$value": { "value": 16, "unit": "px" }
+      }
+    },
+    "section": {
+      "gap": {
+        "$type": "dimension",
+        "$value": { "value": 24, "unit": "px" }
+      }
+    }
+  },
+  "radius": {
+    "tag": {
+      "$type": "dimension",
+      "$value": { "value": 2, "unit": "px" }
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": { "value": 4, "unit": "px" }
+    },
+    "panel": {
+      "$type": "dimension",
+      "$value": { "value": 8, "unit": "px" }
+    },
+    "pill": {
+      "$type": "dimension",
+      "$value": { "value": 9999, "unit": "px" }
+    }
+  },
+  "shadow": {
+    "raised": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": { "colorSpace": "srgb", "components": [0.1098, 0.098, 0.0902], "alpha": 0.0588, "hex": "#1c1917" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 1, "unit": "px" },
+          "blur": { "value": 2, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ]
+    },
+    "floating": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": { "colorSpace": "srgb", "components": [0.1098, 0.098, 0.0902], "alpha": 0.0784, "hex": "#1c1917" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 4, "unit": "px" },
+          "blur": { "value": 12, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ]
+    },
+    "overlay": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": { "colorSpace": "srgb", "components": [0.1098, 0.098, 0.0902], "alpha": 0.1216, "hex": "#1c1917" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 12, "unit": "px" },
+          "blur": { "value": 32, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ]
+    }
+  },
+  "motion": {
+    "duration": {
+      "short": {
+        "$type": "duration",
+        "$value": { "value": 150, "unit": "ms" }
+      },
+      "medium": {
+        "$type": "duration",
+        "$value": { "value": 250, "unit": "ms" }
+      },
+      "long": {
+        "$type": "duration",
+        "$value": { "value": 400, "unit": "ms" }
+      }
+    },
+    "easing": {
+      "standard": { "$type": "cubicBezier", "$value": [0.2, 0, 0, 1] },
+      "enter": { "$type": "cubicBezier", "$value": [0, 0, 0, 1] },
+      "exit": { "$type": "cubicBezier", "$value": [0.3, 0, 1, 1] }
+    }
+  },
+  "$extensions": {
+    "com.clodhub.theme": {
+      "name": "ivory",
+      "scheme": "light",
+      "fonts": [
+        {
+          "family": "Cormorant Garamond",
+          "files": [
+            {
+              "packaged": "implementation/fonts/cormorantgaramond/CormorantGaramond-Variable.ttf",
+              "installed": "fonts/cormorantgaramond/CormorantGaramond-Variable.ttf",
+              "format": "truetype",
+              "sha256": "b20b7d9626dd956b2c5e558692ad328b1f19e3275e2782db4fa07670d83f35e0",
+              "postScriptName": "CormorantGaramond-Light",
+              "style": "normal",
+              "weight": { "min": 300, "max": 700 },
+              "axes": [
+                { "tag": "wght", "min": 300, "max": 700, "default": 300 }
+              ],
+              "platforms": ["web", "apple", "android"]
+            }
+          ],
+          "fallbacks": ["Garamond", "Georgia", "serif"],
+          "licence": {
+            "spdx": "OFL-1.1",
+            "packaged": "implementation/fonts/cormorantgaramond/OFL.txt",
+            "installed": "fonts/cormorantgaramond/OFL.txt",
+            "notice": "notices/fonts/cormorantgaramond/OFL.txt",
+            "sha256": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956",
+            "copyright": "Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)",
+            "reservedNames": []
+          },
+          "source": {
+            "repository": "https://github.com/google/fonts",
+            "revision": "5026800714d07231937d92eb4cceabf06e05d74e",
+            "path": "ofl/cormorantgaramond",
+            "purl": "pkg:github/google/fonts@5026800714d07231937d92eb4cceabf06e05d74e#ofl/cormorantgaramond"
+          }
+        },
+        {
+          "family": "Lato",
+          "files": [
+            {
+              "packaged": "implementation/fonts/lato/Lato-Regular.ttf",
+              "installed": "fonts/lato/Lato-Regular.ttf",
+              "format": "truetype",
+              "sha256": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251",
+              "postScriptName": "Lato-Regular",
+              "style": "normal",
+              "weight": { "min": 400, "max": 400 },
+              "platforms": ["web", "apple", "android"]
+            },
+            {
+              "packaged": "implementation/fonts/lato/Lato-Bold.ttf",
+              "installed": "fonts/lato/Lato-Bold.ttf",
+              "format": "truetype",
+              "sha256": "8a0aace75d33794eece4b28187bfc1df0bbd2888b5d8a56e01788c8d65d16be1",
+              "postScriptName": "Lato-Bold",
+              "style": "normal",
+              "weight": { "min": 700, "max": 700 },
+              "platforms": ["web", "apple", "android"]
+            }
+          ],
+          "fallbacks": ["Helvetica Neue", "Arial", "sans-serif"],
+          "licence": {
+            "spdx": "OFL-1.1",
+            "packaged": "implementation/fonts/lato/OFL.txt",
+            "installed": "fonts/lato/OFL.txt",
+            "notice": "notices/fonts/lato/OFL.txt",
+            "sha256": "74ba064d03f1f1c4a952da936c3eb71866c34404916734de3cae73b34357e59e",
+            "copyright": "Copyright (c) 2010-2014 by tyPoland Lukasz Dziedzic (team@latofonts.com) with Reserved Font Name \"Lato\"",
+            "reservedNames": ["Lato"]
+          },
+          "source": {
+            "repository": "https://github.com/google/fonts",
+            "revision": "5026800714d07231937d92eb4cceabf06e05d74e",
+            "path": "ofl/lato",
+            "purl": "pkg:github/google/fonts@5026800714d07231937d92eb4cceabf06e05d74e#ofl/lato"
+          }
+        }
+      ]
+    }
+  }
+}
