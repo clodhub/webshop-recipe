@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "content": "node scripts/build-content.ts",
-    "dev": "npm run content && next dev",
+    "dev": "npm run content && next dev --hostname localhost",
     "build": "npm run content && next build",
-    "start": "next start",
+    "start": "next start --hostname localhost",
     "typecheck": "npm run content && tsc --noEmit",
     "test": "node --test tests/*.test.ts",
     "files:export": "node scripts/files-export.ts",

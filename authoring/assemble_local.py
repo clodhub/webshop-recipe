@@ -15,7 +15,8 @@ component is not built yet is left out.
 The test shops live in /private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/webshop-apps/: the shared app/
 (the default DIR) keeps the one node_modules between runs (run `npm install` there once), and each builder's own copy
 app-<name>/ links it with --node-modules webshop-apps/app/node_modules.
-Then, in DIR: `npm run typecheck`, `npm run build`, `npm start`.
+Then, in DIR: `npm run typecheck`, `npm run build`, `npm start -- --port PORT` (`next start --hostname localhost`: on macOS it
+listens on ::1 alone), and open http://localhost:PORT.
 """
 import argparse
 import json

@@ -261,7 +261,7 @@ test("a session asking many times at once, also written in the other forms staff
 
 // Only against a shop on this machine, which counts by the last X-Forwarded-For entry (the one its own TLS proxy adds): one served
 // here at its own address. A shop made for Netlify or Vercel counts by the header its host writes, which a request here lacks.
-const here = (address: string) => /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(address);
+const here = (address: string) => /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(address);
 const ownMachine = ready || (!here(SHOP) ? 'the shop is not on this machine' : !here(String(shop?.siteAddress ?? '')) ? 'the shop is made for another address than this machine' : false);
 
 test('a burst of wrong PINs from one address keeps only the PINs compared in the shared count: a new device still signs in', { skip: ownMachine }, async () => {

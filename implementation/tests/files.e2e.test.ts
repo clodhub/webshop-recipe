@@ -181,7 +181,7 @@ const onOwnMachine = ready || (hosted ? 'the shop runs on Netlify or Vercel' : f
 const onHost = ready || (!hosted ? "the shop runs on the owner's machine" : false);
 const isLive = SHOP && offered ? ((await (await fetch(`${SHOP}/api/v1/shop`)).json()) as { live?: boolean }).live === true : false;
 // --direct works in the shop's own folder, where these tests run when the shop runs on this machine.
-const local = ready || (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(SHOP) ? 'the shop runs on another machine' : false);
+const local = ready || (!/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(SHOP) ? 'the shop runs on another machine' : false);
 
 test('a shop without the files slot answers no files route, and /files/<name> is not found', { skip: !SHOP ? 'SHOP_URL is not set' : offered ? 'the shop keeps files' : false }, async () => {
   for (const [method, path] of [['GET', '/api/files'], ['POST', '/api/files'], ['DELETE', '/api/files/example-a1b2c3.png'], ['GET', '/api/files/export'], ['GET', '/api/files/import'], ['POST', '/api/files/import']]) {

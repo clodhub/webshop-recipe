@@ -51,7 +51,10 @@ checkout (CLOD_CHECKOUT), as an agent would:
               without its map position, and a live shop that still shows a placeholder
   database    for a design that keeps its records in MongoDB: MONGODB_URI from --env, or a mongod of its own (--mongod PATH)
   build       `npm run build`, with the server's environment, as a host builds
-  start       `npx next start -p PORT` with that environment, until /api/health answers
+  start       `npm start -- --port PORT` (the shop's `next start --hostname localhost`) with that environment, until
+              /api/health answers at http://localhost:PORT
+  listener    every socket listening on PORT (`lsof -nP -iTCP:PORT -sTCP:LISTEN`, the server's processes among them) is on a
+              loopback address, 127.0.0.0/8 or ::1, or the run fails; the summary lists the addresses and processes
   e2e         every installed tests/*.e2e.test.ts, one at a time (`node --test`), with the server's environment, SHOP_URL and
               SHOP_LOG (the server's log). A live answer set (real payments and email, which need accounts) stops at the
               health answer: its e2e step reads `not run: live answer set`
@@ -383,16 +386,10 @@ def refusal(result):
 
 
 def port_free(port):
-    """Nothing answers on the port and it can be bound on every interface as `next start` binds it (Node sets SO_REUSEADDR,
+    """Nothing answers on the port at 127.0.0.1 or ::1, and it can be bound on every IPv4 interface (Node sets SO_REUSEADDR,
     so the closed connections of an earlier server on the port do not count)."""
-    for family, host in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")):
-        try:
-            with socket.socket(family) as probe:
-                probe.settimeout(1)
-                if probe.connect_ex((host, port)) == 0:
-                    return False
-        except OSError:
-            continue
+    if answers_here(port):
+        return False
     with socket.socket() as probe:
         probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
@@ -424,17 +421,67 @@ def wait_for_health(url, launched, seconds=180):
     raise Step(f"no answer from {url} within {seconds} s; see {launched.log}\n{tail(launched.log)}")
 
 
+def answers_here(port):
+    """Something accepts connections on the port at 127.0.0.1 or ::1 (a server bound to localhost may listen on either alone)."""
+    for family, host in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")):
+        try:
+            with socket.socket(family) as probe:
+                probe.settimeout(1)
+                if probe.connect_ex((host, port)) == 0:
+                    return True
+        except OSError:
+            continue
+    return False
+
+
 def wait_for_port(port, launched, seconds=60):
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         if launched.process.poll() is not None:
             raise Step(f"exited {launched.process.returncode} before it listened on {port}; see {launched.log}\n{tail(launched.log)}")
-        with socket.socket() as probe:
-            probe.settimeout(1)
-            if probe.connect_ex(("127.0.0.1", port)) == 0:
-                return
+        if answers_here(port):
+            return
         time.sleep(0.3)
     raise Step(f"nothing listened on {port} within {seconds} s; see {launched.log}")
+
+
+def loopback(address):
+    """An address lsof prints for a listening socket (127.0.0.1, [::1], [::ffff:127.0.0.1], * for every interface) is a loopback one."""
+    import ipaddress
+    try:
+        found = ipaddress.ip_address(address.removeprefix("[").removesuffix("]"))
+    except ValueError:
+        return False
+    return found.is_loopback or bool(getattr(found, "ipv4_mapped", None) and found.ipv4_mapped.is_loopback)
+
+
+def listeners(port):
+    """Every socket listening on the port, as `lsof -nP -iTCP:PORT -sTCP:LISTEN` lists them: [{pid, command, address}]."""
+    listed = subprocess.run(["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-F", "pcn"], capture_output=True, text=True, timeout=60)
+    if listed.returncode not in (0, 1) or listed.stderr.strip():
+        raise Step(f"lsof exited {listed.returncode}: {listed.stderr.strip()[:500]}")
+    found, pid, command = [], None, None
+    for line in listed.stdout.splitlines():
+        kind, value = line[:1], line[1:]
+        if kind == "p":
+            pid, command = int(value), None
+        elif kind == "c":
+            command = value
+        elif kind == "n":
+            found.append({"pid": pid, "command": command, "address": value.rsplit(":", 1)[0]})
+    return found
+
+
+def listening_here_only(port):
+    """The listener step: the port has listening sockets, each on a loopback address; else Step, with what lsof listed."""
+    found = listeners(port)
+    if not found:
+        raise Step(f"lsof lists no socket listening on port {port}")
+    outside = [item for item in found if not loopback(item["address"])]
+    if outside:
+        raise Step(f"the shop listens beyond this machine on port {port}: "
+                   + ", ".join(f"{item['address']} ({item['command']} {item['pid']})" for item in outside), {"listeners": found})
+    return {"addresses": sorted({item["address"] for item in found}), "listeners": found}
 
 
 def counts(output):
@@ -1037,7 +1084,7 @@ def run_design(work, store, policy, recipe, name, answers, store_step, options):
         if not port_free(options.port):
             raise Step(f"port {options.port} is in use")
         begun = time.monotonic()
-        launched = Launched(["npx", "next", "start", "-p", options.port], app, node_env(extra), server_log)
+        launched = Launched(["npm", "start", "--", "--port", options.port], app, node_env(extra), server_log)
         started.append(launched)
         url = f"http://localhost:{options.port}"
         health = wait_for_health(url + "/api/health", launched)
@@ -1069,6 +1116,8 @@ def run_design(work, store, policy, recipe, name, answers, store_step, options):
                 design.step("database", database)
                 design.step("build", build)
                 served = design.step("start", start)
+                if served:
+                    design.step("listener", lambda: listening_here_only(int(options.port)))
                 if live:
                     design.skip("e2e", "live answer set")
                 elif served:

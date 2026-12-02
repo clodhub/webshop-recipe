@@ -36,7 +36,7 @@ test('the pages leave out the contact details the shop does not have: no empty m
 
 test('a simulated shop whose address is not this machine says on every page that its payments are not real; any other shop does not', { skip: !SHOP && 'SHOP_URL is not set' }, async () => {
   const host = new URL(shop.siteAddress).hostname;
-  const here = ['localhost', '127.0.0.1', '::1'].includes(host) || host.endsWith('.localhost');
+  const here = ['localhost', '127.0.0.1', '[::1]'].includes(host) || host.endsWith('.localhost');
   const expected = !shop.live && !here;
   const main: string = shop.defaultLanguage;
   for (const path of [...(shop.languages as string[]).map((language) => prefix(language, main) || '/'), '/about', (await service(SHOP, ITEM, main)).path]) {

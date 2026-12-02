@@ -41,7 +41,7 @@ You own the files of your feature: its adapter and stand-in, its pages and API r
 1. Assemble your own copy (never the shared `app/`, which others use):
    `/Users/george/.pyenv/versions/3.12.8/bin/python3.12 -B /Users/george/Projects/com/my/recipes/webshop/authoring/assemble_local.py --out /private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/webshop-apps/app-<feature> --node-modules /private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/webshop-apps/app/node_modules --use records=memory-records`
    It copies our built components from the workspace's `components/` into `components/<slot>/` and the storefront to the root, and uses stand-ins for components left out. Never run `npm install` in the shared `app/`.
-2. In that folder: `npm run typecheck`, then `npm run build`, then `npx next start -p <port>` with a port of your own (3101 booking, 3102 gift cards, 3103 promotions and members). Stop the server when done.
+2. In that folder: `npm run typecheck`, then `npm run build`, then `npm start -- --port <port>` with a port of your own (3101 booking, 3102 gift cards, 3103 promotions and members). Stop the server when done.
 3. Drive your flows over HTTP (curl, or `node --test tests/<feature>.e2e.test.ts` with `SHOP_URL=http://localhost:<port>`): simulated payments go through `/simulated-checkout?id=<id>` and `POST /api/payments/simulate {"id", "action": "pay"}`; simulated emails are printed in the server log. Admin pages need `ADMIN_PIN` and `STAFF_PIN` in the server's environment.
 4. Your e2e test must pass against your running copy; reassemble after every source change (the copy is not live-linked).
 
