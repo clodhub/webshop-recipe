@@ -3,13 +3,16 @@
 installs the app with clod.
 
 Usage: python3.12 -B recipes/webshop/authoring/assemble_apple.py [--out DIR] [--use SLOT=COMPONENT] [--set NAME.SETTING=VALUE ...]
+                                                                [--without payments]
 
 DIR (default webshop-apps/apple-app) gets what implementation/apple/generate-project.ts reads, where an installation puts
-it: components/<slot>/ for apple-host, the app's components, the look and translations (their installed files, templates
-rendered from the component's defaults, then LOCAL below, then --set; the look is theme-noir in the slot theme unless --use
-names another), the storefront's apple/ folder, the app's texts (messages/<language>/app.json), the API fixtures
-(tests/fixtures/api/v1/) and the application settings (src/config.ts and src/settings.ts, rendered; application.siteAddress
-is the shop the app talks to). Then, in DIR/apple: `node generate-project.ts`, `xcodegen generate`, `xcodebuild`.
+it: components/<slot>/ for apple-host, the app's components, the look and translations, and components/payments/ for the
+payments slot's stripe-payments (their installed files, templates rendered from the component's defaults, then LOCAL below,
+then --set; the look is theme-noir in the slot theme unless --use names another; --without payments leaves the payments slot
+out, as for a shop without it), the storefront's apple/ folder, the app's texts (messages/<language>/app.json), the API
+fixtures (tests/fixtures/api/v1/) and the application settings (src/config.ts and src/settings.ts, rendered;
+application.siteAddress is the shop the app talks to). Then, in DIR/apple: `node generate-project.ts`, `xcodegen generate`,
+`xcodebuild`.
 """
 import argparse
 import shutil
@@ -25,6 +28,9 @@ from make_recipe import SLOTS  # noqa: E402
 # Each slot and its component: the component's name, but for the look.
 APP_COMPONENTS = {"apple-host": "apple-host", "booking-calendar": "booking-calendar", "booking-reminders": "booking-reminders",
                   "customer-wallet": "customer-wallet", "device-calendar": "device-calendar", "theme": SLOTS["theme"], "translations": "translations"}
+# The recipe's other slots the app's project reads, and their components: with the payments slot, the app pays in Stripe's
+# payment sheet.
+SLOT_COMPONENTS = {"payments": "stripe-payments"}
 # The settings an installation takes from the owner's answers, for the local build.
 LOCAL = {
     "apple-host": {"bundleIdentifier": "com.example.shop", "displayName": "Example Shop", "scheme": "Shop", "targets": "web ios macos"},
@@ -37,6 +43,7 @@ def main():
     parser.add_argument("--out", type=Path, default=APPS / "apple-app")
     parser.add_argument("--use", action="append", default=[], help="SLOT=COMPONENT: another component of components/ in a slot")
     parser.add_argument("--set", action="append", default=[], help="NAME.SETTING=VALUE, NAME a slot or application")
+    parser.add_argument("--without", action="append", default=[], choices=sorted(SLOT_COMPONENTS), help="a slot to leave out")
     arguments = parser.parse_args()
     values = {name: dict(settings) for name, settings in LOCAL.items()}
     for item in arguments.set:
@@ -53,6 +60,7 @@ def main():
         if slot not in slots:
             raise SystemExit(f"unknown slot {slot}")
         slots[slot] = name
+    slots.update({slot: name for slot, name in SLOT_COMPONENTS.items() if slot not in arguments.without})
     for slot, name in slots.items():
         manifest = read(COMPONENTS / name / "component.json")
         settings = {item["id"]: item["default"] for item in manifest["collect"] if "default" in item}

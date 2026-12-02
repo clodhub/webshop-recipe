@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Buying a gift card, through the same payment page in the browser as a booking's deposit.
+// Buying a gift card, paid as a booking's deposit is: in the payment sheet, or on the provider's page in the browser.
 struct GiftCardScreen: View {
     let shop: ShopHTTP.Shop
     let client: ShopClient
@@ -22,7 +22,8 @@ struct GiftCardScreen: View {
             case .choose: choose
             case .people: people
             case .verify: VerificationView(model: model.verification) { await model.verified() }
-            case .paying: PaymentWait(check: { await model.checkPayment(asked: true) }, again: model.openPaymentPageAgain)
+            case .paying: PaymentWait(paying: model.paying, amount: model.choice?.price ?? "", sheetPaid: model.sheetPaid, confirming: model.confirming,
+                                      check: { await model.checkPayment(asked: true) }, pay: { await model.pay() })
             case .done: done
             }
             if let failure = model.failure { Notice(text: failure) }
@@ -104,7 +105,7 @@ struct GiftCardScreen: View {
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(model.busy)
                 .accessibilityIdentifier("gift-buy")
-            Text(AppText.paymentInBrowser).mutedText()
+            OtherWaysToPay(inSheet: shop.paysInSheet, busy: model.busy, identifier: "gift-other-ways") { await model.next(way: .page) }
         }
     }
 

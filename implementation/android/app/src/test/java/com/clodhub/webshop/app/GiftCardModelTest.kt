@@ -11,6 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GiftCardModelTest : ShopTest() {
+    // Other ways to pay: the payment page, in a Custom Tab.
     @Test
     fun aGiftCardIsPaidOnThePaymentPageAndLandsInTheWallet(): Unit = runBlocking {
         val opened = mutableListOf<String>()
@@ -32,7 +33,7 @@ class GiftCardModelTest : ShopTest() {
         model.recipientName = "Jo Recipient"
         model.recipientEmail = "recipient@example.com"
         model.message = "Enjoy"
-        model.next()
+        model.next(PayWay.PAGE)
         assertEquals("the buyer's address is confirmed before the purchase", GiftCardModel.Step.VERIFY, model.step)
 
         transport.queue("email-verification/verification-send.sent", "email-verification/verification-confirm.confirmed",

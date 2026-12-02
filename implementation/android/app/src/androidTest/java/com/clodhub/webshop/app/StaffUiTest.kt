@@ -36,6 +36,7 @@ class StaffUiTest : ShopUiTest() {
 
     @Test
     fun deskUsesAPackSessionAndPartOfAnAmountCardAndFindsAMember() {
+        assumeTrue("the cards are bought with the simulated payments of a shop that is not live", paymentMode() == "simulated")
         val cards = buyCards()
         val member = makeMember()
         launch(fresh = false)

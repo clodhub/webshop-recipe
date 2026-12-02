@@ -54,12 +54,14 @@ val shopCalendarLabels: BookingCalendarLabels
 @Composable
 fun BookingFlow(model: BookingModel, wide: Boolean, close: () -> Unit) {
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current.applicationContext
-    LaunchedEffect(model) {
-        model.openPage = { if (!openOutside(context, it)) model.failure = AppText.commonFailed }
+    val context = LocalContext.current
+    val sheet = rememberSheetPresenter { outcome -> scope.launch { model.sheetFinished(outcome) } }
+    LaunchedEffect(model, sheet) {
+        model.openPage = { if (!openPaymentPage(context, it)) model.failure = AppText.commonFailed }
+        model.presentSheet = sheet::present
         if (model.months.isEmpty()) model.start()
     }
-    // Back from the browser: the booking's state says whether the payment arrived.
+    // Back from the browser or the sheet: the booking's state says whether the payment arrived.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { scope.launch { model.checkPayment() } }
     BackHandler {
         when (model.step) {
@@ -84,12 +86,17 @@ fun BookingFlow(model: BookingModel, wide: Boolean, close: () -> Unit) {
             BookingModel.Step.DETAILS -> DetailsStep(model)
             BookingModel.Step.SUMMARY -> SummaryStep(model)
             BookingModel.Step.VERIFY -> VerificationView(model.verification) { model.verified() }
-            BookingModel.Step.PAYING -> PaymentWait({ scope.launch { model.checkPayment(asked = true) } }, model::openPaymentPageAgain)
+            BookingModel.Step.PAYING -> PaymentWait(model.paying, model.confirming, quote = model.quote?.deposit?.text ?: "", check = { scope.launch { model.checkPayment(asked = true) } },
+                again = model::pay)
             BookingModel.Step.DONE -> DoneStep(model, close)
         }
         model.failure?.let { Notice(it) }
         model.notice?.let { Notice(it, Color.statusInfo) }
         if (model.busy) Busy()
+    }
+    val simulated = model.paying as? Paying.Simulated
+    if (model.simulatedOpen && simulated != null) {
+        SimulatedSheet(simulated.amount, pay = model::settleSimulated, onOutcome = { scope.launch { model.sheetFinished(it) } })
     }
 }
 
@@ -185,6 +192,9 @@ private fun SummaryStep(model: BookingModel) {
             PrimaryButton(AppText.bookingBook, Modifier.testTag("booking-confirm"), enabled = !model.busy) { scope.launch { model.book() } }
         } else {
             PrimaryButton(AppText.bookingPay(quote.deposit.text), Modifier.testTag("booking-pay"), enabled = !model.busy) { scope.launch { model.book() } }
+            if (model.sheetOffered) {
+                SecondaryButton(AppText.paymentOtherWays, Modifier.testTag("booking-other-ways"), enabled = !model.busy) { scope.launch { model.book(PayWay.PAGE) } }
+            }
             MutedText(AppText.paymentInBrowser)
         }
     }
@@ -223,13 +233,27 @@ private fun DoneStep(model: BookingModel, close: () -> Unit) {
     }
 }
 
-// Waiting while the customer pays in the browser; coming back to the app checks again by itself.
+// Waiting for the payment. On the payment page in the browser: coming back to the app checks again by itself. In the sheet:
+// the customer closed it unpaid and can pay again, or paid and the shop is confirming it.
 @Composable
-fun PaymentWait(check: () -> Unit, again: () -> Unit) {
+fun PaymentWait(paying: Paying?, confirming: Boolean, quote: String, check: () -> Unit, again: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Heading(AppText.paymentWaitingTitle)
-        BodyText(AppText.paymentWaitingText, colour = Color.textSecondary)
-        PrimaryButton(AppText.paymentCheck, Modifier.testTag("payment-check"), onClick = check)
-        SecondaryButton(AppText.paymentOpenAgain, Modifier.testTag("payment-open-again"), onClick = again)
+        when {
+            paying is Paying.Page || paying == null -> {
+                BodyText(AppText.paymentWaitingText, colour = Color.textSecondary)
+                PrimaryButton(AppText.paymentCheck, Modifier.testTag("payment-check"), onClick = check)
+                SecondaryButton(AppText.paymentOpenAgain, Modifier.testTag("payment-open-again"), onClick = again)
+            }
+            confirming -> {
+                BodyText(AppText.paymentConfirming, Modifier.testTag("payment-confirming"), colour = Color.textSecondary)
+                Busy()
+            }
+            else -> {
+                BodyText(AppText.paymentSheetWaiting, colour = Color.textSecondary)
+                PrimaryButton(AppText.bookingPay(quote), Modifier.testTag("payment-pay-again"), onClick = again)
+                SecondaryButton(AppText.paymentCheck, Modifier.testTag("payment-check"), onClick = check)
+            }
+        }
     }
 }

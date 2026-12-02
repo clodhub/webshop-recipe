@@ -1,8 +1,10 @@
 // Writes the Xcode project of the shop's app for iPhone, iPad and Mac with apple-host's renderer and the installed settings:
 // project.yml and its Info.plist, the look's fonts (the theme component's Swift gives its values), the app's texts
 // (Localizable.xcstrings from messages/<language>/app.json by the translations generator, and Swift accessors) and the test
-// targets. Run from this folder: `node generate-project.ts`, then `xcodegen generate`. SERVER_ADDRESS replaces the shop's
-// address, PYTHON the Python 3 that runs the translations generator.
+// targets. With the payments slot installed (components/payments), the app pays in Stripe's payment sheet (Sources/Payments)
+// with Stripe's Swift package, pinned by dependency-locks/Package.resolved; without it, Sources/NoPayments stands in. Run from
+// this folder: `node generate-project.ts`, then `xcodegen generate`. SERVER_ADDRESS replaces the shop's address, PYTHON the
+// Python 3 that runs the translations generator.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -21,12 +23,18 @@ const has = (relative: string) => existsSync(new URL(relative, components));
 // The Apple TV display comes in a later version of the app, so the project has the iPhone, iPad and Mac app only.
 const targets = appleHostSettings.targets.split(/\s+/).filter((target) => target && target !== "tvos").join(" ");
 const scheme = appleHostSettings.scheme;
+const installed = readdirSync(components).filter((name) => name !== "apple-host").sort();
+const payments = has("payments");
+// Stripe's payment sheet: its Swift Package Manager mirror of stripe-ios, at the version dependency-locks/Package.resolved pins.
+const stripe = { name: "StripePaymentSheet", url: "https://github.com/stripe/stripe-ios-spm", from: "27.0.0" };
 const { files, message } = renderApple({ ...appleHostSettings, targets }, {
-  // Every installed component's Swift sources join the app's module, and so do the app's own (Sources/App, Sources/ShopAPI).
+  // Every installed component's Swift sources join the app's module, and so do the app's own: its screens and models, the
+  // shop API's types, and the payment sheet's adapter or its stand-in.
   componentSources: [
-    ...readdirSync(components).filter((name) => name !== "apple-host" && has(`${name}/apple/Sources`)).sort().map((name) => `../components/${name}/apple/Sources`),
-    "Sources",
+    ...installed.filter((name) => has(`${name}/apple/Sources`)).map((name) => `../components/${name}/apple/Sources`),
+    "Sources/App", "Sources/ShopAPI", payments ? "Sources/Payments" : "Sources/NoPayments",
   ],
+  packages: payments ? [stripe] : [],
   serverAddress: process.env.SERVER_ADDRESS ?? settings.siteAddress,
   appCategory: "public.app-category.lifestyle",
   backgroundModes: [],
@@ -158,4 +166,15 @@ if (testTargets.length) {
 }
 
 writeApple(path("."), files);
-console.log(`${message} Look ${look.name}, ${fonts.length} font files; languages ${languages.join(" ")}; ${Object.keys(texts.en).length} texts${testTargets.length ? `; test targets ${testTargets.length}` : ""}.`);
+if (payments) {
+  const dependencyRoot = new URL("./dependency-locks/", import.meta.url);
+  const inventory = JSON.parse(readFileSync(new URL("inventory.json", dependencyRoot), "utf8"));
+  if (!Array.isArray(inventory) || inventory.length !== 1 || inventory[0].path !== "Package.resolved") throw new Error("invalid Apple dependency inventory");
+  const source = new URL("Package.resolved", dependencyRoot);
+  if (createHash("sha256").update(readFileSync(source)).digest("hex") !== inventory[0].digest) throw new Error("Apple dependency digest mismatch");
+  const target = path(`${scheme}.xcodeproj/project.xcworkspace/xcshareddata/swiftpm`);
+  mkdirSync(target, { recursive: true });
+  copyFileSync(source, `${target}/Package.resolved`);
+}
+console.log(`${message} Look ${look.name}, ${fonts.length} font files; languages ${languages.join(" ")}; ${Object.keys(texts.en).length} texts${testTargets.length ? `; test targets ${testTargets.length}` : ""}`
+  + `${payments ? `; Stripe's payment sheet (${stripe.name} ${stripe.from})` : ""}.`);

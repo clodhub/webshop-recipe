@@ -38,6 +38,59 @@ class ShopUITestCase: XCTestCase {
         for _ in 0..<8 where !element.isHittable || (bar.exists && element.frame.maxY > bar.frame.minY) { app.swipeUp() }
     }
 
+    // A booking up to its summary: the first service for 60 minutes, the first day with a free time, its first time and the
+    // customer's details. Gives the chosen time as the times grid reads it. With shots, each screen on the way.
+    @discardableResult
+    func bookUntilSummary(name: String, email: String, shots: Bool = false) -> String {
+        let services = tab("Services")
+        XCTAssertTrue(services.waitForExistence(timeout: 60), "the shop answered")
+        if shots { shot("01-home") }
+        services.tap()
+
+        let category = app.buttons["category-example-category-1"]
+        XCTAssertTrue(category.waitForExistence(timeout: 30))
+        if shots { shot("02-services") }
+        category.tap()
+        let item = app.buttons["item-example-service-1"]
+        XCTAssertTrue(item.waitForExistence(timeout: 10))
+        if shots { shot("03-category") }
+        item.tap()
+        let book = app.buttons["book-60"]
+        XCTAssertTrue(book.waitForExistence(timeout: 10))
+        if shots { shot("04-item") }
+        book.tap()
+
+        // Each day reads as its full date and its state, as booking-calendar gives it to VoiceOver. A day open by its hours
+        // may have no free time left; the next one is tried then.
+        let days = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@ AND enabled == true", ", available"))
+        XCTAssertTrue(days.firstMatch.waitForExistence(timeout: 30))
+        if shots { shot("05-day") }
+        let time = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "[0-9]{1,2}:[0-9]{2}.*")).firstMatch
+        for index in 0..<min(days.count, 8) {
+            days.element(boundBy: index).tap()
+            if time.waitForExistence(timeout: 10) { break }
+            app.buttons["booking-back"].tap()
+        }
+        XCTAssertTrue(time.exists, "a day with a free time")
+        if shots { shot("06-time") }
+        let chosen = time.label
+        time.tap()
+
+        type("booking-name", name)
+        type("booking-phone", "600000001")
+        type("booking-email", "\(email)\n")
+        if shots { shot("07-details") }
+        app.buttons["booking-continue"].tap()
+        XCTAssertTrue(app.buttons["booking-pay"].waitForExistence(timeout: 30))
+        return chosen
+    }
+
+    // How the shop takes payments now (GET /shop): live or simulated, and whether an app may pay in its sheet.
+    func payment() throws -> (mode: String?, sheet: Bool) {
+        let payment = try call("GET", "/api/v1/shop?language=en")["payment"] as? [String: Any]
+        return (payment?["mode"] as? String, payment?["sheet"] as? Bool ?? false)
+    }
+
     // A screen, as <device>-<name>.png, or staff-<device>-<rest>.png for a name that starts with staff-.
     func shot(_ name: String) {
         let screenshot = XCUIScreen.main.screenshot()

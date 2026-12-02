@@ -31,14 +31,16 @@ import com.clodhub.webshop.api.giftcards.GiftCard
 import com.clodhub.webshop.api.shop.Shop
 import kotlinx.coroutines.launch
 
-// Buying a gift card, through the same payment page in the browser as a booking's deposit.
+// Buying a gift card, paid as a booking's deposit is: with a card in the payment sheet, or on the payment page.
 @Composable
 fun GiftCardTab(model: AppModel, shop: Shop) {
     val gift = model.giftCards ?: return
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current.applicationContext
-    LaunchedEffect(gift) {
-        gift.openPage = { if (!openOutside(context, it)) gift.failure = AppText.commonFailed }
+    val context = LocalContext.current
+    val sheet = rememberSheetPresenter { outcome -> scope.launch { gift.sheetFinished(outcome) } }
+    LaunchedEffect(gift, sheet) {
+        gift.openPage = { if (!openPaymentPage(context, it)) gift.failure = AppText.commonFailed }
+        gift.presentSheet = sheet::present
         if (gift.options == null) gift.load()
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { scope.launch { gift.checkPayment() } }
@@ -47,7 +49,8 @@ fun GiftCardTab(model: AppModel, shop: Shop) {
             GiftCardModel.Step.CHOOSE -> Choose(gift)
             GiftCardModel.Step.PEOPLE -> People(gift)
             GiftCardModel.Step.VERIFY -> VerificationView(gift.verification) { gift.verified() }
-            GiftCardModel.Step.PAYING -> PaymentWait({ scope.launch { gift.checkPayment(asked = true) } }, gift::openPaymentPageAgain)
+            GiftCardModel.Step.PAYING -> PaymentWait(gift.paying, gift.confirming, quote = gift.choice?.price ?: "", check = { scope.launch { gift.checkPayment(asked = true) } },
+                again = gift::pay)
             GiftCardModel.Step.DONE -> {
                 Row(Modifier.testTag("gift-done").semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.ic_tab_gifts), contentDescription = null, tint = Color.statusSuccess, modifier = Modifier.size(28.dp))
@@ -62,6 +65,10 @@ fun GiftCardTab(model: AppModel, shop: Shop) {
         gift.failure?.let { Notice(it) }
         gift.notice?.let { Notice(it, Color.statusInfo) }
         if (gift.busy) Busy()
+    }
+    val simulated = gift.paying as? Paying.Simulated
+    if (gift.simulatedOpen && simulated != null) {
+        SimulatedSheet(simulated.amount, pay = gift::settleSimulated, onOutcome = { scope.launch { gift.sheetFinished(it) } })
     }
 }
 
@@ -131,6 +138,9 @@ private fun People(gift: GiftCardModel) {
     ShopField(AppText.giftsTheirEmail, gift.recipientEmail, { gift.recipientEmail = it }, "gift-recipient-email", FieldKind.EMAIL)
     ShopField(AppText.giftsMessage, gift.message, { gift.message = it }, "gift-message")
     PrimaryButton(AppText.giftsBuy(choice.price), Modifier.testTag("gift-buy"), enabled = !gift.busy) { scope.launch { gift.next() } }
+    if (gift.sheetOffered) {
+        SecondaryButton(AppText.paymentOtherWays, Modifier.testTag("gift-other-ways"), enabled = !gift.busy) { scope.launch { gift.next(PayWay.PAGE) } }
+    }
     MutedText(AppText.paymentInBrowser)
 }
 

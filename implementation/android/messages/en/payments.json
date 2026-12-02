@@ -1,0 +1,11 @@
+{
+  "app": {
+    "payment": {
+      "otherWays": "Other ways to pay",
+      "sheetWaiting": "Not paid yet. You can pay now, here in the app.",
+      "confirming": "Payment made. Waiting for the confirmation.",
+      "simulatedTitle": "Test payment",
+      "simulatedText": "Payments are not live yet, so no money changes hands."
+    }
+  }
+}

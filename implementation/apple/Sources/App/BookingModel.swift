@@ -14,8 +14,11 @@ final class BookingModel {
     @ObservationIgnored let shop: ShopHTTP.Shop
     @ObservationIgnored private let client: ShopClient
     @ObservationIgnored private let wallet: WalletModel
+    @ObservationIgnored private let sheet: SheetPaying
     // Opens an address in the system browser (the app's openURL).
     @ObservationIgnored var openPage: (URL) -> Void = { _ in }
+    // The wait between two readings of the booking while the shop confirms a payment.
+    @ObservationIgnored var pause: (Duration) async -> Void = { try? await Task.sleep(for: $0) }
     let verification: EmailVerificationModel
 
     var step: Step = .day
@@ -39,7 +42,11 @@ final class BookingModel {
 
     var quote: ReservationsHTTP.Quote?
     var created: ReservationsHTTP.BookingCreated?
-    var paymentPage: URL?
+    var way: PaymentWay = .sheet
+    var paying: Paying?
+    // The sheet took the payment; the shop confirms the booking once the payment's event reaches it.
+    var sheetPaid = false
+    var confirming = false
     var booking: ReservationsHTTP.Booking?
 
     enum Reminders {
@@ -49,12 +56,14 @@ final class BookingModel {
     // The confirmation's reminders: offered the first time, then on or off as the customer chose; nil until known.
     var reminders: Reminders?
 
-    init(item: ShopCatalogueHTTP.CatalogueItem, option: ShopCatalogueHTTP.PriceOption, shop: ShopHTTP.Shop, client: ShopClient, wallet: WalletModel) {
+    init(item: ShopCatalogueHTTP.CatalogueItem, option: ShopCatalogueHTTP.PriceOption, shop: ShopHTTP.Shop, client: ShopClient, wallet: WalletModel,
+         sheet: SheetPaying? = nil) {
         self.item = item
         self.option = option
         self.shop = shop
         self.client = client
         self.wallet = wallet
+        self.sheet = sheet ?? PaymentSheets.presenter(for: shop)
         verification = EmailVerificationModel(client: client)
         month = String(Dates.today(in: shop.timeZone).prefix(7))
     }
@@ -136,21 +145,24 @@ final class BookingModel {
         }
     }
 
-    // Books, paying the deposit on the payment provider's page in the browser; a booking with nothing to pay first confirms
-    // the customer's email address.
-    func book() async {
+    // Books, paying the deposit with a card in the payment sheet, or on the provider's page in the browser for other ways to
+    // pay or when the app has no sheet; a booking with nothing to pay first confirms the customer's email address.
+    func book(way: PaymentWay? = nil) async {
         guard let date, let time else { return }
+        self.way = way ?? (shop.paysInSheet ? .sheet : .page)
         if nothingToPay, !verification.confirmed(email) {
             askForCode()
             return
         }
         busy = true
         defer { busy = false }
+        let inSheet = self.way == .sheet && shop.paysInSheet
         do {
             let request = ReservationsHTTP.BookingRequest(
                 language: client.language, lines: lines, date: date, time: time, name: trimmed(name), phone: trimmed(phone), email: trimmed(email),
                 message: optional(message), memberCode: optional(memberCode), giftCardCode: optional(giftCardCode),
-                verificationToken: verification.confirmed(email) ? verification.token : nil, payment: .checkout)
+                verificationToken: verification.confirmed(email) ? verification.token : nil, payment: inSheet ? .sheet : .checkout,
+                sheetApiVersion: inSheet ? PaymentSheets.apiVersion : nil)
             let created = try await client.send(ReservationsHTTP.Operation.bookingCreate, body: request, as: ReservationsHTTP.BookingCreated.self).value
             self.created = created
             failure = nil
@@ -159,10 +171,19 @@ final class BookingModel {
             case nil:
                 await finish()
             case .checkout(let checkout)?:
-                pay(at: URL(string: checkout.url))
+                await startPaying(URL(string: checkout.url).map(Paying.page))
+            case .sheet(let payment)?:
+                await startPaying(shop.payment.publishableKey.map { key in
+                    .sheet(.stripe(publishableKey: key, clientSecret: payment.clientSecret, customer: payment.customer, ephemeralKey: payment.ephemeralKey,
+                                   payerName: trimmed(name), payerEmail: trimmed(email)))
+                })
             case .simulated(let simulated)?:
-                pay(at: shop.simulatedPaymentPage(id: simulated.id))
-            case .sheet?, .unknown?:
+                if inSheet {
+                    await startPaying(.sheet(.simulated(amount: quote?.deposit.text ?? "", settle: { [client] in await client.payPaymentSimulated(simulated.id) })))
+                } else {
+                    await startPaying(shop.simulatedPaymentPage(id: simulated.id).map(Paying.page))
+                }
+            case .unknown?:
                 failure = AppText.commonFailed
             }
         } catch {
@@ -179,11 +200,11 @@ final class BookingModel {
         }
     }
 
-    // The address is confirmed: the booking goes ahead.
+    // The address is confirmed: the booking goes ahead, paid as the customer chose.
     func verified() async {
         email = verification.sentTo ?? email
         step = .summary
-        await book()
+        await book(way: way)
     }
 
     private func askForCode() {
@@ -191,23 +212,65 @@ final class BookingModel {
         step = .verify
     }
 
-    private func pay(at page: URL?) {
-        guard let page else {
+    private func startPaying(_ payment: Paying?) async {
+        guard let payment else {
             failure = AppText.commonFailed
             return
         }
-        paymentPage = page
+        paying = payment
         step = .paying
-        openPage(page)
+        await pay()
     }
 
-    func openPaymentPageAgain() {
-        if let paymentPage { openPage(paymentPage) }
+    // Shows the sheet or opens the payment page: first, and again after the customer closed it unpaid. The booking keeps its
+    // payment until the time to pay ends.
+    func pay() async {
+        failure = nil
+        notice = nil
+        switch paying {
+        case .page(let page)?:
+            openPage(page)
+        case .sheet(let request)?:
+            switch await sheet.present(request) {
+            case .completed:
+                sheetPaid = true
+                await confirm()
+            case .cancelled:
+                break
+            case .failed(let reason):
+                failure = reason ?? AppText.commonFailed
+            }
+        case nil:
+            break
+        }
     }
+
+    // Reads the booking until the shop has confirmed it, for a while; then "I have paid" reads it again.
+    private func confirm() async {
+        guard let created else { return }
+        confirming = true
+        defer { confirming = false }
+        for attempt in 1...Self.confirmationReads {
+            await read(created)
+            switch booking?.status {
+            case .confirmed?, .completed?:
+                await finish()
+                return
+            case .cancelled?, .expired?:
+                failure = AppText.paymentExpired
+                return
+            default:
+                if attempt < Self.confirmationReads { await pause(.seconds(1)) }
+            }
+        }
+        notice = AppText.paymentNotYet
+    }
+
+    static let confirmationReads = 20
 
     // Back from the browser, or "I have paid": the booking's state says whether the payment arrived.
     func checkPayment(asked: Bool = false) async {
-        guard step == .paying, let created else { return }
+        guard step == .paying, !confirming, let created else { return }
         busy = true
         defer { busy = false }
         await read(created)
@@ -239,6 +302,7 @@ final class BookingModel {
     // Booked. A customer asked about reminders before gets them as they chose; the first time, the confirmation offers them
     // (askForReminders), so the question comes with its reason. The system's answer may take a while: the screen does not wait.
     private func finish() async {
+        guard step != .done else { return }
         step = .done
         guard wallet.reminders.asked else {
             reminders = .offered

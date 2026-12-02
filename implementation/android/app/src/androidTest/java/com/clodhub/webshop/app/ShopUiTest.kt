@@ -7,6 +7,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
@@ -27,6 +28,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 
 // What the instrumented tests share: the app against the running shop it was built for (-PserverUrl), the shop's routes for
@@ -69,6 +71,58 @@ abstract class ShopUiTest {
         device.wait(Until.hasObject(By.pkg(context.packageName).depth(0)), 15_000)
     }
 
+    // A booking up to its summary: the first service for 60 minutes, the first day with a free time, its first time and the
+    // customer's details. Gives the chosen time as the times grid reads it. With shots, each screen on the way.
+    protected fun bookUntilSummary(name: String, email: String, shots: Boolean = false): String {
+        val services = waitFor(hasTestTag("tab-services"), 60)
+        if (shots) shot("01-home")
+        services.performClick()
+        waitFor(hasTestTag("category-example-category-1")).performScrollTo().performClick()
+        if (shots) shot("02-services")
+        val item = waitFor(hasTestTag("item-example-service-1"))
+        if (shots) shot("03-category")
+        item.performScrollTo().performClick()
+        val book = waitFor(hasTestTag("book-60"))
+        if (shots) shot("04-item")
+        book.performScrollTo().performClick()
+
+        // Each day reads as its full date and its state, as booking-calendar gives it to TalkBack. A day open by its hours may
+        // have no free time left; the next one is tried then.
+        val open = SemanticsMatcher("an open day") { node ->
+            node.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()?.endsWith(", available") == true &&
+                !node.config.contains(SemanticsProperties.Disabled)
+        }
+        // A time as the device shows times: 09:00, or 9:00 AM.
+        val time = SemanticsMatcher("a free time") { node -> node.config.getOrNull(SemanticsProperties.ContentDescription)?.any { Regex("\\d{1,2}:\\d{2}.*").matches(it) } == true }
+        waitFor(open)
+        if (shots) shot("05-day")
+        var found = false
+        for (index in 0 until 8) {
+            val days = compose.onAllNodes(open).fetchSemanticsNodes()
+            if (index >= days.size) break
+            compose.onAllNodes(open)[index].performScrollTo().performClick()
+            found = waitUntil(10) { compose.onAllNodes(time).fetchSemanticsNodes().isNotEmpty() }
+            if (found) break
+            compose.onNode(hasTestTag("booking-back")).performClick()
+            waitFor(open)
+        }
+        assertTrue("a day with a free time", found)
+        if (shots) shot("06-time")
+        val chosen = compose.onAllNodes(time).onFirst().fetchSemanticsNode().config[SemanticsProperties.ContentDescription].first()
+        compose.onAllNodes(time).onFirst().performScrollTo().performClick()
+
+        type("booking-name", name)
+        type("booking-phone", "600000001")
+        type("booking-email", email)
+        if (shots) shot("07-details")
+        compose.onNode(hasTestTag("booking-continue")).performScrollTo().performClick()
+        waitFor(hasTestTag("booking-pay"), 30)
+        return chosen
+    }
+
+    // How the shop takes payments now: live or simulated.
+    protected fun paymentMode(): String? = call("GET", "/api/v1/shop?language=en")["payment"]["mode"].text
+
     // One of the shop's JSON routes, as a test sets up what it needs: with the shop's Origin, the owner's cookie once
     // signInAsOwner has set it, and a staff session's bearer token when given.
     protected fun call(method: String, path: String, body: String? = null, bearer: String? = null): JsonObject {
@@ -107,8 +161,9 @@ abstract class ShopUiTest {
         false
     }
 
+    // A node that matches, once there is one; while one activity gives way to another there may be no screen to search.
     protected fun waitFor(matcher: SemanticsMatcher, seconds: Long = 15): SemanticsNodeInteraction {
-        compose.waitUntil(seconds * 1000) { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(seconds * 1000) { runCatching { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false) }
         return compose.onAllNodes(matcher).onFirst()
     }
 

@@ -22,57 +22,17 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
 
-// Against a running shop, in name order: browse the catalogue, book a time, pay on the shop's simulated payment page in the
-// browser, come back, and find the booking confirmed in the wallet; then a gift card, the app in Spanish with larger text, the
-// other screens, and times on both clocks.
+// Against a running shop that is not live, in name order: browse the catalogue, book a time, pay in the app's simulated sheet
+// and find the booking confirmed in the wallet; then a gift card paid another way, on the shop's simulated payment page in a
+// Custom Tab; the app in Spanish with larger text, the other screens, and times on both clocks.
 @RunWith(AndroidJUnit4::class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class BookingUiTest : ShopUiTest() {
     @Test
-    fun bookPayInTheBrowserAndFindTheBookingInTheWallet() {
+    fun bookPayInTheSheetAndFindTheBookingInTheWallet() {
+        assumeTrue("a shop that is not live", paymentMode() == "simulated")
         launch(fresh = true)
-        val services = waitFor(hasTestTag("tab-services"), 60)
-        shot("01-home")
-        services.performClick()
-        waitFor(hasTestTag("category-example-category-1")).performScrollTo().performClick()
-        shot("02-services")
-        val item = waitFor(hasTestTag("item-example-service-1"))
-        shot("03-category")
-        item.performScrollTo().performClick()
-        val book = waitFor(hasTestTag("book-60"))
-        shot("04-item")
-        book.performScrollTo().performClick()
-
-        // Each day reads as its full date and its state, as booking-calendar gives it to TalkBack. A day open by its hours may
-        // have no free time left; the next one is tried then.
-        val open = SemanticsMatcher("an open day") { node ->
-            node.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()?.endsWith(", available") == true &&
-                !node.config.contains(SemanticsProperties.Disabled)
-        }
-        // A time as the device shows times: 09:00, or 9:00 AM.
-        val time = SemanticsMatcher("a free time") { node -> node.config.getOrNull(SemanticsProperties.ContentDescription)?.any { Regex("\\d{1,2}:\\d{2}.*").matches(it) } == true }
-        waitFor(open)
-        shot("05-day")
-        var found = false
-        for (index in 0 until 8) {
-            val days = compose.onAllNodes(open).fetchSemanticsNodes()
-            if (index >= days.size) break
-            compose.onAllNodes(open)[index].performScrollTo().performClick()
-            found = waitUntil(10) { compose.onAllNodes(time).fetchSemanticsNodes().isNotEmpty() }
-            if (found) break
-            compose.onNode(hasTestTag("booking-back")).performClick()
-            waitFor(open)
-        }
-        assertTrue("a day with a free time", found)
-        shot("06-time")
-        val chosen = compose.onAllNodes(time).onFirst().fetchSemanticsNode().config[SemanticsProperties.ContentDescription].first()
-        compose.onAllNodes(time).onFirst().performScrollTo().performClick()
-
-        type("booking-name", "Sam Example")
-        type("booking-phone", "600000001")
-        type("booking-email", "app.test@example.com")
-        shot("07-details")
-        compose.onNode(hasTestTag("booking-continue")).performScrollTo().performClick()
+        val chosen = bookUntilSummary("Sam Example", "app.test@example.com", shots = true)
         val pay = waitFor(hasTestTag("booking-pay"), 30)
         // The summary writes the time as the times grid did, and the free cancellation as a time to come or as none.
         waitFor(hasText(" at $chosen", substring = true))
@@ -81,8 +41,10 @@ class BookingUiTest : ShopUiTest() {
         shot("08-summary")
         pay.performScrollTo().performClick()
 
-        payInTheBrowser()
-        backToTheApp()
+        // A shop that is not live takes the sheet's payment in the app's simulated sheet.
+        val sheetPay = waitFor(hasTestTag("simulated-sheet-pay"), 30)
+        shot("09-simulated-sheet")
+        sheetPay.performClick()
         waitFor(hasTestTag("booking-done"), 30)
         shot("11-confirmed")
 
@@ -133,11 +95,12 @@ class BookingUiTest : ShopUiTest() {
         shot("20-shop-contact")
     }
 
-    // A gift card through the same payment page. The buyer's address is confirmed with the emailed code, which a simulated shop
-    // keeps in its outbox: the test reads it there with the admin PIN.
+    // A gift card paid another way: on the payment page, here the simulated one, in a Custom Tab. The buyer's address is
+    // confirmed with the emailed code, which a simulated shop keeps in its outbox: the test reads it there with the admin PIN.
     @Test
     fun buyAGiftCardAndFindItInTheWallet() {
         assumeTrue("adminPin reads the emailed code from the shop's outbox", adminPin != null)
+        assumeTrue("a shop that is not live", paymentMode() == "simulated")
         val buyer = "app.buyer.${System.currentTimeMillis() / 1000}@example.com"
         launch(fresh = false)
         waitFor(hasTestTag("tab-gift-cards"), 60).performClick()
@@ -146,7 +109,7 @@ class BookingUiTest : ShopUiTest() {
         type("gift-buyer-email", buyer)
         type("gift-recipient-name", "Jo Recipient")
         type("gift-recipient-email", "jo.recipient@example.com")
-        compose.onNode(hasTestTag("gift-buy")).performScrollTo().performClick()
+        compose.onNode(hasTestTag("gift-other-ways")).performScrollTo().performClick()
         waitFor(hasTestTag("verification-send"), 30).performScrollTo().performClick()
         waitFor(hasTestTag("verification-code"), 30)
         shot("21-gift-card-code")
