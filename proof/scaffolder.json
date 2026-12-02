@@ -156,24 +156,6 @@
     "licences": "unchanged"
   },
   {
-    "component": "theme-ivory",
-    "foundationFields": "matched",
-    "templates": "matched",
-    "licences": "unchanged"
-  },
-  {
-    "component": "theme-noir",
-    "foundationFields": "matched",
-    "templates": "matched",
-    "licences": "unchanged"
-  },
-  {
-    "component": "theme-sage",
-    "foundationFields": "matched",
-    "templates": "matched",
-    "licences": "unchanged"
-  },
-  {
     "component": "voucher-codes",
     "foundationFields": "matched",
     "templates": "matched",
