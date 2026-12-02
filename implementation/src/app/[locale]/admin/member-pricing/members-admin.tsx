@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
-import { Button, Card, Container, Notice, SectionHeading, inputClass, labelClass } from '@/ui/primitives';
+import { Button, Card, Container, Notice, SectionHeading, checkboxClass, inputClass, labelClass, radioClass } from '@/ui/primitives';
 import { currencyDigits, price } from '@/features/money';
 import { discountPercentFor, resolveItemPrice } from '@/features/member-pricing-web';
 
@@ -290,7 +290,7 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                   <div className="flex flex-wrap gap-6">
                     {(['discount', 'custom', 'mixed'] as const).map((mode) => (
                       <label key={mode} className="flex cursor-pointer items-center gap-2 text-sm text-text-secondary">
-                        <input type="radio" name="mode" checked={form.mode === mode} onChange={() => update({ mode })} className="accent-action-primary" />
+                        <input type="radio" name="mode" checked={form.mode === mode} onChange={() => update({ mode })} className={radioClass} />
                         {t(`mode_${mode}`)}
                       </label>
                     ))}
@@ -305,7 +305,7 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                       <div className="mb-3 flex flex-wrap gap-6">
                         {(['items', 'categories', 'all'] as const).map((scope) => (
                           <label key={scope} className="flex cursor-pointer items-center gap-2 text-sm text-text-secondary">
-                            <input type="radio" name="scope" checked={form.scope === scope} onChange={() => update({ scope })} className="accent-action-primary" />
+                            <input type="radio" name="scope" checked={form.scope === scope} onChange={() => update({ scope })} className={radioClass} />
                             {t(`scope_${scope}`)}
                           </label>
                         ))}
@@ -314,7 +314,7 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                         <div className="max-h-56 overflow-y-auto rounded-md border border-border-default bg-surface-raised p-3">
                           {items.map((item) => (
                             <label key={item.slug} className="flex cursor-pointer items-center gap-2 py-1 text-sm">
-                              <input type="checkbox" checked={form.itemSlugs.includes(item.slug)} onChange={() => update({ itemSlugs: toggle(form.itemSlugs, item.slug) })} className="accent-action-primary" />
+                              <input type="checkbox" checked={form.itemSlugs.includes(item.slug)} onChange={() => update({ itemSlugs: toggle(form.itemSlugs, item.slug) })} className={checkboxClass} />
                               <span className="text-text-secondary">{item.name}</span>
                               <span className="text-xs text-text-muted">({item.categoryName})</span>
                             </label>
@@ -325,7 +325,7 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                         <div className="rounded-md border border-border-default bg-surface-raised p-3">
                           {categories.map((category) => (
                             <label key={category.slug} className="flex cursor-pointer items-center gap-2 py-1 text-sm">
-                              <input type="checkbox" checked={form.categorySlugs.includes(category.slug)} onChange={() => update({ categorySlugs: toggle(form.categorySlugs, category.slug) })} className="accent-action-primary" />
+                              <input type="checkbox" checked={form.categorySlugs.includes(category.slug)} onChange={() => update({ categorySlugs: toggle(form.categorySlugs, category.slug) })} className={checkboxClass} />
                               <span className="text-text-secondary">{category.name}</span>
                             </label>
                           ))}
@@ -343,7 +343,7 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                     <div className="max-h-56 overflow-y-auto rounded-md border border-border-default bg-surface-raised p-3">
                       {items.map((item) => (
                         <label key={item.slug} className="flex cursor-pointer items-center gap-2 py-1 text-sm">
-                          <input type="checkbox" checked={Boolean(form.pricing[item.slug])} onChange={() => togglePriced(item)} className="accent-action-primary" />
+                          <input type="checkbox" checked={Boolean(form.pricing[item.slug])} onChange={() => togglePriced(item)} className={checkboxClass} />
                           <span className="text-text-secondary">{item.name}</span>
                           <span className="text-xs text-text-muted">({item.categoryName})</span>
                         </label>

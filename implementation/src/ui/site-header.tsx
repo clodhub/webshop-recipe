@@ -59,7 +59,7 @@ export function SiteHeader({ shopName, logo, features, languages, icons }: {
         value={locale}
         onChange={(event) => router.replace(pathname, { locale: event.target.value })}
         aria-label={ls('label')}
-        className="rounded-md border border-action-primary bg-surface-default px-2 py-1 text-sm text-text-secondary"
+        className="rounded-md border border-text-muted bg-surface-default px-2 py-1 text-sm text-text-secondary"
       >
         {languages.map((code) => (
           <option key={code} value={code}>

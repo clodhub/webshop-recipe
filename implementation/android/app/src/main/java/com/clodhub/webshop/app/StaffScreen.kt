@@ -122,7 +122,7 @@ private fun <T> Choice(label: String, options: List<Triple<T, String, String>>, 
             SegmentedButton(
                 selected = value == selected, onClick = { onSelect(value) }, shape = SegmentedButtonDefaults.itemShape(index, options.size), modifier = Modifier.testTag(tag),
                 colors = SegmentedButtonDefaults.colors(activeContainerColor = Color.surfaceRaised, activeContentColor = Color.actionPrimary, activeBorderColor = Color.actionPrimary,
-                    inactiveContainerColor = Color.surfaceDefault, inactiveContentColor = Color.textSecondary, inactiveBorderColor = Color.borderDefault),
+                    inactiveContainerColor = Color.surfaceDefault, inactiveContentColor = Color.textSecondary, inactiveBorderColor = Color.textMuted),
             ) { Text(text, style = ThemeTypeStepName.bodySmall.style()) }
         }
     }

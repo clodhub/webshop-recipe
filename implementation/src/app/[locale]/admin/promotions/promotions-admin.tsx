@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Button, Card, Container, Notice, SectionHeading, inputClass, labelClass } from '@/ui/primitives';
+import { Button, Card, Container, Notice, SectionHeading, checkboxClass, inputClass, labelClass, radioClass } from '@/ui/primitives';
 
 type LocalText = Record<string, string>;
 type Status = 'active' | 'scheduled' | 'inactive';
@@ -256,7 +256,7 @@ export function PromotionsAdmin({ languages, items, categories, limits }: { lang
                   <div className="mb-3 flex flex-wrap gap-6">
                     {(['items', 'categories', 'all'] as const).map((scope) => (
                       <label key={scope} className="flex cursor-pointer items-center gap-2 text-sm text-text-secondary">
-                        <input type="radio" name="scope" checked={form.scope === scope} onChange={() => update({ scope })} className="accent-action-primary" />
+                        <input type="radio" name="scope" checked={form.scope === scope} onChange={() => update({ scope })} className={radioClass} />
                         {t(`scope_${scope}`)}
                       </label>
                     ))}
@@ -265,7 +265,7 @@ export function PromotionsAdmin({ languages, items, categories, limits }: { lang
                     <div className="max-h-56 overflow-y-auto rounded-md border border-border-default bg-surface-raised p-3">
                       {items.map((item) => (
                         <label key={item.slug} className="flex cursor-pointer items-center gap-2 py-1 text-sm">
-                          <input type="checkbox" checked={form.itemSlugs.includes(item.slug)} onChange={() => update({ itemSlugs: toggle(form.itemSlugs, item.slug) })} className="accent-action-primary" />
+                          <input type="checkbox" checked={form.itemSlugs.includes(item.slug)} onChange={() => update({ itemSlugs: toggle(form.itemSlugs, item.slug) })} className={checkboxClass} />
                           <span className="text-text-secondary">{item.name}</span>
                           <span className="text-xs text-text-muted">({item.categoryName})</span>
                         </label>
@@ -280,7 +280,7 @@ export function PromotionsAdmin({ languages, items, categories, limits }: { lang
                             type="checkbox"
                             checked={form.categorySlugs.includes(category.slug)}
                             onChange={() => update({ categorySlugs: toggle(form.categorySlugs, category.slug) })}
-                            className="accent-action-primary"
+                            className={checkboxClass}
                           />
                           <span className="text-text-secondary">{category.name}</span>
                         </label>
@@ -317,7 +317,7 @@ export function PromotionsAdmin({ languages, items, categories, limits }: { lang
                 <div className="space-y-3">
                   <span className={labelClass}>{t('image')}</span>
                   <div className="flex flex-wrap items-center gap-3">
-                    <label className="inline-flex cursor-pointer items-center rounded-md border border-action-primary px-3 py-1.5 text-sm text-action-primary hover:bg-action-primary hover:text-action-on-primary">
+                    <label className="inline-flex cursor-pointer items-center rounded-md border border-action-primary px-3 py-1.5 text-sm text-action-primary hover:bg-action-primary hover:text-action-on-primary has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-action-primary">
                       {t('chooseImage')}
                       <input type="file" accept={limits.imageTypes.map((type) => `image/${type}`).join(',')} onChange={chooseImage} className="sr-only" />
                     </label>

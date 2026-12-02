@@ -51,6 +51,7 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState('');
   const [verified, setVerified] = useState(false);
+  const [codeRefused, setCodeRefused] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const stepRef = useRef(step);
@@ -67,6 +68,7 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
   const amount = packMode ? null : kind === 'amount' ? preset ?? customAmount : kind === 'item' ? giftOption?.price ?? null : null;
   const total = packMode ? packOption?.pack ?? '' : amount !== null ? price(amount, language) : '';
   const amountValid = packMode || kind !== 'amount' || (amount !== null && gift !== null && amount >= gift.minimum && amount <= gift.maximum);
+  const amountRefused = preset === null && custom.trim() !== '' && !amountValid;
   const steps = verification ? 4 : 3;
   const shown = verification || step < 3 ? step : step - 1;
 
@@ -141,6 +143,7 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
       return setStep(4);
     }
     const body = (await response?.json().catch(() => ({}))) as { error?: string } | undefined;
+    setCodeRefused(body?.error === 'INVALID_CODE');
     fail(body?.error ?? 'FAILED');
   }
 
@@ -164,7 +167,7 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
   }
 
   const choice = (selected: boolean) =>
-    `flex w-full flex-col justify-start rounded-md border p-4 text-left transition-colors ${selected ? 'border-action-primary bg-surface-raised' : 'border-border-default hover:border-action-primary'}`;
+    `flex w-full flex-col justify-start rounded-md border p-4 text-left transition-colors ${selected ? 'border-action-primary bg-surface-raised' : 'border-text-muted hover:border-action-primary'}`;
   const description = packMode
     ? packItem ? t('describePack', { count: pack.packSize, item: packItem.title }) : ''
     : kind === 'amount' ? (amount !== null ? t('describeAmount', { amount: price(amount, language) }) : '')
@@ -187,7 +190,7 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
 
       {error && (
         <div className="mb-6">
-          <Notice tone="error">{error}</Notice>
+          <Notice tone="error" id="gift-card-error">{error}</Notice>
         </div>
       )}
 
@@ -254,7 +257,7 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
                     <div className="flex flex-wrap gap-3">
                       {gift.presets.map((value) => (
                         <button key={value} type="button" onClick={() => { setPreset(value); setCustom(''); }}
-                          className={`rounded-md px-6 py-3 text-lg font-medium transition-colors ${preset === value ? 'bg-action-primary text-action-on-primary' : 'border border-border-default text-text-muted hover:border-action-primary hover:text-text-secondary'}`}>
+                          className={`rounded-md px-6 py-3 text-lg font-medium transition-colors ${preset === value ? 'bg-action-primary text-action-on-primary' : 'border border-text-muted text-text-muted hover:border-action-primary hover:text-text-secondary'}`}>
                           {price(value, language)}
                         </button>
                       ))}
@@ -262,9 +265,10 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
                     <label className="block">
                       <span className={labelClass}>{t('otherAmount', { minimum: price(gift.minimum, language), maximum: price(gift.maximum, language) })}</span>
                       <input type="number" inputMode="numeric" min={Math.ceil(gift.minimum / unit)} max={Math.floor(gift.maximum / unit)} step={1} value={custom}
-                        onChange={(event) => { setCustom(event.target.value); setPreset(null); }} className={inputClass} />
+                        onChange={(event) => { setCustom(event.target.value); setPreset(null); }} className={inputClass}
+                        aria-invalid={amountRefused || undefined} aria-describedby={amountRefused ? 'amount-error' : undefined} />
                     </label>
-                    {preset === null && custom.trim() !== '' && !amountValid && <Notice tone="warning">{t('errors.INVALID_AMOUNT')}</Notice>}
+                    {amountRefused && <Notice tone="error" id="amount-error">{t('errors.INVALID_AMOUNT')}</Notice>}
                   </div>
                 )}
                 {kind === 'item' && (
@@ -367,11 +371,12 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
                 <p className="text-center text-text-muted">{t('verifySentMessage', { email: senderEmail.trim() })}</p>
                 <label className="block">
                   <span className={labelClass}>{t('verifyCodeLabel')}</span>
-                  <input value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} className={`${inputClass} font-mono tracking-widest`} maxLength={12} autoComplete="one-time-code" />
+                  <input value={code} onChange={(event) => { setCode(event.target.value.toUpperCase()); setCodeRefused(false); }} className={`${inputClass} font-mono tracking-widest`} maxLength={12}
+                    autoComplete="one-time-code" aria-invalid={codeRefused || undefined} aria-describedby={codeRefused && error ? 'gift-card-error' : undefined} />
                 </label>
                 <Button className="w-full" disabled={busy || code.trim().length < 4} onClick={confirmCode}>{t('verifyConfirm')}</Button>
                 <p className="text-center text-sm text-text-muted">{t('verifyWaiting')}</p>
-                <button type="button" className="mx-auto block text-sm text-action-primary underline" disabled={busy} onClick={() => { setSent(false); setCode(''); setError(''); }}>
+                <button type="button" className="mx-auto block text-sm text-action-primary underline" disabled={busy} onClick={() => { setSent(false); setCode(''); setCodeRefused(false); setError(''); }}>
                   {t('verifyResend')}
                 </button>
               </div>

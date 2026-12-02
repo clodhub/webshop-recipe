@@ -160,16 +160,29 @@ export function BookingCTA({ text, href, icon }: { text: string; href: string; i
   );
 }
 
-export function Notice({ tone = 'info', children }: { tone?: 'info' | 'success' | 'error' | 'warning'; children: ReactNode }) {
+export function Notice({ tone = 'info', id, children }: { tone?: 'info' | 'success' | 'error' | 'warning'; id?: string; children: ReactNode }) {
   const colour = { info: 'border-status-info text-status-info', success: 'border-status-success text-status-success', error: 'border-status-error text-status-error', warning: 'border-status-warning text-status-warning' }[tone];
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className={`rounded-md border bg-surface-default px-4 py-3 text-sm ${colour}`}>
+    <div id={id} role={tone === 'error' ? 'alert' : 'status'} className={`rounded-md border bg-surface-default px-4 py-3 text-sm ${colour}`}>
       {children}
     </div>
   );
 }
 
+// A control's boundary is text.muted (border.default is decorative), and status.error while the control is invalid
+// (aria-invalid, with its message named by aria-describedby). Focus draws the ring of globals.css.
 export const inputClass =
-  'w-full rounded-md border border-border-default bg-surface-raised px-4 py-3 text-text-secondary placeholder:text-text-muted focus:border-action-primary focus:outline-none';
+  'w-full rounded-md border border-text-muted bg-surface-raised px-4 py-3 text-text-secondary placeholder:text-text-muted aria-[invalid=true]:border-status-error';
+
+// Checkboxes and radio buttons drawn by the shop: the boundary as a field's, filled with the primary colour when checked, the
+// mark in its on-primary colour.
+const choiceClass =
+  'grid h-4 w-4 shrink-0 cursor-pointer appearance-none place-content-center border border-text-muted bg-surface-raised before:scale-0 ' +
+  'before:bg-action-on-primary checked:border-action-primary checked:bg-action-primary checked:before:scale-100 ' +
+  'aria-[invalid=true]:border-status-error disabled:cursor-default disabled:opacity-50';
+
+export const checkboxClass = `${choiceClass} rounded-sm before:h-2.5 before:w-2.5 before:[clip-path:polygon(14%_44%,0_65%,50%_100%,100%_16%,80%_0%,43%_62%)]`;
+
+export const radioClass = `${choiceClass} rounded-full before:h-1.5 before:w-1.5 before:rounded-full`;
 
 export const labelClass = 'mb-1 block text-sm font-medium text-text-secondary';

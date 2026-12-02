@@ -48,7 +48,7 @@ export function CatalogueSearch() {
         onFocus={() => query.trim() && setOpen(true)}
         placeholder={t('placeholder')}
         aria-label={t('placeholder')}
-        className="w-full rounded-md border border-border-default bg-surface-default px-3 py-1.5 text-sm text-text-secondary placeholder:text-text-muted focus:border-action-primary focus:outline-none"
+        className="w-full rounded-md border border-text-muted bg-surface-default px-3 py-1.5 text-sm text-text-secondary placeholder:text-text-muted"
       />
       {open && found.length > 0 && (
         <ul className="absolute z-50 mt-1 max-h-72 w-full min-w-64 overflow-y-auto rounded-md border border-border-default bg-surface-default shadow-lg">

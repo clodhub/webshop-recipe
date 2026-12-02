@@ -14,6 +14,18 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Every control's focus: a ring in the primary colour, 2px outside its boundary. */
+  :where(a[href]):focus-visible,
+  :where(button):focus-visible,
+  :where(input):focus-visible,
+  :where(select):focus-visible,
+  :where(textarea):focus-visible,
+  :where(summary):focus-visible,
+  :where([tabindex]):focus-visible {
+    outline: 2px solid rgb(var(--colour-action-primary-rgb));
+    outline-offset: 2px;
+  }
+
   .prose-shop h2 {
     font-family: var(--font-heading);
     font-size: 1.5rem;

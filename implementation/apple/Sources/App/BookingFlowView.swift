@@ -4,7 +4,7 @@ extension BookingCalendarStyle {
     // booking-calendar's views in the shop's look.
     static var shop: BookingCalendarStyle {
         BookingCalendarStyle(text: Color.textPrimary, muted: Color.textMuted, accent: Color.actionPrimary, onAccent: Color.actionOnPrimary,
-                             border: Color.borderDefault, surface: Color.surfaceDefault, booked: Color.surfaceRaised, corner: ThemeTokens.current.radius.control)
+                             border: Color.textMuted, surface: Color.surfaceDefault, booked: Color.surfaceRaised, corner: ThemeTokens.current.radius.control)
     }
 }
 

@@ -4,13 +4,14 @@ import { useEffect, useRef } from 'react';
 import { mountForm, type FormHandle, type FormOptions } from '@/features/forms';
 
 // The class applies no stylesheet, so the shop styles what each provider renders: the form's fields, each a label, its control,
-// a description and an error (role alert), then the submit button.
+// a description and an error (role alert), then the submit button. The fields are drawn as inputClass draws the shop's own.
 const LOOK = [
   '[&_form]:space-y-4',
   '[&_label]:mb-1 [&_label]:block [&_label]:text-sm [&_label]:font-medium [&_label]:text-text-secondary',
-  '[&_:is(input,textarea)]:w-full [&_:is(input,textarea)]:rounded-md [&_:is(input,textarea)]:border [&_:is(input,textarea)]:border-border-default',
+  '[&_:is(input,textarea)]:w-full [&_:is(input,textarea)]:rounded-md [&_:is(input,textarea)]:border [&_:is(input,textarea)]:border-text-muted',
   '[&_:is(input,textarea)]:bg-surface-raised [&_:is(input,textarea)]:px-4 [&_:is(input,textarea)]:py-3 [&_:is(input,textarea)]:text-text-secondary',
-  '[&_:is(input,textarea):focus]:border-action-primary [&_:is(input,textarea):focus]:outline-none [&_[aria-invalid=true]]:border-status-error',
+  '[&_:is(input,textarea):focus-visible]:outline [&_:is(input,textarea):focus-visible]:outline-2 [&_:is(input,textarea):focus-visible]:outline-offset-2',
+  '[&_:is(input,textarea):focus-visible]:outline-action-primary [&_[aria-invalid=true]]:border-status-error',
   '[&_p]:mt-1 [&_p]:text-sm [&_p]:text-text-muted [&_p[role=alert]]:text-status-error',
   '[&_button]:inline-flex [&_button]:w-full [&_button]:items-center [&_button]:justify-center [&_button]:rounded-md [&_button]:bg-action-primary',
   '[&_button]:px-5 [&_button]:py-2.5 [&_button]:font-body [&_button]:font-medium [&_button]:text-action-on-primary [&_button]:transition-colors',

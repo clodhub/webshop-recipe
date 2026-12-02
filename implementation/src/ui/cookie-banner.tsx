@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { acceptAll, consentSettings, createConsentStore, rejectAll } from '@/features/consent';
 import { Link } from '@/i18n/navigation';
+import { checkboxClass } from './primitives';
 
 const settings = consentSettings();
 const categories = settings.categories;
@@ -44,7 +45,7 @@ export function CookieBanner() {
         </p>
         <div className="mt-4 space-y-2">
           <label className="flex items-center gap-3 text-sm text-text-muted">
-            <input type="checkbox" checked disabled className="accent-[var(--colour-action-primary)]" />
+            <input type="checkbox" checked disabled className={checkboxClass} />
             {t('essential')}
           </label>
           {categories.map((category) => (
@@ -53,7 +54,7 @@ export function CookieBanner() {
                 type="checkbox"
                 checked={Boolean(choices[category])}
                 onChange={(event) => setChoices({ ...choices, [category]: event.target.checked })}
-                className="accent-[var(--colour-action-primary)]"
+                className={checkboxClass}
               />
               {t.has(`category.${category}`) ? t(`category.${category}`) : category}
             </label>
@@ -66,7 +67,7 @@ export function CookieBanner() {
           <button onClick={() => save({ ...choices })} className="rounded-md border border-action-primary px-4 py-2 text-sm font-medium text-action-primary">
             {t('acceptSelected')}
           </button>
-          <button onClick={() => save(rejectAll(categories))} className="rounded-md border border-border-default px-4 py-2 text-sm font-medium text-text-muted hover:text-text-secondary">
+          <button onClick={() => save(rejectAll(categories))} className="rounded-md border border-text-muted px-4 py-2 text-sm font-medium text-text-muted hover:text-text-secondary">
             {t('rejectAll')}
           </button>
         </div>

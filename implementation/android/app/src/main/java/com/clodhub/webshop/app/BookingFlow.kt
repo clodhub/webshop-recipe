@@ -43,7 +43,7 @@ import kotlinx.coroutines.launch
 // booking-calendar's views in the shop's look.
 val shopCalendarStyle: BookingCalendarStyle
     get() = BookingCalendarStyle(text = Color.textPrimary, muted = Color.textMuted, accent = Color.actionPrimary, onAccent = Color.actionOnPrimary,
-        border = Color.borderDefault, surface = Color.surfaceDefault, booked = Color.surfaceRaised, corner = ThemeTokens.current.radius.control.dp)
+        border = Color.textMuted, surface = Color.surfaceDefault, booked = Color.surfaceRaised, corner = ThemeTokens.current.radius.control.dp)
 
 val shopCalendarLabels: BookingCalendarLabels
     get() = BookingCalendarLabels(bookable = AppText.bookingDayBookable, closed = AppText.bookingDayClosed, byAppointment = AppText.bookingDayByAppointment,

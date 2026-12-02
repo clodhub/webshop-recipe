@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
-import { Button, Card, Notice, inputClass, labelClass } from '@/ui/primitives';
+import { Button, Card, Notice, checkboxClass, inputClass, labelClass } from '@/ui/primitives';
 import { bookingTerms, dayOfWeek, depositFor, openBasket, type BookingBasket, type BookingLine } from '@/features/booking-web';
 import { eligibility, quote as visitQuote } from '@/features/home-visits-web';
 import { isFixedPrice, resolveItemPrice, type PricingRule } from '@/features/member-pricing-web';
@@ -93,6 +93,8 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
   // code sent to it.
   const [verify, setVerify] = useState<'off' | 'ask' | 'sent'>('off');
   const [emailCode, setEmailCode] = useState('');
+  const [codeRefused, setCodeRefused] = useState(false);
+  const [emailRefused, setEmailRefused] = useState(false);
   const [verifyBusy, setVerifyBusy] = useState(false);
 
   const rule = member.state === 'valid' ? member.rule : null;
@@ -233,6 +235,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
   }, [linesKey, locale, memberApplied, giftApplied, atHome, point, date, time]);
 
   const quoted = summary && summary.ok ? summary : null;
+  const giftRefused = gift.state === 'invalid' || (gift.state === 'valid' && quoted?.giftCard.status === 'not_applicable');
   const total = quoted ? quoted.total : totals.price + calloutFee;
   const { deposit, balance } = quoted ? quoted : depositFor(total, 0);
   const unavailable = quoted ? quoted.lines.filter((line) => !line.available) : [];
@@ -304,6 +307,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
         return;
       }
       const code = body.code ?? 'FAILED';
+      setEmailRefused(code === 'INVALID_EMAIL');
       if (code === 'EMAIL_NOT_VERIFIED') {
         setVerify((current) => (current === 'off' ? 'ask' : current));
       } else if (code === 'SLOT_TAKEN') {
@@ -337,7 +341,10 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
       body: JSON.stringify({ email: details.email.trim(), language: locale, purpose: 'booking' }),
     }).catch(() => null);
     const body = response ? ((await response.json().catch(() => ({}))) as { error?: string; retryAfter?: number }) : {};
-    if (response?.ok) setVerify('sent');
+    if (response?.ok) {
+      setVerify('sent');
+      setCodeRefused(false);
+    }
     else if (body.error === 'TOO_MANY_REQUESTS') setError(gifts('errors.TOO_MANY_REQUESTS', { minutes: Math.max(1, Math.ceil((body.retryAfter ?? 60) / 60)) }));
     else setError(body.error && gifts.has(`errors.${body.error}`) ? gifts(`errors.${body.error}`) : gifts('errors.NOT_SENT'));
     setVerifyBusy(false);
@@ -351,7 +358,11 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: details.email.trim(), code: emailCode.trim() }),
     }).catch(() => null);
     setVerifyBusy(false);
-    if (!response?.ok) return setError(gifts('errors.INVALID_CODE'));
+    if (!response?.ok) {
+      setCodeRefused(true);
+      return setError(gifts('errors.INVALID_CODE'));
+    }
+    setCodeRefused(false);
     setVerify('off');
     setEmailCode('');
     await book();
@@ -479,7 +490,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
                       role="radio"
                       aria-checked={atHome === home}
                       onClick={() => setAtHome(home)}
-                      className={`rounded-md border px-3 py-2 text-sm transition-colors ${atHome === home ? 'border-action-primary bg-action-primary font-medium text-action-on-primary' : 'border-border-default text-text-muted hover:border-action-primary hover:text-text-secondary'}`}
+                      className={`rounded-md border px-3 py-2 text-sm transition-colors ${atHome === home ? 'border-action-primary bg-action-primary font-medium text-action-on-primary' : 'border-text-muted text-text-muted hover:border-action-primary hover:text-text-secondary'}`}
                     >
                       {home ? t('atHome') : t('atShop')}
                     </button>
@@ -569,7 +580,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
                       type="button"
                       aria-pressed={time === slot.start}
                       onClick={() => { setSlotTaken(false); setTime(slot.start); }}
-                      className={`rounded-md px-3 py-2 text-sm transition-colors ${time === slot.start ? 'bg-action-primary font-medium text-action-on-primary' : 'border border-border-default text-text-muted hover:border-action-primary hover:text-text-secondary'}`}
+                      className={`rounded-md px-3 py-2 text-sm transition-colors ${time === slot.start ? 'bg-action-primary font-medium text-action-on-primary' : 'border border-text-muted text-text-muted hover:border-action-primary hover:text-text-secondary'}`}
                     >
                       {slot.start}
                     </button>
@@ -628,11 +639,13 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
                     autoComplete="off"
                     onChange={(event) => { setMemberCode(event.target.value.toUpperCase()); if (member.state !== 'none') setMember({ state: 'none' }); }}
                     onBlur={() => void checkMember(memberCode)}
+                    aria-invalid={member.state === 'invalid' || undefined}
+                    aria-describedby={member.state === 'invalid' ? 'member-code-error' : undefined}
                   />
                 </label>
                 {member.state === 'checking' && <p className="mt-1 text-xs text-text-muted">{t('checking')}</p>}
                 {member.state === 'valid' && <p className="mt-1 text-sm text-status-success">{t('memberApplied')}</p>}
-                {member.state === 'invalid' && <p className="mt-1 text-sm text-status-error">{t(`member.${['expired', 'revoked'].includes(member.reason) ? member.reason : 'not_found'}`)}</p>}
+                {member.state === 'invalid' && <p id="member-code-error" className="mt-1 text-sm text-status-error">{t(`member.${['expired', 'revoked'].includes(member.reason) ? member.reason : 'not_found'}`)}</p>}
               </div>
             )}
 
@@ -647,12 +660,14 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
                     autoComplete="off"
                     onChange={(event) => { setGiftCode(event.target.value.toUpperCase()); if (gift.state !== 'none') setGift({ state: 'none' }); }}
                     onBlur={() => void checkGift(giftCode)}
+                    aria-invalid={giftRefused || undefined}
+                    aria-describedby={giftRefused ? 'gift-code-error' : undefined}
                   />
                 </label>
                 {gift.state === 'checking' && <p className="mt-1 text-xs text-text-muted">{t('checking')}</p>}
                 {gift.state === 'valid' && quoted?.giftCard.status === 'applied' && <p className="mt-1 text-sm text-status-success">{t('giftCardApplied', { amount: money(quoted.giftCard.value) })}</p>}
-                {gift.state === 'valid' && quoted?.giftCard.status === 'not_applicable' && <p className="mt-1 text-sm text-status-error">{t('giftCardNotApplicable', { item: gift.itemName })}</p>}
-                {gift.state === 'invalid' && <p className="mt-1 text-sm text-status-error">{t(`gift.${['expired', 'redeemed'].includes(gift.reason) ? gift.reason : 'not_found'}`)}</p>}
+                {gift.state === 'valid' && quoted?.giftCard.status === 'not_applicable' && <p id="gift-code-error" className="mt-1 text-sm text-status-error">{t('giftCardNotApplicable', { item: gift.itemName })}</p>}
+                {gift.state === 'invalid' && <p id="gift-code-error" className="mt-1 text-sm text-status-error">{t(`gift.${['expired', 'redeemed'].includes(gift.reason) ? gift.reason : 'not_found'}`)}</p>}
               </div>
             )}
 
@@ -666,14 +681,16 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
             </label>
             <label className="block">
               <span className={labelClass}>{t('emailLabel')}</span>
-              <input type="email" className={inputClass} value={details.email} autoComplete="email" required onChange={(event) => { setDetails({ ...details, email: event.target.value }); setVerify('off'); }} />
+              <input type="email" className={inputClass} value={details.email} autoComplete="email" required
+                onChange={(event) => { setDetails({ ...details, email: event.target.value }); setVerify('off'); setEmailRefused(false); }}
+                aria-invalid={emailRefused || undefined} aria-describedby={emailRefused && error ? 'booking-error' : undefined} />
             </label>
             <label className="block">
               <span className={labelClass}>{t('messageLabel')}</span>
               <textarea className={inputClass} rows={3} value={details.message} placeholder={t('messagePlaceholder')} onChange={(event) => setDetails({ ...details, message: event.target.value })} />
             </label>
             <label className="flex items-start gap-2 text-sm text-text-muted">
-              <input type="checkbox" className="mt-1" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
+              <input type="checkbox" className={`${checkboxClass} mt-1`} checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
               <span>{t.rich('acceptTerms', { link: (chunks) => <a href={termsHref} target="_blank" rel="noopener noreferrer" className="underline">{chunks}</a> })}</span>
             </label>
             {verify !== 'off' && (
@@ -693,7 +710,9 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
                         className={`${inputClass} font-mono tracking-wider`}
                         value={emailCode}
                         autoComplete="one-time-code"
-                        onChange={(event) => setEmailCode(event.target.value.toUpperCase())}
+                        onChange={(event) => { setEmailCode(event.target.value.toUpperCase()); setCodeRefused(false); }}
+                        aria-invalid={codeRefused || undefined}
+                        aria-describedby={codeRefused && error ? 'booking-error' : undefined}
                       />
                     </label>
                     <Button type="button" className="w-full" disabled={verifyBusy || submitting || emailCode.trim().length < 4} onClick={() => void confirmCode()}>
@@ -704,7 +723,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
                 )}
               </div>
             )}
-            {error && <Notice tone="error">{error}</Notice>}
+            {error && <Notice tone="error" id="booking-error">{error}</Notice>}
             <div className="flex gap-3">
               <Button type="button" variant="ghost" className="gap-2" onClick={() => setStep(3)}>{icons.back}{t('back')}</Button>
               <Button

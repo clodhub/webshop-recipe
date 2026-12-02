@@ -179,7 +179,7 @@ struct ShopField: View {
                 .foregroundStyle(Color.textPrimary)
                 .padding(12)
                 .background(RoundedRectangle(cornerRadius: ThemeTokens.current.radius.control).fill(Color.surfaceRaised))
-                .overlay(RoundedRectangle(cornerRadius: ThemeTokens.current.radius.control).strokeBorder(Color.borderDefault))
+                .overlay(RoundedRectangle(cornerRadius: ThemeTokens.current.radius.control).strokeBorder(Color.textMuted))
                 .accessibilityLabel(label)
                 .accessibilityIdentifier(identifier)
         }

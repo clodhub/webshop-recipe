@@ -8,6 +8,8 @@ type ShopFile = { name: string; path: string; contentType: string; size: number;
 type Listing = { files: ShopFile[]; page: number; pages: number; total: number };
 
 const ERRORS = ['MISSING_FILE', 'TOO_LARGE', 'UNSUPPORTED_TYPE', 'TOO_MANY_UPLOADS', 'NOT_CONFIGURED', 'NOT_FOUND', 'UNAUTHORIZED'];
+// The errors that are the chosen file's: the file field is marked invalid while one is shown.
+const FILE_ERRORS = ['MISSING_FILE', 'TOO_LARGE', 'UNSUPPORTED_TYPE'];
 const ACCEPTED = 'image/png,image/jpeg,image/webp,application/pdf';
 
 // The limit of an upload is the host's: 4 MB on Netlify and Vercel, which refuse larger requests, 5 MB on the owner's machine.
@@ -19,11 +21,13 @@ export function FilesAdmin({ maximumBytes, hosted, timeZone }: { maximumBytes: n
   const [page, setPage] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [fileRefused, setFileRefused] = useState(false);
   const [done, setDone] = useState('');
   const megabytes = Math.round(maximumBytes / (1024 * 1024));
 
   const fail = useCallback((code: unknown, retryAfter?: unknown) => {
     const known = typeof code === 'string' && ERRORS.includes(code);
+    setFileRefused(typeof code === 'string' && FILE_ERRORS.includes(code));
     setError(known ? t(`errors.${code}`, { minutes: Math.max(1, Math.ceil(Number(retryAfter ?? 60) / 60)), megabytes }) : t('errors.FAILED'));
   }, [t, megabytes]);
 
@@ -42,6 +46,7 @@ export function FilesAdmin({ maximumBytes, hosted, timeZone }: { maximumBytes: n
   async function upload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
+    setFileRefused(false);
     setDone('');
     const file = chooser.current?.files?.[0];
     if (!file) return fail('MISSING_FILE');
@@ -61,6 +66,7 @@ export function FilesAdmin({ maximumBytes, hosted, timeZone }: { maximumBytes: n
   async function remove(file: ShopFile) {
     if (!window.confirm(t('deleteConfirm', { name: file.originalName }))) return;
     setError('');
+    setFileRefused(false);
     setDone('');
     setBusy(true);
     const response = await fetch(`/api/files/${encodeURIComponent(file.name)}`, { method: 'DELETE' }).catch(() => null);
@@ -82,13 +88,15 @@ export function FilesAdmin({ maximumBytes, hosted, timeZone }: { maximumBytes: n
         <form onSubmit={upload} className="space-y-4">
           <label className="block">
             <span className={labelClass}>{t('choose')}</span>
-            <input ref={chooser} type="file" name="file" accept={ACCEPTED} className="block w-full text-sm text-text-muted" />
+            <input ref={chooser} type="file" name="file" accept={ACCEPTED} onChange={() => setFileRefused(false)}
+              aria-invalid={fileRefused || undefined} aria-describedby={fileRefused && error ? 'files-error' : undefined}
+              className="block w-full text-sm text-text-muted file:mr-4 file:cursor-pointer file:rounded-md file:border file:border-solid file:border-text-muted file:bg-surface-raised file:px-4 file:py-2 file:text-sm file:font-medium file:text-text-secondary aria-[invalid=true]:file:border-status-error" />
           </label>
           <p className="text-xs text-text-muted">{t(hosted ? 'acceptedHosted' : 'accepted', { megabytes })}</p>
           <Button type="submit" disabled={busy}>{busy ? t('working') : t('upload')}</Button>
         </form>
       </Card>
-      {error && <Notice tone="error">{error}</Notice>}
+      {error && <Notice tone="error" id="files-error">{error}</Notice>}
       {done && <Notice tone="success">{done}</Notice>}
       {listing && listing.files.length === 0 && <p className="text-text-muted">{t('empty')}</p>}
       {listing && listing.files.length > 0 && (

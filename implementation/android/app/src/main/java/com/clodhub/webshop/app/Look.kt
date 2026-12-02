@@ -278,7 +278,7 @@ fun ShopField(label: String, value: String, onValueChange: (String) -> Unit, tag
 @Composable
 fun fieldColours() = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.textPrimary, unfocusedTextColor = Color.textPrimary,
     focusedContainerColor = Color.surfaceRaised, unfocusedContainerColor = Color.surfaceRaised, focusedBorderColor = Color.actionPrimary,
-    unfocusedBorderColor = Color.borderDefault, focusedLabelColor = Color.actionPrimary, unfocusedLabelColor = Color.textMuted,
+    unfocusedBorderColor = Color.textMuted, focusedLabelColor = Color.actionPrimary, unfocusedLabelColor = Color.textMuted,
     cursorColor = Color.actionPrimary, focusedPrefixColor = Color.textMuted, unfocusedPrefixColor = Color.textMuted,
     focusedPlaceholderColor = Color.textMuted, unfocusedPlaceholderColor = Color.textMuted)
 
