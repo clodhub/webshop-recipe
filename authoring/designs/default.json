@@ -165,7 +165,8 @@
           "name": "Primarycolour",
           "type": "string",
           "required": false,
-          "secret": false
+          "secret": false,
+          "default": "none"
         }
       ]
     },
@@ -1639,7 +1640,9 @@
       "id": "theme",
       "name": "theme: Noir theme",
       "definition": "com.clodhub.theme-noir",
-      "configuration": {}
+      "configuration": {
+        "primaryColour": "none"
+      }
     },
     {
       "id": "site-metadata",

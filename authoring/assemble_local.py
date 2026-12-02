@@ -104,7 +104,7 @@ def copy_tree(source, target):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, default=APPS / "app")
-    parser.add_argument("--use", action="append", default=[], help="SLOT=COMPONENT: another component of library.json, or a job candidate of the slot, in it")
+    parser.add_argument("--use", action="append", default=[], help="SLOT=COMPONENT: a component of library.json, the slot's own or one of its job candidates")
     parser.add_argument("--without", action="append", default=[], help="SLOT: leave a slot out")
     parser.add_argument("--set", action="append", default=[], help="SLOT.SETTING=VALUE or application.SETTING=VALUE")
     parser.add_argument("--node-modules", type=Path, help="link node_modules to this installed folder")
@@ -117,7 +117,7 @@ def main():
         slot, name = item.split("=", 1)
         if slot not in slots:
             raise SystemExit(f"unknown slot {slot}")
-        if name not in listed and name not in ALTERNATIVES.get(slot, []):
+        if name not in listed and name not in ALTERNATIVES.get(slot, []) and name != SLOTS[slot]:
             raise SystemExit(f"{name} is not in library.json nor a candidate for {slot}")
         slots[slot] = name
     overrides = {}

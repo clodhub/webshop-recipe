@@ -763,7 +763,7 @@
 <text xml:space="preserve" text-anchor="start" x="1895.88" y="-3736" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface: com.clodhub/theme @</text>
 <text xml:space="preserve" text-anchor="start" x="1956.25" y="-3726" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">2.0.0</text>
 <text xml:space="preserve" text-anchor="start" x="1933.75" y="-3716" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">provided output</text>
-<text xml:space="preserve" text-anchor="start" x="1834.88" y="-3689.5" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#edf2fa">Primarycolour: [not set]</text>
+<text xml:space="preserve" text-anchor="start" x="1834.88" y="-3689.5" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#edf2fa">Primarycolour: none</text>
 <polygon fill="none" stroke="#6b7d95" points="1826.88,-3678.5 1826.88,-3866.25 2049.38,-3866.25 2049.38,-3678.5 1826.88,-3678.5"/>
 </g>
 <!-- n4&#45;&gt;n24 -->
