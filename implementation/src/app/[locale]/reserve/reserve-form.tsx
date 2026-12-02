@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button, Card, Notice, inputClass, labelClass } from '@/ui/primitives';
@@ -10,7 +10,7 @@ import { isFixedPrice, resolveItemPrice, type PricingRule } from '@/features/mem
 import { price } from '@/features/money';
 import type { BookingDatesView, QuoteView } from '@/features/booking';
 
-const HomeVisitMap = dynamic(() => import('./home-visit-map'), { ssr: false, loading: () => <div className="h-72 w-full rounded-md border border-border-default bg-surface-raised" /> });
+const HomeVisitMap = dynamic(() => import('./home-visit-map'), { ssr: false, loading: () => <div className="h-72 w-full rounded-md border border-shop-border bg-shop-raised" /> });
 
 type Point = { lat: number; lng: number };
 type Slot = { start: string; end: string };
@@ -28,6 +28,8 @@ type Props = {
   contact: { email: string; phone: string };
   termsHref: string;
   homeHref: string;
+  // Drawn by the page: the icon collection stays on the server.
+  icons: { basket: ReactNode; back: ReactNode };
 };
 type Member = { state: 'none' } | { state: 'checking' } | { state: 'valid'; code: string; rule: PricingRule } | { state: 'invalid'; reason: string };
 type Gift = { state: 'none' } | { state: 'checking' } | { state: 'valid'; code: string; itemName: string } | { state: 'invalid'; reason: string };
@@ -58,7 +60,7 @@ function useBasket() {
   return { basket, setBasket, restored, lines: snapshot.lines, totals: snapshot.totals };
 }
 
-export function ReserveForm({ items, dates, homeVisits, features, initial, contact, termsHref, homeHref }: Props) {
+export function ReserveForm({ items, dates, homeVisits, features, initial, contact, termsHref, homeHref, icons }: Props) {
   const t = useTranslations('Reserve');
   const gifts = useTranslations('GiftCards');
   const locale = useLocale();
@@ -412,37 +414,37 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
             )}
             {member.state === 'valid' && <Notice tone="success">{t('memberApplied')}</Notice>}
 
-            <div className="rounded-md border border-border-default bg-surface-raised p-4">
+            <div className="rounded-md border border-shop-border bg-shop-raised p-4">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="font-medium text-text-secondary">{t('basketTitle')}</h2>
+                <h2 className="flex items-center gap-2 font-medium text-shop-text-soft">{icons.basket}{t('basketTitle')}</h2>
                 {lines.length > 0 && (
-                  <button type="button" className="text-xs text-text-muted hover:text-text-secondary" onClick={() => basket.clear()}>
+                  <button type="button" className="text-xs text-shop-muted hover:text-shop-text-soft" onClick={() => basket.clear()}>
                     {t('basketClear')}
                   </button>
                 )}
               </div>
               {lines.length === 0 ? (
-                <p className="text-sm text-text-muted">{t('basketEmpty')}</p>
+                <p className="text-sm text-shop-muted">{t('basketEmpty')}</p>
               ) : (
                 <ul className="space-y-2">
                   {lines.map((line: BookingLine, index) => (
                     <li key={line.id}>
-                      <div className="flex items-start justify-between gap-2 rounded-md bg-surface-default px-3 py-2">
+                      <div className="flex items-start justify-between gap-2 rounded-md bg-shop-surface px-3 py-2">
                         <div>
-                          <p className="text-sm text-text-secondary">{line.itemName}</p>
-                          <p className="text-xs text-text-muted">{t('lineDetail', { minutes: line.minutes, price: money(line.price) })}</p>
+                          <p className="text-sm text-shop-text-soft">{line.itemName}</p>
+                          <p className="text-xs text-shop-muted">{t('lineDetail', { minutes: line.minutes, price: money(line.price) })}</p>
                         </div>
-                        <button type="button" className="text-sm text-text-muted hover:text-text-secondary" aria-label={t('basketRemove', { item: line.itemName })} onClick={() => basket.remove(line.id)}>
+                        <button type="button" className="text-sm text-shop-muted hover:text-shop-text-soft" aria-label={t('basketRemove', { item: line.itemName })} onClick={() => basket.remove(line.id)}>
                           ×
                         </button>
                       </div>
-                      {index < lines.length - 1 && bookingTerms.gapMinutes > 0 && <p className="px-2 pt-1 text-xs text-text-muted">{t('basketGap', { minutes: bookingTerms.gapMinutes })}</p>}
+                      {index < lines.length - 1 && bookingTerms.gapMinutes > 0 && <p className="px-2 pt-1 text-xs text-shop-muted">{t('basketGap', { minutes: bookingTerms.gapMinutes })}</p>}
                     </li>
                   ))}
-                  <li className="mt-3 border-t border-border-default pt-3 text-sm">
-                    <p className="flex justify-between text-text-muted"><span>{t('basketTotalMinutes')}</span><span>{t('minutes', { minutes: totals.minutes })}</span></p>
-                    <p className="mt-1 flex justify-between text-text-secondary"><span>{t('basketTotal')}</span><span className="text-action-primary">{money(totals.price)}</span></p>
-                    <p className="mt-1 text-xs text-text-muted">
+                  <li className="mt-3 border-t border-shop-border pt-3 text-sm">
+                    <p className="flex justify-between text-shop-muted"><span>{t('basketTotalMinutes')}</span><span>{t('minutes', { minutes: totals.minutes })}</span></p>
+                    <p className="mt-1 flex justify-between text-shop-text-soft"><span>{t('basketTotal')}</span><span className="text-shop-accent">{money(totals.price)}</span></p>
+                    <p className="mt-1 text-xs text-shop-muted">
                       {deposit > 0 ? t('depositLine', { percent: bookingTerms.depositPercent, amount: money(deposit) }) : t('noDepositLine')}
                     </p>
                   </li>
@@ -462,13 +464,13 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
               <>
                 <Notice>{t('homeTooShort', { minutes: homeVisits.settings.minimumMinutes })}</Notice>
                 <div className="flex gap-3">
-                  <Button type="button" variant="ghost" className="flex-1" onClick={() => setStep(1)}>{t('back')}</Button>
+                  <Button type="button" variant="ghost" className="flex-1 gap-2" onClick={() => setStep(1)}>{icons.back}{t('back')}</Button>
                   <Button type="button" className="flex-1" onClick={() => { setAtHome(false); setStep(3); }}>{t('continueAtShop')}</Button>
                 </div>
               </>
             ) : (
               <>
-                <p className="text-text-secondary">{t('whereTitle')}</p>
+                <p className="text-shop-text-soft">{t('whereTitle')}</p>
                 <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('whereTitle')}>
                   {[false, true].map((home) => (
                     <button
@@ -477,14 +479,14 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
                       role="radio"
                       aria-checked={atHome === home}
                       onClick={() => setAtHome(home)}
-                      className={`rounded-md border px-3 py-2 text-sm transition-colors ${atHome === home ? 'border-action-primary bg-action-primary font-medium text-action-on-primary' : 'border-border-default text-text-muted hover:border-action-primary hover:text-text-secondary'}`}
+                      className={`rounded-md border px-3 py-2 text-sm transition-colors ${atHome === home ? 'border-shop-accent bg-shop-accent font-medium text-shop-on-accent' : 'border-shop-border text-shop-muted hover:border-shop-accent hover:text-shop-text-soft'}`}
                     >
                       {home ? t('atHome') : t('atShop')}
                     </button>
                   ))}
                 </div>
                 {atHome && (
-                  <div className="space-y-3 rounded-md border border-border-default bg-surface-raised p-4">
+                  <div className="space-y-3 rounded-md border border-shop-border bg-shop-raised p-4">
                     <label className="block">
                       <span className={labelClass}>{t('addressStreet')}</span>
                       <input className={inputClass} value={address.street} autoComplete="street-address" onChange={(event) => setAddress({ ...address, street: event.target.value })} />
@@ -510,7 +512,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
                     )}
                     {geocoding === 'notFound' && <Notice tone="warning">{t('addressNotFound')}</Notice>}
                     {(geocoding === 'busy' || geocoding === 'error') && <Notice tone="warning">{t('findFailed')}</Notice>}
-                    <p className="text-xs text-text-muted">{geocoding === 'off' ? t('placePin') : t('mapHelp')}</p>
+                    <p className="text-xs text-shop-muted">{geocoding === 'off' ? t('placePin') : t('mapHelp')}</p>
                     <HomeVisitMap
                       base={homeVisits.base}
                       point={point}
@@ -519,17 +521,17 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
                       attribution={homeVisits.attribution}
                       labels={{ shop: t('mapShop'), home: t('mapHome') }}
                     />
-                    {visit && <p className="text-sm text-text-muted">{t('distance', { distance: Math.round(visit.distanceKm) })}</p>}
+                    {visit && <p className="text-sm text-shop-muted">{t('distance', { distance: Math.round(visit.distanceKm) })}</p>}
                     {visit && !visit.ok && <Notice tone="error">{t('outsideArea', { radius: homeVisits.settings.radiusKm, distance: Math.round(visit.distanceKm) })}</Notice>}
-                    <p className="flex justify-between rounded-md bg-surface-default px-3 py-2 text-sm">
-                      <span className="text-text-muted">{t('calloutFee')}</span>
-                      <span className="text-action-primary">{money(homeVisits.settings.calloutFee)}</span>
+                    <p className="flex justify-between rounded-md bg-shop-surface px-3 py-2 text-sm">
+                      <span className="text-shop-muted">{t('calloutFee')}</span>
+                      <span className="text-shop-accent">{money(homeVisits.settings.calloutFee)}</span>
                     </p>
-                    {!placeReady && <p className="text-xs text-text-muted">{t('addressNeeded')}</p>}
+                    {!placeReady && <p className="text-xs text-shop-muted">{t('addressNeeded')}</p>}
                   </div>
                 )}
                 <div className="flex gap-3">
-                  <Button type="button" variant="ghost" onClick={() => setStep(1)}>{t('back')}</Button>
+                  <Button type="button" variant="ghost" className="gap-2" onClick={() => setStep(1)}>{icons.back}{t('back')}</Button>
                   <Button type="button" className="flex-1" disabled={!placeReady} onClick={() => setStep(3)}>{t('next')}</Button>
                 </div>
               </>
@@ -545,7 +547,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
             </label>
             {slotTaken && <Notice tone="error">{t('slotTaken')}</Notice>}
             {error && <Notice tone="error">{error}</Notice>}
-            {day.state === 'loading' && <p className="text-sm text-text-muted">{t('loadingSlots')}</p>}
+            {day.state === 'loading' && <p className="text-sm text-shop-muted">{t('loadingSlots')}</p>}
             {day.state === 'closed' && <Notice tone="warning">{t('closedDay')}</Notice>}
             {day.state === 'appointment' && (
               <Notice tone="warning">
@@ -567,7 +569,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
                       type="button"
                       aria-pressed={time === slot.start}
                       onClick={() => { setSlotTaken(false); setTime(slot.start); }}
-                      className={`rounded-md px-3 py-2 text-sm transition-colors ${time === slot.start ? 'bg-action-primary font-medium text-action-on-primary' : 'border border-border-default text-text-muted hover:border-action-primary hover:text-text-secondary'}`}
+                      className={`rounded-md px-3 py-2 text-sm transition-colors ${time === slot.start ? 'bg-shop-accent font-medium text-shop-on-accent' : 'border border-shop-border text-shop-muted hover:border-shop-accent hover:text-shop-text-soft'}`}
                     >
                       {slot.start}
                     </button>
@@ -576,7 +578,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
               </fieldset>
             )}
             <div className="flex gap-3">
-              <Button type="button" variant="ghost" onClick={() => setStep(showPlace ? 2 : 1)}>{t('back')}</Button>
+              <Button type="button" variant="ghost" className="gap-2" onClick={() => setStep(showPlace ? 2 : 1)}>{icons.back}{t('back')}</Button>
               <Button type="button" className="flex-1" disabled={!date || !time} onClick={() => { setError(''); setStep(4); }}>{t('next')}</Button>
             </div>
           </div>
@@ -584,39 +586,39 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
 
         {step === 4 && (
           <div className="space-y-4">
-            <section className="rounded-md border border-border-default bg-surface-raised p-4 text-sm text-text-muted" aria-live="polite">
-              <h2 className="mb-2 font-medium text-text-secondary">{t('summaryTitle')}</h2>
-              <p className="text-text-secondary">{whenText}</p>
+            <section className="rounded-md border border-shop-border bg-shop-raised p-4 text-sm text-shop-muted" aria-live="polite">
+              <h2 className="mb-2 font-medium text-shop-text-soft">{t('summaryTitle')}</h2>
+              <p className="text-shop-text-soft">{whenText}</p>
               <ul className="mt-2 space-y-1">
                 {(quoted ? quoted.lines : lines).map((line, index) => (
                   <li key={`${line.itemSlug}-${index}`} className="flex justify-between gap-4">
-                    <span className="text-text-secondary">{t('summaryLine', { item: line.itemName, minutes: line.minutes })}</span>
+                    <span className="text-shop-text-soft">{t('summaryLine', { item: line.itemName, minutes: line.minutes })}</span>
                     <span>{money(line.price)}</span>
                   </li>
                 ))}
               </ul>
               {unavailable.map((line) => (
-                <p key={`missing-${line.itemSlug}`} className="mt-1 text-status-error">{t('unavailableLine', { item: line.itemName })}</p>
+                <p key={`missing-${line.itemSlug}`} className="mt-1 text-shop-error">{t('unavailableLine', { item: line.itemName })}</p>
               ))}
               {atHome && (
-                <div className="mt-3 border-t border-border-default pt-3">
-                  <p className="text-text-secondary">{t('summaryHome', { address: `${address.street}, ${address.postalCode} ${address.city}` })}</p>
+                <div className="mt-3 border-t border-shop-border pt-3">
+                  <p className="text-shop-text-soft">{t('summaryHome', { address: `${address.street}, ${address.postalCode} ${address.city}` })}</p>
                   {address.notes.trim() && <p>{t('summaryNotes', { notes: address.notes })}</p>}
                   <p className="flex justify-between"><span>{t('calloutFee')}</span><span>{money(calloutFee)}</span></p>
                 </div>
               )}
-              <div className="mt-3 space-y-1 border-t border-border-default pt-3">
-                <p className="flex justify-between text-text-secondary"><span>{t('summaryTotal')}</span><span className="text-action-primary">{money(total)}</span></p>
+              <div className="mt-3 space-y-1 border-t border-shop-border pt-3">
+                <p className="flex justify-between text-shop-text-soft"><span>{t('summaryTotal')}</span><span className="text-shop-accent">{money(total)}</span></p>
                 {quoted && quoted.giftCard.value > 0 && <p className="flex justify-between"><span>{t('summaryCard')}</span><span>- {money(quoted.giftCard.value)}</span></p>}
-                <p className="flex justify-between"><span>{t('summaryDeposit')}</span><span className="text-text-secondary">{money(deposit)}</span></p>
-                <p className="flex justify-between"><span>{t('summaryBalance')}</span><span className="text-text-secondary">{money(balance)}</span></p>
+                <p className="flex justify-between"><span>{t('summaryDeposit')}</span><span className="text-shop-text-soft">{money(deposit)}</span></p>
+                <p className="flex justify-between"><span>{t('summaryBalance')}</span><span className="text-shop-text-soft">{money(balance)}</span></p>
                 {deadlineText && deposit > 0 && <p className="pt-1">{t('summaryDeadline', { deadline: deadlineText })}</p>}
                 {features.giftCards && <p className="pt-1 text-xs">{t('summaryCardNote')}</p>}
               </div>
             </section>
 
             {features.memberPricing && (
-              <div className="rounded-md border border-border-default p-4">
+              <div className="rounded-md border border-shop-border p-4">
                 <label className="block">
                   <span className={labelClass}>{t('memberCodeLabel')}</span>
                   <input
@@ -628,14 +630,14 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
                     onBlur={() => void checkMember(memberCode)}
                   />
                 </label>
-                {member.state === 'checking' && <p className="mt-1 text-xs text-text-muted">{t('checking')}</p>}
-                {member.state === 'valid' && <p className="mt-1 text-sm text-status-success">{t('memberApplied')}</p>}
-                {member.state === 'invalid' && <p className="mt-1 text-sm text-status-error">{t(`member.${['expired', 'revoked'].includes(member.reason) ? member.reason : 'not_found'}`)}</p>}
+                {member.state === 'checking' && <p className="mt-1 text-xs text-shop-muted">{t('checking')}</p>}
+                {member.state === 'valid' && <p className="mt-1 text-sm text-shop-success">{t('memberApplied')}</p>}
+                {member.state === 'invalid' && <p className="mt-1 text-sm text-shop-error">{t(`member.${['expired', 'revoked'].includes(member.reason) ? member.reason : 'not_found'}`)}</p>}
               </div>
             )}
 
             {features.giftCards && (
-              <div className="rounded-md border border-border-default p-4">
+              <div className="rounded-md border border-shop-border p-4">
                 <label className="block">
                   <span className={labelClass}>{t('giftCardLabel')}</span>
                   <input
@@ -647,10 +649,10 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
                     onBlur={() => void checkGift(giftCode)}
                   />
                 </label>
-                {gift.state === 'checking' && <p className="mt-1 text-xs text-text-muted">{t('checking')}</p>}
-                {gift.state === 'valid' && quoted?.giftCard.status === 'applied' && <p className="mt-1 text-sm text-status-success">{t('giftCardApplied', { amount: money(quoted.giftCard.value) })}</p>}
-                {gift.state === 'valid' && quoted?.giftCard.status === 'not_applicable' && <p className="mt-1 text-sm text-status-error">{t('giftCardNotApplicable', { item: gift.itemName })}</p>}
-                {gift.state === 'invalid' && <p className="mt-1 text-sm text-status-error">{t(`gift.${['expired', 'redeemed'].includes(gift.reason) ? gift.reason : 'not_found'}`)}</p>}
+                {gift.state === 'checking' && <p className="mt-1 text-xs text-shop-muted">{t('checking')}</p>}
+                {gift.state === 'valid' && quoted?.giftCard.status === 'applied' && <p className="mt-1 text-sm text-shop-success">{t('giftCardApplied', { amount: money(quoted.giftCard.value) })}</p>}
+                {gift.state === 'valid' && quoted?.giftCard.status === 'not_applicable' && <p className="mt-1 text-sm text-shop-error">{t('giftCardNotApplicable', { item: gift.itemName })}</p>}
+                {gift.state === 'invalid' && <p className="mt-1 text-sm text-shop-error">{t(`gift.${['expired', 'redeemed'].includes(gift.reason) ? gift.reason : 'not_found'}`)}</p>}
               </div>
             )}
 
@@ -670,21 +672,21 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
               <span className={labelClass}>{t('messageLabel')}</span>
               <textarea className={inputClass} rows={3} value={details.message} placeholder={t('messagePlaceholder')} onChange={(event) => setDetails({ ...details, message: event.target.value })} />
             </label>
-            <label className="flex items-start gap-2 text-sm text-text-muted">
+            <label className="flex items-start gap-2 text-sm text-shop-muted">
               <input type="checkbox" className="mt-1" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
               <span>{t.rich('acceptTerms', { link: (chunks) => <a href={termsHref} target="_blank" rel="noopener noreferrer" className="underline">{chunks}</a> })}</span>
             </label>
             {verify !== 'off' && (
-              <div className="space-y-3 rounded-md border border-border-default bg-surface-raised p-4">
-                <p className="font-medium text-text-secondary">{t('verifyTitle')}</p>
+              <div className="space-y-3 rounded-md border border-shop-border bg-shop-raised p-4">
+                <p className="font-medium text-shop-text-soft">{t('verifyTitle')}</p>
                 {verify === 'ask' ? (
                   <>
-                    <p className="text-sm text-text-muted">{t('verifyDescription', { email: details.email.trim() })}</p>
+                    <p className="text-sm text-shop-muted">{t('verifyDescription', { email: details.email.trim() })}</p>
                     <Button type="button" className="w-full" disabled={verifyBusy} onClick={() => void sendCode()}>{verifyBusy ? t('verifySending') : t('verifySend')}</Button>
                   </>
                 ) : (
                   <>
-                    <p className="text-sm text-text-muted">{t('verifySent', { email: details.email.trim() })}</p>
+                    <p className="text-sm text-shop-muted">{t('verifySent', { email: details.email.trim() })}</p>
                     <label className="block">
                       <span className={labelClass}>{t('verifyCodeLabel')}</span>
                       <input
@@ -697,14 +699,14 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
                     <Button type="button" className="w-full" disabled={verifyBusy || submitting || emailCode.trim().length < 4} onClick={() => void confirmCode()}>
                       {t('verifyConfirm')}
                     </Button>
-                    <button type="button" className="text-sm text-text-muted underline" disabled={verifyBusy} onClick={() => void sendCode()}>{t('verifyResend')}</button>
+                    <button type="button" className="text-sm text-shop-muted underline" disabled={verifyBusy} onClick={() => void sendCode()}>{t('verifyResend')}</button>
                   </>
                 )}
               </div>
             )}
             {error && <Notice tone="error">{error}</Notice>}
             <div className="flex gap-3">
-              <Button type="button" variant="ghost" onClick={() => setStep(3)}>{t('back')}</Button>
+              <Button type="button" variant="ghost" className="gap-2" onClick={() => setStep(3)}>{icons.back}{t('back')}</Button>
               <Button
                 type="submit"
                 className="flex-1"
@@ -718,7 +720,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
 
         <div className="mt-6 flex justify-center gap-2" aria-hidden="true">
           {steps.map((entry) => (
-            <span key={entry} className={`h-2 w-8 rounded-full ${entry <= step ? 'bg-action-primary' : 'bg-surface-raised'}`} />
+            <span key={entry} className={`h-2 w-8 rounded-full ${entry <= step ? 'bg-shop-accent' : 'bg-shop-raised'}`} />
           ))}
         </div>
       </form>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button, Card, Notice, SectionHeading, inputClass, labelClass } from '@/ui/primitives';
 import { price } from '@/features/money';
@@ -18,6 +18,8 @@ export type PurchaseProps = {
   gift: { minimum: number; maximum: number; digits: number; presets: number[]; items: GiftItem[] } | null;
   pack: { promotionId: string; title: string; conditions: string; packSize: number; discountPercent: number; items: PackItem[] } | null;
   preselect: { item: string | null; minutes: number | null };
+  // Drawn by the page: the icon collection stays on the server.
+  backIcon: ReactNode;
 };
 
 const ERRORS = [
@@ -27,7 +29,7 @@ const ERRORS = [
 const EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
 
 // The purchase of a gift card (an amount or a service) or of a promotion's pack: choose, details, confirm the email, pay.
-export function PurchaseForm({ language, verification, validityDays, gift, pack, preselect }: PurchaseProps) {
+export function PurchaseForm({ language, verification, validityDays, gift, pack, preselect, backIcon }: PurchaseProps) {
   const t = useTranslations('GiftCards');
   const packMode = pack !== null;
   const firstItem = packMode ? pack.items.find((item) => item.slug === preselect.item) ?? (pack.items.length === 1 ? pack.items[0] : null)
@@ -344,7 +346,7 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
             </div>
           </Card>
           <div className="flex gap-3">
-            <Button variant="ghost" onClick={() => { setError(''); setStep(1); }}>{t('back')}</Button>
+            <Button variant="ghost" className="gap-2" onClick={() => { setError(''); setStep(1); }}>{backIcon}{t('back')}</Button>
             <Button size="lg" className="flex-1" disabled={!canDetail} onClick={afterDetails}>{t('next')}</Button>
           </div>
         </div>
@@ -375,7 +377,7 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
               </div>
             )}
           </Card>
-          <Button variant="ghost" onClick={() => { setError(''); setStep(2); }}>{t('back')}</Button>
+          <Button variant="ghost" className="gap-2" onClick={() => { setError(''); setStep(2); }}>{backIcon}{t('back')}</Button>
         </div>
       )}
 
@@ -404,7 +406,7 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
             <p className="mt-6 text-sm text-text-muted">{t('codeNote', { days: validityDays })}</p>
           </Card>
           <div className="flex gap-3">
-            <Button variant="ghost" disabled={busy} onClick={() => { setError(''); setStep(2); }}>{t('back')}</Button>
+            <Button variant="ghost" className="gap-2" disabled={busy} onClick={() => { setError(''); setStep(2); }}>{backIcon}{t('back')}</Button>
             <Button size="lg" className="flex-1" disabled={busy || !total} onClick={pay}>
               {busy ? t('paying') : t('pay', { amount: total })}
             </Button>

@@ -29,7 +29,7 @@ CLOD = Path(os.environ.get("CLOD_CHECKOUT") or WORKSPACE / "clod")
 for path in (CLOD, ROOT / "authoring"):
     sys.path.insert(0, str(path))
 from clod import model  # noqa: E402
-from make_recipe import INCLUDED_WHEN, SLOTS, VERSION  # noqa: E402
+from make_recipe import CLASS_OF, INCLUDED_WHEN, SLOTS, VERSION  # noqa: E402
 from assemble_local import ONLY_WITH, STAND_INS, installed_path  # noqa: E402
 
 NAME = f"{model.PACKAGE_PREFIX}{model.DEFAULT_NAMESPACE}/webshop-recipe"
@@ -47,9 +47,11 @@ TEMPLATES = {"implementation/src/settings.ts"}
 # The end-to-end test of a feature is installed with the feature; one with no slots, always (it skips what the shop leaves out).
 E2E = {"implementation/tests/booking.e2e.test.ts": ["reservations"], "implementation/tests/gift-cards.e2e.test.ts": ["gift-cards"],
        "implementation/tests/promotions.e2e.test.ts": ["promotions"], "implementation/tests/member-pricing.e2e.test.ts": ["member-pricing"],
+       "implementation/tests/files.e2e.test.ts": ["files"], "implementation/tests/icons.e2e.test.ts": ["icons"],
        "implementation/tests/api.e2e.test.ts": [], "implementation/tests/site.e2e.test.ts": [], "implementation/tests/access.e2e.test.ts": []}
-# The interface type each slot's class provides is com.clodhub/<slot>, except the two classes reused from OurPoker.
-SEGMENT = {"fair-shuffle": "random-source", "translations": "language"}
+# The interface type each slot's class provides is com.clodhub/<slot>, except the two classes reused from OurPoker and the
+# slots named apart from their class (make_recipe.CLASS_OF).
+SEGMENT = {"fair-shuffle": "random-source", "translations": "language", **CLASS_OF}
 
 # The application's settings, written into src/settings.ts at install.
 COLLECT = [
@@ -90,9 +92,10 @@ def listed_files():
 
 
 def class_document(slot):
-    descriptor = read(CLASSES / f"{slot}-class" / "class.json")
+    folder = CLASSES / f"{CLASS_OF.get(slot, slot)}-class"
+    descriptor = read(folder / "class.json")
     port = descriptor["provides"][0]
-    return descriptor, port, CLASSES / f"{slot}-class" / Path(port["path"]).name
+    return descriptor, port, folder / Path(port["path"]).name
 
 
 def requirements():

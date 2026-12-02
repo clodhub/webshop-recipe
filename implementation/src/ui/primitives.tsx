@@ -147,11 +147,12 @@ export function ItemCard({ name, description, price, href, icon }: { name: strin
   );
 }
 
-export function BookingCTA({ text, href }: { text: string; href: string }) {
+export function BookingCTA({ text, href, icon }: { text: string; href: string; icon?: ReactNode }) {
   return (
     <section className="bg-surface-default py-16">
       <div className="mx-auto max-w-3xl px-4 text-center">
-        <ButtonLink href={href} size="lg" className="px-8 py-4 font-semibold">
+        <ButtonLink href={href} size="lg" className="gap-3 px-8 py-4 font-semibold">
+          {icon}
           {text}
         </ButtonLink>
       </div>

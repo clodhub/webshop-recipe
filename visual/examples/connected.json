@@ -251,6 +251,26 @@
           "version": "1.0.0",
           "required": false,
           "cardinality": "one"
+        },
+        {
+          "id": "icon-collection",
+          "name": "Icon collection",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/icon-collection",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "object-storage",
+          "name": "Object storage",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/object-storage",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
         }
       ],
       "settings": [
@@ -518,6 +538,22 @@
           "kind": "interface",
           "type": "com.clodhub/member-pricing",
           "version": "1.0.0"
+        },
+        {
+          "id": "icon-collection",
+          "name": "Icon collection",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/icon-collection",
+          "version": "1.0.0"
+        },
+        {
+          "id": "object-storage",
+          "name": "Object storage",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/object-storage",
+          "version": "1.0.0"
         }
       ],
       "settings": []
@@ -776,6 +812,26 @@
       "target": {
         "instance": "application",
         "port": "member-pricing"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "icon-collection"
+      },
+      "target": {
+        "instance": "application",
+        "port": "icon-collection"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "object-storage"
+      },
+      "target": {
+        "instance": "application",
+        "port": "object-storage"
       }
     }
   ]

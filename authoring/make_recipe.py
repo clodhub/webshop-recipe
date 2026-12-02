@@ -31,9 +31,13 @@ SLOTS = {
     "calendar": "records-calendar", "basket": "basket", "appointment-slots": "appointment-slots", "booking-policy": "booking-policy",
     "reservations": "reservations", "home-visits": "home-visits", "fair-shuffle": "fair-shuffle", "voucher-codes": "voucher-codes",
     "gift-cards": "gift-cards", "email-verification": "email-verification", "promotions": "promotions", "member-pricing": "member-pricing",
+    "icons": "lucide-icons", "files": "filesystem-objects",
 }
+# The slots whose id is not their class's short name: slot id -> class short name.
+CLASS_OF = {"icons": "icon-collection", "files": "object-storage"}
 # Components that can fill a slot besides its preferred one (job candidates).
-ALTERNATIVES = {"records": ["memory-records"], "calendar": ["google-calendar"], "theme": ["theme-ivory", "theme-sage"]}
+ALTERNATIVES = {"records": ["memory-records"], "calendar": ["google-calendar"], "icons": ["tabler-icons"], "files": ["s3-objects"],
+                "theme": ["theme-ivory", "theme-sage"]}
 # The looks: each is a component of theme-class, and the look answer selects one through the look job.
 LOOKS = ["noir", "ivory", "sage"]
 
@@ -51,6 +55,7 @@ INCLUDED_WHEN = {
     "gift-cards": "giftCards || promotions", "email-verification": WALLET,
     "promotions": "promotions",
     "member-pricing": "memberPricing",
+    "files": "files",
 }
 
 # Settings fixed by the recipe's author; anything a question sets is in QUESTIONS, and no secret reference is written here.
@@ -103,6 +108,10 @@ QUESTIONS = [
     {"id": "accentColour", "ask": "default", "question": "Which accent colour, written hex and six hexadecimal digits (for example hex C9A84C)? Leave empty for the look's own.",
      "askAgent": "The brand colour, written as `hex RRGGBB` (for example `hex C9A84C`); empty keeps the look's accent. It must read at 4.5:1 on the look's surfaces, and so must the hover and pressed colours derived from it, or the build stops on every platform.",
      "type": "text", "default": "", "effects": [{"sets": {"theme.primaryColour": "$answer"}}]},
+    {"id": "icons", "ask": "default", "question": "Which icon set should the site draw its icons from: lucide or tabler?",
+     "askAgent": "Two open-source sets of outline icons; the site uses the same few from either (menu, close, back, booking, basket, "
+                 "confirmation). Take lucide unless the owner prefers tabler's drawing.",
+     "type": "choice", "options": ["lucide", "tabler"], "default": "lucide", "effects": []},
     {"id": "businessType", "ask": "default", "question": "What kind of business is it, for search engines?",
      "askAgent": "The closest schema.org type below LocalBusiness for the shop's trade, such as AutoRepair, Dentist, ProfessionalService or Store; LocalBusiness when none fits.",
      "type": "choice", "options": BUSINESS_TYPES, "default": "LocalBusiness", "effects": [{"sets": {"site-metadata.businessType": "$answer"}}]},
@@ -138,6 +147,10 @@ QUESTIONS = [
     {"id": "memberPricing", "ask": "default", "question": "Do you give some customers (members, partners, staff) their own prices?",
      "askAgent": "Yes when the owner has members, partner companies or loyalty prices; staff approve each member.", "type": "boolean", "default": False,
      "effects": [{"sets": {"application.memberPricing": "$answer"}}]},
+    {"id": "files", "ask": "default", "question": "Should staff upload pictures and documents (PNG, JPEG, WebP or PDF) for the site's pages to show?",
+     "askAgent": "Yes when the owner wants to put pictures or documents on the site from its staff pages. On the owner's machine they are kept "
+                 "in the shop's folder; on Netlify or Vercel they need an S3-compatible storage bucket (part 2, \"Shop files\").",
+     "type": "boolean", "default": False, "effects": []},
     {"id": "scale", "ask": "unless-settled", "question": "How busy will the site be: small (up to 20 visitors at once), medium (up to 200) or large (up to 2,000)?",
      "askAgent": "A single shop is small; a chain or a busy city shop medium; large only with heavy marketing. It chooses the hosting and database plans.",
      "type": "choice", "options": ["small", "medium", "large"], "default": "small", "effects": []},
@@ -224,14 +237,23 @@ JOBS = [
     ]},
     {"id": "calendar", "slot": "calendar", "overrideQuestion": "calendar",
      "candidates": [{"component": f"{PREFIX}/records-calendar", "profile": "shop"}, {"component": f"{PREFIX}/google-calendar", "profile": "google"}]},
+    # Both icon sets and both stores have one profile, `any`, which an answer cannot name: each candidate says when it applies.
+    {"id": "icons", "slot": "icons", "candidates": [
+        {"component": f"{PREFIX}/lucide-icons", "profile": "any", "includedWhen": "icons == 'lucide'"},
+        {"component": f"{PREFIX}/tabler-icons", "profile": "any", "includedWhen": "icons == 'tabler'"},
+    ]},
+    {"id": "files", "slot": "files", "candidates": [
+        {"component": f"{PREFIX}/filesystem-objects", "profile": "any", "includedWhen": "hosting == 'own-hardware'"},
+        {"component": f"{PREFIX}/s3-objects", "profile": "any", "includedWhen": PROVIDER},
+    ]},
     {"id": "look", "slot": "theme",
      "candidates": [{"component": f"{PREFIX}/theme-{look}", "profile": "any", "includedWhen": f"look == '{look}'"} for look in LOOKS]},
 ]
 
 DEFAULT_ANSWERS = {
-    "shopName": "Example Shop", "languages": ["en"], "defaultLanguage": "en", "currency": "EUR", "look": "noir", "accentColour": "",
+    "shopName": "Example Shop", "languages": ["en"], "defaultLanguage": "en", "currency": "EUR", "look": "noir", "accentColour": "", "icons": "lucide",
     "businessType": "LocalBusiness", "booking": True, "depositPercent": 50, "freeCancellationHours": 24, "leadDays": 1, "homeVisits": False,
-    "giftCards": True, "promotions": True, "memberPricing": False, "scale": "small", "hosting": "own-hardware", "siteAddress": "http://localhost:3000",
+    "giftCards": True, "promotions": True, "memberPricing": False, "files": False, "scale": "small", "hosting": "own-hardware", "siteAddress": "http://localhost:3000",
     "database": "memory", "calendar": "shop", "live": False, "contactEmail": "hello@example.com", "phone": "", "address": "", "timeZone": "Europe/London",
 }
 LIVE_REFERENCES = {"paymentKey": "shop-stripe-key", "paymentWebhookSecret": "shop-stripe-webhook", "mailKey": "shop-resend-key",
@@ -265,10 +287,12 @@ ANSWER_SETS = [
     {"id": "brochure-only", "answers": answers(booking=False, giftCards=False, promotions=False, look="sage")},
     {"id": "gift-cards-only", "answers": answers(booking=False, promotions=False, languages=["en", "fr"])},
     {"id": "home-visits", "answers": answers(homeVisits=True, homeVisitRadiusKm=15, homeVisitFee=3000, position="47.3769, 8.5417", languages=["en", "de"],
-                                             currency="CHF")},
-    {"id": "members-and-mongodb-on-own-machine", "answers": answers(memberPricing=True, database="mongodb", accentColour="hex D4A843")},
+                                             currency="CHF", icons="tabler")},
+    {"id": "members-and-mongodb-on-own-machine", "answers": answers(memberPricing=True, database="mongodb", accentColour="hex D4A843", files=True)},
     {"id": "large-on-vercel", "answers": answers(hosting="vercel", scale="large", live=True, languages=["en", "es", "fr", "de"], siteAddress="https://shop.example.net")},
     {"id": "no-deposit", "answers": answers(depositPercent=0, giftCards=False, promotions=False, leadDays=0)},
+    {"id": "files-on-netlify-trial", "answers": answers(hosting="netlify", files=True, booking=False, giftCards=False, promotions=False,
+                                                        siteAddress="https://example-shop.netlify.app")},
 ]
 
 
@@ -281,7 +305,7 @@ def read(path):
 
 def slot_class(slot):
     """Exact reference to the independent class contract."""
-    descriptor = read(CLASSES / f"{slot}-class" / "class.json")
+    descriptor = read(CLASSES / f"{CLASS_OF.get(slot, slot)}-class" / "class.json")
     return {"name": descriptor["name"], "version": descriptor["version"], "digest": digest(canonical(descriptor))}
 
 
@@ -329,7 +353,7 @@ def main():
                            "configuration": CONFIGURATION.get(slot, {}), "includedWhen": INCLUDED_WHEN.get(slot)})
     recipe = {
         "format": 3, "name": f"{PREFIX}/webshop-recipe", "version": VERSION, "title": "Web Shop",
-        "summary": "A website in one or more languages for any business that sells services by appointment: a catalogue with prices, online booking with deposits and refunds, gift cards, promotion packs, member prices, staff pages, legal pages and cookie consent, on the owner's machine, Netlify or Vercel.",
+        "summary": "A website in one or more languages for any business that sells services by appointment: a catalogue with prices, online booking with deposits and refunds, gift cards, promotion packs, member prices, staff pages and uploads, legal pages and cookie consent, on the owner's machine, Netlify or Vercel.",
         "category": "commerce", "tags": ["shop", "booking", "appointments", "gift-cards", "promotions", "website"],
         "targets": {"client": ["web"], "server": ["own-hardware", "hosting-provider"]},
         "components": components, "jobs": jobs, "scale": SCALE, "questions": QUESTIONS,

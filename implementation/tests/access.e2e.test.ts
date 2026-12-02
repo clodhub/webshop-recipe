@@ -6,8 +6,8 @@
 // exist only while the site is simulated must refuse, and the payment webhook must refuse events signed with the simulated
 // secret. The last tests check what 0.2.0 adds: no change from another site's page with a staff cookie, a signed device mark,
 // and PIN tries counted by the address the host wrote (an IPv6 address by its /64). GET /api/v1/shop says which features the
-// shop offers; the routes of the others are skipped. Without SHOP_URL the file is skipped; without the PINs the tests that sign
-// in are.
+// shop offers, and GET /api/files whether it keeps files; the routes of the others are skipped. Without SHOP_URL the file is
+// skipped; without the PINs the tests that sign in are.
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { test } from 'node:test';
@@ -16,9 +16,10 @@ const SHOP = (process.env.SHOP_URL ?? '').replace(/\/+$/, '');
 const ADMIN_PIN = process.env.ADMIN_PIN ?? '';
 const STAFF_PIN = process.env.STAFF_PIN ?? '';
 const SIMULATED_SECRET = 'whsec_simulated';
-// A code and ids of the right shape that name nothing in the shop.
+// A code, ids and a file name of the right shape that name nothing in the shop.
 const NO_CODE = 'ZZZZ-ZZZZ-ZZZZ';
 const NO_ID = 'nothing-here';
+const NO_FILE = 'nothing-here-000000.png';
 const NO_CHECKOUT = 'cs_sim_000000000000000000000000';
 
 type Role = 'admin' | 'staff';
@@ -28,7 +29,8 @@ type Credentials = { cookie?: string; bearer?: string; headers?: Record<string, 
 type Route = { label: string; method: string; path: string; body?: unknown; role: Role; api: boolean; needs: (on: Json) => boolean };
 
 const shop: Json | null = SHOP ? await (await fetch(`${SHOP}/api/v1/shop`)).json() : null;
-const on: Json = shop?.features ?? {};
+// The shop keeps files when its files routes exist: GET /api/files answers 404 only without the files slot.
+const on: Json = { ...shop?.features, files: SHOP ? (await fetch(`${SHOP}/api/files`)).status !== 404 : false };
 const live = shop?.live === true;
 const reachable = SHOP ? false : 'SHOP_URL is not set';
 const ready = reachable || (!ADMIN_PIN || !STAFF_PIN ? 'ADMIN_PIN and STAFF_PIN are not set' : false);
@@ -55,6 +57,7 @@ async function call(path: string, init: { method?: string; body?: unknown; heade
 const giftDesk = (features: Json) => Boolean(features.giftCards || features.promotions);
 const members = (features: Json) => Boolean(features.memberPricing);
 const promotions = (features: Json) => Boolean(features.promotions);
+const files = (features: Json) => Boolean(features.files);
 const always = () => true;
 
 const website = (role: Role, method: string, path: string, needs: (features: Json) => boolean, body?: unknown): Route =>
@@ -88,6 +91,11 @@ const ROUTES: Route[] = [
   website('admin', 'POST', '/api/promotions/preview', promotions, {}),
   website('admin', 'PUT', '/api/schedule', always, { schedule: NO_ID }),
   website('admin', 'GET', '/api/admin/outbox', always),
+  website('staff', 'GET', '/api/files', files),
+  website('staff', 'POST', '/api/files', files, {}),
+  website('staff', 'DELETE', `/api/files/${NO_FILE}`, files),
+  website('admin', 'GET', '/api/files/export', files),
+  website('admin', 'POST', '/api/files/import', files, ''),
   v1('staff', 'GET', `/staff/gift-cards/${NO_CODE}`, giftDesk),
   v1('staff', 'POST', `/staff/gift-cards/${NO_CODE}/redemptions`, giftDesk, {}),
   v1('staff', 'GET', `/staff/members/${NO_CODE}`, members),
@@ -250,8 +258,10 @@ test("a session asking many times at once, also written in the other forms staff
   assert.equal(marks.length, 0, `marks given to one session asking 24 times at once, in ${new Set(forms).size} forms: ${marks.length}`);
 });
 
-// Only against a shop on this machine, which counts by the last X-Forwarded-For entry (the one its own TLS proxy adds).
-const ownMachine = ready || (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(SHOP) ? false : 'the shop is not on this machine');
+// Only against a shop on this machine, which counts by the last X-Forwarded-For entry (the one its own TLS proxy adds): one served
+// here at its own address. A shop made for Netlify or Vercel counts by the header its host writes, which a request here lacks.
+const here = (address: string) => /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(address);
+const ownMachine = ready || (!here(SHOP) ? 'the shop is not on this machine' : !here(String(shop?.siteAddress ?? '')) ? 'the shop is made for another address than this machine' : false);
 
 test('a burst of wrong PINs from one address keeps only the PINs compared in the shared count: a new device still signs in', { skip: ownMachine }, async () => {
   // A hundred and twenty at once without a mark: five are compared, and the rest, refused by the address's own limit or by the

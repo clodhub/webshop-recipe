@@ -244,6 +244,26 @@
       "version": "1.0.0",
       "required": false,
       "cardinality": "one"
+    },
+    {
+      "id": "icon-collection",
+      "name": "Icon collection",
+      "direction": "input",
+      "kind": "interface",
+      "type": "com.clodhub/icon-collection",
+      "version": "1.0.0",
+      "required": true,
+      "cardinality": "one"
+    },
+    {
+      "id": "object-storage",
+      "name": "Object storage",
+      "direction": "input",
+      "kind": "interface",
+      "type": "com.clodhub/object-storage",
+      "version": "1.0.0",
+      "required": false,
+      "cardinality": "one"
     }
   ],
   "settings": [

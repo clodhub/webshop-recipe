@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ButtonLink, Card, Container, SectionHeading } from '@/ui/primitives';
+import { Icon } from '@/ui/icon';
 import { giftCardsOffered } from '@/features/gift-cards';
 import { pathPrefix } from '@/features/language';
 import { shop } from '@/content';
@@ -22,12 +23,13 @@ export default async function GiftCardSuccessPage({ params, searchParams }: Prop
         <div className="mx-auto max-w-lg text-center">
           <SectionHeading className="text-center">{t('title')}</SectionHeading>
           <Card padding="lg" className="mt-8">
-            <p className="text-lg text-text-secondary">{pack ? t('messagePack') : t('message')}</p>
-            <p className="mt-4 text-text-muted">{shop.email ? t('emailNote', { email: shop.email }) : t('emailNoteNoEmail')}</p>
+            <div className="mb-4 flex justify-center text-shop-success"><Icon name="check" size={40} /></div>
+            <p className="text-lg text-shop-text-soft">{pack ? t('messagePack') : t('message')}</p>
+            <p className="mt-4 text-shop-muted">{shop.email ? t('emailNote', { email: shop.email }) : t('emailNoteNoEmail')}</p>
           </Card>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             {settings.giftCards && <ButtonLink href={`${prefix}/gift-cards`} variant="secondary">{t('buyAnother')}</ButtonLink>}
-            <ButtonLink href={prefix || '/'} variant="ghost">{t('backHome')}</ButtonLink>
+            <ButtonLink href={prefix || '/'} variant="ghost" className="gap-2"><Icon name="arrow-left" size={18} />{t('backHome')}</ButtonLink>
           </div>
         </div>
       </Container>

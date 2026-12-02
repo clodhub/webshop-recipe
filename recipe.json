@@ -3,7 +3,7 @@
   "name": "pkg:clod/com.clodhub/webshop-recipe",
   "version": "0.3.0",
   "title": "Web Shop",
-  "summary": "A website in one or more languages for any business that sells services by appointment: a catalogue with prices, online booking with deposits and refunds, gift cards, promotion packs, member prices, staff pages, legal pages and cookie consent, on the owner's machine, Netlify or Vercel.",
+  "summary": "A website in one or more languages for any business that sells services by appointment: a catalogue with prices, online booking with deposits and refunds, gift cards, promotion packs, member prices, staff pages and uploads, legal pages and cookie consent, on the owner's machine, Netlify or Vercel.",
   "category": "commerce",
   "tags": [
     "shop",
@@ -82,15 +82,15 @@
       "includedWhen": null
     },
     {
-      "id": "theme",
+      "id": "site-theme",
       "class": {
-        "name": "pkg:clod/com.clodhub/theme-class",
-        "version": "2.0.0",
-        "digest": "559c5be683add360bef7b8767551b482a930c94ebc1a7015ad0879af834732f7"
+        "name": "pkg:clod/com.clodhub/site-theme-class",
+        "version": "1.0.0",
+        "digest": "22420819447dd8b884dd21eb040150698d8c62ec090c52d229fa934e677adb71"
       },
       "preferred": {
-        "name": "pkg:clod/com.clodhub/theme-noir",
-        "version": "0.1.0"
+        "name": "pkg:clod/com.clodhub/site-theme",
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": null
@@ -362,6 +362,34 @@
       },
       "configuration": {},
       "includedWhen": "memberPricing"
+    },
+    {
+      "id": "icons",
+      "class": {
+        "name": "pkg:clod/com.clodhub/icon-collection-class",
+        "version": "1.0.0",
+        "digest": "1a968abbeee2b24eb4162aeeffc9e835eb894e19eff60ce73a90b7b5ac66c555"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/lucide-icons",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": null
+    },
+    {
+      "id": "files",
+      "class": {
+        "name": "pkg:clod/com.clodhub/object-storage-class",
+        "version": "1.0.0",
+        "digest": "02d952a39ee6df32b8a6f72f405cc83a7eb15196c4be5ead904c8bc829b74ddd"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/filesystem-objects",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": "files"
     }
   ],
   "jobs": [
@@ -437,24 +465,35 @@
       ]
     },
     {
-      "id": "look",
-      "slot": "theme",
+      "id": "icons",
+      "slot": "icons",
       "candidates": [
         {
-          "component": "pkg:clod/com.clodhub/theme-noir",
+          "component": "pkg:clod/com.clodhub/lucide-icons",
           "profile": "any",
-          "includedWhen": "look == 'noir'"
+          "includedWhen": "icons == 'lucide'"
         },
         {
-          "component": "pkg:clod/com.clodhub/theme-ivory",
+          "component": "pkg:clod/com.clodhub/tabler-icons",
           "profile": "any",
-          "includedWhen": "look == 'ivory'",
+          "includedWhen": "icons == 'tabler'",
           "version": "0.1.0"
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "slot": "files",
+      "candidates": [
+        {
+          "component": "pkg:clod/com.clodhub/filesystem-objects",
+          "profile": "any",
+          "includedWhen": "hosting == 'own-hardware'"
         },
         {
-          "component": "pkg:clod/com.clodhub/theme-sage",
+          "component": "pkg:clod/com.clodhub/s3-objects",
           "profile": "any",
-          "includedWhen": "look == 'sage'",
+          "includedWhen": "hosting in ['netlify', 'vercel']",
           "version": "0.1.0"
         }
       ]
@@ -602,22 +641,41 @@
         "sage"
       ],
       "default": "noir",
-      "effects": []
+      "effects": [
+        {
+          "sets": {
+            "site-theme.themeName": "$answer"
+          }
+        }
+      ]
     },
     {
       "id": "accentColour",
       "ask": "default",
       "question": "Which accent colour, written hex and six hexadecimal digits (for example hex C9A84C)? Leave empty for the look's own.",
-      "askAgent": "The brand colour, written as `hex RRGGBB` (for example `hex C9A84C`); empty keeps the look's accent. It must read at 4.5:1 on the look's surfaces, and so must the hover and pressed colours derived from it, or the build stops on every platform.",
+      "askAgent": "The brand colour, written as `hex RRGGBB` (for example `hex C9A84C`); empty keeps the look's accent.",
       "type": "text",
       "default": "",
       "effects": [
         {
           "sets": {
-            "theme.primaryColour": "$answer"
+            "site-theme.accentColour": "$answer"
           }
         }
       ]
+    },
+    {
+      "id": "icons",
+      "ask": "default",
+      "question": "Which icon set should the site draw its icons from: lucide or tabler?",
+      "askAgent": "Two open-source sets of outline icons; the site uses the same few from either (menu, close, back, booking, basket, confirmation). Take lucide unless the owner prefers tabler's drawing.",
+      "type": "choice",
+      "options": [
+        "lucide",
+        "tabler"
+      ],
+      "default": "lucide",
+      "effects": []
     },
     {
       "id": "businessType",
@@ -893,6 +951,15 @@
           }
         }
       ]
+    },
+    {
+      "id": "files",
+      "ask": "default",
+      "question": "Should staff upload pictures and documents (PNG, JPEG, WebP or PDF) for the site's pages to show?",
+      "askAgent": "Yes when the owner wants to put pictures or documents on the site from its staff pages. On the owner's machine they are kept in the shop's folder; on Netlify or Vercel they need an S3-compatible storage bucket (part 2, \"Shop files\").",
+      "type": "boolean",
+      "default": false,
+      "effects": []
     },
     {
       "id": "scale",
@@ -1503,12 +1570,12 @@
     },
     {
       "source": {
-        "instance": "theme",
-        "port": "theme"
+        "instance": "site-theme",
+        "port": "site-theme"
       },
       "target": {
         "instance": "application",
-        "port": "theme"
+        "port": "site-theme"
       }
     },
     {
@@ -1700,6 +1767,26 @@
         "instance": "application",
         "port": "member-pricing"
       }
+    },
+    {
+      "source": {
+        "instance": "icons",
+        "port": "icon-collection"
+      },
+      "target": {
+        "instance": "application",
+        "port": "icon-collection"
+      }
+    },
+    {
+      "source": {
+        "instance": "files",
+        "port": "object-storage"
+      },
+      "target": {
+        "instance": "application",
+        "port": "object-storage"
+      }
     }
   ],
   "tests": {
@@ -1712,6 +1799,7 @@
       "currency": "EUR",
       "look": "noir",
       "accentColour": "",
+      "icons": "lucide",
       "businessType": "LocalBusiness",
       "booking": true,
       "depositPercent": 50,
@@ -1721,6 +1809,7 @@
       "giftCards": true,
       "promotions": true,
       "memberPricing": false,
+      "files": false,
       "scale": "small",
       "hosting": "own-hardware",
       "siteAddress": "http://localhost:3000",
@@ -1744,6 +1833,7 @@
           "currency": "EUR",
           "look": "noir",
           "accentColour": "",
+          "icons": "lucide",
           "businessType": "LocalBusiness",
           "booking": true,
           "depositPercent": 50,
@@ -1753,6 +1843,7 @@
           "giftCards": true,
           "promotions": true,
           "memberPricing": false,
+          "files": false,
           "scale": "small",
           "hosting": "own-hardware",
           "siteAddress": "http://localhost:3000",
@@ -1777,6 +1868,7 @@
           "currency": "EUR",
           "look": "noir",
           "accentColour": "",
+          "icons": "lucide",
           "businessType": "ProfessionalService",
           "booking": true,
           "depositPercent": 50,
@@ -1786,6 +1878,7 @@
           "giftCards": true,
           "promotions": true,
           "memberPricing": false,
+          "files": false,
           "scale": "small",
           "hosting": "netlify",
           "calendar": "google",
@@ -1817,6 +1910,7 @@
           "currency": "GBP",
           "look": "ivory",
           "accentColour": "",
+          "icons": "lucide",
           "businessType": "MedicalBusiness",
           "booking": true,
           "depositPercent": 50,
@@ -1826,6 +1920,7 @@
           "giftCards": true,
           "promotions": true,
           "memberPricing": true,
+          "files": false,
           "scale": "medium",
           "hosting": "vercel",
           "calendar": "shop",
@@ -1856,6 +1951,7 @@
           "currency": "EUR",
           "look": "sage",
           "accentColour": "",
+          "icons": "lucide",
           "businessType": "LocalBusiness",
           "booking": false,
           "depositPercent": 50,
@@ -1865,6 +1961,7 @@
           "giftCards": false,
           "promotions": false,
           "memberPricing": false,
+          "files": false,
           "scale": "small",
           "hosting": "own-hardware",
           "siteAddress": "http://localhost:3000",
@@ -1889,6 +1986,7 @@
           "currency": "EUR",
           "look": "noir",
           "accentColour": "",
+          "icons": "lucide",
           "businessType": "LocalBusiness",
           "booking": false,
           "depositPercent": 50,
@@ -1898,6 +1996,7 @@
           "giftCards": true,
           "promotions": false,
           "memberPricing": false,
+          "files": false,
           "scale": "small",
           "hosting": "own-hardware",
           "siteAddress": "http://localhost:3000",
@@ -1922,6 +2021,7 @@
           "currency": "CHF",
           "look": "noir",
           "accentColour": "",
+          "icons": "tabler",
           "businessType": "LocalBusiness",
           "booking": true,
           "depositPercent": 50,
@@ -1931,6 +2031,7 @@
           "giftCards": true,
           "promotions": true,
           "memberPricing": false,
+          "files": false,
           "scale": "small",
           "hosting": "own-hardware",
           "siteAddress": "http://localhost:3000",
@@ -1956,7 +2057,8 @@
           "defaultLanguage": "en",
           "currency": "EUR",
           "look": "noir",
-          "accentColour": "hex D4A843",
+          "accentColour": "hex 2F6B4F",
+          "icons": "lucide",
           "businessType": "LocalBusiness",
           "booking": true,
           "depositPercent": 50,
@@ -1966,6 +2068,7 @@
           "giftCards": true,
           "promotions": true,
           "memberPricing": true,
+          "files": true,
           "scale": "small",
           "hosting": "own-hardware",
           "siteAddress": "http://localhost:3000",
@@ -1993,6 +2096,7 @@
           "currency": "EUR",
           "look": "noir",
           "accentColour": "",
+          "icons": "lucide",
           "businessType": "LocalBusiness",
           "booking": true,
           "depositPercent": 50,
@@ -2002,6 +2106,7 @@
           "giftCards": true,
           "promotions": true,
           "memberPricing": false,
+          "files": false,
           "scale": "large",
           "hosting": "vercel",
           "calendar": "shop",
@@ -2032,6 +2137,7 @@
           "currency": "EUR",
           "look": "noir",
           "accentColour": "",
+          "icons": "lucide",
           "businessType": "LocalBusiness",
           "booking": true,
           "depositPercent": 0,
@@ -2041,6 +2147,7 @@
           "giftCards": false,
           "promotions": false,
           "memberPricing": false,
+          "files": false,
           "scale": "small",
           "hosting": "own-hardware",
           "siteAddress": "http://localhost:3000",
@@ -2051,6 +2158,41 @@
           "phone": "",
           "address": "",
           "timeZone": "Europe/London"
+        }
+      },
+      {
+        "id": "files-on-netlify-trial",
+        "answers": {
+          "shopName": "Example Shop",
+          "languages": [
+            "en"
+          ],
+          "defaultLanguage": "en",
+          "currency": "EUR",
+          "look": "noir",
+          "accentColour": "",
+          "icons": "lucide",
+          "businessType": "LocalBusiness",
+          "booking": false,
+          "depositPercent": 50,
+          "freeCancellationHours": 24,
+          "leadDays": 1,
+          "homeVisits": false,
+          "giftCards": false,
+          "promotions": false,
+          "memberPricing": false,
+          "files": true,
+          "scale": "small",
+          "hosting": "netlify",
+          "calendar": "shop",
+          "live": false,
+          "contactEmail": "hello@example.com",
+          "phone": "",
+          "address": "",
+          "timeZone": "Europe/London",
+          "hostingAccount": "shop-hosting-key",
+          "publicAddress": "https://example-shop.netlify.app",
+          "databaseSecret": "shop-mongodb-uri"
         }
       }
     ]

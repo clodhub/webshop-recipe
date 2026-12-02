@@ -538,23 +538,26 @@ George authorised ClodHub's foundation round: themes, icon collections, forms, t
   - **Looks:** `make_look_components.py` assembles each from the staged tree and `look-components/` (tests, examples, images, licence).
   - **Storefront files:** `src/features/theme.ts`, `src/app/[locale]/layout.tsx` (the `@font-face` rules), `tailwind.config.ts`, `src/app/globals.css`, `src/middleware.ts` (the fonts' addresses), and `scripts/theme-fonts.ts`, which copies the look's web fonts into `public/theme-fonts/`. `rename_theme_classes.py` renames the colour classes by README 2.2, again for pages added on main.
   - **Apps:** `apple/generate-project.ts` and `android/generate-project.ts` deliver the look's fonts and stop writing `ShopTheme` files; `Look.swift` and `Look.kt` read the theme's own Swift and Kotlin.
-- **Icons** (slot `icons`, `icon-collection-class` 1.0.0, web only): lucide-icons 0.1.0 is preferred, and tabler-icons 0.1.0 is chosen by an answer, as the look is.
+- **Icons** (slot `icons`, `icon-collection-class` 1.0.0, web only): lucide-icons 0.1.0 is preferred, and tabler-icons 0.1.0 is chosen by the answer `icons` (`lucide` or `tabler`, default `lucide`) through the job `icons`. Both have one profile, `any`, which an answer cannot name, so each candidate has an `includedWhen` on the answer. The slot is named apart from its class (`CLASS_OF` in `make_recipe.py`), and the storefront's port is `icon-collection`.
   - **Storefront files:** `src/features/icons.ts` with its stand-in, and `src/ui/icon.tsx`.
-  - **What uses it:** the header's menu and close icons, and the basket, back, booking and confirmation icons, using only the twelve common names in `classes/icon-collection-class/icons.json`.
+  - **Drawn on the server:** a collection is 0.5 MB (lucide) to 1.7 MB (tabler) of JSON, so `src/ui/icon.tsx` is a server component, and a page hands its client components the drawn icons as props. The stand-in draws nothing, and an icon that stands alone shows its label as text.
+  - **What uses it**, with only the twelve common names in `classes/icon-collection-class/icons.json`:
+    - the header's menu button: `menu` and `x`, each labelled from `Header.openMenu` and `Header.closeMenu` in the shop's language, and the button named by them alone;
+    - beside their text, hidden from assistive technology: booking (`calendar`) on the home page's booking button and a service's book button; basket (`shopping-cart`) on the booking page's basket; back (`arrow-left`) on the back buttons of the booking and gift card forms and the success pages' links home; confirmation (`check`) on a confirmed booking and a bought gift card.
   - **What stays as it is:** a catalogue item's `icon` stays an image, and the apps keep their platform icons.
 - **Shop files** (slot `files`, `object-storage-class` 1.0.0, server only, optional): staff upload pictures and documents that pages and promotions can show.
-  - **When it is installed:** only when the answer `files` is `yes`; the default is `no`.
-  - **Which component:**
-    - filesystem-objects 0.1.0 on the owner's machine, in `data/files/` under the application (runtime data, which updates keep);
-    - s3-objects 0.1.0 on Netlify or Vercel, whose file systems do not last. Its settings come from `S3_BUCKET`, `S3_ENDPOINT`, `AWS_REGION`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, kept in the hosting's environment and never in files.
+  - **When it is installed:** only when the answer `files` is `yes`; the default is `no`. The slot is named apart from its class, and the storefront's port is `object-storage`.
+  - **Which component**, by the job `files`:
+    - filesystem-objects 0.1.0 on the owner's machine, in `data/files/` under the application, beside the records file (runtime data, which updates keep);
+    - s3-objects 0.1.0 on Netlify or Vercel, whose file systems do not last. It reads `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`, which the adapter passes to it as its `env` under the names it reads. Netlify keeps the `AWS_` names for its functions, and Netlify and Vercel both put values of their own in them, so the shop never reads them. The variables are kept in the hosting's environment and never in files.
 
-    Either can be substituted.
+    Either can be substituted. The two take different options and refuse the other's (`INVALID_INPUT`): the adapter gives a store that takes a folder `data/files/`, and any other store `simulate` and `env`.
   - **Live requests are opt-in:** a simulated shop gives s3-objects `simulate: true`, an in-memory store with no network. A live one creates the client only when every variable is set; otherwise the files page says storage is not set up.
   - **The staff page `admin/files`:**
     - **What it does:** lists files (newest first, a page at a time), uploads them and deletes them.
     - **What it accepts:** PNG, JPEG, WebP or PDF, recognised by their first bytes, at most 5 MB each. Never SVG or HTML.
     - **Keys and metadata:** each file is stored as `files/<slug>-<six random characters>.<extension>`, with `name` and `uploadedat` metadata.
-    - **Protection:** a staff session is required, cross-site requests are refused, and each session may upload 30 files an hour.
+    - **Protection:** a staff session is required (the admin's for export and import), an upload, deletion or import asked with a staff cookie from another site's page is refused, as every change on the shop's staff routes is, and each session may upload 30 files an hour, refused uploads not counted.
   - **Showing a file:** `GET /files/<name>` serves it with:
     - its stored type;
     - `X-Content-Type-Options: nosniff`;
@@ -563,14 +566,16 @@ George authorised ClodHub's foundation round: themes, icon collections, forms, t
     - an `ETag` from its digest.
 
     A missing file, or a shop without the slot, gives 404. Content refers to a file as `/files/<name>`.
-  - **Moving between providers:** `npm run files:export -- FILE` and `npm run files:import -- FILE`, the class's streamed export and import, keep bytes and metadata.
+    The body is streamed, since Netlify and Vercel refuse a buffered response above about 4.5 MB. They refuse a request above about 4.5 MB too, so on those hosts an upload is at most that.
+  - **Moving between providers:** `npm run files:export -- FILE` and `npm run files:import -- FILE`, the class's streamed export and import, keep bytes and metadata. They work through the running shop (`SHOP_URL`, `ADMIN_PIN`), since a simulated store lives in the server's memory: `GET /api/files/export` streams the records, and `POST /api/files/import` takes them in parts of about 4 MB, refusing a part whole when a record is not one of the shop's files (its name, type by first bytes, size and digest).
   - **Files:**
     - `src/features/files.ts` with its stand-in;
-    - `src/app/[locale]/admin/files/page.tsx`;
-    - `src/app/api/files/route.ts` and `src/app/api/files/[name]/route.ts`;
+    - `src/app/[locale]/admin/files/page.tsx` and its client component `files-admin.tsx`;
+    - `src/app/api/files/route.ts` (list, upload), `src/app/api/files/[name]/route.ts` (delete), and the admin's `src/app/api/files/export/route.ts` and `src/app/api/files/import/route.ts`;
     - `src/app/files/[name]/route.ts`;
-    - `scripts/files-export.ts` and `scripts/files-import.ts`;
-    - `tests/files.e2e.test.ts`.
+    - `scripts/files-export.ts`, `scripts/files-import.ts` and `scripts/shop-session.ts` (the admin sign-in);
+    - `tests/files.e2e.test.ts`;
+    - shared: `src/middleware.ts` leaves `/files/` to the route, `next.config.mjs` stops webpack bundling a component's `new URL(path, import.meta.url)` (filesystem-objects' default folder), and `src/features/access.ts` exports `sessionOf`, the session an upload counts against.
 - **Forms** (slot `forms`, `form-class`, web only): radix-forms 0.1.0 is preferred, and base-forms 0.1.0 is chosen by an answer.
   - **First uses:**
     - the member sign-up's details (`src/app/[locale]/inscribe/[sessionId]/sign-up.tsx`: name and email);
@@ -583,12 +588,21 @@ George authorised ClodHub's foundation round: themes, icon collections, forms, t
     - A submission the form waits for, with its button disabled meanwhile, so a request is not sent twice.
   - **Storefront files:** `src/features/forms.ts` with its stand-in, and `src/ui/form.tsx`, which mounts the form in a client component.
 - **Proofs:**
-  - **Answer sets:** one installs files with filesystem-objects on the owner's machine, and one installs them with s3-objects on Netlify, simulated.
-  - **Each provider swap must keep the shop working with no file changed outside the slot:** lucide-icons and tabler-icons, radix-forms and base-forms, filesystem-objects and s3-objects (through export and import), and the dark and light looks.
+  - **Answer sets:**
+    - `members-and-mongodb-on-own-machine` installs files with filesystem-objects on the owner's machine;
+    - `files-on-netlify-trial`, the one set added, installs them with s3-objects on Netlify, simulated. It offers no booking, gift cards or promotions: their tests count clients by the address this machine's proxy writes, and a shop made for Netlify counts by Netlify's header, which a request here lacks;
+    - `home-visits` chooses tabler-icons.
+  - **Each provider swap must keep the shop working with no file changed outside the slot:** lucide-icons and tabler-icons, radix-forms and base-forms, filesystem-objects and s3-objects (through export and import), resend-mail and postmark-mail, and the dark and light looks.
   - **The e2e tests check:**
-    - the icons render with their labels;
-    - every refusal on the files page;
-    - a round trip between the two storage providers, with identical bytes and metadata.
+    - each icon drawn by the installed collection, the menu's two with their labels in every language the shop offers (`tests/icons.e2e.test.ts`);
+    - every refusal on the files page, and a round trip through the shop's scripts (`tests/files.e2e.test.ts`);
+    - a round trip between the two storage providers, with identical bytes and metadata: with `FILES_EXPORT`, the files test's first half exports from one shop and its second half imports into the other.
+  - **Our proofs (2 December, the workspace's clod, a store `try_install.py` packed, signed and reviewed):**
+    - **Icons:** the default answers with lucide-icons, then `--substitute icons=tabler-icons@0.1.0` and an update in place: only `components/icons/web/icons.json` and clod's records changed, and the shop built and passed its icons and site tests.
+    - **Files, from filesystem-objects to s3-objects:** clod refuses the update in place (`storage-migration-required`: filesystem-objects declares the runtime folder `components/files/data`, and an update may not remove one). The substituted design installed anew differs from the first install only below `components/files/` and in clod's records, and the first shop's export imported into it gives the same bytes and metadata at `/files/<name>`.
+    - **Files, from s3-objects back to filesystem-objects:** the update in place is allowed and changes only `components/files/` and clod's records; the export of the simulated store imported after it gives the same bytes and metadata, in `data/files/`.
+    - **Files kept by an update:** the first shop, updated in place with tabler-icons, kept its four files in `data/files/` byte for byte, and served each after the build.
+    - **Mail, from resend-mail to postmark-mail 0.1.0** (ClodHub's, not yet published, packed, signed and reviewed into the same store): the default answers, simulated, ran every installed e2e file that reads the outbox (access, api, booking, gift cards, promotions) and the site's, leaving 92 messages in the outbox. `--substitute mail=postmark-mail@0.1.0` and an update in place changed only `components/mail/server/{index,mail,settings}.ts` and clod's records; `clod verify --trusted` passed without `--allow-network`; the shop built, the same tests passed, and the outbox again held 92 messages of the same 26 kinds, compared by subject, with codes, dates and numbers masked. A guard loaded into each of the 64 node processes of the builds, servers and tests refused any network connection, name lookup or datagram socket outside this machine; it refused none.
 
 ## Native apps (requested 26 November; part of the first published version, built on the renamed shared components)
 

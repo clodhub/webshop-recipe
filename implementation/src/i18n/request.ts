@@ -3,7 +3,7 @@ import { hasLocale } from 'next-intl';
 import { routing } from './routing.ts';
 
 // The text of each part of the site is in its own file, messages/<language>/<area>.json; English fills any gap.
-export const MESSAGE_AREAS = ['common', 'home', 'catalogue', 'pages', 'booking', 'gifts', 'promotions', 'members', 'admin', 'outbox', 'email'] as const;
+export const MESSAGE_AREAS = ['common', 'home', 'catalogue', 'pages', 'booking', 'gifts', 'promotions', 'members', 'admin', 'outbox', 'files', 'email'] as const;
 
 type Messages = Record<string, Record<string, unknown>>;
 

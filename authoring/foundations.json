@@ -915,6 +915,79 @@
     },
     {
       "reference": {
+        "name": "pkg:clod/com.clodhub/icon-collection-class",
+        "version": "1.0.0",
+        "digest": "1a968abbeee2b24eb4162aeeffc9e835eb894e19eff60ce73a90b7b5ac66c555"
+      },
+      "descriptor": {
+        "format": 3,
+        "name": "pkg:clod/com.clodhub/icon-collection-class",
+        "version": "1.0.0",
+        "title": "Icon collection",
+        "summary": "Named web vector icons with shared sizing, labels and explicit missing-icon errors",
+        "category": "presentation/icons",
+        "presentation": "visual",
+        "provides": [
+          {
+            "type": "com.clodhub/icon-collection",
+            "version": "1.0.0",
+            "path": "classes/icon-collection-class/icons.json",
+            "modules": {
+              "web": [
+                "web/index.ts"
+              ]
+            }
+          }
+        ],
+        "requires": [],
+        "settings": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "inventory": [
+          {
+            "path": "classes/icon-collection-class/check.mjs",
+            "digest": "ebcd54d53d7f8bf9319cb1a05fb7e5e28370456cc1a6c989e1a630840f88e282"
+          },
+          {
+            "path": "classes/icon-collection-class/icons.json",
+            "digest": "dc584f84e19366f9196588ae73b325de7a8397af0b49abebb740bcbef022f89f"
+          },
+          {
+            "path": "classes/icon-collection-class/runtime.mjs",
+            "digest": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0"
+          }
+        ],
+        "verification": [
+          {
+            "id": "shared",
+            "root": "package",
+            "argv": [
+              "node",
+              "classes/icon-collection-class/check.mjs"
+            ],
+            "cwd": ".",
+            "prepare": [],
+            "tools": {
+              "node": "26.5"
+            },
+            "fixtures": [
+              "classes/icon-collection-class/check.mjs"
+            ],
+            "locks": [],
+            "network": false,
+            "timeoutSeconds": 60,
+            "expectedExit": 0,
+            "scope": "required-local",
+            "requirements": []
+          }
+        ]
+      }
+    },
+    {
+      "reference": {
         "name": "pkg:clod/com.clodhub/mail-class",
         "version": "1.1.0",
         "digest": "1af78b4ff5d97225f827951046bf06e16ffd259a539b6f5458a02638b10a687c"
@@ -1205,6 +1278,79 @@
             },
             "fixtures": [
               "classes/money-class/check.mjs"
+            ],
+            "locks": [],
+            "network": false,
+            "timeoutSeconds": 60,
+            "expectedExit": 0,
+            "scope": "required-local",
+            "requirements": []
+          }
+        ]
+      }
+    },
+    {
+      "reference": {
+        "name": "pkg:clod/com.clodhub/object-storage-class",
+        "version": "1.0.0",
+        "digest": "02d952a39ee6df32b8a6f72f405cc83a7eb15196c4be5ead904c8bc829b74ddd"
+      },
+      "descriptor": {
+        "format": 3,
+        "name": "pkg:clod/com.clodhub/object-storage-class",
+        "version": "1.0.0",
+        "title": "Object storage",
+        "summary": "Server-side object bytes, metadata, listing and portable export/import",
+        "category": "data-and-storage/objects-and-files",
+        "presentation": "none",
+        "provides": [
+          {
+            "type": "com.clodhub/object-storage",
+            "version": "1.0.0",
+            "path": "classes/object-storage-class/object-storage.json",
+            "modules": {
+              "server": [
+                "server/index.ts"
+              ]
+            }
+          }
+        ],
+        "requires": [],
+        "settings": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "inventory": [
+          {
+            "path": "classes/object-storage-class/check.mjs",
+            "digest": "781da0d9da8a660dfd8d457f94465dd0b610b6502a077c131ca55ec6d6545740"
+          },
+          {
+            "path": "classes/object-storage-class/object-storage.json",
+            "digest": "b3fbbde8320bec119ecd29c74617fe5e26781972e919304ab69ec3a4240e1a5d"
+          },
+          {
+            "path": "classes/object-storage-class/runtime.mjs",
+            "digest": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0"
+          }
+        ],
+        "verification": [
+          {
+            "id": "shared",
+            "root": "package",
+            "argv": [
+              "node",
+              "classes/object-storage-class/check.mjs"
+            ],
+            "cwd": ".",
+            "prepare": [],
+            "tools": {
+              "node": "26.5"
+            },
+            "fixtures": [
+              "classes/object-storage-class/check.mjs"
             ],
             "locks": [],
             "network": false,

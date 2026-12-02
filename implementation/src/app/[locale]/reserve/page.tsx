@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Container, SectionHeading } from '@/ui/primitives';
+import { Icon } from '@/ui/icon';
 import { bookingDates, bookingOffered } from '@/features/booking';
 import { geocodingConfigured, homeVisitTerms, homeVisitsOffered } from '@/features/home-visits';
 import { giftCardsOffered } from '@/features/gift-cards';
@@ -76,6 +77,7 @@ export default async function ReservePage({ params, searchParams }: Props) {
             contact={{ email: shop.email, phone: shop.phone ?? '' }}
             termsHref={`${pathPrefix(locale)}/legal/terms`}
             homeHref={`${pathPrefix(locale)}/`}
+            icons={{ basket: <Icon name="shopping-cart" />, back: <Icon name="arrow-left" size={18} /> }}
           />
         </div>
       </Container>

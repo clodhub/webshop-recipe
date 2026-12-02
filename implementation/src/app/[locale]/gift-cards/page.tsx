@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Card, Container, Notice } from '@/ui/primitives';
+import { Icon } from '@/ui/icon';
 import { giftCardChoices, giftCardSettings, giftCardsOffered, packChoices } from '@/features/gift-cards';
 import { emailVerificationOffered } from '@/features/email-verification';
 import { metadataFor } from '@/features/metadata';
@@ -39,6 +40,7 @@ export default async function GiftCardsPage({ params, searchParams }: Props) {
   const preselect = { item: one(query.item) || null, minutes };
   const promotionId = one(query.promotion);
   const validityDays = giftCardSettings().validityDays;
+  const back = <Icon name="arrow-left" size={18} />;
   let form;
   let heading = t('title');
   let subheading = t('subtitle');
@@ -65,14 +67,14 @@ export default async function GiftCardsPage({ params, searchParams }: Props) {
     heading = t('packTitle');
     subheading = t('packSubtitle', { count: pack.packSize, percent: pack.discountPercent });
     form = (
-      <PurchaseForm language={locale} verification={emailVerificationOffered} validityDays={validityDays} gift={null} preselect={preselect}
+      <PurchaseForm language={locale} verification={emailVerificationOffered} validityDays={validityDays} gift={null} preselect={preselect} backIcon={back}
         pack={{ promotionId: pack.promotionId, title: pack.title, conditions: pack.conditions, packSize: pack.packSize, discountPercent: pack.discountPercent, items: pack.items }} />
     );
   } else {
     if (!settings.giftCards) notFound();
     const choices = giftCardChoices(locale);
     form = (
-      <PurchaseForm language={locale} verification={emailVerificationOffered} validityDays={validityDays} pack={null} preselect={preselect}
+      <PurchaseForm language={locale} verification={emailVerificationOffered} validityDays={validityDays} pack={null} preselect={preselect} backIcon={back}
         gift={{ minimum: choices.settings.minimumAmount, maximum: choices.settings.maximumAmount, digits: choices.digits, presets: choices.presets, items: choices.items }} />
     );
   }
