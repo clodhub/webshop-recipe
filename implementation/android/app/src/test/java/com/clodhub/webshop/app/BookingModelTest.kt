@@ -53,6 +53,7 @@ class BookingModelTest : ShopTest() {
         booking.email = "deposit@example.com"
     }
 
+    // Other ways to pay: the payment page, in a Custom Tab.
     @Test
     fun aDepositIsPaidOnThePaymentPageAndTheReturnConfirmsTheBooking(): Unit = runBlocking {
         val booking = model()
@@ -63,12 +64,13 @@ class BookingModelTest : ShopTest() {
         assertFalse(booking.nothingToPay)
         assertEquals("€25", booking.quote?.deposit?.text)
 
-        booking.book()
+        booking.book(PayWay.PAGE)
         assertNull(booking.failure)
         assertEquals(BookingModel.Step.PAYING, booking.step)
         assertEquals(listOf("https://www.example.com/simulated-checkout?id=cs_sim_000000000000000000000004"), opened)
         val sent = transport.body(transport.requests.size - 2)
         assertEquals("checkout", sent["payment"]?.jsonPrimitive?.content)
+        assertNull(sent["sheetApiVersion"])
         assertEquals("2027-03-01", sent["date"]?.jsonPrimitive?.content)
         assertEquals("09:00", sent["time"]?.jsonPrimitive?.content)
         assertEquals("deposit@example.com", sent["email"]?.jsonPrimitive?.content)
@@ -136,7 +138,7 @@ class BookingModelTest : ShopTest() {
         chosen(booking)
         transport.queue("reservations/booking-quote.deposit", "reservations/booking-create.email-not-verified")
         booking.review()
-        booking.book()
+        booking.book(PayWay.PAGE)
         assertEquals(BookingModel.Step.VERIFY, booking.step)
         assertNull(booking.failure)
     }
@@ -147,7 +149,7 @@ class BookingModelTest : ShopTest() {
         chosen(booking)
         transport.queue("reservations/booking-quote.deposit", "reservations/booking-create.slot-taken", "reservations/availability-get.day")
         booking.review()
-        booking.book()
+        booking.book(PayWay.PAGE)
         assertEquals(BookingModel.Step.TIME, booking.step)
         assertEquals("Someone else has just taken that time. Please choose another one.", booking.failure)
         assertNull(booking.time)

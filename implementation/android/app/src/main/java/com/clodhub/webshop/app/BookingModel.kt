@@ -8,6 +8,10 @@ import com.clodhub.bookingcalendar.bookingMonths
 import com.clodhub.devicecalendar.CalendarEntry
 import com.clodhub.webshop.api.openinghours.BookableDays
 import com.clodhub.webshop.api.openinghours.OpeningHoursHTTP
+import com.clodhub.webshop.api.payments.PaymentsHTTP
+import com.clodhub.webshop.api.payments.SimulateAction
+import com.clodhub.webshop.api.payments.SimulateRequest
+import com.clodhub.webshop.api.payments.SimulateResult
 import com.clodhub.webshop.api.reservations.Availability
 import com.clodhub.webshop.api.reservations.Booking
 import com.clodhub.webshop.api.reservations.BookingCreated
@@ -17,6 +21,7 @@ import com.clodhub.webshop.api.reservations.BookingStatus
 import com.clodhub.webshop.api.reservations.ErrorCode
 import com.clodhub.webshop.api.reservations.PaymentCheckout
 import com.clodhub.webshop.api.reservations.PaymentChoice
+import com.clodhub.webshop.api.reservations.PaymentSheet
 import com.clodhub.webshop.api.reservations.PaymentSimulated
 import com.clodhub.webshop.api.reservations.Quote
 import com.clodhub.webshop.api.reservations.QuoteRequest
@@ -26,6 +31,7 @@ import com.clodhub.webshop.api.shop.Shop
 import com.clodhub.webshop.api.shopcatalogue.CatalogueItem
 import com.clodhub.webshop.api.shopcatalogue.PriceOption
 import kotlin.math.min
+import kotlinx.coroutines.delay
 
 // Booking one length of one service: a day, a time, the customer's details, the quote, the payment, then the confirmation.
 // The shop decides every price, free time and rule; the model only carries the customer's choices and the shop's answers.
@@ -35,8 +41,12 @@ class BookingModel(val item: CatalogueItem, val option: PriceOption, val shop: S
     // The confirmation's reminders: offered the first time, then on or off as the customer chose; null until known.
     enum class Reminders { OFFERED, ON, OFF }
 
-    // Opens an address in the default browser.
+    // Opens a payment page in a Custom Tab over the app.
     var openPage: (String) -> Unit = {}
+    // Shows the payment sheet; how it ended comes back through sheetFinished.
+    var presentSheet: (SheetRequest) -> Unit = {}
+    // The wait between two readings of the booking while the shop confirms a payment.
+    var pause: suspend (Long) -> Unit = { delay(it) }
     val verification = EmailVerificationModel(client)
 
     var step by mutableStateOf(Step.DAY)
@@ -60,10 +70,18 @@ class BookingModel(val item: CatalogueItem, val option: PriceOption, val shop: S
 
     var quote by mutableStateOf<Quote?>(null)
     var created by mutableStateOf<BookingCreated?>(null)
-    var paymentPage by mutableStateOf<String?>(null)
+    var way by mutableStateOf(PayWay.SHEET)
+    var paying by mutableStateOf<Paying?>(null)
+    // The simulated sheet is showing.
+    var simulatedOpen by mutableStateOf(false)
+    // The sheet took the payment; the shop is confirming the booking.
+    var confirming by mutableStateOf(false)
     var booking by mutableStateOf<Booking?>(null)
     var reminders by mutableStateOf<Reminders?>(null)
 
+    // A card in the app's payment sheet while the shop offers it (GET /shop's payment.sheet) and the app has the payments
+    // slot's sheet; otherwise, and for other ways to pay, the payment page.
+    val sheetOffered: Boolean get() = shop.payment.sheet && Payments.AVAILABLE
     val minutes: Int get() = option.minutes ?: 0
     val lines: List<BookingLine> get() = listOf(BookingLine(item.slug, minutes, item.categorySlug))
     val nothingToPay: Boolean get() = quote?.deposit?.amount == 0L
@@ -140,21 +158,24 @@ class BookingModel(val item: CatalogueItem, val option: PriceOption, val shop: S
         }
     }
 
-    // Books, paying the deposit on the payment provider's page in the browser; a booking with nothing to pay first confirms
-    // the customer's email address.
-    suspend fun book() {
+    // Books, paying the deposit with a card in the payment sheet or on the payment page; a booking with nothing to pay first
+    // confirms the customer's email address.
+    suspend fun book(way: PayWay = if (sheetOffered) PayWay.SHEET else PayWay.PAGE) {
         val date = date ?: return
         val time = time ?: return
+        this.way = way
         if (nothingToPay && !verification.confirmed(email)) {
             askForCode()
             return
         }
         busy = true
         try {
+            val sheet = way == PayWay.SHEET && sheetOffered
             val request = BookingRequest(
                 language = client.language, lines = lines, date = date, time = time, name = name.trim(), phone = phone.trim(), email = email.trim(),
                 message = optional(message), memberCode = optional(memberCode), giftCardCode = optional(giftCardCode),
-                verificationToken = if (verification.confirmed(email)) verification.token else null, payment = PaymentChoice.Checkout,
+                verificationToken = if (verification.confirmed(email)) verification.token else null,
+                payment = if (sheet) PaymentChoice.Sheet else PaymentChoice.Checkout, sheetApiVersion = if (sheet) Payments.API_VERSION else null,
             )
             val created = client.send(ReservationsHTTP.Operation.BOOKING_CREATE.route, request, BookingRequest.serializer(), BookingCreated.serializer()).value
             this.created = created
@@ -162,8 +183,10 @@ class BookingModel(val item: CatalogueItem, val option: PriceOption, val shop: S
             read(created)
             when (val payment = created.payment) {
                 null -> finish()
-                is PaymentCheckout -> pay(payment.url)
-                is PaymentSimulated -> pay(shop.simulatedPaymentPage(payment.id))
+                is PaymentCheckout -> startPaying(Paying.Page(payment.url))
+                is PaymentSheet -> startPaying(Paying.Sheet(SheetRequest(shop.payment.publishableKey ?: "", payment.clientSecret, payment.customer,
+                    payment.ephemeralKey, shop.name, name.trim(), email.trim())))
+                is PaymentSimulated -> startPaying(if (sheet) Paying.Simulated(payment.id, quote?.deposit?.text ?: "") else Paying.Page(shop.simulatedPaymentPage(payment.id)))
                 else -> failure = AppText.commonFailed
             }
         } catch (error: Exception) {
@@ -181,11 +204,11 @@ class BookingModel(val item: CatalogueItem, val option: PriceOption, val shop: S
         }
     }
 
-    // The address is confirmed: the booking goes ahead.
+    // The address is confirmed: the booking goes ahead, paid as the customer chose.
     suspend fun verified() {
         email = verification.sentTo ?: email
         step = Step.SUMMARY
-        book()
+        book(way)
     }
 
     private fun askForCode() {
@@ -193,19 +216,76 @@ class BookingModel(val item: CatalogueItem, val option: PriceOption, val shop: S
         step = Step.VERIFY
     }
 
-    private fun pay(page: String) {
-        paymentPage = page
+    private fun startPaying(payment: Paying) {
+        paying = payment
         step = Step.PAYING
-        openPage(page)
+        pay()
     }
 
-    fun openPaymentPageAgain() {
-        paymentPage?.let(openPage)
+    // Shows the sheet, the simulated sheet or the payment page: first, and again after the customer closed it unpaid. The
+    // booking keeps its payment until it expires.
+    fun pay() {
+        failure = null
+        notice = null
+        when (val payment = paying) {
+            is Paying.Sheet -> presentSheet(payment.request)
+            is Paying.Simulated -> simulatedOpen = true
+            is Paying.Page -> openPage(payment.address)
+            null -> {}
+        }
     }
 
-    // Back from the browser, or "I have paid": the booking's state says whether the payment arrived.
+    // The simulated sheet's payment, which the shop takes as it takes the provider's event for a real one.
+    suspend fun settleSimulated(): PayOutcome {
+        val payment = paying as? Paying.Simulated ?: return PayOutcome.Cancelled
+        return try {
+            client.send(PaymentsHTTP.Operation.PAYMENT_SIMULATE.route, SimulateRequest(SimulateAction.Pay, client.language), SimulateRequest.serializer(),
+                SimulateResult.serializer(), mapOf("id" to payment.id))
+            PayOutcome.Completed
+        } catch (error: Exception) {
+            PayOutcome.Failed(ShopError.from(error).message)
+        }
+    }
+
+    // How the sheet ended. Paid: the shop confirms the booking once the payment's event reaches it. Closed: the customer can
+    // pay again. Failed: the sheet could not take the payment; a simulated one says why.
+    suspend fun sheetFinished(outcome: PayOutcome) {
+        simulatedOpen = false
+        when (outcome) {
+            PayOutcome.Completed -> confirm()
+            PayOutcome.Cancelled -> failure = null
+            is PayOutcome.Failed -> failure = if (paying is Paying.Simulated && outcome.message.isNotEmpty()) outcome.message else AppText.commonFailed
+        }
+    }
+
+    // Reads the booking until the shop has confirmed it, for a few seconds; then "I have paid" reads it again.
+    private suspend fun confirm() {
+        val created = created ?: return
+        confirming = true
+        try {
+            for (attempt in 1..CONFIRMATION_READS) {
+                read(created)
+                when (booking?.status) {
+                    BookingStatus.Confirmed, BookingStatus.Completed -> {
+                        finish()
+                        return
+                    }
+                    BookingStatus.Cancelled, BookingStatus.Expired -> {
+                        failure = AppText.paymentExpired
+                        return
+                    }
+                    else -> if (attempt < CONFIRMATION_READS) pause(1000)
+                }
+            }
+            notice = AppText.paymentNotYet
+        } finally {
+            confirming = false
+        }
+    }
+
+    // Back from the browser or the sheet, or "I have paid": the booking's state says whether the payment arrived.
     suspend fun checkPayment(asked: Boolean = false) {
-        if (step != Step.PAYING) return
+        if (step != Step.PAYING || confirming) return
         val created = created ?: return
         busy = true
         try {
@@ -238,6 +318,7 @@ class BookingModel(val item: CatalogueItem, val option: PriceOption, val shop: S
     // Booked. A customer asked about reminders before gets them as they chose; the first time, the confirmation offers them
     // (askForReminders), so the question comes with its reason.
     private fun finish() {
+        if (step == Step.DONE) return
         step = Step.DONE
         if (!wallet.reminders.asked) {
             reminders = Reminders.OFFERED
@@ -259,4 +340,8 @@ class BookingModel(val item: CatalogueItem, val option: PriceOption, val shop: S
     val calendarEntry: CalendarEntry? get() = booking?.let { bookingCalendarEntry(it, shop) }
 
     private fun optional(text: String): String? = text.trim().ifEmpty { null }
+
+    companion object {
+        const val CONFIRMATION_READS = 20
+    }
 }

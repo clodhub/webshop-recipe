@@ -1,9 +1,10 @@
 // Writes the Gradle project of the shop's Android app with android-host's renderer and the installed settings: the build files
 // and manifest, the Gradle wrapper with this folder's dependency locks, the look (site-theme's tokens as Kotlin, the theme's
-// fonts in res/font and a launcher icon in its colours) and the app's texts (strings.xml from messages/<language>/app.json by
-// the translations generator, and Kotlin accessors). Run from this folder: `node generate-project.ts`, then
-// `./gradlew assembleDebug`. The app talks to the shop's address; SERVER_ADDRESS replaces it here, and
-// `./gradlew assembleDebug -PserverUrl=<address>` at build time (an emulator reaches this Mac's localhost as
+// fonts in res/font and a launcher icon in its colours) and the app's texts (strings.xml from messages/<language>/app.json and
+// this folder's messages/<language>/payments.json by the translations generator, and Kotlin accessors). With the payments
+// slot's Android part installed (components/payments/android), the app pays with its payment sheet. Run from this folder:
+// `node generate-project.ts`, then `./gradlew assembleDebug`. The app talks to the shop's address; SERVER_ADDRESS replaces it
+// here, and `./gradlew assembleDebug -PserverUrl=<address>` at build time (an emulator reaches this Mac's localhost as
 // http://10.0.2.2:<port>). PYTHON names the Python 3 that runs the translations generator.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -23,8 +24,16 @@ const has = (relative: string) => existsSync(new URL(relative, components));
 const PACKAGE = "com.clodhub.webshop.app";
 const generated = `app/src/main/java/${PACKAGE.replaceAll(".", "/")}/generated`;
 
+// The payments slot's Android part (stripe-payments): its Gradle dependencies (gradle-dependencies.json), the app's sheet code
+// in app/src/payments, and the locks with them; without it, app/src/no-payments stands in and the locks have none.
+const payments = has("payments/android/src/main/java");
+const paymentDependencies: string[] = payments
+  ? JSON.parse(readFileSync(new URL("payments/android/gradle-dependencies.json", components), "utf8")).dependencies
+  : [];
+const paymentSources = payments ? "payments" : "no-payments";
+
 // The exact dependencies and their checksums, as android-host's wrapper takes them, each checked against the inventory.
-const dependencyRoot = new URL("./dependency-locks/", import.meta.url);
+const dependencyRoot = new URL(`./dependency-locks/${paymentSources}/`, import.meta.url);
 const dependencyPaths = ["buildscript-gradle.lockfile", "app/buildscript-gradle.lockfile", "app/gradle.lockfile", "gradle/verification-metadata.xml"];
 const inventory: { path: string; digest: string }[] = JSON.parse(readFileSync(new URL("inventory.json", dependencyRoot), "utf8"));
 if (inventory.length !== dependencyPaths.length || new Set(inventory.map((item) => item.path)).size !== inventory.length || inventory.some((item) => !dependencyPaths.includes(item.path))) {
@@ -48,7 +57,7 @@ const componentEntries = manifests.map((text) => /<application>([\s\S]*?)<\/appl
 const files = renderAndroid(androidHostSettings, {
   componentFolders: names.map((name) => `../components/${name}/android`),
   kotlinSerialization: true,
-  dependencies: ["org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0", "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"],
+  dependencies: ["org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0", "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2", ...paymentDependencies],
   testDependencies: existsSync(path("app/src/test")) ? ["junit:junit:4.13.2"] : [],
   permissions: [...new Set(["android.permission.INTERNET", ...componentPermissions])],
   activityName: `${PACKAGE}.MainActivity`,
@@ -57,8 +66,8 @@ const files = renderAndroid(androidHostSettings, {
 });
 
 // What android-host's renderer has no option for yet: the app's namespace apart from its application id (the app's code names
-// R and BuildConfig in its own package), the shop API's types in ../src/main/java, the unit tests' fixtures and the
-// instrumented test's runner and libraries, at the Compose version android-host pins.
+// R and BuildConfig in its own package), the shop API's types in ../src/main/java, the payment sheet's code, the unit tests'
+// fixtures and the instrumented test's runner and libraries, at the Compose version android-host pins.
 const compose = /platform\("androidx\.compose:compose-bom:([0-9.]+)"\)/.exec(files["app/build.gradle.kts"])?.[1];
 if (!compose) throw new Error("android-host's app build file names no Compose bill of materials");
 const androidTests = existsSync(path("app/src/androidTest"));
@@ -69,6 +78,7 @@ files["app/build.gradle.kts"] += [
   "android {",
   `    namespace = "${PACKAGE}"`,
   '    sourceSets.getByName("main").java.srcDir("../src/main/java")',
+  `    sourceSets.getByName("main").java.srcDir("src/${paymentSources}/java")`,
   ...(fixtures && existsSync(path("app/src/test")) ? ['    sourceSets.getByName("test").resources.srcDir("../../tests/fixtures/api/v1")'] : []),
   ...(androidTests ? ['    defaultConfig { testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }'] : []),
   "    testOptions { unitTests.isReturnDefaultValues = true }",
@@ -183,7 +193,8 @@ files["app/src/main/res/drawable/ic_launcher_foreground.xml"] = icon([
 ].join("\n"));
 
 // The app's texts: messages/<language>/app.json in each language the shop offers, keys flattened from app.home.title to
-// app_home_title, made into strings.xml by the translations generator and given Kotlin accessors.
+// app_home_title, made into strings.xml by the translations generator and given Kotlin accessors. This folder's
+// messages/<language>/payments.json adds the texts only the Android app has so far; a key both have takes the shared text.
 const unrendered = /^\{\{[A-Za-z][A-Za-z0-9_.-]*\}\}$/.test(offeredLanguages);
 const languages = (unrendered ? "en fr de es" : offeredLanguages).split(/\s+/).filter(Boolean);
 const flatten = (value: unknown, prefix: string, into: Record<string, string>, where: string) => {
@@ -201,7 +212,9 @@ const flatten = (value: unknown, prefix: string, into: Record<string, string>, w
 const texts = Object.fromEntries(languages.map((language) => {
   const file = new URL(`../messages/${language}/app.json`, import.meta.url);
   if (!existsSync(file)) throw new Error(`messages/${language}/app.json is missing`);
-  return [language, flatten(JSON.parse(readFileSync(file, "utf8")).app, "app", {}, `messages/${language}/app.json`)];
+  const own = new URL(`./messages/${language}/payments.json`, here);
+  const added = existsSync(own) ? flatten(JSON.parse(readFileSync(own, "utf8")).app, "app", {}, `android/messages/${language}/payments.json`) : {};
+  return [language, { ...added, ...flatten(JSON.parse(readFileSync(file, "utf8")).app, "app", {}, `messages/${language}/app.json`) }];
 }));
 const table: Record<string, Record<string, string>> = {};
 for (const [key, english] of Object.entries(texts.en)) table[key] = Object.fromEntries(languages.map((language) => [language, texts[language][key] ?? english]));
@@ -239,4 +252,4 @@ files[`${generated}/AppText.kt`] = [
 
 rmSync(path(generated), { recursive: true, force: true });
 writeAndroid(path("."), files);
-console.log(`Android project written with ${names.length} component folders; theme ${theme.name}; languages ${languages.join(" ")}; ${Object.keys(texts.en).length} texts${androidTests ? "; instrumented tests" : ""}.`);
+console.log(`Android project written with ${names.length} component folders${payments ? " and the payment sheet" : ""}; theme ${theme.name}; languages ${languages.join(" ")}; ${Object.keys(texts.en).length} texts${androidTests ? "; instrumented tests" : ""}.`);
