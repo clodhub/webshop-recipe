@@ -7,7 +7,7 @@
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 947.02)">
 <title>recipe</title>
 <polygon fill="#101722" stroke="none" points="-28.8,28.8 -28.8,-947.02 1338.68,-947.02 1338.68,28.8 -28.8,28.8"/>
-<text xml:space="preserve" text-anchor="start" x="398.44" y="-890.52" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="26.00" fill="#e8eef7">Web Shop 0.3.0: the 27 slots of the recipe</text>
+<text xml:space="preserve" text-anchor="start" x="398.44" y="-890.52" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="26.00" fill="#e8eef7">Web Shop 0.4.0: the 27 slots of the recipe</text>
 <text xml:space="preserve" text-anchor="start" x="113.44" y="-874.97" font-family="Helvetica,sans-Serif" font-size="15.00" fill="#9fb0c6">Each box is one slot and the component that fills it under the default answers. An arrow runs from the component that provides an interface to the one that uses it.</text>
 <g id="clust1" class="cluster">
 <title>cluster_0</title>

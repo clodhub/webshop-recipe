@@ -1,4 +1,5 @@
 import { assert, load } from './runtime.mjs';
+import { readFileSync } from 'node:fs';
 
 const forms = await load('web/index.ts');
 const fields = [
@@ -49,4 +50,13 @@ assert.throws(() => forms.validateValues([{ name: 'x', label: 'X', validate: () 
 assert.equal(forms.validateValues([{ name: 'x', label: 'X', type: 'email' }], {}).valid, true);
 assert.deepEqual(forms.validateValues([{ name: 'toString', label: 'Text' }], {}).values, { toString: '' });
 assert.throws(() => forms.createForm(null, {}), TypeError);
+const contract = JSON.parse(readFileSync(new URL('./form.json', import.meta.url), 'utf8'));
+for (const attribute of ['autocomplete', 'inputMode']) {
+  for (const value of contract.components.schemas.Field.properties[attribute].enum) {
+    assert.equal(forms.validateValues([{ name: 'value', label: 'Value', [attribute]: value }], {}).valid, true);
+  }
+  for (const value of [null, 1, {}, '', 'unknown', 'email name', 'EMAIL', ' email']) {
+    assert.throws(() => forms.validateValues([{ name: 'value', label: 'Value', [attribute]: value }], {}), TypeError);
+  }
+}
 console.log('form class: validation, refusal, immutability and disabled-field checks passed');

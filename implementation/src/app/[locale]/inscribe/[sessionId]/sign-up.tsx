@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Button, Card, Container, Notice, SectionHeading, inputClass, labelClass } from '@/ui/primitives';
+import { Card, Container, Notice, SectionHeading } from '@/ui/primitives';
+import { Form } from '@/ui/form';
 
 type Summary = {
   mode: 'discount' | 'custom' | 'mixed';
@@ -25,12 +26,8 @@ export function SignUp({ sessionId }: { sessionId: string }) {
   const locale = useLocale();
   const [view, setView] = useState<View | null>(null);
   const [problem, setProblem] = useState<'expired' | 'error' | null>(null);
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [nameError, setNameError] = useState('');
-  const [emailError, setEmailError] = useState('');
   const [submitError, setSubmitError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [sending, setSending] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -55,21 +52,17 @@ export function SignUp({ sessionId }: { sessionId: string }) {
     return () => clearInterval(timer);
   }, [view?.state, load]);
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    const trimmed = name.trim();
-    const address = email.trim().toLowerCase();
-    setNameError(trimmed ? '' : t('nameRequired'));
-    setEmailError(EMAIL.test(address) ? '' : t('emailInvalid'));
-    if (!trimmed || !EMAIL.test(address)) return;
-    setBusy(true);
+  // The details, once the form has checked them. Never rejects: a request that fails shows its error below the form, and the
+  // form refuses another submission while it runs.
+  async function send(name: string, email: string) {
+    setSending(true);
     setSubmitError('');
     const response = await fetch(`/api/member-pricing/sessions/${encodeURIComponent(sessionId)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: trimmed, email: address, language: locale }),
+      body: JSON.stringify({ name: name.trim(), email: email.trim().toLowerCase(), language: locale }),
     }).catch(() => null);
-    setBusy(false);
+    setSending(false);
     if (!response) return setSubmitError(t('errors.default'));
     if (!response.ok) {
       const body = (await response.json().catch(() => ({}))) as { error?: string };
@@ -131,23 +124,27 @@ export function SignUp({ sessionId }: { sessionId: string }) {
           </Card>
         )}
         <Card padding="lg" className="mt-4">
-          <form onSubmit={submit} className="space-y-4" noValidate>
-            <p className="text-sm text-shop-muted">{t('enterDetails')}</p>
-            <label className="block">
-              <span className={labelClass}>{t('name')}</span>
-              <input type="text" value={name} onChange={(event) => setName(event.target.value)} className={inputClass} autoComplete="name" required />
-              {nameError && <span className="mt-1 block text-sm text-shop-error">{nameError}</span>}
-            </label>
-            <label className="block">
-              <span className={labelClass}>{t('email')}</span>
-              <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} className={inputClass} autoComplete="email" required />
-              {emailError && <span className="mt-1 block text-sm text-shop-error">{emailError}</span>}
-            </label>
-            {submitError && <Notice tone="error">{submitError}</Notice>}
-            <Button type="submit" className="w-full" disabled={busy}>
-              {busy ? t('submitting') : t('submit')}
-            </Button>
-          </form>
+          <p className="mb-4 text-sm text-shop-muted">{t('enterDetails')}</p>
+          <Form
+            options={{
+              label: t('signUpTitle'),
+              submitLabel: t('submit'),
+              fields: [
+                {
+                  name: 'fullName', label: t('name'), autocomplete: 'name', required: true, messages: { required: t('nameRequired') },
+                  validate: (value) => (value.trim() ? null : t('nameRequired')),
+                },
+                {
+                  name: 'email', label: t('email'), type: 'email', autocomplete: 'email', required: true,
+                  messages: { required: t('emailInvalid'), email: t('emailInvalid') },
+                  validate: (value) => (EMAIL.test(value.trim().toLowerCase()) ? null : t('emailInvalid')),
+                },
+              ],
+              onSubmit: (values) => send(values.fullName, values.email),
+            }}
+          />
+          <p role="status" className="text-sm text-shop-muted [&:not(:empty)]:mt-4">{sending ? t('submitting') : ''}</p>
+          {submitError && <div className="mt-4"><Notice tone="error">{submitError}</Notice></div>}
         </Card>
       </>
     );

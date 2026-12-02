@@ -5,12 +5,12 @@ function assert(value, message) {
 export function exerciseForm(forms, container) {
   const submissions = [];
   const fields = [
-    { name: 'email', label: 'Example email', type: 'email', required: true,
+    { name: 'email', label: 'Example email', type: 'email', required: true, autocomplete: 'email', inputMode: 'email',
       description: 'Use an example address', messages: { required: 'Enter an email', email: 'Use a valid email' } },
     { name: 'code', label: 'Example code', required: true, pattern: '[a-z]{3,8}',
       messages: { required: 'Enter a code', pattern: 'Use three to eight letters' },
       validate: value => value === 'blocked' ? 'Choose another code' : null },
-    { name: 'note', label: 'Example note', type: 'textarea', defaultValue: 'Initial note' },
+    { name: 'note', label: 'Example note', type: 'textarea', defaultValue: 'Initial note', autocomplete: 'off', inputMode: 'text' },
     { name: 'disabled', label: 'Disabled example', disabled: true, required: true, defaultValue: 'Do not submit' },
   ];
   const handle = forms.createForm(container, {
@@ -31,8 +31,23 @@ export function exerciseForm(forms, container) {
     const node = control(field.name);
     assert(node.labels.length === 1 && node.labels[0].textContent === field.label, 'A field lacks its connected label');
     assert(Boolean(node.disabled) === Boolean(field.disabled), 'A disabled control is editable');
+    assert(node.getAttribute('autocomplete') === (field.autocomplete ?? null), 'An autofill hint changed');
+    assert(node.getAttribute('inputmode') === (field.inputMode ?? null), 'An input mode changed');
   }
   assert(control('note') instanceof HTMLTextAreaElement, 'A multiline field is not a textarea');
+  for (const name of ['email', 'code', 'note']) {
+    assert(handle.focus(name) === true && document.activeElement === control(name), 'An enabled field was not focused');
+  }
+  assert(handle.focus('disabled') === false && document.activeElement === control('note'), 'A disabled field took focus');
+  control('email').style.display = 'none';
+  assert(handle.focus('email') === false && document.activeElement === control('note'), 'A hidden field claimed focus');
+  control('email').style.display = '';
+  for (const name of ['unknown', '__proto__', null, 1]) {
+    let refused = false;
+    try { handle.focus(name); } catch (error) { refused = error instanceof TypeError; }
+    assert(refused && document.activeElement === control('note'), 'An unknown field was accepted or changed focus');
+  }
+  assert(!form.querySelector('[aria-invalid=true]') && submissions.length === 0, 'Focusing validated or submitted the form');
   const checkError = (name, message) => {
     const node = control(name);
     assert(node.getAttribute('aria-invalid') === 'true', 'An invalid control is not marked');
@@ -68,12 +83,18 @@ export function exerciseForm(forms, container) {
   const other = forms.createForm(second, { label: 'Second form', fields, submitLabel: 'Submit second', onSubmit() {} });
   const ids = [...document.querySelectorAll('input[id],textarea[id]')].map(element => element.id);
   assert(new Set(ids).size === ids.length, 'Multiple forms reuse control identifiers');
+  assert(other.focus('email') && document.activeElement === second.querySelector('input[name=email]'),
+    'Focus escaped to another form');
+  assert(handle.focus('code') && document.activeElement === control('code'), 'The first form lost independent focus');
   other.destroy();
   other.destroy();
   assert(second.childNodes.length === 0, 'Destroy left rendered controls');
   let refused = false;
   try { other.values(); } catch (error) { refused = error instanceof TypeError; }
   assert(refused, 'A destroyed handle remains usable');
+  refused = false;
+  try { other.focus('email'); } catch (error) { refused = error instanceof TypeError; }
+  assert(refused, 'A destroyed handle can still focus a field');
   second.remove();
   const occupied = document.createElement('div');
   occupied.textContent = 'Owner content';
@@ -108,7 +129,98 @@ export function exerciseForm(forms, container) {
       labelsConnected: true, errorsDescribed: true, disabledOmitted: true, multilineSupported: true,
       validSubmitCount: submissions.length, resetRestoresDefaults: true, multipleFormsDistinct: true,
       destroyClearsAndRefusesReuse: true, occupiedContainerPreserved: true,
-      asynchronousValidatorRefused: true, labelMarkupEscaped: true },
+      asynchronousValidatorRefused: true, labelMarkupEscaped: true, inputPurposePreserved: true,
+      namedFocusPassed: true, disabledFocusRefused: true, hiddenFocusRefused: true,
+      unknownFocusRefused: true, formFocusIsolated: true },
     submissions,
   };
+}
+
+export async function exerciseSubmission(forms, container) {
+  const pendingContainer = document.createElement('div');
+  container.after(pendingContainer);
+  let release, calls = 0;
+  const fields = [{ name: 'pin', label: 'Example access code', type: 'password',
+    defaultValue: '1234', autocomplete: 'one-time-code', inputMode: 'numeric' }];
+  const handle = forms.createForm(pendingContainer, {
+    label: 'Example pending submission', fields, submitLabel: 'Submit', resetLabel: 'Reset',
+    onSubmit() { calls++; return new Promise(resolve => { release = resolve; }); },
+  });
+  const form = pendingContainer.querySelector('form');
+  const button = form.querySelector('button[type=submit]');
+  assert(form.elements.pin.autocomplete === 'one-time-code' && form.elements.pin.inputMode === 'numeric',
+    'The access code lost its autofill or keyboard hint');
+  fields[0].autocomplete = 'off';
+  fields[0].inputMode = 'text';
+  const first = handle.submit();
+  first.values.pin = 'changed result';
+  assert(button.disabled && form.getAttribute('aria-busy') === 'true', 'Pending submission is not disabled and busy');
+  form.elements.pin.value = '5678';
+  assert(handle.submit().values.pin === '1234', 'A duplicate submit did not preserve its original values');
+  form.requestSubmit();
+  button.click();
+  form.dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }));
+  assert(calls === 1, 'A pending submission invoked its handler twice');
+  assert(form.elements.pin.autocomplete === 'one-time-code' && form.elements.pin.inputMode === 'numeric',
+    'A changed definition mutated the mounted hints');
+  handle.reset();
+  assert(button.disabled, 'Reset allowed a duplicate pending submission');
+  const otherContainer = document.createElement('div');
+  pendingContainer.after(otherContainer);
+  let otherCalls = 0;
+  const other = forms.createForm(otherContainer, { label: 'Independent form', fields, submitLabel: 'Submit',
+    onSubmit() { otherCalls++; } });
+  other.submit();
+  assert(otherCalls === 1, 'One pending form blocked another form');
+  other.destroy();
+  otherContainer.remove();
+  release();
+  await Promise.resolve();
+  assert(!button.disabled && !form.hasAttribute('aria-busy'), 'Settled submission remains disabled or busy');
+  handle.submit();
+  assert(calls === 2, 'A settled form cannot be submitted again');
+  handle.destroy();
+  release();
+  await Promise.resolve();
+  assert(pendingContainer.childNodes.length === 0, 'Pending completion restored a destroyed form');
+  pendingContainer.remove();
+
+  const rejectedContainer = document.createElement('div');
+  container.after(rejectedContainer);
+  const failure = new Error('Example submission failure');
+  const reported = [];
+  const listener = event => {
+    if (event.error === failure) { reported.push(event.error); event.preventDefault(); }
+  };
+  window.addEventListener('error', listener);
+  let attempts = 0;
+  const rejected = forms.createForm(rejectedContainer, { label: 'Example rejected submission', fields,
+    submitLabel: 'Submit', onSubmit() { return ++attempts === 1 ? Promise.reject(failure) : Promise.resolve(); } });
+  try {
+    rejected.submit();
+    await Promise.resolve();
+    assert(reported.length === 1, 'A rejected submission was not reported exactly once');
+    assert(!rejectedContainer.querySelector('button').disabled, 'Rejection left submission disabled');
+    assert(attempts === 1, 'A rejected submission was retried automatically');
+    rejected.submit();
+    await Promise.resolve();
+    assert(attempts === 2 && !rejectedContainer.querySelector('button').disabled, 'An explicit retry did not settle');
+  } finally {
+    window.removeEventListener('error', listener);
+    rejected.destroy();
+    rejectedContainer.remove();
+  }
+  const thrownContainer = document.createElement('div');
+  container.after(thrownContainer);
+  const thrown = forms.createForm(thrownContainer, { label: 'Example thrown submission', fields,
+    submitLabel: 'Submit', onSubmit() { throw failure; } });
+  let observed;
+  try { thrown.submit(); } catch (error) { observed = error; }
+  assert(observed === failure && !thrownContainer.querySelector('button').disabled,
+    'A synchronous failure did not propagate and release submission');
+  thrown.destroy();
+  thrownContainer.remove();
+  return { duplicateSubmissionBlocked: true, busyStateExposed: true, settlementReenables: true,
+    resetKeepsPending: true, formsRemainIndependent: true, destroyDuringSubmissionSafe: true,
+    rejectedSubmissionReported: true, explicitRetryWorks: true, synchronousFailurePropagates: true };
 }

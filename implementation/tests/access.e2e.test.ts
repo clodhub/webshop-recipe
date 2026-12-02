@@ -95,6 +95,7 @@ const ROUTES: Route[] = [
   website('staff', 'POST', '/api/files', files, {}),
   website('staff', 'DELETE', `/api/files/${NO_FILE}`, files),
   website('admin', 'GET', '/api/files/export', files),
+  website('admin', 'GET', '/api/files/import', files),
   website('admin', 'POST', '/api/files/import', files, ''),
   v1('staff', 'GET', `/staff/gift-cards/${NO_CODE}`, giftDesk),
   v1('staff', 'POST', `/staff/gift-cards/${NO_CODE}/redemptions`, giftDesk, {}),

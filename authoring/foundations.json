@@ -708,7 +708,7 @@
       "reference": {
         "name": "pkg:clod/com.clodhub/form-class",
         "version": "1.0.0",
-        "digest": "d1019313b2ea42d5e2debede92cc9e2dfbeed23a848bbb8c8fdf1d69b946c566"
+        "digest": "180fd389391266d409b925c06cb971a894fc36796d94f2e52a79ca49e94ce48d"
       },
       "descriptor": {
         "format": 3,
@@ -740,15 +740,15 @@
         "inventory": [
           {
             "path": "classes/form-class/browser.mjs",
-            "digest": "4b10e53f25d64193c88beec5799af35d306b6b6f3e93d47a071ea01c248f0ae7"
+            "digest": "f2a2092c9ec57c94df9068e4b541a5d250a417988c1f9891292b3115fcafdb7a"
           },
           {
             "path": "classes/form-class/check.mjs",
-            "digest": "680908f1b90db76780074c7750a546d73c87469f10d74b45a1108b03aba1158e"
+            "digest": "7eaaecfc1d2a0e46dfb0c420663cb87b6f3248cf6a9f102d928c4fd4b5f56cc2"
           },
           {
             "path": "classes/form-class/form.json",
-            "digest": "965c5b44a8bbd88d0a18a0bb0bec4ca4102d32d9af46d540e7e0521f88c7394e"
+            "digest": "8baf3f4845636381e64d413562435c4f3eb5c251fd85db8c80ef594418c3ffff"
           },
           {
             "path": "classes/form-class/runtime.mjs",
@@ -1370,7 +1370,7 @@
       "reference": {
         "name": "pkg:clod/com.clodhub/object-storage-class",
         "version": "1.0.0",
-        "digest": "02d952a39ee6df32b8a6f72f405cc83a7eb15196c4be5ead904c8bc829b74ddd"
+        "digest": "4fee9dadf7fe42c3af8cfdd5d9a3847d09bd5c3c4ca3984c92a7d93010e2ca7d"
       },
       "descriptor": {
         "format": 3,
@@ -1402,11 +1402,11 @@
         "inventory": [
           {
             "path": "classes/object-storage-class/check.mjs",
-            "digest": "781da0d9da8a660dfd8d457f94465dd0b610b6502a077c131ca55ec6d6545740"
+            "digest": "2428bb46d32c7d95cc35d5ae971c849c12fa6e382d20ce23146ac3f68d8ada07"
           },
           {
             "path": "classes/object-storage-class/object-storage.json",
-            "digest": "b3fbbde8320bec119ecd29c74617fe5e26781972e919304ab69ec3a4240e1a5d"
+            "digest": "f5a0fe1556e58654685bfc17deaf145b20950eb5e31c18c2a98a0cfeaa3b8204"
           },
           {
             "path": "classes/object-storage-class/runtime.mjs",

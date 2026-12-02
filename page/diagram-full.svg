@@ -409,7 +409,7 @@
 <text xml:space="preserve" text-anchor="start" x="2296.25" y="-3142.35" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa">Web Shop</text>
 <text xml:space="preserve" text-anchor="start" x="2229.88" y="-3132.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Application&#45;owned code | Example definition</text>
 <text xml:space="preserve" text-anchor="start" x="2303.38" y="-3122.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Web Shop</text>
-<text xml:space="preserve" text-anchor="start" x="2276" y="-3112.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example revision 0.3.0</text>
+<text xml:space="preserve" text-anchor="start" x="2276" y="-3112.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example revision 0.4.0</text>
 <text xml:space="preserve" text-anchor="start" x="2211.75" y="-3084" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">INPUTS</text>
 <text xml:space="preserve" text-anchor="start" x="2381.5" y="-3084" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">OUTPUTS</text>
 <polygon fill="#222b3a" stroke="none" points="2205.75,-3014 2205.75,-3074 2374.5,-3074 2374.5,-3014 2205.75,-3014"/>
@@ -611,7 +611,7 @@
 <text xml:space="preserve" text-anchor="start" x="2269.5" y="-1348.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa"> Form</text>
 <text xml:space="preserve" text-anchor="start" x="2214.75" y="-1338.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface: com.clodhub/form @</text>
 <text xml:space="preserve" text-anchor="start" x="2271.38" y="-1328.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">1.0.0</text>
-<text xml:space="preserve" text-anchor="start" x="2253" y="-1318.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">optional / one</text>
+<text xml:space="preserve" text-anchor="start" x="2252.62" y="-1318.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">required / one</text>
 <polygon fill="#222b3a" stroke="none" points="2375.5,-1308 2375.5,-1368 2446,-1368 2446,-1308 2375.5,-1308"/>
 <text xml:space="preserve" text-anchor="start" x="2211.75" y="-1292" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#edf2fa">siteAddress: http://localhost:3000</text>
 <text xml:space="preserve" text-anchor="start" x="2211.75" y="-1267" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#edf2fa">defaultLanguage: en</text>

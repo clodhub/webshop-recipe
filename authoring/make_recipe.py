@@ -20,7 +20,7 @@ sys.path.insert(0, os.environ.get("CLOD_CHECKOUT") or str(WORKSPACE / "clod"))
 from clod.model import DEFAULT_NAMESPACE, PACKAGE_PREFIX, canonical, digest, short_name  # noqa: E402
 PREFIX = PACKAGE_PREFIX + DEFAULT_NAMESPACE
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 APPLICATION = "application"
 
 # slot id -> preferred component. The slot id is the class's short name.
@@ -53,8 +53,6 @@ INCLUDED_WHEN = {
     "promotions": "promotions",
     "member-pricing": "memberPricing",
     "files": "files",
-    # The staff desk's gift card lookup is the one form.
-    "forms": "giftCards || promotions",
 }
 
 # Settings fixed by the recipe's author; anything a question sets is in QUESTIONS, and no secret reference is written here.
@@ -111,10 +109,10 @@ QUESTIONS = [
      "askAgent": "Two open-source sets of outline icons; the site uses the same few from either (menu, close, back, booking, basket, "
                  "confirmation). Take lucide unless the owner prefers tabler's drawing.",
      "type": "choice", "options": ["lucide", "tabler"], "default": "lucide", "effects": []},
-    {"id": "forms", "ask": "default", "question": "Which form controls should the staff desk use: radix or base?",
-     "askAgent": "Two open-source sets of accessible form controls, Radix and Base UI; the gift card desk's lookup is drawn with either, "
-                 "in the shop's look. Take radix unless the owner prefers base.",
-     "askWhen": "giftCards || promotions", "type": "choice", "options": ["radix", "base"], "default": "radix", "effects": []},
+    {"id": "forms", "ask": "default", "question": "Which form controls should the site's forms use: radix or base?",
+     "askAgent": "Two open-source sets of accessible form controls, Radix and Base UI; the staff sign-in, the gift card desk's lookup "
+                 "and the member sign-up are drawn with either, in the shop's look. Take radix unless the owner prefers base.",
+     "type": "choice", "options": ["radix", "base"], "default": "radix", "effects": []},
     {"id": "businessType", "ask": "default", "question": "What kind of business is it, for search engines?",
      "askAgent": "The closest schema.org type below LocalBusiness for the shop's trade, such as AutoRepair, Dentist, ProfessionalService or Store; LocalBusiness when none fits.",
      "type": "choice", "options": BUSINESS_TYPES, "default": "LocalBusiness", "effects": [{"sets": {"site-metadata.businessType": "$answer"}}]},

@@ -154,12 +154,12 @@ Home visits are measured from the shop's map position, which the recipe asks for
 
 ### Shop files
 
-With the files answer yes, staff upload pictures and documents (PNG, JPEG, WebP or PDF, at most 5 MB each) on the staff page `/admin/files`, and the site serves each at `/files/<name>`, the address pages show it by.
+With the files answer yes, staff upload pictures and documents (PNG, JPEG, WebP or PDF) on the staff page `/admin/files`, and the site serves each at `/files/<name>`, the address pages show it by. A file holds at most 5 MB on your own machine and 4 MB on Netlify or Vercel, which the page says.
 
 - **Your own machine:** the files are kept in `data/files/` in the shop's folder, beside the records file. Back the folder up with the machine.
 - **Netlify or Vercel:** their servers keep no files, so the files go to a bucket of an S3-compatible storage service. While the site is simulated, the shop keeps them in the server's memory instead and sends the service no request: they are gone when the server restarts.
 
-Netlify and Vercel refuse a request above about 4.5 MB before it reaches the shop (Netlify counts a file a third larger, as it encodes it), so there a file is at most about 4.5 MB.
+Netlify and Vercel refuse a request above about 4.5 MB before it reaches the shop (Netlify counts a file a third larger, as it encodes it), so there the shop takes an upload of at most 4 MB, the form around it included.
 
 **The bucket**, for a live site on Netlify or Vercel:
 
@@ -167,7 +167,7 @@ Netlify and Vercel refuse a request above about 4.5 MB before it reaches the sho
    - Amazon S3: the endpoint `https://s3.<region>.amazonaws.com`, with the bucket's region, such as `https://s3.eu-west-1.amazonaws.com`;
    - Cloudflare R2: the endpoint `https://<account id>.r2.cloudflarestorage.com`, with the region `auto`.
 2. Create an access key that may list, read, write and delete the objects of that bucket only.
-3. Put the bucket's name in `S3_BUCKET`, the endpoint in `S3_ENDPOINT`, the region in `S3_REGION`, and the key's two parts in `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`, in the host's environment ("Where the variables go"), then deploy again.
+3. Put the bucket's name in `S3_BUCKET`, the endpoint in `S3_ENDPOINT`, the region in `S3_REGION`, and the key's two parts in `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`, in the host's environment ("Where the variables go"), then deploy again. A temporary key comes with a session token, which goes in `S3_SESSION_TOKEN`.
 
 The shop never reads the `AWS_` variables: Netlify keeps those names for its own functions, and Netlify and Vercel can both set values of their own in them. Until the five variables are set, the files page says that file storage is not set up.
 
@@ -177,7 +177,13 @@ The shop never reads the `AWS_` variables: Netlify keeps those names for its own
 2. Install the shop where it goes, with its variables in place, and start it.
 3. With the new shop running: `SHOP_URL=https://... ADMIN_PIN=... npm run files:import -- files.ndjson`.
 
-Each file comes back with the same bytes, name and upload time, at the same `/files/<name>` address. The import sends the files in requests of about 4 MB, a larger file alone; the export holds a file's bytes a third larger, so Netlify and Vercel take a file of up to about 3 MB that way.
+Each file comes back with the same bytes, name and upload time, at the same `/files/<name>` address. The import sends the files in requests of about 4 MB, a larger file alone. On Netlify or Vercel the shop takes an import request of at most 4 MB, and the export holds a file's bytes a third larger, so a file of more than about 3 MB does not fit: the import checks the whole export first, and when a file is too large it imports nothing and names it. Then import into the store directly, from the shop's folder on your machine, with the bucket's `S3_` variables set there as the host has them:
+
+```
+npm run files:import -- --direct files.ndjson
+```
+
+`--direct` sends nothing to the shop: on your own machine it writes into `data/files/`, and for Netlify or Vercel into the bucket. A simulated shop keeps its files in its server's memory, which only the running shop reaches, so `--direct` refuses it.
 
 ## Environment variables
 
@@ -209,6 +215,7 @@ Each file comes back with the same bytes, name and upload time, at the same `/fi
 | `S3_REGION` | the bucket's region, such as `eu-west-1` (`auto` for Cloudflare R2) | files, live, on Netlify or Vercel |
 | `S3_ACCESS_KEY_ID` | the access key's id | files, live, on Netlify or Vercel |
 | `S3_SECRET_ACCESS_KEY` | the access key's secret | files, live, on Netlify or Vercel |
+| `S3_SESSION_TOKEN` | the session token of a temporary access key | files, live, on Netlify or Vercel, with a temporary key |
 
 Where the names come from:
 

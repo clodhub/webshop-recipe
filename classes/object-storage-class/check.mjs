@@ -5,6 +5,17 @@ const m = await load('server/index.ts');
 assert.equal(m.MAX_OBJECT_BYTES, 16 * 1024 * 1024);
 const store = m.createObjectStorage({ simulate: true });
 assert.equal(store.mode, 'simulated');
+const contextual = m.createObjectStorage({ simulate: true, directory: '/example/unused-in-simulation',
+  env: { EXAMPLE_STORAGE_VALUE: 'example', EXAMPLE_OPTIONAL: undefined } });
+assert.equal(contextual.mode, 'simulated');
+await contextual.close();
+for (const options of [{ directory: '' }, { directory: null }, { directory: 'bad\0path' },
+  { env: null }, { env: [] }, { env: { EXAMPLE: 1 } }]) {
+  assert.throws(() => m.createObjectStorage({ ...options, simulate: true }),
+    error => error instanceof m.ObjectStorageError && error.code === 'INVALID_INPUT');
+}
+assert.throws(() => m.createObjectStorage({ simulate: 'true' }),
+  error => error instanceof m.ObjectStorageError && error.code === 'INVALID_INPUT');
 for (const name of ['put', 'get', 'head', 'delete', 'list', 'exportObjects', 'importObjects', 'close']) assert.equal(typeof store[name], 'function');
 assert.equal(await store.get('missing'), null);
 assert.equal(await store.head('missing'), null);

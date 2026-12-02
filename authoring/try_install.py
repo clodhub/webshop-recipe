@@ -29,7 +29,7 @@ checkout (CLOD_CHECKOUT), as an agent would:
               mongodb-records otherwise; records-calendar for the calendar answer shop, google-calendar for google, and no
               calendar without booking; the icon set the icons answer names; filesystem-objects on own hardware and
               s3-objects on Netlify or Vercel when the files answer is yes, and no file store when it is no; the form
-              controls the forms answer names when the shop has the gift card desk (gift cards or promotions), and none without
+              controls the forms answer names
   install     `clod resolve`, then `clod install` into WORK/designs/NAME/app
   stand-ins   from what clod recorded: the slots left out, the stand-ins installed for them, the end-to-end tests installed
   environment the server's environment for a trial, as the recipe's instructions list it: ADMIN_PIN and STAFF_PIN (random),
@@ -551,16 +551,15 @@ def is_live(recipe, answers):
 def expected_selections(recipe, answers):
     """Slot id -> the component the design must put there: records, the icon set, the calendar when the shop books, the file
     store when staff upload files (filesystem-objects on the owner's machine, s3-objects on Netlify or Vercel), and the form
-    controls when the shop has the gift card desk."""
+    controls."""
     value = lambda question: answer(recipe, answers, question)  # noqa: E731
     records = "memory-records" if value("hosting") == "own-hardware" and value("database") == "memory" else "mongodb-records"
-    expected = {"records": f"{PREFIX}/{records}", "icons": f"{PREFIX}/{'tabler-icons' if value('icons') == 'tabler' else 'lucide-icons'}"}
+    expected = {"records": f"{PREFIX}/{records}", "icons": f"{PREFIX}/{'tabler-icons' if value('icons') == 'tabler' else 'lucide-icons'}",
+                "forms": f"{PREFIX}/{'base-forms' if value('forms') == 'base' else 'radix-forms'}"}
     if value("booking"):
         expected["calendar"] = f"{PREFIX}/{'google-calendar' if value('calendar') == 'google' else 'records-calendar'}"
     if value("files"):
         expected["files"] = f"{PREFIX}/{'filesystem-objects' if value('hosting') == 'own-hardware' else 's3-objects'}"
-    if value("giftCards") or value("promotions"):
-        expected["forms"] = f"{PREFIX}/{'base-forms' if value('forms') == 'base' else 'radix-forms'}"
     return expected
 
 
@@ -579,8 +578,6 @@ def check_selections(design, expected):
         problems.append("calendar: a design without booking has a calendar")
     if "files" not in expected and ("files" in selections or "files" in slots):
         problems.append("files: a design without files has a file store")
-    if "forms" not in expected and ("forms" in selections or "forms" in slots):
-        problems.append("forms: a design without the gift card desk has form controls")
     if problems:
         raise Step("; ".join(problems))
     return {job: f"{item['component']} ({item.get('profile', item.get('reason'))})" for job, item in sorted(selections.items())}

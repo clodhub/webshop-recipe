@@ -520,8 +520,8 @@ The recipe must install a generic version of the app that still works: no domain
 - **The theme follows ClodHub's theme class** (proposed to @my:clodhub-dev, 1 December). `com.clodhub/theme` 2.0.0 would hold plain design tokens: core colour roles plus extra named colours, scheme, fonts with their files, type scale, spacing, radii and shadows. OurPoker's animated background would move to a class of its own. The shop's looks would become theme components implementing it, chosen by the look question as the hosting job chooses a component. The hosts would then take the shop's theme directly. Until ClodHub decides, `site-theme` stays as it is. The drafts are in `authoring/theme-2.0/`, under ClodHub's review.
 - **The theme, icons and shop files** follow in "Shared foundations in the shop" below.
 - **Tests and screenshots** read the shop they run against rather than naming example items. The 12 package images are taken again on the placeholder shop.
-- **Versions, committed locally on 2 December, not pushed or published** (recipe e3f90e9):
-  - **The recipe:** 0.3.0. It names translations 0.14.0, which ClodHub has not yet published.
+- **Versions of 0.3.0, published on clodhub.com on 2 December with George's go:** the recipe from tag v0.3.0 (e3f90e9), archive digest `80c92050…`, and the 27 changed components from their pushed commits.
+  - **The recipe:** 0.3.0. It names translations 0.14.0, which ClodHub published the same day, before it.
   - **Components at 0.3.0:** email-verification, reservations, site-host and staff-access.
   - **Components at 0.2.0:** the other 23 that changed.
   - **Unchanged:** voucher-codes, still at 0.1.0.
@@ -532,6 +532,7 @@ The recipe must install a generic version of the app that still works: no domain
 
     The 18 changed class folders reach clodhub/classes in one pull request.
   - **The apps:** they show the sections. Their next slice gives them their own design, makes their interface tests read the shop, and retakes their screenshots. They must ship with `shop-catalogue-http` 2.0.0.
+- **0.4.0, the recipe on `main`, not published:** it carries the icons, the shop files, the forms and the hosts' upload limit, and the theme on its branch (`theme-2.0`) joins it at 0.4.0.
 
 ## Shared foundations in the shop (ClodHub's round, 1 and 2 December)
 
@@ -557,13 +558,14 @@ George authorised ClodHub's foundation round: themes, icon collections, forms, t
   - **When it is installed:** only when the answer `files` is `yes`; the default is `no`. The slot is named apart from its class, and the storefront's port is `object-storage`.
   - **Which component**, by the job `files`:
     - filesystem-objects 0.1.0 on the owner's machine, in `data/files/` under the application, beside the records file (runtime data, which updates keep);
-    - s3-objects 0.1.0 on Netlify or Vercel, whose file systems do not last. It reads `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`, which the adapter passes to it as its `env` under the names it reads. Netlify keeps the `AWS_` names for its functions, and Netlify and Vercel both put values of their own in them, so the shop never reads them. The variables are kept in the hosting's environment and never in files.
+    - s3-objects 0.1.0 on Netlify or Vercel, whose file systems do not last. The shop's variables are `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` and, for temporary keys, `S3_SESSION_TOKEN`. s3-objects reads the bucket and endpoint under those names by default; the adapter hands it the region and keys under the names it reads by default (`AWS_REGION` and the rest) in the `env` it passes, so the host's own `AWS_` values never reach it. Netlify keeps the `AWS_` names for its functions, and Netlify and Vercel both put values of their own in them. The recipe cannot set s3-objects' variable settings instead, because the files slot's configuration also reaches filesystem-objects, which clod then refuses (FINDINGS 51). The variables are kept in the hosting's environment and never in files.
 
-    Either can be substituted. The two take different options and refuse the other's (`INVALID_INPUT`): the adapter gives a store that takes a folder `data/files/`, and any other store `simulate` and `env`.
-  - **Live requests are opt-in:** a simulated shop gives s3-objects `simulate: true`, an in-memory store with no network. A live one creates the client only when every variable is set; otherwise the files page says storage is not set up.
+    Either can be substituted: both take the class's common context (`object-storage-class` 1.0.0, reference `4fee9dad…`), and the adapter passes every store the same one, `{simulate, directory: data/files/, env}`.
+  - **Live requests are opt-in:** a simulated shop on Netlify or Vercel passes `simulate: true`, an in-memory store with no network. On the owner's machine a store is not simulated, so the files are kept as the records are, in any shop. A live store creates the client only when every variable is set; otherwise the files page says storage is not set up.
   - **The staff page `admin/files`:**
     - **What it does:** lists files (newest first, a page at a time), uploads them and deletes them.
-    - **What it accepts:** PNG, JPEG, WebP or PDF, recognised by their first bytes, at most 5 MB each. Never SVG or HTML.
+    - **What it accepts:** PNG, JPEG, WebP or PDF, recognised by their first bytes. Never SVG or HTML.
+    - **How large:** at most 5 MB on the owner's machine, and 4 MB on Netlify or Vercel (ClodHub, 2 December), so the request, the form around the file included, stays below their limit of about 4.5 MB. The limit follows the hosting answer, through site-host's `provider` setting (`src/features/host.ts`); the page states it, and the refusal names it, in the shop's language.
     - **Keys and metadata:** each file is stored as `files/<slug>-<six random characters>.<extension>`, with `name` and `uploadedat` metadata.
     - **Protection:** a staff session is required (the admin's for export and import), an upload, deletion or import asked with a staff cookie from another site's page is refused, as every change on the shop's staff routes is, and each session may upload 30 files an hour, refused uploads not counted.
   - **Showing a file:** `GET /files/<name>` serves it with:
@@ -574,8 +576,10 @@ George authorised ClodHub's foundation round: themes, icon collections, forms, t
     - an `ETag` from its digest.
 
     A missing file, or a shop without the slot, gives 404. Content refers to a file as `/files/<name>`.
-    The body is streamed, since Netlify and Vercel refuse a buffered response above about 4.5 MB. They refuse a request above about 4.5 MB too, so on those hosts an upload is at most that.
+    The body is streamed, since Netlify and Vercel refuse a buffered response above about 4.5 MB.
   - **Moving between providers:** `npm run files:export -- FILE` and `npm run files:import -- FILE`, the class's streamed export and import, keep bytes and metadata. They work through the running shop (`SHOP_URL`, `ADMIN_PIN`), since a simulated store lives in the server's memory: `GET /api/files/export` streams the records, and `POST /api/files/import` takes them in parts of about 4 MB, refusing a part whole when a record is not one of the shop's files (its name, type by first bytes, size and digest).
+    - **An import too large for the host:** on Netlify or Vercel the import takes a request of at most 4 MB, which `GET /api/files/import` (the admin's) tells the script, and refuses a larger one (`TOO_LARGE_FOR_HOST`). The export holds a file's bytes a third larger, so a file above about 3 MB does not fit: `npm run files:import` then imports nothing, names each such record, and points to `npm run files:import -- --direct FILE`. There is no staff import page: the import is the admin route and this script.
+    - **`--direct`:** run in the shop's folder, the script imports into the store itself, with no host in between: `data/files/` on the owner's machine, or the bucket of a live shop on Netlify or Vercel, with the five `S3_` variables set there as the host has them. A simulated shop keeps its files in its server's memory, so `--direct` refuses it.
   - **Files:**
     - `src/features/files.ts` with its stand-in;
     - `src/app/[locale]/admin/files/page.tsx` and its client component `files-admin.tsx`;
@@ -584,31 +588,28 @@ George authorised ClodHub's foundation round: themes, icon collections, forms, t
     - `scripts/files-export.ts`, `scripts/files-import.ts` and `scripts/shop-session.ts` (the admin sign-in);
     - `tests/files.e2e.test.ts`;
     - shared: `src/middleware.ts` leaves `/files/` to the route, `next.config.mjs` stops webpack bundling a component's `new URL(path, import.meta.url)` (filesystem-objects' default folder), and `src/features/access.ts` exports `sessionOf`, the session an upload counts against.
-- **Forms** (slot `forms`, `form-class` 1.0.0, web only): radix-forms 0.1.0 is preferred, and base-forms 0.1.0 is chosen by the answer `forms` (`radix` or `base`, default `radix`) through the job `forms`, as the icons are. The slot is named apart from its class, and the storefront's port is `form`. The staff desk is its one use, so it is installed with gift cards or promotions, as the desk is.
-  - **The first use:** the staff desk's gift card lookup (`src/app/[locale]/admin/gift-cards/desk.tsx`), one text field for the code.
+- **Forms** (slot `forms`, `form-class` 1.0.0, web only, in every design): radix-forms 0.1.0 is preferred, and base-forms 0.1.0 is chosen by the answer `forms` (`radix` or `base`, default `radix`) through the job `forms`, as the icons are. The slot is named apart from its class, and the storefront's port is `form`. Every shop has staff pages behind the PIN, so every design has the slot.
+  - **The class is ClodHub's second refresh of 2 December** (reference digest `180fd389…`, which the recipe bundles and checks). A field may carry `autocomplete` and `inputMode`, passed through unchanged, and `handle.focus(name)` focuses an enabled field. An `onSubmit` that returns a promise keeps the form busy, with its button disabled, until the promise settles, and a submission meanwhile is refused; validation stays synchronous. Each of the shop's handlers catches its own request errors and shows them outside the form, so its promise never rejects.
+  - **The staff PIN** (`src/ui/pin-gate.tsx`): a password field with `inputMode="numeric"` and `autocomplete="current-password"`. The limits and messages are the same as before: a wrong PIN, too many tries (with the minutes to wait), sign-in not set up, and a failed sign-in show below the form. An empty PIN is refused in the form, with "That PIN is not right.", and sends nothing.
+  - **The staff desk's gift card lookup** (`src/app/[locale]/admin/gift-cards/desk.tsx`): one text field for the code, with `autocomplete="off"`.
     - The form's name, the field's label, its description (the code's form, `XXXX-XXXX-XXXX`, from voucher-codes' settings) and every message come from the shop's texts in each language.
     - A pattern takes the code's characters in either case, with the spaces or dashes people type between them, as voucher-codes reads a code; the code is made upper case on submit.
-    - `onSubmit` ignores a submission made while a lookup runs, and a status line outside the form says a lookup is running.
+    - `onSubmit` returns the lookup's promise. A status line outside the form says a lookup is running, and a failed request shows below the form.
     - The QR code's link (`?code=`) fills the field when its code is made of a code's characters, and looks it up.
-  - **What the desk loses, because the class does not offer it:** focus on the field when the page opens; upper case as you type (the field shows capitals by its style, and the value becomes upper case on submit); its button disabled while a lookup runs; `autocomplete="off"`.
-  - **What stays as it is until the class offers three things:**
-    - the member sign-up's name and email (`src/app/[locale]/inscribe/[sessionId]/sign-up.tsx`) need `autocomplete` on a field, without which they fail WCAG 2.1 success criterion 1.3.5, "Identify Input Purpose";
-    - the staff PIN (`src/ui/pin-gate.tsx`) needs `inputMode`, to keep its number pad;
-    - both need a submission the form waits for, with its button disabled meanwhile, so a request is not sent twice.
-  - **ClodHub has confirmed all three** (2 December): optional `autocomplete` and `inputMode`, passed through unchanged by both providers, and an `onSubmit` returning a promise that disables repeated submissions. The shop still handles request errors itself.
-  - **When the refreshed class and its browser checks are ready,** the slot moves to them. Then:
-    - the desk gets its disabled button back;
-    - the sign-up and the PIN move onto the slot;
-    - the swap proof is run again.
-
-    Until then the form work stays where it is.
+    - The code field has focus when the page opens (`handle.focus`, through `src/ui/form.tsx`'s `focus`).
+    - **What it loses, because the class does not offer it:** upper case as you type (the field shows capitals by its style, and the value becomes upper case on submit).
+  - **The member sign-up** (`src/app/[locale]/inscribe/[sessionId]/sign-up.tsx`):
+    - the name, with `autocomplete="name"`, in a field named `fullName`, since the class refuses a field named `name`;
+    - the email, a field of type email, with `autocomplete="email"`;
+    - the same messages as before in each language, for a missing name and for an email the shop does not take (its own rule, beside the class's);
+    - "Sending…", the request's errors and the expired sign-up shown outside the form. The waiting and approved states are as before.
 
     The booking and gift card forms keep their own controls, because they need dates, choices, amounts and a terms box, which the class does not offer.
   - **Storefront files:**
     - `src/features/forms.ts` with its stand-in: it loads the provider's bundle, which carries its own React, only when a form is mounted;
-    - `src/ui/form.tsx`: a client component that mounts the form in its own element, destroys it on cleanup, and styles what every provider renders (labels, controls, descriptions, errors with role alert, the submit button), since the class applies no stylesheet;
-    - the desk and its page, with `cardCodeForm()` in `src/features/gift-cards.ts`;
-    - `tests/forms.e2e.test.ts`, which drives the form in Chrome without a window through `tests/chrome.ts`.
+    - `src/ui/form.tsx`: a client component that mounts the form in its own element, destroys it on cleanup, and styles what every provider renders (labels, controls, descriptions, errors with role alert, the submit button, disabled while a submission is pending), since the class applies no stylesheet;
+    - `src/ui/pin-gate.tsx`, the desk and its page (with `cardCodeForm()` in `src/features/gift-cards.ts`), and the sign-up;
+    - `tests/forms.e2e.test.ts`, which drives the three forms in Chrome without a window through `tests/chrome.ts`, holding, failing or answering their requests in the browser.
 - **Proofs:**
   - **Answer sets:**
     - `members-and-mongodb-on-own-machine` installs files with filesystem-objects on the owner's machine;
@@ -620,14 +621,18 @@ George authorised ClodHub's foundation round: themes, icon collections, forms, t
     - each icon drawn by the installed collection, the menu's two with their labels in every language the shop offers (`tests/icons.e2e.test.ts`);
     - every refusal on the files page, and a round trip through the shop's scripts (`tests/files.e2e.test.ts`);
     - a round trip between the two storage providers, with identical bytes and metadata: with `FILES_EXPORT`, the files test's first half exports from one shop and its second half imports into the other;
-    - the desk's lookup form with the installed provider, in Chrome: its texts in every language the shop offers, an empty code and codes of the wrong form refused in the form with no lookup, a card the admin gave found by its code typed in lower case with spaces, an unknown code not found, Enter submitting, and a second submission ignored while the page says a lookup is running (`tests/forms.e2e.test.ts`).
-  - **Our proofs (2 December, the workspace's clod, a store `try_install.py` packed, signed and reviewed):**
-    - **Icons:** the default answers with lucide-icons, then `--substitute icons=tabler-icons@0.1.0` and an update in place: only `components/icons/web/icons.json` and clod's records changed, and the shop built and passed its icons and site tests.
-    - **Files, from filesystem-objects to s3-objects:** clod refuses the update in place (`storage-migration-required`: filesystem-objects declares the runtime folder `components/files/data`, and an update may not remove one). The substituted design installed anew differs from the first install only below `components/files/` and in clod's records, and the first shop's export imported into it gives the same bytes and metadata at `/files/<name>`.
-    - **Files, from s3-objects back to filesystem-objects:** the update in place is allowed and changes only `components/files/` and clod's records; the export of the simulated store imported after it gives the same bytes and metadata, in `data/files/`.
-    - **Files kept by an update:** the first shop, updated in place with tabler-icons, kept its four files in `data/files/` byte for byte, and served each after the build.
-    - **Mail, from resend-mail to postmark-mail 0.1.0** (ClodHub's, not yet published, packed, signed and reviewed into the same store): the default answers, simulated, ran every installed e2e file that reads the outbox (access, api, booking, gift cards, promotions) and the site's, leaving 92 messages in the outbox. `--substitute mail=postmark-mail@0.1.0` and an update in place changed only `components/mail/server/{index,mail,settings}.ts` and clod's records; `clod verify --trusted` passed without `--allow-network`; the shop built, the same tests passed, and the outbox again held 92 messages of the same 26 kinds, compared by subject, with codes, dates and numbers masked. A guard loaded into each of the 64 node processes of the builds, servers and tests refused any network connection, name lookup or datagram socket outside this machine; it refused none.
-    - **Forms, from radix-forms to base-forms:** the default answers, simulated, with no payment or mail key in the environment. `--substitute forms=base-forms@0.1.0` and an update in place changed only `components/forms/web/form.mjs` (the two providers' `index.ts` and `form.d.mts` are the same) and clod's records; `clod verify --trusted` passed; the shop built, and the forms, gift card and site tests passed before and after.
+    - the three forms with the installed provider, in Chrome (`tests/forms.e2e.test.ts`): their texts in every language the shop offers; the fields' `autocomplete` and `inputmode`; what each refuses before any request; Enter submitting; a second submission refused while the first is pending, with the form busy and its button disabled; a request error shown below the form and recovered from; the PIN's messages for a wrong PIN, too many tries, sign-in not set up and a failed sign-in; a card the admin gave found by its code typed in lower case with spaces, and an unknown code not found; a sign-up that then waits for the shop, and an expired one.
+  - **Our proofs (2 December, the workspace's clod):** every proof ran from the store of the ten-set install proof (`try_install.py`, all ten sets passed), which packed, signed and reviewed the recipe archive `cc5bd05d…` once; each proof's locks name that archive.
+    - **Icons:** the default answers with lucide-icons, then `--substitute icons=tabler-icons@0.1.0` and an update in place: only `components/icons/web/icons.json` and clod's records changed, and the shop built and passed its icons (4) and site (2) tests.
+    - **Files, from filesystem-objects to s3-objects:** clod refuses the update in place (`storage-migration-required`: filesystem-objects declares the runtime folder `components/files/data`, and an update may not remove one). The substituted design installed anew differs from the first install only below `components/files/` and in clod's records. On the owner's machine s3-objects is not simulated, so this shop kept its files in an S3-compatible service the proof ran on 127.0.0.1, with made-up keys. The first shop's export imported into it gives the same files: each served at `/files/<name>` with the exported SHA-256, size and type, and listed with its name and upload time; exported again, the records equal the imported ones whole, bytes and metadata. Its files (13 passed, 6 skipped), icons (4) and access (96 passed, 63 skipped) tests passed.
+    - **Files, from s3-objects back to filesystem-objects:** the update in place is allowed and changes only `components/files/` and clod's records; the S3 store's export (eight files) imported after it gives the same files, compared as above, in `data/files/`.
+    - **Files kept by an update:** the first shop, updated in place with tabler-icons, kept its four files in `data/files/` byte for byte (each record file, bytes and metadata, compared byte for byte), and served each with the exported bytes, compared byte for byte, and its type.
+    - **Mail, from resend-mail to postmark-mail 0.1.0:** the default answers, simulated.
+      - The e2e files that read the outbox (access, api, booking, gift cards, promotions) and the site's passed with resend-mail. `--substitute mail=postmark-mail@0.1.0` and an update in place changed only the three files of `components/mail/server/` and clod's records, and left `data/`, the shop's records from the first run, byte for byte the same; `clod verify --trusted` passed without `--allow-network`.
+      - `data/` was cleared after that check and before the second run, so both runs started from the same empty records: with the first run's bookings kept, the second run's bookings find those times taken and take later ones. The same files passed with postmark-mail.
+      - Each run's outbox is saved whole: recipients, reply-to, subject, text, HTML, and each attachment's name, type, content id, size and SHA-256. The two were compared whole and in order after normalisation rules that replace only what differs by design, each kind with its own numbered placeholder and the same value with the same placeholder within a run: a cancellation link's token, card and pack codes, email confirmation codes, the test run's own token in addresses, dates, times, record ids, and the bytes of the QR code attachment, which holds a card's code. Result: 92 messages in each run, and no difference. No message had a text part, and the only attachments were 11 QR codes in each run.
+      - Outgoing connections were refused in the shop's node processes (its builds, servers and tests: 64 processes over both runs) by a guard loaded through `NODE_OPTIONS`, and none was attempted. This is not a machine-wide guarantee. The guard's own test, saved with the proof, refused six outside names and addresses on each of the eleven paths it covers, `net.connect`, `tls.connect`, `http.get`, `https.get` and `fetch` among them, and reached this machine. It does not cover programs that are not node, node processes started without the guard, sockets made from an open file descriptor, or node internals that bypass `net`, `tls`, `dns` and `dgram`.
+    - **Forms, from radix-forms to base-forms:** the default answers, simulated, with no payment or mail key in the environment. `--substitute forms=base-forms@0.1.0` and an update in place changed only `components/forms/web/form.mjs` (the two providers' `index.ts` and `form.d.mts` are the same) and clod's records; `clod verify --trusted` passed; the shop built, and the forms (9), access (132 passed, 27 skipped), gift card (9), member pricing (5) and site (2) tests passed before and after.
 
 ## Native apps (requested 26 November; part of the first published version, built on the renamed shared components)
 

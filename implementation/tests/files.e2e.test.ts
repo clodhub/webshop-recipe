@@ -2,10 +2,13 @@
 //   SHOP_URL=http://localhost:3104 ADMIN_PIN=... STAFF_PIN=... node --test tests/files.e2e.test.ts
 // Staff upload a PNG, a JPEG, a WebP picture and a PDF, told by their first bytes, and /files/<name> serves each with its stored
 // type, nosniff, a sandbox policy, a day's caching and its digest as ETag. Every refusal: no session, a staff cookie from another
-// site, the staff's session where the admin's is needed, a file over 5 MB or a body without its length, SVG, HTML and any other
-// type, no file, the 31st upload of a session in an hour, names the shop never gives, and import records that are not the shop's
-// files. The round trip runs the shop's own scripts (npm run files:export and files:import): export, delete, import, and the
-// same bytes and metadata come back. FILES_EXPORT names a file for a round trip between two stores: without the file the test
+// site, the staff's session where the admin's is needed, a file over the shop's limit (5 MB on the owner's machine, 4 MB on
+// Netlify or Vercel, as the shop says it runs, GET /api/files/import) or a body without its length, SVG, HTML and any other
+// type, no file, the 31st upload of a session in an hour, names the shop never gives, import records that are not the shop's
+// files, and on Netlify or Vercel an import too large for their requests, which npm run files:import refuses before importing
+// anything. The round trip runs the shop's own scripts (npm run files:export and files:import): export, delete, import, and the
+// same bytes and metadata come back. With the shop on this machine, files:import --direct imports into its store (data/files/ on
+// the owner's machine), and refuses a simulated shop on Netlify or Vercel, whose files are in its server's memory. FILES_EXPORT names a file for a round trip between two stores: without the file the test
 // uploads its files and exports the shop's files into it; with it, it imports the file into the shop it runs against and checks
 // every record's bytes and metadata there (the substitution of the files slot runs the two between the stores). A shop without
 // the files slot answers 404 and the file is skipped; without the PINs the tests that sign in are.
@@ -25,7 +28,13 @@ const STAFF_PIN = process.env.STAFF_PIN ?? '';
 const FILES_EXPORT = process.env.FILES_EXPORT ?? '';
 const APP = fileURLToPath(new URL('..', import.meta.url));
 const RUN = randomBytes(3).toString('hex');
-const MAX = 5 * 1024 * 1024;
+const MB = 1024 * 1024;
+// An upload: 5 MB on the owner's machine; on Netlify and Vercel 4 MB, so the request stays below their limit of about 4.5 MB.
+const OWN_MACHINE_UPLOAD = 5 * MB;
+const HOSTED_UPLOAD = 4 * MB;
+const HOST_REQUEST_LIMIT = 4_500_000;
+// A file whose export record is larger than a hosted shop's import request.
+const LARGE_IMPORT = 3_300_000;
 const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*-[a-z0-9]{6}\.(png|jpg|webp|pdf)$/;
 
 type Json = Record<string, any>;
@@ -124,9 +133,28 @@ async function everyFile(bearer: string): Promise<Json[]> {
 const run = promisify(execFile);
 
 // One of the shop's own scripts, as the owner runs it from the shop's folder.
-async function script(name: string, file: string): Promise<string> {
-  const { stdout } = await run(process.execPath, [join(APP, 'scripts', name), file], { cwd: APP, env: { ...process.env, SHOP_URL: SHOP, ADMIN_PIN } });
+async function script(name: string, ...args: string[]): Promise<string> {
+  const { stdout } = await run(process.execPath, [join(APP, 'scripts', name), ...args], { cwd: APP, env: { ...process.env, SHOP_URL: SHOP, ADMIN_PIN } });
   return stdout.trim();
+}
+
+// A run of one of the shop's scripts that it must refuse: what it says.
+async function refusedBy(name: string, ...args: string[]): Promise<string> {
+  try {
+    await run(process.execPath, [join(APP, 'scripts', name), ...args], { cwd: APP, env: { ...process.env, SHOP_URL: SHOP, ADMIN_PIN } });
+  } catch (error) {
+    const failed = error as { code?: number; stderr?: string };
+    assert.equal(failed.code, 1, String(failed.stderr));
+    return String(failed.stderr).trim();
+  }
+  throw new Error(`${name} ${args.join(' ')} did not refuse`);
+}
+
+// An export's record of a PNG file of `size` bytes, under a name the shop gives.
+function pngRecord(name: string, size: number): Record_ {
+  const bytes = Buffer.concat([PNG, Buffer.alloc(size - PNG.length)]);
+  return { format: 1, key: `files/${name}`, size: bytes.length, digest: sha256(bytes), contentType: 'image/png',
+    metadata: { name: `${name.slice(0, -11)}.png`, uploadedat: new Date().toISOString() }, body: bytes.toString('base64') };
 }
 
 const records = (file: string): Record_[] => readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
@@ -146,8 +174,17 @@ async function servedAsExported(record: Record_, files: Json[]): Promise<void> {
     { originalName: record.metadata.name, uploadedAt: record.metadata.uploadedat, digest: record.digest }, `${name}: the metadata`);
 }
 
+// What the shop says of its host: on Netlify or Vercel it takes smaller requests (GET /api/files/import, the admin's).
+const host = ready ? null : ((await call('/api/files/import', { bearer: await session('admin') })).json as { hosted?: boolean; maximumRequestBytes?: number });
+const hosted = host?.hosted === true;
+const onOwnMachine = ready || (hosted ? 'the shop runs on Netlify or Vercel' : false);
+const onHost = ready || (!hosted ? "the shop runs on the owner's machine" : false);
+const isLive = SHOP && offered ? ((await (await fetch(`${SHOP}/api/v1/shop`)).json()) as { live?: boolean }).live === true : false;
+// --direct works in the shop's own folder, where these tests run when the shop runs on this machine.
+const local = ready || (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(SHOP) ? 'the shop runs on another machine' : false);
+
 test('a shop without the files slot answers no files route, and /files/<name> is not found', { skip: !SHOP ? 'SHOP_URL is not set' : offered ? 'the shop keeps files' : false }, async () => {
-  for (const [method, path] of [['GET', '/api/files'], ['POST', '/api/files'], ['DELETE', '/api/files/example-a1b2c3.png'], ['GET', '/api/files/export'], ['POST', '/api/files/import']]) {
+  for (const [method, path] of [['GET', '/api/files'], ['POST', '/api/files'], ['DELETE', '/api/files/example-a1b2c3.png'], ['GET', '/api/files/export'], ['GET', '/api/files/import'], ['POST', '/api/files/import']]) {
     assert.equal((await call(path, { method })).status, 404, `${method} ${path}`);
   }
   assert.equal((await call('/files/example-a1b2c3.png')).status, 404);
@@ -202,10 +239,12 @@ test('every files route refuses a request without a session, and the admin route
   refused(await upload({}, 'a.png', PNG, 'image/png'), 'POST /api/files');
   refused(await call('/api/files/example-a1b2c3.png', { method: 'DELETE' }), 'DELETE /api/files/<name>');
   refused(await call('/api/files/export'), 'GET /api/files/export');
+  refused(await call('/api/files/import'), 'GET /api/files/import');
   refused(await call('/api/files/import', { method: 'POST', body: '' }), 'POST /api/files/import');
   if (ready) return;
   const staff = await session('staff');
   refused(await call('/api/files/export', { bearer: staff }), 'the export with the staff session');
+  refused(await call('/api/files/import', { bearer: staff }), 'the import\'s limit with the staff session');
   refused(await call('/api/files/import', { method: 'POST', body: '', bearer: staff }), 'the import with the staff session');
   refused(await call('/api/files', { bearer: `${Math.floor(Date.now() / 1000) + 3600}.${'A'.repeat(43)}` }), 'a forged session');
 });
@@ -225,16 +264,29 @@ test("a staff cookie sent from another site's page changes nothing", { skip: rea
   for (const name of [kept.name, own.json.file.name]) assert.equal((await call(`/api/files/${name}`, { method: 'DELETE', cookie, headers: { 'sec-fetch-site': 'same-origin' } })).status, 204);
 });
 
-test('uploads over 5 MB, without their length, or without a file are refused', { skip: ready }, async () => {
+// An upload of `limit` bytes is taken, and one of a byte more refused with the limit in the answer, as is a larger one.
+async function uploadLimit(limit: number): Promise<void> {
   const staff = await session('staff');
-  const over = Buffer.concat([PNG, Buffer.alloc(MAX + 1 - PNG.length)]);
+  const over = Buffer.concat([PNG, Buffer.alloc(limit + 1 - PNG.length)]);
   const large = await upload({ bearer: staff }, 'large.png', over, 'image/png');
-  assert.deepEqual([large.status, large.json.error], [413, 'TOO_LARGE'], large.text);
-  const far = await upload({ bearer: staff }, 'larger.png', Buffer.concat([over, Buffer.alloc(MAX)]), 'image/png');
-  assert.deepEqual([far.status, far.json.error], [413, 'TOO_LARGE'], far.text);
-  const exact = await upload({ bearer: staff }, `exact ${RUN}.png`, Buffer.concat([PNG, Buffer.alloc(MAX - PNG.length)]), 'image/png');
-  assert.equal(exact.status, 201, `5 MB exactly: ${exact.text}`);
+  assert.deepEqual([large.status, large.json.error, large.json.maximumBytes], [413, 'TOO_LARGE', limit], large.text);
+  const far = await upload({ bearer: staff }, 'larger.png', Buffer.concat([over, Buffer.alloc(limit)]), 'image/png');
+  assert.deepEqual([far.status, far.json.error, far.json.maximumBytes], [413, 'TOO_LARGE', limit], far.text);
+  const exact = await upload({ bearer: staff }, `exact ${RUN}.png`, Buffer.concat([PNG, Buffer.alloc(limit - PNG.length)]), 'image/png');
+  assert.equal(exact.status, 201, `${limit} bytes exactly: ${exact.text}`);
   assert.equal((await call(`/api/files/${exact.json.file.name}`, { method: 'DELETE', bearer: staff })).status, 204);
+}
+
+test("on the owner's machine an upload holds at most 5 MB", { skip: onOwnMachine }, () => uploadLimit(OWN_MACHINE_UPLOAD));
+
+test('on Netlify or Vercel an upload holds at most 4 MB, so its request, the form around the file included, stays below their limit of about 4.5 MB', { skip: onHost }, async () => {
+  const largest = await new Request(`${SHOP}/api/files`, { method: 'POST', body: form('largest-upload.png', Buffer.alloc(HOSTED_UPLOAD), 'image/png') }).arrayBuffer();
+  assert.ok(largest.byteLength < HOST_REQUEST_LIMIT, `the largest upload's request holds ${largest.byteLength} bytes`);
+  await uploadLimit(HOSTED_UPLOAD);
+});
+
+test('uploads without their length, or without a file, are refused', { skip: ready }, async () => {
+  const staff = await session('staff');
   const streamed = await fetch(`${SHOP}/api/files`, {
     method: 'POST', headers: { authorization: `Bearer ${staff}`, 'content-type': 'multipart/form-data; boundary=x' },
     body: new ReadableStream({ start(controller) { controller.enqueue(new TextEncoder().encode('--x--\r\n')); controller.close(); } }), duplex: 'half',
@@ -301,6 +353,71 @@ test('an import of records that are not the shop\'s files is refused whole', { s
   }
   const text = await call('/api/files/import', { method: 'POST', bearer: admin, body: 'not json\n' });
   assert.deepEqual([text.status, text.json.error], [400, 'REFUSED']);
+});
+
+test('on Netlify or Vercel an import request above 4 MB is refused, and npm run files:import refuses an export with a larger record before importing anything, pointing to --direct', { skip: onHost }, async () => {
+  assert.deepEqual(host, { hosted: true, maximumRequestBytes: HOSTED_UPLOAD });
+  const admin = await session('admin');
+  const over = await call('/api/files/import', { method: 'POST', bearer: admin, body: 'x'.repeat(HOSTED_UPLOAD + 1) });
+  assert.deepEqual([over.status, over.json.error, over.json.maximumRequestBytes], [413, 'TOO_LARGE_FOR_HOST', HOSTED_UPLOAD], over.text);
+  const small = pngRecord(`small-import-${RUN}-a1b2c3.png`, PNG.length);
+  const large = pngRecord(`large-import-${RUN}-d4e5f6.png`, LARGE_IMPORT);
+  assert.ok(JSON.stringify(large).length + 1 > HOSTED_UPLOAD && JSON.stringify(large).length < HOST_REQUEST_LIMIT, 'the large record fits Netlify and Vercel, not the shop');
+  const folder = temporary();
+  try {
+    const exported = join(folder, 'large.ndjson');
+    writeFileSync(exported, `${JSON.stringify(small)}\n${JSON.stringify(large)}\n`);
+    const said = await refusedBy('files-import.ts', exported);
+    assert.match(said, /runs on Netlify or Vercel, which refuse a request above about 4\.5 MB/, said);
+    assert.match(said, new RegExp(`line 2: ${large.key}`), said);
+    assert.doesNotMatch(said, /line 1:/, said);
+    assert.ok(said.includes(`npm run files:import -- --direct ${exported}`), said);
+    for (const item of [small, large]) assert.equal((await call(`/files/${item.key.slice('files/'.length)}`)).status, 404, `${item.key}: nothing is imported`);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test("on the owner's machine npm run files:import takes, through the shop, a record larger than a hosted shop's import request", { skip: onOwnMachine }, async () => {
+  assert.deepEqual(host, { hosted: false, maximumRequestBytes: 32 * MB });
+  const large = pngRecord(`large-import-${RUN}-g7h8k9.png`, LARGE_IMPORT);
+  const folder = temporary();
+  try {
+    const exported = join(folder, 'large.ndjson');
+    writeFileSync(exported, `${JSON.stringify(large)}\n`);
+    assert.equal(await script('files-import.ts', exported), `files: 1 imported into ${SHOP} (${large.size} bytes)`);
+    const staff = await session('staff');
+    await servedAsExported(large, await everyFile(staff));
+    assert.equal((await call(`/api/files/${large.key.slice('files/'.length)}`, { method: 'DELETE', bearer: staff })).status, 204);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test("npm run files:import -- --direct, in the folder of a shop on the owner's machine, imports into its store without the shop", { skip: local || (hosted ? 'the shop runs on Netlify or Vercel' : false) }, async () => {
+  const direct = pngRecord(`direct-import-${RUN}-m2n3p4.png`, 200_000);
+  const folder = temporary();
+  try {
+    const exported = join(folder, 'direct.ndjson');
+    writeFileSync(exported, `${JSON.stringify(direct)}\n`);
+    assert.equal(await script('files-import.ts', '--direct', exported), `files: 1 imported into the shop's store (${direct.size} bytes)`);
+    const staff = await session('staff');
+    await servedAsExported(direct, await everyFile(staff));
+    assert.equal((await call(`/api/files/${direct.key.slice('files/'.length)}`, { method: 'DELETE', bearer: staff })).status, 204);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test("npm run files:import -- --direct refuses a simulated shop on Netlify or Vercel, whose files are in its server's memory", { skip: local || (!hosted ? "the shop runs on the owner's machine" : isLive ? "the shop is live: its bucket is not tried here" : false) }, async () => {
+  const folder = temporary();
+  try {
+    const exported = join(folder, 'direct.ndjson');
+    writeFileSync(exported, `${JSON.stringify(pngRecord(`direct-import-${RUN}-q5r6s7.png`, PNG.length))}\n`);
+    assert.match(await refusedBy('files-import.ts', '--direct', exported), /simulated: its files are kept in the memory of its running server/);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });
 
 test('the round trip of the shop\'s scripts: export, delete, import, and the same bytes and metadata come back', { skip: ready || (FILES_EXPORT ? 'FILES_EXPORT runs the round trip between two stores' : false) }, async () => {

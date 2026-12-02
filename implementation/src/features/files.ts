@@ -1,18 +1,29 @@
 // The shop's files (the files slot): pictures and documents staff upload, served at /files/<name>. filesystem-objects keeps them
 // in data/files/ on the owner's machine; s3-objects in an S3-compatible bucket on Netlify or Vercel, which only a live shop sends
-// requests to: a simulated shop keeps them in the server's memory. One store per server process.
+// requests to: a simulated shop there keeps them in the server's memory. One store per server process.
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { ObjectStorageError, createObjectStorage, type ObjectExport, type ObjectHead, type ObjectStorage } from '../../components/files/server/index.ts';
 import { settings } from '../config.ts';
+import { onHostingProvider } from './host.ts';
 
 export const filesOffered = true;
 
-export const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const MB = 1024 * 1024;
+// An upload: on Netlify and Vercel 4 MB, so the request with the form around the file stays below their limit; on the owner's
+// machine 5 MB.
+export const MAX_FILE_BYTES = onHostingProvider ? 4 * MB : 5 * MB;
+// The largest file the shop keeps, on any host: an import straight into the store (npm run files:import -- --direct) passes no host.
+export const MAX_KEPT_BYTES = 5 * MB;
+// On the owner's machine the files are kept as the records are, in any shop; on Netlify or Vercel a simulated shop keeps them in
+// the server's memory and sends the service no request.
+export const filesSimulated = onHostingProvider && !settings.live;
+// An import request: on Netlify and Vercel below their limit, elsewhere 32 MB.
+export const MAX_IMPORT_REQUEST_BYTES = onHostingProvider ? 4 * MB : 32 * MB;
 export const UPLOADS_AN_HOUR = 30;
 export const PAGE_SIZE = 20;
 // The variables of an S3-compatible bucket, under the shop's own names: Netlify keeps the AWS_ names for its own functions, and
-// Netlify and Vercel both put values of their own in them, so the shop never reads them.
+// Netlify and Vercel both put values of their own in them, so the shop never reads them. S3_SESSION_TOKEN is for temporary keys.
 export const STORAGE_VARIABLES = ['S3_BUCKET', 'S3_ENDPOINT', 'S3_REGION', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'] as const;
 
 const PREFIX = 'files/';
@@ -45,22 +56,19 @@ export function kindOf(bytes: Uint8Array): Kind | null {
 type Opened = { store: ObjectStorage; problem: null } | { store: null; problem: string };
 const KEY = Symbol.for('shop.files');
 const HEADS = Symbol.for('shop.files.heads');
-// The stores take different options and refuse any they do not know (INVALID_INPUT).
-const create = createObjectStorage as unknown as (options: Record<string, unknown>) => ObjectStorage;
-
-function serviceEnvironment(env: Record<string, string | undefined> = process.env): Record<string, string | undefined> {
-  return { S3_BUCKET: env.S3_BUCKET, S3_ENDPOINT: env.S3_ENDPOINT, AWS_REGION: env.S3_REGION, AWS_ACCESS_KEY_ID: env.S3_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY: env.S3_SECRET_ACCESS_KEY };
+// The environment a store reads, under the names s3-objects reads by default: the bucket and endpoint under the shop's own
+// names, and the region and keys from the shop's S3_ names, so the host's AWS_ variables never reach the store. The recipe cannot
+// set s3-objects' variable settings instead: the files slot's configuration also reaches filesystem-objects, which has none.
+function storeEnvironment(env: Record<string, string | undefined> = process.env): Record<string, string | undefined> {
+  return { S3_BUCKET: env.S3_BUCKET, S3_ENDPOINT: env.S3_ENDPOINT, AWS_REGION: env.S3_REGION, AWS_ACCESS_KEY_ID: env.S3_ACCESS_KEY_ID,
+    AWS_SECRET_ACCESS_KEY: env.S3_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN: env.S3_SESSION_TOKEN };
 }
 
+// Every provider of the class takes the same context and uses what applies to it: filesystem-objects the shop's folder, beside
+// the records file; s3-objects the environment.
 function open(): Opened {
   try {
-    // A store that keeps its objects in a folder takes the shop's own, beside the records file.
-    return { store: create({ directory: join(process.cwd(), 'data', 'files') }), problem: null };
-  } catch (error) {
-    if (!(error instanceof ObjectStorageError && error.code === 'INVALID_INPUT')) throw error;
-  }
-  try {
-    return { store: create({ simulate: !settings.live, env: serviceEnvironment() }), problem: null };
+    return { store: createObjectStorage({ simulate: filesSimulated, directory: join(process.cwd(), 'data', 'files'), env: storeEnvironment() }), problem: null };
   } catch (error) {
     if (!(error instanceof ObjectStorageError && ['NOT_CONFIGURED', 'INVALID_INPUT'].includes(error.code))) throw error;
     return { store: null, problem: `${error.code}: ${error.message}` };
@@ -76,6 +84,7 @@ function opened(): Opened {
 export function storageProblem(): string | null {
   return opened().problem;
 }
+
 
 // The heads of the files listed before, so a page of the list reads only the files it has not seen.
 function heads(): Map<string, ObjectHead> {
@@ -197,7 +206,7 @@ function refusalOf(record: unknown): string | null {
   if (typeof key !== 'string' || !key.startsWith(PREFIX) || !isName(key.slice(PREFIX.length))) return 'not a name the shop gives its files';
   if (typeof body !== 'string') return 'no bytes';
   const bytes = Buffer.from(body, 'base64');
-  if (bytes.byteLength > MAX_FILE_BYTES) return 'larger than 5 MB';
+  if (bytes.byteLength > MAX_KEPT_BYTES) return 'larger than 5 MB';
   const kind = kindOf(bytes);
   if (!kind || kind.contentType !== contentType || !key.endsWith(`.${kind.extension}`)) return 'not a PNG, JPEG, WebP or PDF file of its type';
   if (size !== bytes.byteLength || digest !== createHash('sha256').update(bytes).digest('hex')) return 'its size or digest does not match its bytes';
