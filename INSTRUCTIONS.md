@@ -400,7 +400,7 @@ Never put a value in git, a chat or an email. When the shop's folder is a git re
 
 **Your own machine:**
 
-- Write the variables in `.env.production` in the shop's folder, beside `package.json`, one `NAME=value` per line. `next build` and `next start` read it.
+- Write the variables in `.env.production` in the shop's folder, beside `package.json`, one `NAME=value` per line. `npm run build` and `npm start` read it.
 - Write `GOOGLE_PRIVATE_KEY` on one line, in double quotes, with `\n` where the key file has it.
 - Write a `$` in a value as `\$`: Next.js reads `$NAME` in this file as the value of another variable, even inside quotes.
 - Make the file readable only by the user that runs the shop: `chmod 600 .env.production`.
@@ -424,13 +424,14 @@ Never put a value in git, a chat or an email. When the shop's folder is a git re
 1. `npm ci` installs the exact versions in `package-lock.json`.
 2. Write the variables in `.env.production`.
 3. `npm run build` prepares the catalogue from `content/`, then runs `next build`.
-4. `npx next start --hostname localhost --port 3000` starts the shop, open to this machine only. Run it as a service that starts with the machine and restarts when it stops: systemd on Linux, launchd on macOS.
+4. `npm start -- --port 3000` starts the shop, open to this machine only: the shop's `start` script is `next start --hostname localhost`. Run it in the shop's folder as a service that starts with the machine and restarts when it stops: systemd on Linux, launchd on macOS.
 5. `caddy reverse-proxy --from www.yourshop.com --to localhost:3000` serves the shop over HTTPS. Run it as a service too.
-   - Every request then comes through Caddy, which writes the visitor's address and drops any address a visitor sends: the shop counts wrong PINs and confirmation emails by it. Started without `--hostname localhost`, the shop also answers on port 3000 from outside, where anyone can name any address.
+   - Every request then comes through Caddy, which writes the visitor's address and drops any address a visitor sends: the shop counts wrong PINs and confirmation emails by it. Started another way without `--hostname localhost`, the shop also answers on port 3000 from outside, where anyone can name any address.
+   - `lsof -nP -iTCP:3000 -sTCP:LISTEN` lists only `127.0.0.1` or `[::1]` addresses. Node listens on one address for `localhost`, and on macOS it is `::1`: there `http://localhost:3000` answers and `http://127.0.0.1:3000` does not.
    - To obtain its certificate, Caddy needs the DNS records and the open ports 80 and 443 described under "Hosting", and a data folder that it can write and that persists.
 6. `curl --fail --silent https://www.yourshop.com/api/health` answers `{"ok":true}`.
 
-When the records are in a file, the shop keeps all of them in `data/shop.ndjson` in its folder, and its files in `data/files/`. Back them up with the machine, and run only one `next start` per data file.
+When the records are in a file, the shop keeps all of them in `data/shop.ndjson` in its folder, and its files in `data/files/`. Back them up with the machine, and run only one `npm start` per data file.
 
 #### On Netlify
 
@@ -507,7 +508,7 @@ CLOD="$PWD/clod"
 clod() { PYTHONPATH="$CLOD" python3 -B -m clod "$@"; }
 ```
 
-STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder for downloaded packages, POLICY the owner's policy file, APP the application folder `clod install` creates (it must not exist yet). `<version>` is the recipe version the catalogue lists (this file belongs to 0.4.0).
+STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder for downloaded packages, POLICY the owner's policy file, APP the application folder `clod install` creates (it must not exist yet). `<version>` is the recipe version the catalogue lists (this file belongs to 0.5.0).
 
 1. Fetch the recipe and every component it names, with their release and guardian attestations:
    ```
@@ -586,11 +587,11 @@ STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder 
 In the installed application:
 1. `npm ci` (the lock is `package-lock.json`).
 2. `npm run build`: it builds the catalogue from `content/`, then Next.js.
-3. `npm start`, or the deploy steps of part 2 for a hosting provider.
+3. `npm start` (`next start --hostname localhost`, port 3000; `npm start -- --port 3001` for another port), or the deploy steps of part 2 for a hosting provider. It listens on this machine only, so visitors reach it only through the owner's proxy (Caddy, part 2), which writes each visitor's address: the shop counts wrong PINs and confirmation emails by it.
 
 To update the shop with clod (part 3, step 9): stop the server, `rm -rf node_modules .next`, and check that `find APP -type l` prints nothing, before `propose-update`; after `apply`, `npm ci`, `npm run build` and start it again; the next update waits until its sibling `.<APP's name>.clod-transaction/` folder is deleted, which you do once the shop runs in a simulated shop, and only with the owner's approval in a live one (part 3, step 9). clod refuses the links `npm ci` makes, and the approval binds the whole tree.
 
-`npm run dev` serves the site with reloading while the content is written. `npm run typecheck` checks the code.
+`npm run dev` serves the site with reloading while the content is written, on this machine only too. `npm run typecheck` checks the code.
 
 Until `live` is answered yes:
 - payments go through the simulated payment page (`/simulated-checkout`);
@@ -600,22 +601,23 @@ Until `live` is answered yes:
 
 For a trial on this machine, `.env.production` holds the variables of part 2 that the design needs, and invented addresses for email: `EMAIL_FROM=bookings@example.com` and `EMAIL_BUSINESS=owner@example.com`. Without `EMAIL_BUSINESS` the owner's copies are not kept, and one end-to-end test skips.
 
-With the shop built and started on this machine (`npm start` serves `http://localhost:3000`):
-1. **The end-to-end tests** drive the flows of the features installed (booking, gift cards, promotions, member prices) on the example catalogue's services, so run them while those are in place. They read five variables: give each the value the server has in `.env.production`, and leave out one the server does not have (the tests then skip what needs it):
+With the shop built and started on this machine with `npm start`, open `http://localhost:3000`. Node listens on one address for `localhost`, `::1` on macOS, so there `http://127.0.0.1:3000` does not answer.
+1. **It listens on this machine only:** `lsof -nP -iTCP:3000 -sTCP:LISTEN` lists only `127.0.0.1` or `[::1]` addresses, for each process it lists. Any other address, or `*`, means the shop was started another way or another program holds the port: stop it, and start the shop with `npm start`.
+2. **The end-to-end tests** drive the flows of the features installed (booking, gift cards, promotions, member prices) on the example catalogue's services, so run them while those are in place. They read five variables: give each the value the server has in `.env.production`, and leave out one the server does not have (the tests then skip what needs it):
    ```
    SHOP_URL=http://localhost:3000 ADMIN_PIN=... STAFF_PIN=... EMAIL_BUSINESS=... CALENDAR_FEED_TOKEN=... node --test tests/*.e2e.test.ts
    ```
    The forms test (`forms.e2e.test.ts`) drives the PIN, gift card desk and member sign-up forms in Chrome without a window, found in its usual places or named by `CHROME`; without Chrome it skips.
-2. **A booking by hand**, when customers book online: book a service at `/reserve` and pay the deposit on the simulated payment page. Then open `/admin/outbox`, sign in with the admin PIN, and read the booking's confirmation there.
+3. **A booking by hand**, when customers book online: book a service at `/reserve` and pay the deposit on the simulated payment page. Then open `/admin/outbox`, sign in with the admin PIN, and read the booking's confirmation there.
    - With nothing to pay, the booking page first asks for a code it emails to the customer: read it in the outbox and type it.
    - The outbox lives in the server's memory until it restarts: read it before you stop the server or clear any data.
-3. **Stop every server you started** for the trial: the shop's `npm start` or `npm run dev`, and a MongoDB server started for it.
-4. **Ready for updates** (part 3, step 9 says why):
+4. **Stop every server you started** for the trial: the shop's `npm start` or `npm run dev`, and a MongoDB server started for it.
+5. **Ready for updates** (part 3, step 9 says why):
    1. with the server stopped, `rm -rf APP/node_modules APP/.next`;
    2. `find APP -type l` prints nothing;
    3. `clod verify APP --policy POLICY --trusted --allow-network` passes again;
    4. delete any `.<APP's name>.clod-transaction/` folder left beside APP from the trial, without asking;
-   5. `npm ci` and `npm run build`, to run the shop again.
+   5. `npm ci`, `npm run build` and `npm start`, to run the shop again, and check that it listens on this machine only, as in step 1.
 
 ## 5. For maintainers of this repository
 

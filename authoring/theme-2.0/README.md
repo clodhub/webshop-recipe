@@ -45,12 +45,12 @@ General roles. Core roles are required; optional ones get the default in 1.4 whe
 | `colour.surface.raised` | optional | A step up from a panel: fields, selected rows, chips |
 | `colour.text.primary` | core | Body text and headings |
 | `colour.text.secondary` | optional | Text one step softer: bar titles, second lines |
-| `colour.text.muted` | core | Hints, captions, placeholders, disabled labels |
+| `colour.text.muted` | core | Hints, captions, placeholders, disabled labels; and the boundary that identifies a control: a field's outline, a checkbox, a radio button |
 | `colour.action.primary` | core, opaque | Buttons, links, selection, focus, and text drawn in it |
 | `colour.action.onPrimary` | core, opaque | Text and icons on the primary colour |
 | `colour.action.primaryHover` | optional, opaque | The primary colour under a pointer: a fill under onPrimary, or text |
 | `colour.action.primaryPressed` | optional, opaque | The primary colour while pressed: a fill under onPrimary, or text |
-| `colour.border.default` | core | Lines between and around panels, fields and rows |
+| `colour.border.default` | core | Decorative only: dividers and the edges of panels and cards |
 | `colour.status.error`, `.success`, `.warning` | core | Errors and refusals; done and confirmed; needs attention |
 | `colour.status.info` | optional | Neutral notices |
 
@@ -160,7 +160,9 @@ Contrast ratio as the Web Content Accessibility Guidelines 2 define it, computed
 | `action.onPrimary` | `action.primary`, `action.primaryHover`, `action.primaryPressed` | 4.5 |
 | `status.error`, `.success`, `.warning`, `.info` | `surface.base`, `surface.default` | 4.5 |
 
-That is 29 pairs, all passing in every example, as written and with core colours only (lowest: ivory's `status.warning` on the base, 4.60). Not checked: borders, status colours on raised surfaces, and extras, whose consumers check their own pairs (section 3).
+That is 29 pairs, all passing in every example, as written and with core colours only (lowest: ivory's `status.warning` on the base, 4.60). Not checked: `border.default`, which is decorative only (1.3), status colours on raised surfaces, and extras, whose consumers check their own pairs (section 3).
+
+The palette's `outline`, `text.muted` drawn over the panel, is not a pair: rule 8 checks it at 3:1 (1.12).
 
 ### 1.7 Units and platforms
 
@@ -281,10 +283,10 @@ android-host's palette (`shellPalette`, Kotlin `ThemeTokens.shellPalette`). Each
 | `primaryContainer`, `onPrimaryContainer` | `surface.raised`; `text.primary` | the panel; `primaryContainer` |
 | `surfaceVariant`, `onSurfaceVariant` | `surface.raised`; `text.secondary` | the panel; `surfaceVariant` |
 | `surfaceContainerHigh`, `surfaceContainerHighest` | `surface.raised` | the panel |
-| `outline`, `outlineVariant` | `border.default` | the panel |
+| `outline`, `outlineVariant` | `text.muted`; `border.default` | the panel |
 | `error`, `onError` | `status.error`; black or white, whichever reads better on `error` | the panel; `error` |
 
-Its seven pairs read at 4.5:1 or more in every example, as written and with core colours only. Under a primary colour setting, `onSecondary` reads on `secondary` because onPrimary is chosen on the hover colour too (1.5). web-host's colour names are the general role paths in camel case (`surfaceBase`, `actionPrimary`), since a setting cannot hold dots; extras are not in its table.
+`outline` is the boundary that identifies a control and `outlineVariant` the decorative line (1.3). Material's `outline` is `text.muted` drawn over the panel, so its contrast on another surface differs by design; rule 8 checks it at 3:1 on the base, the panel and the raised colour (1.12). Its seven pairs read at 4.5:1 or more in every example, as written and with core colours only. Under a primary colour setting, `onSecondary` reads on `secondary` because onPrimary is chosen on the hover colour too (1.5). web-host's colour names are the general role paths in camel case (`surfaceBase`, `actionPrimary`), since a setting cannot hold dots; extras are not in its table.
 
 ### 1.12 Validation
 
@@ -297,7 +299,7 @@ Its seven pairs read at 4.5:1 or more in every example, as written and with core
 5. Each type step's weight lies in a file of its family, when that family is packaged.
 6. Sizes do not grow from `display` to `subheading`, nor from `bodyLarge` to `caption`, regular or compact; no compact size exceeds its regular size.
 7. A dark look's base has a lower luminance than its primary text drawn over it; a light look's has a higher one.
-8. Every readable pair of the resolved tokens passes (1.6). Its sentences read `Rule 8: <foreground> on <ground>: <ratio> below 4.5`, the ratio rounded down to two decimals and a derived colour marked `(derived)`; the look can state that colour itself (1.4).
+8. Every readable pair of the resolved tokens passes (1.6), and the palette's `outline` (1.11), `text.muted` drawn over the panel, reads at 3:1 or more on `surface.base`, `surface.default` and `surface.raised`, each drawn as the pairs' grounds are. A pair's sentences read `Rule 8: <foreground> on <ground>: <ratio> below 4.5`, a derived colour marked `(derived)`; the look can state that colour itself (1.4). The outline's read `Rule 8: shellPalette.outline on <surface>: <ratio> below 3`, a derived surface marked the same way. Each ratio is rounded down to two decimals. A primary colour setting changes neither `text.muted` nor the surfaces, so the outline needs no check under it.
 
 ### 1.13 Animated background
 
@@ -429,7 +431,7 @@ CSS and Tailwind: `--colour-<name>` becomes `--colour-<path>` and Tailwind's `sh
 | `shop-background`, `shop-surface`, `shop-raised` | `surface-base`, `surface-default`, `surface-raised` |
 | `shop-text`, `shop-text-soft`, `shop-muted` | `text-primary`, `text-secondary`, `text-muted` |
 | `shop-accent`, `shop-on-accent`, `shop-accent-light`, `shop-accent-dark`, `shop-border-accent` | `action-primary`, `action-on-primary`, `action-primary-hover`, `action-primary-pressed`, `action-primary` |
-| `shop-border` | `border-default` |
+| `shop-border` | `border-default`; `text-muted` where it outlines a control (1.3) |
 | `shop-success`, `shop-error`, `shop-warning`, `shop-info` | `status-success`, `status-error`, `status-warning`, `status-info` |
 | `--font-heading-loaded`, `--font-body-loaded` | gone: the theme's `@font-face` rules name the families |
 | `--colour-scheme` | `--scheme`, and `color-scheme` on `:root` |
@@ -496,7 +498,7 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
 - Storefront:
   - `features/theme.ts` uses `tokens()` and `renderCss`, whose narrow-window block gives phones the compact sizes.
   - Fonts are the shop's decision: `features/fonts.ts` (next/font with every look's file paths written out) goes. In its place, the storefront's build copies each `fontFiles(tokens(), "web")` entry and its licence from the source to `public/` and the destination, checking the digest as web-host does, and the layout puts `fontFaceRules(tokens(), "/")` in the head. No line names a look.
-  - `tailwind.config.ts` takes `tailwindPreset` from `components/theme/web/index.ts`; class names change by the table in 2.2; `globals.css` reads `--colour-surface-base` and the other new variables.
+  - `tailwind.config.ts` takes `tailwindPreset` from `components/theme/web/index.ts`; class names change by the table in 2.2, the outlines of the form's fields taking `border-text-muted`; `globals.css` reads `--colour-surface-base` and the other new variables.
 - Apps:
   - `generate-project.ts` (Apple and Android) stops writing `ShopTheme.swift` and `ShopTheme.kt`; the Android launcher icon reads `colourTable(tokens())`.
   - The shop uses no Apple or Android host, so its generators deliver the fonts as the hosts do, in place of their own font copies: each digest checked, then `fontFiles(tokens(), "apple")` copied into the bundle's `clod-theme-assets/` and listed in `UIAppFonts`, and `fontFiles(tokens(), "android")` copied into the assets at their destinations, the sources read from the application root, `..` from the Gradle project in `android/`, as android-host does with `applicationRoot: ".."`.
@@ -526,6 +528,7 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
    - `hex C9A84`, which is not a colour, and `none` written otherwise (`None`, ` none`, `{{ primaryColour }}`): `InvalidColour`;
    - `hex 1D2B53` on dark looks and `hex F5E6C8` on light ones: `UnreadableTheme`;
    - a file without `colour.text.primary`: `InvalidTokenFile`, its sentences starting `Rule 1: `;
+   - the outline fixture look, ClodHub's counterexample: `InvalidTokenFile` with `Rule 8: shellPalette.outline on surface.raised: 2.99 below 3`;
    - derived colours, on two dark fixture looks:
      - black: surfaces `#000000`, primary `#757575`, onPrimary `#ffffff`. Refused for its derived hover and pressed (`InvalidTokenFile`, two `Rule 8: ` sentences), valid once it states both as `#757575`. On it, the setting `hex 767676` is accepted with onPrimary `#000000`: the look's white does not read on the derived hover and pressed, and black reads on all three;
      - grey: surfaces `#767676`, white text, primary, hover and pressed `#000000`. Valid, but the setting `hex 000000` is refused (`UnreadableTheme`): the hover and pressed derived from it fail as text on the surfaces.
@@ -602,18 +605,18 @@ The checks are in `checks/`. From the workspace root, `node recipes/webshop/auth
 | Script | What it checks | Result |
 |---|---|---|
 | `check-schema.mjs` | the examples and test looks against `theme.tokens.schema.json` (Ajv 2020, strict); the malformed files of `fixtures/malformed.json`, each with `Rule 1: ` sentences; the three documents with `tools/standards/validate-interface.mjs`; every `$ref` and method name of `theme.json` and `animated-background.json`; `theme.json`'s `TokenFile` against the schema; every resolved example, with and without its optional colours, against `theme.json`'s `Tokens` | 6 examples valid; 21 of 21 malformed files refused; 3 documents valid; `TokenFile` and its 27 parts equal the schema |
-| `check-rules.mjs` | rules 2 to 8 of 1.12, block by block: no problems in the examples, and each case of `fixtures/rule-cases.json` breaks exactly the rules it names, each sentence starting `Rule N: ` | 22 of 22 rule cases |
+| `check-rules.mjs` | rules 2 to 8 of 1.12, block by block: no problems in the examples and the valid test looks, and each case of `fixtures/rule-cases.json` breaks exactly the rules it names, each sentence starting `Rule N: ` | 23 of 23 rule cases |
 | `check-contrast.mjs` | the theme's 29 readable pairs (1.6) and the consumers' 3 (section 3), every example as written and with core colours only; the palette's 7 pairs; the colour table; the derived roles | lowest 4.60 (ivory's `status.warning` on the base) and 4.63 (contrast-night without extras, `paperAccent`) |
-| `check-refusals.mjs` | the primary colour fixtures of `fixtures/refusals.json`, over the examples and the test looks of `fixtures/looks/`, against the reference: each outcome's colours, or its error's name, code and data (for `InvalidTokenFile`, the rules its sentences name) | 17 settings and 25 resolutions: 9 accepted, 16 refused |
+| `check-refusals.mjs` | the primary colour fixtures of `fixtures/refusals.json`, over the examples and the test looks of `fixtures/looks/`, against the reference: each outcome's colours, or its error's name, code and data (for `InvalidTokenFile`, the rules its sentences name) | 17 settings and 26 resolutions: 9 accepted, 17 refused |
 | `check-alpha.mjs` | the byte fixtures of `fixtures/alpha-bytes.json` (1.7); every alpha in the examples, resolved to its byte and drawn over the base with byte ÷ 255 | 4 fixtures; 21 alphas |
 | `check-font-files.mjs` | the font files and licences against site-theme's: sha256, header, family, PostScript name, weights and axes (read by `fontinfo.py`), copyright line and notice | 7 font files, 6 licences |
 | `check-sources.mjs` | the examples' values against today's sources: site-theme's `themes.ts` and the two OurPoker providers' `themes.json`, apart from the changes the README states; `examples/recipe-selection.json` against ClodHub's: OurPoker's questions and `theme` job as `classes/prepare_ourpoker_theme_recipe.py` builds them, every provider's version as `classes/proof/theme-package-candidates.json` gives it, and the suitability of `components/theme` | 33 values in each shop look, 33 in each OurPoker look |
 | `check-background.mjs` | the background's colours (1.13) for every example; `examples/ourpoker-background.json` against `animated-background.json`, its settings the defaults OurPoker's recipe in `recipe-selection.json` leaves, drawing today's night; no OurPoker screen or look in `animated-background.json` | 6 scenes |
-| `check-colours.mjs` | `fixtures/linear.json` against its formula and its 17 significant digits; `adjustLightness` and `withLightness` against `fixtures/hsl.json`; `readablePairs` against `fixtures/readable-pairs.json`, exact ratios; `shellPalette` against `fixtures/palette.json`, the translucent test look's `error`, `outline` and `onSurface` drawn over the panel | 256 values; 1024 grey results and 33 half cases, 17 halves rounded down; 203 ratios; 9 palettes |
+| `check-colours.mjs` | `fixtures/linear.json` against its formula and its 17 significant digits; `adjustLightness` and `withLightness` against `fixtures/hsl.json`; `readablePairs` against `fixtures/readable-pairs.json`, exact ratios; `shellPalette` against `fixtures/palette.json`, the translucent test look's `error`, `outline` (`text.muted`), `outlineVariant` (`border.default`) and `onSurface` drawn over the panel | 256 values; 1024 grey results and 33 half cases, 17 halves rounded down; 203 ratios; 9 palettes |
 | `check-web.mjs` | 1.14 against `fixtures/web.json`: the font stacks, also as `cssVariables` gives them; the Tailwind font sizes; durations in `s` and in fractions of `ms` as whole milliseconds; `applyTokens` after another look; `fontFiles` with a slot | 7 font stacks; 16 variables removed |
 | `check-hosts.mjs` | every example's font records through the three hosts' own code: web-host's `fontAssets` and `webHostConfig` in web and desktop builds; apple-host's `renderApple`, its `UIAppFonts` and its copy step into a bundle; android-host's `renderFontAssets` with `applicationRoot` `"."` and `".."`, and the Gradle check it writes, compiled with `kotlinc` under clod's gradle lock | 7 font files and 6 licences for each host; the Gradle check passes 6 cases and refuses 1 changed digest |
 | `selection.py` | `examples/recipe-selection.json`'s outcomes through clod's `World`, `select` and `settings`, the fit check left out (the class is a draft) | 5 of 5 outcomes |
-| `check-readme.mjs` | this README's statements, read from its text: the providers and the default of 1.1 against `classes/prepare_theme_candidates.py`, the tables of 1.3, 1.4, 1.8, 1.9, 1.11, section 3 and this section, and the rules, ratios, counts and values quoted; then no long dashes or abbreviations in any draft | 156 statements |
+| `check-readme.mjs` | this README's statements, read from its text: the providers and the default of 1.1 against `classes/prepare_theme_candidates.py`, the tables of 1.3, 1.4, 1.6, 1.8, 1.9, 1.11, section 3 and this section, and the rules, ratios, counts and values quoted; then no long dashes or abbreviations in any draft | 161 statements |
 
 The checks share a reference implementation:
 - `reference.mjs`: resolution, the colour helpers, the readable pairs, the rules of 1.12 and the host views;
@@ -628,4 +631,5 @@ Details the checks confirm:
 - The schemes' refused colours fail 9 pairs on the shop looks and 11 on the others.
 - The black test look is refused for its derived hover (3.23:1 under onPrimary) and pressed (2.37:1), and accepted with both stated. On it, `hex 767676` is accepted with onPrimary `#000000`: the look's white reads at 4.54, 3.19 and 2.35 on the primary, hover and pressed colours, black at 4.62, 6.57 and 8.93.
 - The grey test look is valid. On it, `hex 000000` keeps the look's white onPrimary (12.63:1 or more) and is refused for its derived hover (3.83:1 as text on the surfaces) and pressed (2.78:1).
+- The outline test look, ClodHub's counterexample (`classes/proof/theme-outline-valid-counterexample.tokens.json`), passes all 29 pairs, but its `text.muted` `#6f0801ae` drawn over the panel `#def627` gives the outline `#92540d`, which reads 2.99:1 on raised areas (`#05cad9`), so rule 8 refuses it.
 - The translucent test look, night with `text.primary` and `status.error` at alpha 0.8, shows the palette's grounds: its `error` is `#d1595a` drawn over the panel, where the base would give `#d05859`.

@@ -776,6 +776,17 @@
       }
     },
     {
+      "look": "outline",
+      "primaryColour": null,
+      "platforms": ["typescript"],
+      "error": {
+        "name": "InvalidTokenFile",
+        "code": 1,
+        "rules": [8],
+        "data": ["Rule 8: shellPalette.outline on surface.raised: 2.99 below 3"]
+      }
+    },
+    {
       "look": "black-stated",
       "primaryColour": null,
       "platforms": ["typescript", "swift", "kotlin"],

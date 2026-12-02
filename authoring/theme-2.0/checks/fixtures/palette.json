@@ -1,5 +1,5 @@
 {
-  "description": "shellPalette for each example and test look (README 1.11): background and surface drawn over the base, every other role over the panel, each on-colour over its role's drawn colour. The translucent look's text, border and error colours have alpha, so the grounds show in its numbers. Numbers are 0xAARRGGBB.",
+  "description": "shellPalette for each example and test look (README 1.11): background and surface drawn over the base, every other role over the panel, each on-colour over its role's drawn colour; outline is text.muted, the boundary that identifies a control, and outlineVariant border.default, the decorative line. The translucent look's text, border and error colours have alpha, so the grounds show in its numbers. Numbers are 0xAARRGGBB.",
   "looks": [
     {
       "look": "contrast-night",
@@ -20,7 +20,7 @@
         "surfaceContainer": 4279505940,
         "surfaceContainerHigh": 4280756007,
         "surfaceContainerHighest": 4280756007,
-        "outline": 4294967295,
+        "outline": 4292927712,
         "outlineVariant": 4294967295,
         "error": 4294934656,
         "onError": 4278190080
@@ -41,7 +41,7 @@
         "surfaceContainer": "#141414",
         "surfaceContainerHigh": "#272727",
         "surfaceContainerHighest": "#272727",
-        "outline": "#ffffff",
+        "outline": "#e0e0e0",
         "outlineVariant": "#ffffff",
         "error": "#ff8080",
         "onError": "#000000"
@@ -66,7 +66,7 @@
         "surfaceContainer": 4294967295,
         "surfaceContainerHigh": 4293783020,
         "surfaceContainerHighest": 4293783020,
-        "outline": 4292398523,
+        "outline": 4284240712,
         "outlineVariant": 4292398523,
         "error": 4289930782,
         "onError": 4294967295
@@ -87,7 +87,7 @@
         "surfaceContainer": "#ffffff",
         "surfaceContainerHigh": "#ededec",
         "surfaceContainerHighest": "#ededec",
-        "outline": "#d8cdbb",
+        "outline": "#5c5348",
         "outlineVariant": "#d8cdbb",
         "error": "#b3261e",
         "onError": "#ffffff"
@@ -112,7 +112,7 @@
         "surfaceContainer": 4294967295,
         "surfaceContainerHigh": 4294044642,
         "surfaceContainerHighest": 4294044642,
-        "outline": 4293122766,
+        "outline": 4285227609,
         "outlineVariant": 4293122766,
         "error": 4290321436,
         "onError": 4294967295
@@ -133,7 +133,7 @@
         "surfaceContainer": "#ffffff",
         "surfaceContainerHigh": "#f1ebe2",
         "surfaceContainerHighest": "#f1ebe2",
-        "outline": "#e3dace",
+        "outline": "#6b6259",
         "outlineVariant": "#e3dace",
         "error": "#b91c1c",
         "onError": "#ffffff"
@@ -158,7 +158,7 @@
         "surfaceContainer": 4279833365,
         "surfaceContainerHigh": 4280951845,
         "surfaceContainerHighest": 4280951845,
-        "outline": 4283777834,
+        "outline": 4289110169,
         "outlineVariant": 4283777834,
         "error": 4294929259,
         "onError": 4278190080
@@ -179,7 +179,7 @@
         "surfaceContainer": "#191315",
         "surfaceContainerHigh": "#2a2425",
         "surfaceContainerHighest": "#2a2425",
-        "outline": "#55432a",
+        "outline": "#a6a099",
         "outlineVariant": "#55432a",
         "error": "#ff6b6b",
         "onError": "#000000"
@@ -204,7 +204,7 @@
         "surfaceContainer": 4279900698,
         "surfaceContainerHigh": 4280953386,
         "surfaceContainerHighest": 4280953386,
-        "outline": 4281545523,
+        "outline": 4288716960,
         "outlineVariant": 4281545523,
         "error": 4294472049,
         "onError": 4278190080
@@ -225,7 +225,7 @@
         "surfaceContainer": "#1a1a1a",
         "surfaceContainerHigh": "#2a2a2a",
         "surfaceContainerHighest": "#2a2a2a",
-        "outline": "#333333",
+        "outline": "#a0a0a0",
         "outlineVariant": "#333333",
         "error": "#f87171",
         "onError": "#000000"
@@ -250,7 +250,7 @@
         "surfaceContainer": 4294967295,
         "surfaceContainerHigh": 4293192929,
         "surfaceContainerHighest": 4293192929,
-        "outline": 4292009424,
+        "outline": 4284115808,
         "outlineVariant": 4292009424,
         "error": 4289995544,
         "onError": 4294967295
@@ -271,7 +271,7 @@
         "surfaceContainer": "#ffffff",
         "surfaceContainerHigh": "#e4ece1",
         "surfaceContainerHighest": "#e4ece1",
-        "outline": "#d2ddd0",
+        "outline": "#5a6b60",
         "outlineVariant": "#d2ddd0",
         "error": "#b42318",
         "onError": "#ffffff"
@@ -296,7 +296,7 @@
         "surfaceContainer": 4278190080,
         "surfaceContainerHigh": 4278190080,
         "surfaceContainerHighest": 4278190080,
-        "outline": 4281545523,
+        "outline": 4288716960,
         "outlineVariant": 4281545523,
         "error": 4294472049,
         "onError": 4278190080
@@ -317,7 +317,7 @@
         "surfaceContainer": "#000000",
         "surfaceContainerHigh": "#000000",
         "surfaceContainerHighest": "#000000",
-        "outline": "#333333",
+        "outline": "#a0a0a0",
         "outlineVariant": "#333333",
         "error": "#f87171",
         "onError": "#000000"
@@ -342,7 +342,7 @@
         "surfaceContainer": 4285953654,
         "surfaceContainerHigh": 4285953654,
         "surfaceContainerHighest": 4285953654,
-        "outline": 4281545523,
+        "outline": 4294967295,
         "outlineVariant": 4281545523,
         "error": 4278190080,
         "onError": 4294967295
@@ -363,7 +363,7 @@
         "surfaceContainer": "#767676",
         "surfaceContainerHigh": "#767676",
         "surfaceContainerHighest": "#767676",
-        "outline": "#333333",
+        "outline": "#ffffff",
         "outlineVariant": "#333333",
         "error": "#000000",
         "onError": "#ffffff"
@@ -388,7 +388,7 @@
         "surfaceContainer": 4279833365,
         "surfaceContainerHigh": 4280754466,
         "surfaceContainerHighest": 4280754466,
-        "outline": 4283777834,
+        "outline": 4289110169,
         "outlineVariant": 4283777834,
         "error": 4291909978,
         "onError": 4278190080
@@ -409,7 +409,7 @@
         "surfaceContainer": "#191315",
         "surfaceContainerHigh": "#272122",
         "surfaceContainerHighest": "#272122",
-        "outline": "#55432a",
+        "outline": "#a6a099",
         "outlineVariant": "#55432a",
         "error": "#d1595a",
         "onError": "#000000"

@@ -233,6 +233,8 @@ export function grounds(tokens) {
   return { "surface.base": base, "surface.default": panel, "surface.raised": over(c.surface.raised, panel), "action.primary": parse(c.action.primary),
     "action.primaryHover": over(c.action.primaryHover, base), "action.primaryPressed": over(c.action.primaryPressed, base) };
 }
+// The palette's outline reads at 3:1 or more on every surface (rule 8).
+export const OUTLINE_MINIMUM = 3;
 // The theme's readable pairs: 29.
 export const PAIRS = [
   ...["text.primary", "text.secondary", "text.muted", "action.primary", "action.primaryHover", "action.primaryPressed"]
@@ -262,7 +264,8 @@ export function resolveChecked(file, settings = {}) {
 
 const argb = (c) => ((255 << 24) | (c.r << 16) | (c.g << 8) | c.b) >>> 0;
 // android-host's palette (README 1.11): background and surface drawn over the base; every other role over the panel (surface.default
-// drawn over the base), error and outline included; each on-colour over its role's drawn colour.
+// drawn over the base), error and outline included; each on-colour over its role's drawn colour. outline is the boundary that
+// identifies a control, text.muted; outlineVariant the decorative line, border.default.
 export function shellPalette(tokens) {
   const c = tokens.colour;
   const base = parse(c.surface.base);
@@ -270,7 +273,7 @@ export function shellPalette(tokens) {
   const raised = over(c.surface.raised, panel);
   const primary = over(c.action.primary, panel);
   const secondary = over(c.action.primaryHover, panel);
-  const outline = over(c.border.default, panel);
+  const outline = over(c.text.muted, panel), outlineVariant = over(c.border.default, panel);
   const error = over(c.status.error, panel);
   const p = {
     primary, onPrimary: over(c.action.onPrimary, primary),
@@ -280,7 +283,7 @@ export function shellPalette(tokens) {
     surface: panel, onSurface: over(c.text.primary, panel),
     surfaceVariant: raised, onSurfaceVariant: over(c.text.secondary, raised),
     surfaceContainer: panel, surfaceContainerHigh: raised, surfaceContainerHighest: raised,
-    outline, outlineVariant: outline, error, onError: moreReadable(WHITE, BLACK, error),
+    outline, outlineVariant, error, onError: moreReadable(WHITE, BLACK, error),
   };
   return { dark: tokens.scheme === "dark", colours: p, numbers: Object.fromEntries(Object.entries(p).map(([k, v]) => [k, argb(v)])) };
 }
@@ -369,9 +372,16 @@ export function ruleProblems(file) {
   const [baseLight, textLight] = [luminance(base), luminance(over(tokens.colour.text.primary, base))];
   if (ext.scheme === "dark" ? !(baseLight < textLight) : !(baseLight > textLight)) add(7, `a ${ext.scheme} look needs its base ${ext.scheme === "dark" ? "darker" : "lighter"} than its text`);
 
-  // Rule 8: every readable pair of the resolved tokens passes; a problem with a derived colour marks it derived.
+  // Rule 8: every readable pair of the resolved tokens passes; a problem with a derived colour marks it derived. And the palette's
+  // outline, text.muted drawn over the panel (README 1.11), reads at 3:1 on the base, the panel and the raised colour, each drawn as
+  // the pairs' grounds are.
   const mark = (path) => (tokens.derived.includes(path) ? `${path} (derived)` : path);
   for (const p of pairsFor(tokens)) if (!p.passes) add(8, `${mark(p.foreground)} on ${mark(p.background)}: ${floor2(p.ratio)} below ${p.minimum}`);
+  const g = grounds(tokens), outline = shellPalette(tokens).colours.outline;
+  for (const surface of ["surface.base", "surface.default", "surface.raised"]) {
+    const ratio = contrast(outline, g[surface]);
+    if (ratio < OUTLINE_MINIMUM) add(8, `shellPalette.outline on ${mark(`colour.${surface}`).slice("colour.".length)}: ${floor2(ratio)} below ${OUTLINE_MINIMUM}`);
+  }
   return out;
 }
 

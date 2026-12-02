@@ -287,22 +287,26 @@ def build(theme, log_path):
 
 
 def listening(port):
-    with socket.socket() as probe:
-        probe.settimeout(1)
-        return probe.connect_ex(("127.0.0.1", port)) == 0
+    """Something answers on the port at 127.0.0.1 or ::1: the shop listens on localhost, which is ::1 alone on macOS."""
+    for family, host in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")):
+        with socket.socket(family) as probe:
+            probe.settimeout(1)
+            if probe.connect_ex((host, port)) == 0:
+                return True
+    return False
 
 
 @contextlib.contextmanager
 def running_shop(base, port, pin, secret, log_path):
     with open(log_path, "wb") as log:
-        process = subprocess.Popen(["npx", "next", "start", "-p", str(port)], cwd=APP,
+        process = subprocess.Popen(["npm", "start", "--", "--port", str(port)], cwd=APP,
                                    env={**os.environ, "ADMIN_PIN": pin, "STAFF_SESSION_SECRET": secret, "NEXT_TELEMETRY_DISABLED": "1"},
                                    stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     try:
         deadline = time.monotonic() + 60
         while True:
             if process.poll() is not None:
-                raise SystemExit(f"next start stopped:\n{tail(log_path)}")
+                raise SystemExit(f"npm start stopped:\n{tail(log_path)}")
             with contextlib.suppress(urllib.error.URLError, OSError):
                 with OPENER.open(base + "/api/health", timeout=2) as response:
                     if response.status == 200:

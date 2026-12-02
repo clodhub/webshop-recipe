@@ -51,5 +51,5 @@ export const settings: ShopSettings = settingsFrom(rawSettings);
 // The site runs on this machine: payments and email may run simulated, and secure cookies are not required.
 export function isLocal(address: string = settings.siteAddress): boolean {
   const host = new URL(address).hostname;
-  return host === 'localhost' || host === '127.0.0.1' || host === '::1' || host.endsWith('.localhost');
+  return host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host.endsWith('.localhost');
 }

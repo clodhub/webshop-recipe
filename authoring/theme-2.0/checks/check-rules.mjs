@@ -1,10 +1,11 @@
-// Rules 2 to 8 of README 1.12, block by block (reference.mjs, ruleProblems): no problems in the examples, and each case of
-// fixtures/rule-cases.json, valid in shape, breaks exactly the rules it names, validateTokenFile's sentences starting Rule N:.
+// Rules 2 to 8 of README 1.12, block by block (reference.mjs, ruleProblems): no problems in the examples and the valid test looks, and
+// each case of fixtures/rule-cases.json, valid in shape, breaks exactly the rules it names, validateTokenFile's sentences starting Rule N:.
 import { CHECKS, applyPatch, examples, look, read, validateShape } from "./lib.mjs";
 import { ruleProblems, validateTokenFile } from "./reference.mjs";
 
 export async function check(t) {
-  for (const [name, file] of Object.entries(examples)) {
+  const valid = ["black-stated", "grey", "translucent"];
+  for (const [name, file] of [...Object.entries(examples), ...valid.map((name) => [name, look(name)])]) {
     const problems = ruleProblems(file);
     t.ok(problems.length === 0, `${name}: ${problems.map((p) => p.text).join("; ")}`);
   }
@@ -22,5 +23,5 @@ export async function check(t) {
   }
   t.ok([2, 3, 4, 5, 6, 7, 8].every((n) => cases.some((c) => c.rules.includes(n))), "a rule without a case");
   t.facts = { cases: cases.length, exact };
-  t.summary = `no problems in the ${Object.keys(examples).length} examples; ${exact} of ${cases.length} rule cases break exactly the rules they name, each sentence starting Rule N:, at least one case for each of rules 2 to 8`;
+  t.summary = `no problems in the ${Object.keys(examples).length} examples and the ${valid.length} valid test looks; ${exact} of ${cases.length} rule cases break exactly the rules they name, each sentence starting Rule N:, at least one case for each of rules 2 to 8`;
 }

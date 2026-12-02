@@ -1,5 +1,5 @@
 // The README's statements, read from its text and compared with the drafts and with what the other checks found: the providers and
-// the default of 1.1 against ClodHub's classes/prepare_theme_candidates.py, the tables of 1.3, 1.4, 1.8, 1.9, 1.11 and section 3, the
+// the default of 1.1 against ClodHub's classes/prepare_theme_candidates.py, the tables of 1.3, 1.4, 1.6, 1.8, 1.9, 1.11 and section 3, the
 // values, rules and ratios quoted, and section 5's results; then no long dashes or abbreviations in any draft.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { CHECKS, DRAFTS, ROOT, applyPatch, bare, examples, look, read, themeDocument, validateShape } from "./lib.mjs";
@@ -79,6 +79,20 @@ export async function check(t, { facts }) {
     const v = p.value.value;
     return web.durations.milliseconds[p.path.split("/")[3]] === Math.floor((p.value.unit === "s" ? v * 1000 : v) + 0.5);
   }), "1.7: durations as whole milliseconds");
+  // 1.6: the pairs' table, in readablePairs' order, and their count.
+  const pairRows = [...section("### 1.6", "### 1.7").matchAll(/^\| (`[^|]+) \| (`[^|]+) \| ([\d.]+) \|$/gm)];
+  const names = (cell) => { let group = ""; return [...cell.matchAll(/`([\w.]+)`/g)].map((m) => (m[1].startsWith(".") ? group + m[1] : ((group = m[1].split(".")[0]), m[1]))); };
+  const tabled = pairRows.flatMap(([, fores, grounds, minimum]) => names(fores).flatMap((fore) => names(grounds).map((ground) => [fore, ground, Number(minimum)])));
+  check(pairRows.length === 3 && JSON.stringify(tabled) === JSON.stringify(R.PAIRS), "1.6: the pairs' table");
+  const [, pairCount] = claim(/That is (\d+) pairs, all passing/);
+  check(Number(pairCount) === R.PAIRS.length, "1.6: the pairs' count");
+  // 1.3 and 1.11: the role that marks a control's boundary is the palette's outline; the decorative border is outlineVariant only.
+  const [, boundaryPath] = claim(/^\| `colour\.([\w.]+)` \| core \| [^|]*the boundary that identifies a control[^|]*\|$/m);
+  const [, decorativePath] = claim(/^\| `colour\.([\w.]+)` \| core \| Decorative only[^|]*\|$/m);
+  const [, outlineFrom, variantFrom] = claim(/^\| `outline`, `outlineVariant` \| `([\w.]+)`; `([\w.]+)` \| the panel \|$/m);
+  const others = [...section("### 1.11", "### 1.12").matchAll(/^\| (`\w+`(?:, `\w+`)*) \| (.+?) \| (.+?) \|$/gm)].filter((m) => !m[1].startsWith("`outline`")).map((m) => m[2]);
+  check(outlineFrom === boundaryPath && boundaryPath === "text.muted" && variantFrom === decorativePath && decorativePath === "border.default"
+    && others.every((cell) => !cell.includes(`\`${decorativePath}\``)), "1.3 and 1.11: the control boundary and the decorative border");
   // 1.5 and 1.6: sage's accent today, the lowest pair.
   const [, sageRatio] = claim(/`hex 2F7F86` on sage, accepted today, now reads at (\d\.\d\d):1/);
   check(facts.refusals.sageRatio?.toFixed(2) === sageRatio, "1.5: sage's hex 2F7F86");
@@ -151,12 +165,20 @@ export async function check(t, { facts }) {
   const [, bound] = claim(/agree with its hex: `\|component × 255 - byte\| ≤ (0\.5)` for each channel/);
   const breaksRule2 = (component) => R.ruleProblems(applyPatch(examples.noir, [{ op: "replace", path: "/colour/text/primary/$value/components", value: [component, 1, 1] }])).some((p) => p.rule === 2);
   check(examples.noir.colour.text.primary.$value.hex === "#ffffff" && [254.4, 254.49, 254.5, 254.51, 255].every((x) => breaksRule2(x / 255) === Math.abs((x / 255) * 255 - 255) > Number(bound)), "1.12: rule 2's bound");
-  const [, rule8Form] = claim(/Its sentences read `(Rule 8: [^`]+)`/);
+  const [, rule8Form] = claim(/A pair's sentences read `(Rule 8: [^`]+)`/);
   const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const colourName = "colour\\.[\\w.]+(?: \\(derived\\))?";
   const rule8 = new RegExp(`^${escape(rule8Form ?? "").replace("<foreground>", colourName).replace("<ground>", colourName).replace("<ratio>", "\\d+(?:\\.\\d{1,2})?")}$`);
   const blackSentences = R.validateTokenFile(look("black"), validateShape);
   check(blackSentences.length === 2 && blackSentences.every((sentence) => rule8.test(sentence) && sentence.includes("(derived)")), "1.12: rule 8's sentences");
+  // 1.6, 1.11 and 1.12: the outline's minimum and sentence, against the reference and the outline test look's refusal.
+  const [, outlineForm, outlineMinimum] = claim(/The outline's read `(Rule 8: shellPalette\.outline on <surface>: <ratio> below (\d+))`/);
+  const [, checkedAt] = claim(/is not a pair: rule 8 checks it at (\d+):1 \(1\.12\)/);
+  const [, checkedOn] = claim(/differs by design; rule 8 checks it at (\d+):1 on the base, the panel and the raised colour \(1\.12\)/);
+  const outlineRefusal = read(`${CHECKS}/fixtures/refusals.json`).resolutions.find((r) => r.look === "outline")?.error;
+  const outlineSentence = (outlineForm ?? "").replace("<surface>", "surface.raised").replace("<ratio>", "2.99");
+  check([outlineMinimum, checkedAt, checkedOn].every((m) => Number(m) === R.OUTLINE_MINIMUM) && JSON.stringify(outlineRefusal?.data) === JSON.stringify([outlineSentence])
+    && JSON.stringify(R.validateTokenFile(look("outline"), validateShape)) === JSON.stringify([outlineSentence]), "1.6, 1.11 and 1.12: the outline's check");
   // 1.14: a font stack, the duration variable and the Tailwind font sizes.
   const [, stackLook, stackRole, stackCss] = claim(/ ([a-z-]+)'s (body|heading): `([^`]+)`\.$/m);
   check(examples[stackLook] && W.fontStack(examples[stackLook].font[stackRole].$value) === stackCss
@@ -227,6 +249,10 @@ export async function check(t, { facts }) {
   check(blackHover === f.refusals.blackHover.toFixed(2) && blackPressed === f.refusals.blackPressed.toFixed(2), "section 5: the black test look");
   const statedNumbers = numbers(results, /accepted with onPrimary `(#[0-9a-f]{6})`: the look's white reads at (\d\.\d\d), (\d\.\d\d) and (\d\.\d\d) on the primary, hover and pressed colours, black at (\d\.\d\d), (\d\.\d\d) and (\d\.\d\d)/);
   check(JSON.stringify(statedNumbers) === JSON.stringify([f.refusals.statedOnPrimary, ...f.refusals.statedWhite.map((x) => x.toFixed(2)), ...f.refusals.statedBlack.map((x) => x.toFixed(2))]), "section 5: hex 767676 on the black test look");
+  const [muted, panelHex, outlineHex, outlineRatio, raisedHex] = numbers(results, /its `text\.muted` `(#[0-9a-f]{8})` drawn over the panel `(#[0-9a-f]{6})` gives the outline `(#[0-9a-f]{6})`, which reads (\d\.\d\d):1 on raised areas \(`(#[0-9a-f]{6})`\)/);
+  const counter = R.resolve(look("outline")), counterGrounds = R.grounds(counter), counterOutline = R.shellPalette(counter).colours.outline;
+  check(counter.colour.text.muted === muted && R.hexOf(counterGrounds["surface.default"]) === panelHex && R.hexOf(counterOutline) === outlineHex && R.hexOf(counterGrounds["surface.raised"]) === raisedHex
+    && R.floor2(R.contrast(counterOutline, counterGrounds["surface.raised"])).toFixed(2) === outlineRatio && R.pairsFor(counter).every((p) => p.passes), "section 5: the outline test look");
   const [translucentAlpha, panelError, baseError] = numbers(results, /night with `text\.primary` and `status\.error` at alpha (0\.\d+), shows the palette's grounds: its `error` is `(#[0-9a-f]{6})` drawn over the panel, where the base would give `(#[0-9a-f]{6})`/);
   const translucent = R.resolve(look("translucent")), translucentFile = look("translucent");
   check([translucentFile.colour.text.primary.$value.alpha, translucentFile.colour.status.error.$value.alpha].every((a) => a === Number(translucentAlpha))

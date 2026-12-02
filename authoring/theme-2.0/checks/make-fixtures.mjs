@@ -2,7 +2,8 @@
 // fixtures, the alpha bytes, the HSL cases, the readable pairs, the palettes and the web cases, each with the outcome the reference
 // gives it. The checks only read them. Run from the workspace root:
 // node recipes/webshop/authoring/theme-2.0/checks/make-fixtures.mjs
-import { mkdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const FIXTURES = fileURLToPath(new URL("./fixtures", import.meta.url));
@@ -23,7 +24,7 @@ writeFileSync(`${FIXTURES}/linear.json`, [
   "",
 ].join("\n"));
 
-const { applyPatch, examples, validateShape } = await import("./lib.mjs");
+const { ROOT, applyPatch, examples, read, validateShape } = await import("./lib.mjs");
 const R = await import("./reference.mjs");
 const W = await import("./web.mjs");
 const { fontFiles } = await import("./font-records.mjs");
@@ -96,6 +97,7 @@ const RULE_CASES = [
   ["unreadable muted text", "noir", [{ op: "replace", path: "/colour/text/muted", value: colour("#333333") }], [8]],
   ["a hover colour that does not read", "noir", [{ op: "replace", path: "/colour/action/primaryHover", value: colour("#4d4d4d") }], [8]],
   ["derived hover and pressed colours that do not read", "black", [], [8]],
+  ["a drawn outline below 3:1 on raised", "outline", [], [8]],
 ];
 
 // The test looks: from noir, black surfaces under a grey primary and white onPrimary, first without hover and pressed, then with
@@ -139,6 +141,13 @@ for (const name of ["black-stated", "grey", "translucent"]) {
   const problems = R.validateTokenFile(looks[name], validateShape);
   if (problems.length) throw new Error(`the test look ${name} does not validate: ${problems.join("; ")}`);
 }
+// The outline test look: ClodHub's counterexample, copied byte for byte (classes/proof/theme-outline-surface-search.json gives its
+// digest). Its text.muted passes the 29 pairs, but drawn over the panel as the palette's outline it reads below 3:1 on raised.
+const search = read(`${ROOT}/classes/proof/theme-outline-surface-search.json`).validTokenCounterexample;
+const counterexample = readFileSync(`${ROOT}/${search.path}`);
+if (createHash("sha256").update(counterexample).digest("hex") !== search.digest) throw new Error(`${search.path} differs from its recorded digest`);
+writeFileSync(`${FIXTURES}/looks/outline.tokens.json`, counterexample);
+looks.outline = JSON.parse(counterexample);
 
 write("malformed.json", {
   description: "Token files theme.tokens.schema.json must refuse: each is an example (examples/<look>.tokens.json) changed by a JSON Patch (RFC 6902).",
@@ -170,6 +179,7 @@ const RESOLUTIONS = [
   { look: "sage", primaryColour: "hex 2F7F86", platforms: ALL },
   { look: "noir", patch: [{ op: "remove", path: "/colour/text/primary" }], primaryColour: null, platforms: ["typescript"] },
   { look: "black", primaryColour: null, platforms: ["typescript"] },
+  { look: "outline", primaryColour: null, platforms: ["typescript"] },
   { look: "black-stated", primaryColour: null, platforms: ALL },
   { look: "black-stated", primaryColour: "hex 767676", platforms: ALL },
   { look: "grey", primaryColour: null, platforms: ALL },
@@ -277,7 +287,7 @@ write("readable-pairs.json", {
 }, 150);
 const paletteLooks = [...Object.keys(examples), "black-stated", "grey", "translucent"];
 write("palette.json", {
-  description: "shellPalette for each example and test look (README 1.11): background and surface drawn over the base, every other role over the panel, each on-colour over its role's drawn colour. The translucent look's text, border and error colours have alpha, so the grounds show in its numbers. Numbers are 0xAARRGGBB.",
+  description: "shellPalette for each example and test look (README 1.11): background and surface drawn over the base, every other role over the panel, each on-colour over its role's drawn colour; outline is text.muted, the boundary that identifies a control, and outlineVariant border.default, the decorative line. The translucent look's text, border and error colours have alpha, so the grounds show in its numbers. Numbers are 0xAARRGGBB.",
   looks: paletteLooks.map((name) => {
     const palette = R.shellPalette(R.resolve(looks[name]));
     return { look: name, dark: palette.dark, numbers: palette.numbers, colours: Object.fromEntries(Object.entries(palette.colours).map(([k, v]) => [k, R.hexOf(v)])) };

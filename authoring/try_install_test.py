@@ -221,8 +221,9 @@ class Processes(unittest.TestCase):
 
 
 SERVER = """
-import http.server, json, sys, time
+import http.server, json, socket, sys, time
 time.sleep(float(sys.argv[2]))
+host = sys.argv[3] if len(sys.argv) > 3 else "127.0.0.1"
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         found = self.path == "/api/health"
@@ -232,7 +233,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.wfile.write(json.dumps({"ok": found}).encode())
     def log_message(self, *args):
         pass
-http.server.HTTPServer(("127.0.0.1", int(sys.argv[1])), Handler).serve_forever()
+class Server(http.server.HTTPServer):
+    address_family = socket.AF_INET6 if ":" in host else socket.AF_INET
+    def server_bind(self):
+        if host == "::":
+            self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
+        super().server_bind()
+Server((host, int(sys.argv[1])), Handler).serve_forever()
 """
 
 
@@ -273,6 +280,55 @@ class Health(unittest.TestCase):
             port = listener.getsockname()[1]
             self.assertFalse(T.port_free(port))
         self.assertTrue(T.port_free(port))
+
+    def test_a_port_in_use_on_ipv6_loopback_only_is_not_free_and_is_waited_for(self):
+        with socket.socket(socket.AF_INET6) as listener:
+            listener.bind(("::1", 0))
+            listener.listen()
+            port = listener.getsockname()[1]
+            self.assertFalse(T.port_free(port))
+            T.wait_for_port(port, self.start(["sleep", "30"]), seconds=5)
+
+
+class Listener(unittest.TestCase):
+    """The listener step: every socket listening on the shop's port, as lsof lists them, must be on a loopback address."""
+
+    def setUp(self):
+        self.folder = temporary(self)
+        (self.folder / "server.py").write_text(SERVER)
+
+    def serve(self, host):
+        port = T.free_port()
+        launched = T.Launched([sys.executable, "-B", self.folder / "server.py", port, "0", host], self.folder, None, self.folder / "server.log")
+        self.addCleanup(launched.stop)
+        T.wait_for_port(port, launched, seconds=30)
+        return port, launched
+
+    def test_a_server_on_ipv4_or_ipv6_loopback_passes_with_its_address_and_process(self):
+        for host, address in (("127.0.0.1", "127.0.0.1"), ("::1", "[::1]")):
+            port, launched = self.serve(host)
+            result = T.listening_here_only(port)
+            self.assertEqual(result["addresses"], [address])
+            self.assertEqual([item["pid"] for item in result["listeners"]], [launched.pid])
+
+    def test_a_server_on_every_interface_fails_and_names_the_address(self):
+        for host in ("0.0.0.0", "::"):
+            port, launched = self.serve(host)
+            with self.assertRaises(T.Step) as caught:
+                T.listening_here_only(port)
+            self.assertIn(f"listens beyond this machine on port {port}: *", str(caught.exception))
+            self.assertEqual(caught.exception.result["listeners"][0]["address"], "*")
+
+    def test_a_port_nothing_listens_on_fails(self):
+        with self.assertRaises(T.Step) as caught:
+            T.listening_here_only(T.free_port())
+        self.assertIn("no socket listening", str(caught.exception))
+
+    def test_loopback_addresses_as_lsof_prints_them(self):
+        for address in ("127.0.0.1", "127.1.2.3", "[::1]", "[::ffff:127.0.0.1]"):
+            self.assertTrue(T.loopback(address), address)
+        for address in ("*", "0.0.0.0", "[::]", "192.168.2.251", "[fe80::1]", "localhost", "[::ffff:192.168.2.251]"):
+            self.assertFalse(T.loopback(address), address)
 
 
 PASSING = """
@@ -794,6 +850,7 @@ class Steps(unittest.TestCase):
         (self.work / "server.py").write_text(SERVER)
         self.store_step = {"step": "store", "shared": True, "ok": True, "seconds": 1.0, "result": {}}
         self.calls, self.commands, self.refusals = [], [], {}
+        self.bind = "127.0.0.1"
 
     def options(self, **changes):
         import argparse
@@ -839,9 +896,9 @@ class Steps(unittest.TestCase):
 
         class Served(original):
             def __init__(self, argv, cwd, env, log):
-                if argv[0] == "npx":  # next start, answered by a small server with /api/health
+                if [str(item) for item in argv[:4]] == ["npm", "start", "--", "--port"]:  # the shop, answered by a small server with /api/health
                     test.server_env = env
-                    argv = [sys.executable, "-B", folder / "server.py", argv[4], "0"]
+                    argv = [sys.executable, "-B", folder / "server.py", argv[4], "0", test.bind]
                 super().__init__(argv, cwd, env, log)
 
         with mock.patch.object(T, "clod", self.clod), mock.patch.object(T, "checked", self.checked), mock.patch.object(T, "Launched", Served):
@@ -857,8 +914,8 @@ class Steps(unittest.TestCase):
         self.assertTrue(summary["ok"], summary.get("error"))
         self.assertEqual(self.steps(summary), [("store", True), ("admission", True), ("questions", True), ("design", True), ("selections", True),
                                                ("install", True), ("stand-ins", True), ("environment", True), ("verify", True), ("npm-ci", True),
-                                               ("content", True), ("database", True), ("build", True), ("start", True), ("e2e", True), ("stop", True),
-                                               ("clean", True), ("reverify", True)])
+                                               ("content", True), ("database", True), ("build", True), ("start", True), ("listener", True), ("e2e", True),
+                                               ("stop", True), ("clean", True), ("reverify", True)])
         self.assertEqual(self.calls, ["questions", "design", "resolve", "install", "verify", "verify"])
         self.assertEqual(self.commands, ["npm ci", "npm run content", "npm run build"])
         self.assertEqual(self.answered["siteAddress"], f"http://localhost:{options.port}")
@@ -868,6 +925,7 @@ class Steps(unittest.TestCase):
         result = {step["step"]: step.get("result") for step in summary["steps"]}
         self.assertEqual([(item["file"], item["exit"], item["passed"]) for item in result["e2e"]["results"]], [("tests/gift-cards.e2e.test.ts", 0, 1)])
         self.assertEqual(result["start"]["health"], {"ok": True})
+        self.assertEqual(result["listener"]["addresses"], ["127.0.0.1"])
         self.assertEqual(result["stop"], {f"{sys.executable} -B {self.work / 'server.py'} {options.port}": "stopped"})
         self.assertEqual(result["content"], {"copied": 2, "imagesCopied": 0, "currency": "EUR", "pricesRewritten": None, "shop": {"name": "Example Shop", "email": "hello@example.com", "phone": "", "address": None, "geo": None, "timeZone": "Europe/London"}, "markersRemoved": None, "built": None})
         self.assertEqual(result["clean"], {"linksBefore": 1, "removed": ["node_modules", ".next"], "linksAfter": 0})
@@ -900,13 +958,24 @@ class Steps(unittest.TestCase):
         options = self.options(env={"MONGODB_URI": "mongodb://127.0.0.1:1"})
         summary = self.design("spanish-on-netlify", options)
         self.assertTrue(summary["ok"], summary.get("error"))
-        self.assertEqual(self.steps(summary)[-7:], [("database", True), ("build", True), ("start", True), ("e2e", None), ("stop", True),
-                                                    ("clean", True), ("reverify", True)])
+        self.assertEqual(self.steps(summary)[-8:], [("database", True), ("build", True), ("start", True), ("listener", True), ("e2e", None),
+                                                    ("stop", True), ("clean", True), ("reverify", True)])
         result = {step["step"]: step.get("result") for step in summary["steps"]}
         self.assertEqual(result["e2e"], "not run: live answer set")
         self.assertEqual(result["database"], {"records": "pkg:clod/com.clodhub/mongodb-records", "MONGODB_URI": "given"})
         self.assertEqual(summary["siteAddress"], {"design": "https://www.example-shop.es"})
         self.assertTrue(summary["live"])
+
+    def test_a_shop_that_listens_on_every_interface_fails_at_the_listener_step_and_is_stopped(self):
+        self.bind = "::"
+        options = self.options()
+        summary = self.design("shop-on-own-machine", options)
+        self.assertFalse(summary["ok"])
+        self.assertEqual(self.steps(summary)[-4:], [("build", True), ("start", True), ("listener", False), ("stop", True)])
+        listener = next(step for step in summary["steps"] if step["step"] == "listener")
+        self.assertIn(f"listens beyond this machine on port {options.port}: *", listener["error"])
+        self.assertEqual([item["address"] for item in listener["result"]["listeners"]], ["*"])
+        self.assertTrue(T.port_free(options.port))
 
     def test_a_design_in_mongodb_without_a_database_fails_before_the_server_starts(self):
         summary = self.design("members-and-mongodb-on-own-machine", self.options())

@@ -455,7 +455,7 @@ test('a booking with nothing to pay waits for its customer to confirm the addres
 });
 
 // Only against a simulated shop on this machine, which reads the client from X-Forwarded-For: the test makes ten bookings.
-const ownMachine = simulated || (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base) ? false : 'the shop is not on this machine');
+const ownMachine = simulated || (/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(base) ? false : 'the shop is not on this machine');
 
 test('one client makes at most ten bookings an hour, refused requests not counted; the next waits, and another client does not', { skip: ownMachine }, async () => {
   const { date, slot } = await freeSlot(28);

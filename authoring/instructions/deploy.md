@@ -241,7 +241,7 @@ Never put a value in git, a chat or an email. When the shop's folder is a git re
 
 **Your own machine:**
 
-- Write the variables in `.env.production` in the shop's folder, beside `package.json`, one `NAME=value` per line. `next build` and `next start` read it.
+- Write the variables in `.env.production` in the shop's folder, beside `package.json`, one `NAME=value` per line. `npm run build` and `npm start` read it.
 - Write `GOOGLE_PRIVATE_KEY` on one line, in double quotes, with `\n` where the key file has it.
 - Write a `$` in a value as `\$`: Next.js reads `$NAME` in this file as the value of another variable, even inside quotes.
 - Make the file readable only by the user that runs the shop: `chmod 600 .env.production`.
@@ -265,13 +265,14 @@ Never put a value in git, a chat or an email. When the shop's folder is a git re
 1. `npm ci` installs the exact versions in `package-lock.json`.
 2. Write the variables in `.env.production`.
 3. `npm run build` prepares the catalogue from `content/`, then runs `next build`.
-4. `npx next start --hostname localhost --port 3000` starts the shop, open to this machine only. Run it as a service that starts with the machine and restarts when it stops: systemd on Linux, launchd on macOS.
+4. `npm start -- --port 3000` starts the shop, open to this machine only: the shop's `start` script is `next start --hostname localhost`. Run it in the shop's folder as a service that starts with the machine and restarts when it stops: systemd on Linux, launchd on macOS.
 5. `caddy reverse-proxy --from www.yourshop.com --to localhost:3000` serves the shop over HTTPS. Run it as a service too.
-   - Every request then comes through Caddy, which writes the visitor's address and drops any address a visitor sends: the shop counts wrong PINs and confirmation emails by it. Started without `--hostname localhost`, the shop also answers on port 3000 from outside, where anyone can name any address.
+   - Every request then comes through Caddy, which writes the visitor's address and drops any address a visitor sends: the shop counts wrong PINs and confirmation emails by it. Started another way without `--hostname localhost`, the shop also answers on port 3000 from outside, where anyone can name any address.
+   - `lsof -nP -iTCP:3000 -sTCP:LISTEN` lists only `127.0.0.1` or `[::1]` addresses. Node listens on one address for `localhost`, and on macOS it is `::1`: there `http://localhost:3000` answers and `http://127.0.0.1:3000` does not.
    - To obtain its certificate, Caddy needs the DNS records and the open ports 80 and 443 described under "Hosting", and a data folder that it can write and that persists.
 6. `curl --fail --silent https://www.yourshop.com/api/health` answers `{"ok":true}`.
 
-When the records are in a file, the shop keeps all of them in `data/shop.ndjson` in its folder, and its files in `data/files/`. Back them up with the machine, and run only one `next start` per data file.
+When the records are in a file, the shop keeps all of them in `data/shop.ndjson` in its folder, and its files in `data/files/`. Back them up with the machine, and run only one `npm start` per data file.
 
 ### On Netlify
 
