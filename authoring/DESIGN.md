@@ -521,6 +521,7 @@ The recipe must install a generic version of the app that still works: no domain
 - **The theme, icons and shop files** follow in "Shared foundations in the shop" below.
 - **Tests and screenshots** read the shop they run against rather than naming example items. The 12 package images are taken again on the placeholder shop.
 - **Versions:** the recipe 0.3.0, shop-catalogue 0.2.0, and the components that require it at their next versions. The apps follow in their next slice.
+- **0.4.0:** 0.3.0 with stripe-payments 0.3.0 in the payments slot, whose Checkout turns Managed Payments off, since an account that has it on by default refuses 0.2.0's card-only Checkout; nothing else changes.
 
 ## Shared foundations in the shop (ClodHub's round, 1 and 2 December)
 

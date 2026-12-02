@@ -409,7 +409,7 @@
 <text xml:space="preserve" text-anchor="start" x="2296.25" y="-2989.85" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa">Web Shop</text>
 <text xml:space="preserve" text-anchor="start" x="2229.88" y="-2979.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Application&#45;owned code | Example definition</text>
 <text xml:space="preserve" text-anchor="start" x="2303.38" y="-2969.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Web Shop</text>
-<text xml:space="preserve" text-anchor="start" x="2276" y="-2959.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example revision 0.3.0</text>
+<text xml:space="preserve" text-anchor="start" x="2276" y="-2959.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example revision 0.4.0</text>
 <text xml:space="preserve" text-anchor="start" x="2211.75" y="-2931.5" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">INPUTS</text>
 <text xml:space="preserve" text-anchor="start" x="2381.5" y="-2931.5" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">OUTPUTS</text>
 <polygon fill="#222b3a" stroke="none" points="2205.75,-2861.5 2205.75,-2921.5 2374.5,-2921.5 2374.5,-2861.5 2205.75,-2861.5"/>
@@ -945,7 +945,7 @@
 <text xml:space="preserve" text-anchor="start" x="414.62" y="-1315.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Component | Example definition</text>
 <text xml:space="preserve" text-anchor="start" x="448.38" y="-1305.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Stripe payments</text>
 <text xml:space="preserve" text-anchor="start" x="400" y="-1295.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">pkg:clod/com.clodhub/stripe&#45;payments</text>
-<text xml:space="preserve" text-anchor="start" x="435.25" y="-1285.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example version 0.2.0</text>
+<text xml:space="preserve" text-anchor="start" x="435.25" y="-1285.25" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example version 0.3.0</text>
 <text xml:space="preserve" text-anchor="start" x="346.75" y="-1257" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">INPUTS</text>
 <text xml:space="preserve" text-anchor="start" x="562.75" y="-1257" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">OUTPUTS</text>
 <polygon fill="#222b3a" stroke="none" points="340.75,-1187 340.75,-1247 430.62,-1247 430.62,-1187 340.75,-1187"/>

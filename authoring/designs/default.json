@@ -520,7 +520,7 @@
       "kind": "component",
       "status": "example",
       "package": "pkg:clod/com.clodhub/stripe-payments",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "ports": [
         {
           "id": "payments",
@@ -1231,7 +1231,7 @@
       "name": "Web Shop",
       "kind": "application",
       "status": "example",
-      "revision": "0.3.0",
+      "revision": "0.4.0",
       "ports": [
         {
           "id": "records",

@@ -1,6 +1,6 @@
 # Web Shop recipe: instructions
 
-Package `pkg:clod/com.clodhub/webshop-recipe` 0.2.0. Part 1 is for the agent that answers the questions and writes the shop's content, part 2 for the owner who holds the accounts, part 3 installs the shop with clod, part 4 builds, runs and checks it, and part 5 is for maintainers of this repository. `recipe.json` is the source of truth; this file explains how to use it.
+Package `pkg:clod/com.clodhub/webshop-recipe` 0.4.0. Part 1 is for the agent that answers the questions and writes the shop's content, part 2 for the owner who holds the accounts, part 3 installs the shop with clod, part 4 builds, runs and checks it, and part 5 is for maintainers of this repository. `recipe.json` is the source of truth; this file explains how to use it.
 
 ## 1. For the agent
 

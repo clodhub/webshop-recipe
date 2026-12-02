@@ -20,7 +20,7 @@ sys.path.insert(0, os.environ.get("CLOD_CHECKOUT") or str(WORKSPACE / "clod"))
 from clod.model import DEFAULT_NAMESPACE, PACKAGE_PREFIX, canonical, digest, short_name  # noqa: E402
 PREFIX = PACKAGE_PREFIX + DEFAULT_NAMESPACE
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 APPLICATION = "application"
 
 # slot id -> preferred component. The slot id is the class's short name.

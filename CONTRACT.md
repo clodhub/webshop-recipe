@@ -1,7 +1,7 @@
 # Web Shop application-specific component
 
 ## Purpose and facilities
-Package `pkg:clod/com.clodhub/webshop-recipe` version 0.3.0, kind `recipe`. It is the part of the Web Shop recipe that no general component provides: the storefront, a Next.js 15 application with next-intl and Tailwind. It holds the pages, server routes, emails, texts in English, Spanish, French and German, the example content of the placeholder Example Shop with its placeholder images, the stand-ins and the end-to-end tests. Facility `application`. The recipe's page, questions and component list are in `recipe.json`; the installed shop is built from up to 24 components plus this one.
+Package `pkg:clod/com.clodhub/webshop-recipe` version 0.4.0, kind `recipe`. It is the part of the Web Shop recipe that no general component provides: the storefront, a Next.js 15 application with next-intl and Tailwind. It holds the pages, server routes, emails, texts in English, Spanish, French and German, the example content of the placeholder Example Shop with its placeholder images, the stand-ins and the end-to-end tests. Facility `application`. The recipe's page, questions and component list are in `recipe.json`; the installed shop is built from up to 24 components plus this one.
 
 ## User inputs
 Eight settings, each with a default, written into `src/settings.ts` (the one template):
