@@ -27,9 +27,6 @@
     "site-metadata",
     "staff-access",
     "stripe-payments",
-    "theme-ivory",
-    "theme-noir",
-    "theme-sage",
     "voucher-codes"
   ],
   "recipes": [

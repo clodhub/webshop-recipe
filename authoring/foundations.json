@@ -2254,7 +2254,7 @@
       "reference": {
         "name": "pkg:clod/com.clodhub/theme-class",
         "version": "2.0.0",
-        "digest": "1716b904aca9ceffe14f8991da6dda6953da0f4aefad88b085fd1ee1d2277135"
+        "digest": "6a31a779204755d6aa4af690eb958dd437c934b704520d46a967218d98af2cc1"
       },
       "descriptor": {
         "format": 3,
@@ -2336,12 +2336,12 @@
             "digest": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0"
           },
           {
-            "path": "classes/theme-class/theme.json",
-            "digest": "1486a194b3b4881697794252baea9bc39dcbcea6dfca2f34aff075ed883e9f34"
+            "path": "classes/theme-class/schemas/theme.tokens.schema.json",
+            "digest": "e16e0492e270f7539f71206f9916442ae455bb51dededeb7c07cac4fa9716b93"
           },
           {
-            "path": "classes/theme-class/theme.tokens.schema.json",
-            "digest": "e16e0492e270f7539f71206f9916442ae455bb51dededeb7c07cac4fa9716b93"
+            "path": "classes/theme-class/theme.json",
+            "digest": "1486a194b3b4881697794252baea9bc39dcbcea6dfca2f34aff075ed883e9f34"
           }
         ],
         "verification": [

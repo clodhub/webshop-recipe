@@ -632,7 +632,8 @@ class Published(unittest.TestCase):
         self.assertEqual(T.published_components(recipe, root), [(prefix + "mongodb-records", "0.1.0"), (prefix + "translations", "0.13.0")])
         self.assertEqual(T.published_components(T.recipe_document(), T.RECIPE), [
             (prefix + "fair-shuffle", "0.11.0"), (prefix + "filesystem-objects", "0.1.0"), (prefix + "lucide-icons", "0.1.0"),
-            (prefix + "s3-objects", "0.1.0"), (prefix + "tabler-icons", "0.1.0"), (prefix + "translations", "0.14.0")])
+            (prefix + "s3-objects", "0.1.0"), (prefix + "tabler-icons", "0.1.0"), (prefix + "theme-ivory", "0.1.0"),
+            (prefix + "theme-noir", "0.1.0"), (prefix + "theme-sage", "0.1.0"), (prefix + "translations", "0.14.0")])
 
     def test_an_unpublished_component_is_packed_at_the_version_recipe_json_names_and_not_fetched(self):
         root, components = temporary(self), temporary(self)

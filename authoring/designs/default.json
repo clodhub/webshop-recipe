@@ -144,7 +144,7 @@
     },
     {
       "id": "com.clodhub.theme-noir",
-      "name": "Theme noir",
+      "name": "Noir theme",
       "kind": "component",
       "status": "example",
       "package": "pkg:clod/com.clodhub/theme-noir",
@@ -165,8 +165,7 @@
           "name": "Primarycolour",
           "type": "string",
           "required": false,
-          "secret": false,
-          "default": "none"
+          "secret": false
         }
       ]
     },
@@ -1609,11 +1608,9 @@
     },
     {
       "id": "theme",
-      "name": "theme: Theme noir",
+      "name": "theme: Noir theme",
       "definition": "com.clodhub.theme-noir",
-      "configuration": {
-        "primaryColour": "none"
-      }
+      "configuration": {}
     },
     {
       "id": "site-metadata",

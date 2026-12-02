@@ -408,8 +408,8 @@ settingsFrom, installedSettings
 ```
 
 ### theme (visual): theme-noir, theme-ivory, theme-sage
-Each look is a component of `theme-class` 2.0.0 (`com.clodhub/theme` 2.0.0, `authoring/theme-2.0/README.md`), assembled by `make_look_components.py` from ClodHub's staged provider tree and `look-components/`: its token file, its two font families (SIL Open Font Licence, from site-theme's records) with their notices, and web, server, Swift and Kotlin modules. The look answer picks one through the `look` job; the slot is `theme` whichever it is.
-Settings: `primaryColour` (label, `none`), set by the `accentColour` answer; an accent must read at 4.5:1, with its derived hover and pressed colours.
+Each look is ClodHub's component of `theme-class` 2.0.0 (`com.clodhub/theme` 2.0.0, `authoring/theme-2.0/README.md`), not ours: its token file under `tokens/`, its two font families (SIL Open Font Licence) with their notices under `fonts/`, and web, server, Swift and Kotlin modules. The look answer picks one through the `look` job; the slot is `theme` whichever it is.
+Settings: `primaryColour` (label, optional), set by the `accentColour` answer; an accent must read at 4.5:1, with its derived hover and pressed colours.
 ```ts
 tokens(): Tokens;  renderCss(tokens): string;  tailwindPreset(): object;  colourTable(tokens): Record<string, string>
 fontFiles(tokens, "web" | "apple" | "android"): { source; destination; digest; licence: { source; destination; digest } }[]
@@ -534,8 +534,7 @@ The recipe must install a generic version of the app that still works: no domain
 
 George authorised ClodHub's foundation round: themes, icon collections, forms, transactional email and object storage. The shop is the reference application for their substitution proofs, so each joins it as a slot the proofs can swap with no change outside the slot's folder. This work starts after the generic batch is committed.
 
-- **Theme** (slot `theme`): the look components `theme-noir`, `theme-ivory` and `theme-sage` replace `site-theme`, chosen by the look answer through a job, as in `authoring/theme-2.0/` section 3. Prepared on the branch `theme-2.0` against ClodHub's staged `theme-class` 2.0.0 and provider trees; ClodHub publishes the class and refreshes the class copies at its switch with OurPoker.
-  - **Looks:** `make_look_components.py` assembles each from the staged tree and `look-components/` (tests, examples, images, licence).
+- **Theme** (slot `theme`): the look components `theme-noir`, `theme-ivory` and `theme-sage` replace `site-theme`, chosen by the look answer through a job, as in `authoring/theme-2.0/` section 3. Prepared on the branch `theme-2.0` against ClodHub's package candidates of `theme-class` 2.0.0 and its looks; ClodHub publishes them and refreshes the class copies at its switch with OurPoker.
   - **Storefront files:** `src/features/theme.ts`, `src/app/[locale]/layout.tsx` (the `@font-face` rules), `tailwind.config.ts`, `src/app/globals.css`, `src/middleware.ts` (the fonts' addresses), and `scripts/theme-fonts.ts`, which copies the look's web fonts into `public/theme-fonts/`. `rename_theme_classes.py` renames the colour classes by README 2.2, again for pages added on main.
   - **Apps:** `apple/generate-project.ts` and `android/generate-project.ts` deliver the look's fonts and stop writing `ShopTheme` files; `Look.swift` and `Look.kt` read the theme's own Swift and Kotlin.
 - **Icons** (slot `icons`, `icon-collection-class` 1.0.0, web only): lucide-icons 0.1.0 is preferred, and tabler-icons 0.1.0 is chosen by the answer `icons` (`lucide` or `tabler`, default `lucide`) through the job `icons`. Both have one profile, `any`, which an answer cannot name, so each candidate has an `includedWhen` on the answer. The slot is named apart from its class (`CLASS_OF` in `make_recipe.py`), and the storefront's port is `icon-collection`.

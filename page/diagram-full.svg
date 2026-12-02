@@ -742,9 +742,9 @@
 <title>n4</title>
 <polygon fill="#1a2332" stroke="none" points="1826.88,-3545.5 1826.88,-3733.25 2049.38,-3733.25 2049.38,-3545.5 1826.88,-3545.5"/>
 <polygon fill="#254d79" stroke="none" points="1828.88,-3659.25 1828.88,-3731.25 2047.38,-3731.25 2047.38,-3659.25 1828.88,-3659.25"/>
-<text xml:space="preserve" text-anchor="start" x="1884.88" y="-3710.85" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa">theme: Theme noir</text>
+<text xml:space="preserve" text-anchor="start" x="1886" y="-3710.85" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa">theme: Noir theme</text>
 <text xml:space="preserve" text-anchor="start" x="1868.75" y="-3700.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Component | Example definition</text>
-<text xml:space="preserve" text-anchor="start" x="1913.75" y="-3690.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Theme noir</text>
+<text xml:space="preserve" text-anchor="start" x="1914.12" y="-3690.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Noir theme</text>
 <text xml:space="preserve" text-anchor="start" x="1866.12" y="-3680.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">pkg:clod/com.clodhub/theme&#45;noir</text>
 <text xml:space="preserve" text-anchor="start" x="1889.38" y="-3670.75" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">Example version 0.1.0</text>
 <text xml:space="preserve" text-anchor="start" x="1834.88" y="-3642.5" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#edf2fa">INPUTS</text>
@@ -756,7 +756,7 @@
 <text xml:space="preserve" text-anchor="start" x="1895.88" y="-3603" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface: com.clodhub/theme @</text>
 <text xml:space="preserve" text-anchor="start" x="1956.25" y="-3593" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">2.0.0</text>
 <text xml:space="preserve" text-anchor="start" x="1933.75" y="-3583" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">provided output</text>
-<text xml:space="preserve" text-anchor="start" x="1834.88" y="-3556.5" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#edf2fa">Primarycolour: none</text>
+<text xml:space="preserve" text-anchor="start" x="1834.88" y="-3556.5" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#edf2fa">Primarycolour: [not set]</text>
 <polygon fill="none" stroke="#6b7d95" points="1826.88,-3545.5 1826.88,-3733.25 2049.38,-3733.25 2049.38,-3545.5 1826.88,-3545.5"/>
 </g>
 <!-- n4&#45;&gt;n23 -->
