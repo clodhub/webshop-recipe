@@ -107,8 +107,8 @@ QUESTIONS = [
     {"id": "look", "ask": "default", "question": "Which look: noir (dark with a gold accent), ivory (light and warm) or sage (light with green)?",
      "askAgent": "Match the owner's brand or current site: dark brands noir, light ones ivory or sage.",
      "type": "choice", "options": LOOKS, "default": "noir", "effects": []},
-    {"id": "accentColour", "ask": "default", "question": "Which accent colour, written hex and six hexadecimal digits (for example hex C9A84C)? Leave empty for the look's own.",
-     "askAgent": "The brand colour, written as `hex RRGGBB` (for example `hex C9A84C`); empty keeps the look's accent. It must read at 4.5:1 on the look's surfaces, and so must the hover and pressed colours derived from it, or the build stops on every platform.",
+    {"id": "accentColour", "ask": "default", "question": "Which accent colour, written hex and six hexadecimal digits (for example hex C9A84C)? It must read clearly on the look's background: a dark colour on ivory or sage, a light one on noir. Leave empty for the look's own.",
+     "askAgent": "The brand colour as `hex RRGGBB`; empty keeps the look's own. It and its derived hover and pressed colours must read at 4.5:1 on the look's background: a dark accent on ivory or sage, a light one on noir. A refused accent stops the build with `UnreadableTheme`; ask for another, or leave it empty.",
      "type": "text", "default": "", "effects": [{"sets": {"theme.primaryColour": "$answer"}}]},
     {"id": "icons", "ask": "default", "question": "Which icon set should the site draw its icons from: lucide or tabler?",
      "askAgent": "Two open-source sets of outline icons; the site uses the same few from either (menu, close, back, booking, basket, "

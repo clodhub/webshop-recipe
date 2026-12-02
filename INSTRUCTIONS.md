@@ -29,6 +29,11 @@ Rules for every answer:
 - A reference answer is the name under which a secret is kept (for example `shop-stripe-key`), never the secret itself.
 - A question with `askWhen` is asked only when its condition holds; otherwise it takes its default.
 
+The accent (`accentColour`) must suit the look (`look`):
+- It must read at 4.5:1 on the chosen look's background, and so must the hover and pressed colours the theme derives from it.
+- A light look (ivory, sage) needs a dark accent, and a dark look (noir) a light one: `hex D4A843` suits noir, and ivory and sage refuse it.
+- A refused accent stops the build, on the website and in the apps, with `UnreadableTheme` and each pair that falls short (for example `colour.action.primary on colour.surface.base 2.07`). Then ask the owner for another accent, or leave the answer empty for the look's own colour.
+
 <!-- questions -->
 ### What each answer changes
 
