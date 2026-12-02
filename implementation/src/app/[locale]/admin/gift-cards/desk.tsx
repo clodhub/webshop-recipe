@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Button, Card, Notice, inputClass, labelClass } from '@/ui/primitives';
+import { Button, Card, Notice } from '@/ui/primitives';
+import { Form } from '@/ui/form';
 import { price } from '@/features/money';
 
 type DeskCard = {
@@ -13,33 +14,41 @@ type DeskCard = {
 
 const ERRORS = ['NOT_FOUND', 'REDEEMED', 'EXPIRED', 'MISSING_CODE', 'UNAUTHORIZED'];
 
-// The staff desk: look a card up by the code the customer shows (or the QR code's link), and use one session.
-export function GiftCardDesk({ initialCode, language, timeZone }: { initialCode: string; language: string; timeZone: string }) {
+// The staff desk: look a card up by the code the customer shows (or the QR code's link), and use one session. The code is typed
+// in a form of the forms slot, which the link's code fills when it is made of a code's characters.
+export function GiftCardDesk({ initialCode, codeForm, language, timeZone }: { initialCode: string; codeForm: { example: string; pattern: string }; language: string; timeZone: string }) {
   const t = useTranslations('GiftCardDesk');
-  const [code, setCode] = useState(initialCode);
   const [card, setCard] = useState<DeskCard | null>(null);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
   const [busy, setBusy] = useState(false);
+  const [searching, setSearching] = useState(false);
+  // The form does not wait for a submission, so one made while a lookup runs is ignored.
+  const running = useRef(false);
+  const linked = /^[A-Za-z0-9-]{1,64}$/.test(initialCode) ? initialCode : '';
   const date = (value: string) => new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone }).format(new Date(value));
   const fail = useCallback((failure: string | undefined) => setError(failure && ERRORS.includes(failure) ? t(`errors.${failure}`) : t('errors.FAILED')), [t]);
 
   const lookup = useCallback(async (value: string) => {
-    if (!value.trim()) return;
+    if (!value.trim() || running.current) return;
+    running.current = true;
+    setSearching(true);
     setBusy(true);
     setError('');
     setDone('');
     setCard(null);
     const response = await fetch(`/api/gift-cards/lookup?code=${encodeURIComponent(value.trim())}&language=${encodeURIComponent(language)}`, { cache: 'no-store' }).catch(() => null);
     const body = (await response?.json().catch(() => ({}))) as { card?: DeskCard; error?: string } | undefined;
+    running.current = false;
+    setSearching(false);
     setBusy(false);
     if (response?.ok && body?.card) setCard(body.card);
     else fail(body?.error);
   }, [fail, language]);
 
   useEffect(() => {
-    if (initialCode) void lookup(initialCode);
-  }, [initialCode, lookup]);
+    if (linked) void lookup(linked.toUpperCase());
+  }, [linked, lookup]);
 
   async function redeem() {
     if (!card) return;
@@ -71,13 +80,20 @@ export function GiftCardDesk({ initialCode, language, timeZone }: { initialCode:
     <div className="mx-auto max-w-lg">
       <h1 className="font-heading text-3xl font-bold text-shop-text-soft">{t('title')}</h1>
       <Card padding="lg" className="mt-8">
-        <form onSubmit={(event) => { event.preventDefault(); void lookup(code); }} className="space-y-4">
-          <label className="block">
-            <span className={labelClass}>{t('codeLabel')}</span>
-            <input value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} className={`${inputClass} font-mono tracking-wider`} placeholder="XXXX-XXXX-XXXX" autoFocus autoComplete="off" />
-          </label>
-          <Button type="submit" className="w-full" disabled={busy || !code.trim()}>{t('lookUp')}</Button>
-        </form>
+        <Form
+          className="[&_input]:font-mono [&_input]:uppercase [&_input]:tracking-wider"
+          options={{
+            label: t('lookUpForm'),
+            submitLabel: t('lookUp'),
+            fields: [{
+              name: 'code', label: t('codeLabel'), description: t('codeDescription', { example: codeForm.example }), required: true,
+              defaultValue: linked, pattern: codeForm.pattern,
+              messages: { required: t('errors.MISSING_CODE'), pattern: t('codeFormat', { example: codeForm.example }) },
+            }],
+            onSubmit: (values) => void lookup(values.code.toUpperCase()),
+          }}
+        />
+        <p role="status" className="text-sm text-shop-muted [&:not(:empty)]:mt-4">{searching ? t('lookingUp') : ''}</p>
       </Card>
       {error && <div className="mt-6"><Notice tone="error">{error}</Notice></div>}
       {card && (

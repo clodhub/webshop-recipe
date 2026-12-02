@@ -1,5 +1,5 @@
 {
-  "filesChecked": 312,
+  "filesChecked": 317,
   "changed": [],
   "digests": {
     "classes/appointment-slots-class/class.json": "a9be199d1756a6e01765009f44c880b1ca3353a47f051fc4c557b86f71563f4c",
@@ -13,6 +13,7 @@
     "classes/device-calendar-class/class.json": "f33191283ff3c6796f9a540cee48b02c23f7367044a357608b720914e07b8fae",
     "classes/email-verification-class/class.json": "1513ebb7e1431f7e76ad4f1bbd56c6f8ec52f8bf995043ff74d6c9c566a7f0fb",
     "classes/fair-shuffle-class/class.json": "ece87c9e40d0afdf520ccbe9b7b8487c5f1bd732dc7d07c3fad977c8467b45df",
+    "classes/form-class/class.json": "ac8821798294bd7402af5993a866558a96fbf2360233b5fa29c97c553bf7e784",
     "classes/gift-cards-class/class.json": "bb94413b4a0ea7596d0b06462a685211a6de4f6ff2119dfc7f9aed8f549ad29f",
     "classes/home-visits-class/class.json": "4780312c0f764fa2f294117dcbdc51e845230d69befc0ea4a30666505883de60",
     "classes/icon-collection-class/class.json": "1ec3c3cea3da013d7197f6b46d3885cedb9a0ad955f9b4efe128780c977a8408",
@@ -205,7 +206,7 @@
     "components/voucher-codes/classes/voucher-codes-class/runtime.mjs": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0",
     "components/voucher-codes/classes/voucher-codes-class/voucher-codes.json": "ee531e3610f99af787429287390a9aaa875c293722bf0b67ba2c074bbacaaa71",
     "components/voucher-codes/component.json": "baf811330eaf468944865f969a81f10f5de4afd4e07cbdf85b0f7c43f218b296",
-    "recipes/webshop/authoring/foundations.json": "d9f67ecb30fe036ea64c3839081b1769a32bd8d450b78feaab7fecea3bc2ab38",
+    "recipes/webshop/authoring/foundations.json": "2c9f5754421ef1929960f0ad27b1196e57fb54845dae39a4655fdd949c276926",
     "recipes/webshop/classes/appointment-slots-class/appointment-slots.json": "baaf90ae941a84d1163c22b3ea36faef72643bfe8d207628693756dc1d0f5083",
     "recipes/webshop/classes/appointment-slots-class/check.mjs": "1a478b179c4c06c29d690c1a197f52ffaa8f3cf763074f470f774126ab4a36f1",
     "recipes/webshop/classes/appointment-slots-class/runtime.mjs": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0",
@@ -233,6 +234,10 @@
     "recipes/webshop/classes/fair-shuffle-class/check.mjs": "a7c4e6a77155932ec82041d1da37c67994e1d1c03d92269b8cb28e16696a3be0",
     "recipes/webshop/classes/fair-shuffle-class/random-source.json": "2b66a53cdf0efa6b59c741e197eb465db85a6eee29f237521ed2d13148235c78",
     "recipes/webshop/classes/fair-shuffle-class/runtime.mjs": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0",
+    "recipes/webshop/classes/form-class/browser.mjs": "4b10e53f25d64193c88beec5799af35d306b6b6f3e93d47a071ea01c248f0ae7",
+    "recipes/webshop/classes/form-class/check.mjs": "680908f1b90db76780074c7750a546d73c87469f10d74b45a1108b03aba1158e",
+    "recipes/webshop/classes/form-class/form.json": "965c5b44a8bbd88d0a18a0bb0bec4ca4102d32d9af46d540e7e0521f88c7394e",
+    "recipes/webshop/classes/form-class/runtime.mjs": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0",
     "recipes/webshop/classes/gift-cards-class/check.mjs": "973cd009ca7fa13ceec9b70a2fc61a747f765fdfd360777457f0aad8019e2c25",
     "recipes/webshop/classes/gift-cards-class/doubles.mjs": "4fdfde843c77ab2bb51b31c70ae25a2de58418b722bc2167cbe2a9d51138f259",
     "recipes/webshop/classes/gift-cards-class/gift-card-purchase.schema.json": "b35713f921270d4207344d1f5d8e761a264b61a5f761b925a9519f34184f0433",
@@ -312,7 +317,7 @@
     "recipes/webshop/classes/voucher-codes-class/check.mjs": "ddf500638a0f0ae611c7ba8e8abffa35a26904fb1fb97efdfca6dcf58e042fa3",
     "recipes/webshop/classes/voucher-codes-class/runtime.mjs": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0",
     "recipes/webshop/classes/voucher-codes-class/voucher-codes.json": "ee531e3610f99af787429287390a9aaa875c293722bf0b67ba2c074bbacaaa71",
-    "recipes/webshop/component.json": "707b63462ef0e64264072d0750de231c0ba46b6079f858ba5c90b57b036e11d7",
-    "recipes/webshop/recipe.json": "92d34f5870e59cc13c90979290fc8a0a22e5862d7b3d4e483cef2a992e040cdf"
+    "recipes/webshop/component.json": "a502984468bba6dccf1aec392de72d7b3c86ca233781847d2e92cfdf2b93f30b",
+    "recipes/webshop/recipe.json": "3d354f3c62b19198a432b0113ef1080ca9e6d3387cce5b8591ff58b0a27e193f"
   }
 }

@@ -253,6 +253,18 @@ function deskCard(card: GiftCard, language?: string | null): DeskCard {
   };
 }
 
+// The form of a card's code for the desk's field: its groups as an example (XXXX-XXXX-XXXX), and a pattern taking its characters
+// in either case with the spaces or dashes people type between them, as voucher-codes reads a code.
+export function cardCodeForm(): { example: string; pattern: string } {
+  const { groups, groupLength, alphabet } = voucherCodes().settings;
+  const character = `[${alphabet}${alphabet.toLowerCase()}]`;
+  const separator = '[\\s\\u2010-\\u2015\\u2212-]';
+  return {
+    example: Array.from({ length: groups }, () => 'X'.repeat(groupLength)).join('-'),
+    pattern: `${separator}*(?:${character}${separator}*){${groups * groupLength}}`,
+  };
+}
+
 export async function lookupGiftCard(code: unknown, language?: string | null): Promise<{ ok: true; card: DeskCard } | GiftFailure> {
   const card = await (await service()).lookup(code);
   return card ? { ok: true, card: deskCard(card, language) } : { ok: false, code: 'NOT_FOUND' };

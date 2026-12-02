@@ -9,6 +9,7 @@
   "look": "noir",
   "accentColour": "",
   "icons": "lucide",
+  "forms": "radix",
   "businessType": "ProfessionalService",
   "booking": true,
   "depositPercent": 50,

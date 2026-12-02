@@ -41,6 +41,7 @@ Rules for every answer:
 | `look` | default | none | `site-theme.themeName` to the answer |
 | `accentColour` | default | none | `site-theme.accentColour` to the answer |
 | `icons` | default | chooses the candidate in the `icons` job | none |
+| `forms` | default, when `giftCards || promotions` | chooses the candidate in the `forms` job | none |
 | `businessType` | default | none | `site-metadata.businessType` to the answer |
 | `booking` | unless-settled | `appointment-slots`, `basket`, `booking-policy`, `calendar`, `email-verification`, `fair-shuffle`, `home-visits`, `mail`, `payments`, `reservations`, `voucher-codes` | `application.booking` to the answer |
 | `depositPercent` | default, when `booking` | none | `booking-policy.depositPercent` to the answer |
@@ -49,11 +50,11 @@ Rules for every answer:
 | `homeVisits` | default, when `booking` | `home-visits` | `application.homeVisits` to the answer |
 | `homeVisitRadiusKm` | default, when `booking && homeVisits` | none | `home-visits.radiusKm` to the answer |
 | `homeVisitFee` | default, when `booking && homeVisits` | none | `home-visits.calloutFee` to the answer |
-| `giftCards` | default | `email-verification`, `fair-shuffle`, `gift-cards`, `mail`, `payments`, `voucher-codes` | `application.giftCards` to the answer |
-| `promotions` | default | `email-verification`, `fair-shuffle`, `gift-cards`, `mail`, `payments`, `promotions`, `voucher-codes` | `application.promotions` to the answer |
+| `giftCards` | default | `email-verification`, `fair-shuffle`, `forms`, `gift-cards`, `mail`, `payments`, `voucher-codes` | `application.giftCards` to the answer |
+| `promotions` | default | `email-verification`, `fair-shuffle`, `forms`, `gift-cards`, `mail`, `payments`, `promotions`, `voucher-codes` | `application.promotions` to the answer |
 | `memberPricing` | default | `email-verification`, `fair-shuffle`, `mail`, `member-pricing`, `voucher-codes` | `application.memberPricing` to the answer |
 | `files` | default | `files` | none |
-| `scale` | unless-settled | chooses the candidate in the `calendar`, `files`, `hosting`, `icons`, `records` jobs | none |
+| `scale` | unless-settled | chooses the candidate in the `calendar`, `files`, `forms`, `hosting`, `icons`, `records` jobs | none |
 | `hosting` | required | chooses the candidate in the `files`, `hosting`, `records` jobs | none |
 | `siteAddress` | unless-settled, when `hosting == 'own-hardware'` | none | `site-host.siteAddress` to the answer; `application.siteAddress` to the answer |
 | `publicAddress` | required, when `hosting in ['netlify', 'vercel']` | none | `site-host.siteAddress` to the answer; `application.siteAddress` to the answer |
@@ -92,6 +93,7 @@ A slot is in the design only through its `includedWhen`:
 - `promotions`: `promotions`
 - `member-pricing`: `memberPricing`
 - `files`: `files`
+- `forms`: `giftCards || promotions`
 
 ### Scale
 
@@ -590,6 +592,7 @@ With the shop built and started on this machine (`npm start` serves `http://loca
    ```
    SHOP_URL=http://localhost:3000 ADMIN_PIN=... STAFF_PIN=... EMAIL_BUSINESS=... CALENDAR_FEED_TOKEN=... node --test tests/*.e2e.test.ts
    ```
+   The gift card desk's test (`forms.e2e.test.ts`) drives its form in Chrome without a window, found in its usual places or named by `CHROME`; without Chrome it skips.
 2. **A booking by hand**, when customers book online: book a service at `/reserve` and pay the deposit on the simulated payment page. Then open `/admin/outbox`, sign in with the admin PIN, and read the booking's confirmation there.
    - With nothing to pay, the booking page first asks for a code it emails to the customer: read it in the outbox and type it.
    - The outbox lives in the server's memory until it restarts: read it before you stop the server or clear any data.

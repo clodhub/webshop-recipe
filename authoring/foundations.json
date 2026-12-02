@@ -706,6 +706,83 @@
     },
     {
       "reference": {
+        "name": "pkg:clod/com.clodhub/form-class",
+        "version": "1.0.0",
+        "digest": "d1019313b2ea42d5e2debede92cc9e2dfbeed23a848bbb8c8fdf1d69b946c566"
+      },
+      "descriptor": {
+        "format": 3,
+        "name": "pkg:clod/com.clodhub/form-class",
+        "version": "1.0.0",
+        "title": "Form",
+        "summary": "Labelled web forms with synchronous validation, described errors, reset and first-invalid focus",
+        "category": "presentation/controls",
+        "presentation": "visual",
+        "provides": [
+          {
+            "type": "com.clodhub/form",
+            "version": "1.0.0",
+            "path": "classes/form-class/form.json",
+            "modules": {
+              "web": [
+                "web/index.ts"
+              ]
+            }
+          }
+        ],
+        "requires": [],
+        "settings": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "inventory": [
+          {
+            "path": "classes/form-class/browser.mjs",
+            "digest": "4b10e53f25d64193c88beec5799af35d306b6b6f3e93d47a071ea01c248f0ae7"
+          },
+          {
+            "path": "classes/form-class/check.mjs",
+            "digest": "680908f1b90db76780074c7750a546d73c87469f10d74b45a1108b03aba1158e"
+          },
+          {
+            "path": "classes/form-class/form.json",
+            "digest": "965c5b44a8bbd88d0a18a0bb0bec4ca4102d32d9af46d540e7e0521f88c7394e"
+          },
+          {
+            "path": "classes/form-class/runtime.mjs",
+            "digest": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0"
+          }
+        ],
+        "verification": [
+          {
+            "id": "shared",
+            "root": "package",
+            "argv": [
+              "node",
+              "classes/form-class/check.mjs"
+            ],
+            "cwd": ".",
+            "prepare": [],
+            "tools": {
+              "node": "26.5"
+            },
+            "fixtures": [
+              "classes/form-class/check.mjs"
+            ],
+            "locks": [],
+            "network": false,
+            "timeoutSeconds": 60,
+            "expectedExit": 0,
+            "scope": "required-local",
+            "requirements": []
+          }
+        ]
+      }
+    },
+    {
+      "reference": {
         "name": "pkg:clod/com.clodhub/gift-cards-class",
         "version": "1.1.0",
         "digest": "52e0cfa312182a56cbed15466d0f75abe0a334778854ec1056e0482ea34a5354"

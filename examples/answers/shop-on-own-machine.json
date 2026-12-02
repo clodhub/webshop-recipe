@@ -8,6 +8,7 @@
   "look": "noir",
   "accentColour": "",
   "icons": "lucide",
+  "forms": "radix",
   "businessType": "LocalBusiness",
   "booking": true,
   "depositPercent": 50,

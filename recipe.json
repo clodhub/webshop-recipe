@@ -390,6 +390,20 @@
       },
       "configuration": {},
       "includedWhen": "files"
+    },
+    {
+      "id": "forms",
+      "class": {
+        "name": "pkg:clod/com.clodhub/form-class",
+        "version": "1.0.0",
+        "digest": "d1019313b2ea42d5e2debede92cc9e2dfbeed23a848bbb8c8fdf1d69b946c566"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/radix-forms",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": "giftCards || promotions"
     }
   ],
   "jobs": [
@@ -494,6 +508,23 @@
           "component": "pkg:clod/com.clodhub/s3-objects",
           "profile": "any",
           "includedWhen": "hosting in ['netlify', 'vercel']",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    {
+      "id": "forms",
+      "slot": "forms",
+      "candidates": [
+        {
+          "component": "pkg:clod/com.clodhub/radix-forms",
+          "profile": "any",
+          "includedWhen": "forms == 'radix'"
+        },
+        {
+          "component": "pkg:clod/com.clodhub/base-forms",
+          "profile": "any",
+          "includedWhen": "forms == 'base'",
           "version": "0.1.0"
         }
       ]
@@ -675,6 +706,20 @@
         "tabler"
       ],
       "default": "lucide",
+      "effects": []
+    },
+    {
+      "id": "forms",
+      "ask": "default",
+      "question": "Which form controls should the staff desk use: radix or base?",
+      "askAgent": "Two open-source sets of accessible form controls, Radix and Base UI; the gift card desk's lookup is drawn with either, in the shop's look. Take radix unless the owner prefers base.",
+      "askWhen": "giftCards || promotions",
+      "type": "choice",
+      "options": [
+        "radix",
+        "base"
+      ],
+      "default": "radix",
       "effects": []
     },
     {
@@ -1787,6 +1832,16 @@
         "instance": "application",
         "port": "object-storage"
       }
+    },
+    {
+      "source": {
+        "instance": "forms",
+        "port": "form"
+      },
+      "target": {
+        "instance": "application",
+        "port": "form"
+      }
     }
   ],
   "tests": {
@@ -1800,6 +1855,7 @@
       "look": "noir",
       "accentColour": "",
       "icons": "lucide",
+      "forms": "radix",
       "businessType": "LocalBusiness",
       "booking": true,
       "depositPercent": 50,
@@ -1834,6 +1890,7 @@
           "look": "noir",
           "accentColour": "",
           "icons": "lucide",
+          "forms": "radix",
           "businessType": "LocalBusiness",
           "booking": true,
           "depositPercent": 50,
@@ -1869,6 +1926,7 @@
           "look": "noir",
           "accentColour": "",
           "icons": "lucide",
+          "forms": "radix",
           "businessType": "ProfessionalService",
           "booking": true,
           "depositPercent": 50,
@@ -1911,6 +1969,7 @@
           "look": "ivory",
           "accentColour": "",
           "icons": "lucide",
+          "forms": "radix",
           "businessType": "MedicalBusiness",
           "booking": true,
           "depositPercent": 50,
@@ -1952,6 +2011,7 @@
           "look": "sage",
           "accentColour": "",
           "icons": "lucide",
+          "forms": "radix",
           "businessType": "LocalBusiness",
           "booking": false,
           "depositPercent": 50,
@@ -1987,6 +2047,7 @@
           "look": "noir",
           "accentColour": "",
           "icons": "lucide",
+          "forms": "base",
           "businessType": "LocalBusiness",
           "booking": false,
           "depositPercent": 50,
@@ -2022,6 +2083,7 @@
           "look": "noir",
           "accentColour": "",
           "icons": "tabler",
+          "forms": "radix",
           "businessType": "LocalBusiness",
           "booking": true,
           "depositPercent": 50,
@@ -2059,6 +2121,7 @@
           "look": "noir",
           "accentColour": "hex 2F6B4F",
           "icons": "lucide",
+          "forms": "radix",
           "businessType": "LocalBusiness",
           "booking": true,
           "depositPercent": 50,
@@ -2097,6 +2160,7 @@
           "look": "noir",
           "accentColour": "",
           "icons": "lucide",
+          "forms": "radix",
           "businessType": "LocalBusiness",
           "booking": true,
           "depositPercent": 50,
@@ -2138,6 +2202,7 @@
           "look": "noir",
           "accentColour": "",
           "icons": "lucide",
+          "forms": "radix",
           "businessType": "LocalBusiness",
           "booking": true,
           "depositPercent": 0,
@@ -2172,6 +2237,7 @@
           "look": "noir",
           "accentColour": "",
           "icons": "lucide",
+          "forms": "radix",
           "businessType": "LocalBusiness",
           "booking": false,
           "depositPercent": 50,

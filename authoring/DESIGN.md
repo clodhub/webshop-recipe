@@ -578,33 +578,43 @@ George authorised ClodHub's foundation round: themes, icon collections, forms, t
     - `scripts/files-export.ts`, `scripts/files-import.ts` and `scripts/shop-session.ts` (the admin sign-in);
     - `tests/files.e2e.test.ts`;
     - shared: `src/middleware.ts` leaves `/files/` to the route, `next.config.mjs` stops webpack bundling a component's `new URL(path, import.meta.url)` (filesystem-objects' default folder), and `src/features/access.ts` exports `sessionOf`, the session an upload counts against.
-- **Forms** (slot `forms`, `form-class`, web only): radix-forms 0.1.0 is preferred, and base-forms 0.1.0 is chosen by an answer.
-  - **First uses:**
-    - the member sign-up's details (`src/app/[locale]/inscribe/[sessionId]/sign-up.tsx`: name and email);
-    - the staff PIN (`src/ui/pin-gate.tsx`: a password field).
+- **Forms** (slot `forms`, `form-class` 1.0.0, web only): radix-forms 0.1.0 is preferred, and base-forms 0.1.0 is chosen by the answer `forms` (`radix` or `base`, default `radix`) through the job `forms`, as the icons are. The slot is named apart from its class, and the storefront's port is `form`. The staff desk is its one use, so it is installed with gift cards or promotions, as the desk is.
+  - **The first use:** the staff desk's gift card lookup (`src/app/[locale]/admin/gift-cards/desk.tsx`), one text field for the code.
+    - The form's name, the field's label, its description (the code's form, `XXXX-XXXX-XXXX`, from voucher-codes' settings) and every message come from the shop's texts in each language.
+    - A pattern takes the code's characters in either case, with the spaces or dashes people type between them, as voucher-codes reads a code; the code is made upper case on submit.
+    - `onSubmit` ignores a submission made while a lookup runs, and a status line outside the form says a lookup is running.
+    - The QR code's link (`?code=`) fills the field when its code is made of a code's characters, and looks it up.
+  - **What the desk loses, because the class does not offer it:** focus on the field when the page opens; upper case as you type (the field shows capitals by its style, and the value becomes upper case on submit); its button disabled while a lookup runs; `autocomplete="off"`.
+  - **What stays as it is until the class offers three things:**
+    - the member sign-up's name and email (`src/app/[locale]/inscribe/[sessionId]/sign-up.tsx`) need `autocomplete` on a field, without which they fail WCAG 2.1 success criterion 1.3.5, "Identify Input Purpose";
+    - the staff PIN (`src/ui/pin-gate.tsx`) needs `inputMode`, to keep its number pad;
+    - both need a submission the form waits for, with its button disabled meanwhile, so a request is not sent twice.
 
-    Labels and messages come from the shop's texts in each language. The booking and gift card forms keep their own controls, because they need dates, choices, amounts and a terms box, which the class does not offer.
-  - **Waits for the class to offer three things:**
-    - `autocomplete` on a field. Without it, the name and email fields fail WCAG 2.1 success criterion 1.3.5, "Identify Input Purpose".
-    - `inputMode`, so the PIN keeps its number pad.
-    - A submission the form waits for, with its button disabled meanwhile, so a request is not sent twice.
-  - **Storefront files:** `src/features/forms.ts` with its stand-in, and `src/ui/form.tsx`, which mounts the form in a client component.
+    The booking and gift card forms keep their own controls, because they need dates, choices, amounts and a terms box, which the class does not offer.
+  - **Storefront files:**
+    - `src/features/forms.ts` with its stand-in: it loads the provider's bundle, which carries its own React, only when a form is mounted;
+    - `src/ui/form.tsx`: a client component that mounts the form in its own element, destroys it on cleanup, and styles what every provider renders (labels, controls, descriptions, errors with role alert, the submit button), since the class applies no stylesheet;
+    - the desk and its page, with `cardCodeForm()` in `src/features/gift-cards.ts`;
+    - `tests/forms.e2e.test.ts`, which drives the form in Chrome without a window through `tests/chrome.ts`.
 - **Proofs:**
   - **Answer sets:**
     - `members-and-mongodb-on-own-machine` installs files with filesystem-objects on the owner's machine;
     - `files-on-netlify-trial`, the one set added, installs them with s3-objects on Netlify, simulated. It offers no booking, gift cards or promotions: their tests count clients by the address this machine's proxy writes, and a shop made for Netlify counts by Netlify's header, which a request here lacks;
-    - `home-visits` chooses tabler-icons.
+    - `home-visits` chooses tabler-icons;
+    - `gift-cards-only` chooses base-forms.
   - **Each provider swap must keep the shop working with no file changed outside the slot:** lucide-icons and tabler-icons, radix-forms and base-forms, filesystem-objects and s3-objects (through export and import), resend-mail and postmark-mail, and the dark and light looks.
   - **The e2e tests check:**
     - each icon drawn by the installed collection, the menu's two with their labels in every language the shop offers (`tests/icons.e2e.test.ts`);
     - every refusal on the files page, and a round trip through the shop's scripts (`tests/files.e2e.test.ts`);
-    - a round trip between the two storage providers, with identical bytes and metadata: with `FILES_EXPORT`, the files test's first half exports from one shop and its second half imports into the other.
+    - a round trip between the two storage providers, with identical bytes and metadata: with `FILES_EXPORT`, the files test's first half exports from one shop and its second half imports into the other;
+    - the desk's lookup form with the installed provider, in Chrome: its texts in every language the shop offers, an empty code and codes of the wrong form refused in the form with no lookup, a card the admin gave found by its code typed in lower case with spaces, an unknown code not found, Enter submitting, and a second submission ignored while the page says a lookup is running (`tests/forms.e2e.test.ts`).
   - **Our proofs (2 December, the workspace's clod, a store `try_install.py` packed, signed and reviewed):**
     - **Icons:** the default answers with lucide-icons, then `--substitute icons=tabler-icons@0.1.0` and an update in place: only `components/icons/web/icons.json` and clod's records changed, and the shop built and passed its icons and site tests.
     - **Files, from filesystem-objects to s3-objects:** clod refuses the update in place (`storage-migration-required`: filesystem-objects declares the runtime folder `components/files/data`, and an update may not remove one). The substituted design installed anew differs from the first install only below `components/files/` and in clod's records, and the first shop's export imported into it gives the same bytes and metadata at `/files/<name>`.
     - **Files, from s3-objects back to filesystem-objects:** the update in place is allowed and changes only `components/files/` and clod's records; the export of the simulated store imported after it gives the same bytes and metadata, in `data/files/`.
     - **Files kept by an update:** the first shop, updated in place with tabler-icons, kept its four files in `data/files/` byte for byte, and served each after the build.
     - **Mail, from resend-mail to postmark-mail 0.1.0** (ClodHub's, not yet published, packed, signed and reviewed into the same store): the default answers, simulated, ran every installed e2e file that reads the outbox (access, api, booking, gift cards, promotions) and the site's, leaving 92 messages in the outbox. `--substitute mail=postmark-mail@0.1.0` and an update in place changed only `components/mail/server/{index,mail,settings}.ts` and clod's records; `clod verify --trusted` passed without `--allow-network`; the shop built, the same tests passed, and the outbox again held 92 messages of the same 26 kinds, compared by subject, with codes, dates and numbers masked. A guard loaded into each of the 64 node processes of the builds, servers and tests refused any network connection, name lookup or datagram socket outside this machine; it refused none.
+    - **Forms, from radix-forms to base-forms:** the default answers, simulated, with no payment or mail key in the environment. `--substitute forms=base-forms@0.1.0` and an update in place changed only `components/forms/web/form.mjs` (the two providers' `index.ts` and `form.d.mts` are the same) and clod's records; `clod verify --trusted` passed; the shop built, and the forms, gift card and site tests passed before and after.
 
 ## Native apps (requested 26 November; part of the first published version, built on the renamed shared components)
 

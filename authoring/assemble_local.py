@@ -52,6 +52,7 @@ STAND_INS = {
     "src/features/payments.ts": ["payments"],
     "src/features/icons.ts": ["icons"],
     "src/features/files.ts": ["files"],
+    "src/features/forms.ts": ["forms"],
 }
 # Files installed only with every slot listed, with no stand-in: routes that do not exist without the feature.
 ONLY_WITH = {

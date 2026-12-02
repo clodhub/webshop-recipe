@@ -271,6 +271,16 @@
           "version": "1.0.0",
           "required": false,
           "cardinality": "one"
+        },
+        {
+          "id": "form",
+          "name": "Form",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/form",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
         }
       ],
       "settings": [
@@ -554,6 +564,14 @@
           "kind": "interface",
           "type": "com.clodhub/object-storage",
           "version": "1.0.0"
+        },
+        {
+          "id": "form",
+          "name": "Form",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/form",
+          "version": "1.0.0"
         }
       ],
       "settings": []
@@ -832,6 +850,16 @@
       "target": {
         "instance": "application",
         "port": "object-storage"
+      }
+    },
+    {
+      "source": {
+        "instance": "rest",
+        "port": "form"
+      },
+      "target": {
+        "instance": "application",
+        "port": "form"
       }
     }
   ]
