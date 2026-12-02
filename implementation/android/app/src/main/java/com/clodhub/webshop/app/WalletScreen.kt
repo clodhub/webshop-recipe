@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -25,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.clodhub.devicecalendar.DeviceCalendar
+import com.clodhub.theme.ThemeTypeStepName
 import com.clodhub.webshop.api.giftcards.GiftCardState
 import com.clodhub.webshop.api.giftcards.PurchaseStatus
 import com.clodhub.webshop.api.memberpricing.MemberStatus
@@ -45,11 +47,11 @@ fun WalletScreen(model: AppModel, shop: Shop, wallet: WalletModel) {
     Screen(AppText.tabsWallet, actions = {
         BarAction(AppText.walletUpdate, "wallet-update", enabled = !wallet.refreshing) { scope.launch { wallet.refresh() } }
     }) {
-        if (wallet.offline) Notice(AppText.commonOffline, ShopTheme.Colour.warning)
+        if (wallet.offline) Notice(AppText.commonOffline, Color.statusWarning)
         wallet.failure?.let { Notice(it) }
-        refund?.let { Notice(it, ShopTheme.Colour.info) }
-        if (noCalendar) Notice(AppText.bookingNoCalendar, ShopTheme.Colour.info)
-        if (wallet.isEmpty) ShopCard { BodyText(AppText.walletEmpty, colour = ShopTheme.Colour.muted) }
+        refund?.let { Notice(it, Color.statusInfo) }
+        if (noCalendar) Notice(AppText.bookingNoCalendar, Color.statusInfo)
+        if (wallet.isEmpty) ShopCard { BodyText(AppText.walletEmpty, colour = Color.textMuted) }
         if (wallet.bookings.isNotEmpty()) {
             Heading(AppText.walletBookings)
             for (entry in wallet.bookings) {
@@ -73,7 +75,7 @@ fun WalletScreen(model: AppModel, shop: Shop, wallet: WalletModel) {
             Heading(AppText.walletPurchases)
             for (entry in waiting) {
                 ShopCard(Modifier.semantics(mergeDescendants = true) {}) {
-                    StatusLabel(AppText.walletStatusPending, tone = ShopTheme.Colour.warning)
+                    StatusLabel(AppText.walletStatusPending, tone = Color.statusWarning)
                     Dates.instant(entry.purchase.expiresAt)?.let { MutedText(AppText.walletValidUntil(Dates.moment(it, shop.timeZone))) }
                 }
             }
@@ -104,10 +106,10 @@ fun WalletScreen(model: AppModel, shop: Shop, wallet: WalletModel) {
                 TextButton(onClick = {
                     cancelling = null
                     scope.launch { wallet.cancel(entry)?.let { refund = AppText.walletRefund(it.refund.amount.text) } }
-                }, modifier = Modifier.testTag("wallet-cancel-confirm")) { Text(AppText.walletCancel, color = ShopTheme.Colour.error) }
+                }, modifier = Modifier.testTag("wallet-cancel-confirm")) { Text(AppText.walletCancel, color = Color.statusError) }
             },
-            dismissButton = { TextButton(onClick = { cancelling = null }) { Text(AppText.walletKeep, color = ShopTheme.Colour.accent) } },
-            containerColor = ShopTheme.Colour.surface, titleContentColor = ShopTheme.Colour.textSoft, textContentColor = ShopTheme.Colour.text,
+            dismissButton = { TextButton(onClick = { cancelling = null }) { Text(AppText.walletKeep, color = Color.actionPrimary) } },
+            containerColor = Color.surfaceDefault, titleContentColor = Color.textSecondary, textContentColor = Color.textPrimary,
         )
     }
 }
@@ -115,9 +117,9 @@ fun WalletScreen(model: AppModel, shop: Shop, wallet: WalletModel) {
 @Composable
 fun MemberStatusLabel(status: MemberStatus) {
     val tone = when (status) {
-        MemberStatus.Active -> ShopTheme.Colour.success
-        is MemberStatus.Unknown -> ShopTheme.Colour.muted
-        else -> ShopTheme.Colour.error
+        MemberStatus.Active -> Color.statusSuccess
+        is MemberStatus.Unknown -> Color.textMuted
+        else -> Color.statusError
     }
     StatusLabel(memberStatusText(status), tone = tone)
 }
@@ -132,10 +134,10 @@ fun memberStatusText(status: MemberStatus): String = when (status) {
 @Composable
 fun GiftCardStatusLabel(status: GiftCardState) {
     val tone = when (status) {
-        GiftCardState.Issued -> ShopTheme.Colour.success
-        GiftCardState.Redeemed -> ShopTheme.Colour.warning
-        GiftCardState.Expired -> ShopTheme.Colour.error
-        is GiftCardState.Unknown -> ShopTheme.Colour.muted
+        GiftCardState.Issued -> Color.statusSuccess
+        GiftCardState.Redeemed -> Color.statusWarning
+        GiftCardState.Expired -> Color.statusError
+        is GiftCardState.Unknown -> Color.textMuted
     }
     StatusLabel(giftCardStatusText(status), tone = tone)
 }
@@ -150,7 +152,7 @@ fun giftCardStatusText(status: GiftCardState): String = when (status) {
 // A card's or member's code, read out or typed at the desk: monospaced, and read to TalkBack character by character.
 @Composable
 fun CodeText(code: String) {
-    Text(code, Modifier.clearAndSetSemantics { text = AnnotatedString(code.toList().joinToString(" ")) }, color = ShopTheme.Colour.accent,
+    Text(code, Modifier.clearAndSetSemantics { text = AnnotatedString(code.toList().joinToString(" ")) }, color = Color.actionPrimary,
         style = TextStyle(fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, fontSize = 20.sp))
 }
 
@@ -160,11 +162,11 @@ fun ImportScreen(wallet: WalletModel, verification: EmailVerificationModel, clos
     var found by remember { mutableStateOf<Int?>(null) }
     BackHandler(onBack = close)
     Screen("", actions = { BarAction(AppText.commonClose, "import-close", onClick = close) }) {
-        Heading(AppText.walletImport, step = ShopTheme.Scale.h2)
-        BodyText(AppText.walletImportText, colour = ShopTheme.Colour.textSoft)
+        Heading(AppText.walletImport, step = ThemeTypeStepName.heading)
+        BodyText(AppText.walletImportText, colour = Color.textSecondary)
         val count = found
         if (count != null) {
-            Notice(AppText.walletImported(count.toString()), ShopTheme.Colour.success)
+            Notice(AppText.walletImported(count.toString()), Color.statusSuccess)
             PrimaryButton(AppText.commonDone, Modifier.testTag("import-done"), onClick = close)
         } else {
             VerificationView(verification) { verification.token?.let { found = wallet.importItems(it) } }

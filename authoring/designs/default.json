@@ -143,34 +143,26 @@
       ]
     },
     {
-      "id": "com.clodhub.site-theme",
-      "name": "Site theme",
+      "id": "com.clodhub.theme-noir",
+      "name": "Theme noir",
       "kind": "component",
       "status": "example",
-      "package": "pkg:clod/com.clodhub/site-theme",
-      "version": "0.2.0",
+      "package": "pkg:clod/com.clodhub/theme-noir",
+      "version": "0.1.0",
       "ports": [
         {
-          "id": "site-theme",
-          "name": "Site theme",
+          "id": "theme",
+          "name": "Theme",
           "direction": "output",
           "kind": "interface",
-          "type": "com.clodhub/site-theme",
-          "version": "1.0.0"
+          "type": "com.clodhub/theme",
+          "version": "2.0.0"
         }
       ],
       "settings": [
         {
-          "id": "themeName",
-          "name": "Themename",
-          "type": "string",
-          "required": false,
-          "secret": false,
-          "default": "noir"
-        },
-        {
-          "id": "accentColour",
-          "name": "Accentcolour",
+          "id": "primaryColour",
+          "name": "Primarycolour",
           "type": "string",
           "required": false,
           "secret": false,
@@ -1274,12 +1266,12 @@
           "cardinality": "one"
         },
         {
-          "id": "site-theme",
-          "name": "Site theme",
+          "id": "theme",
+          "name": "Theme",
           "direction": "input",
           "kind": "interface",
-          "type": "com.clodhub/site-theme",
-          "version": "1.0.0",
+          "type": "com.clodhub/theme",
+          "version": "2.0.0",
           "required": true,
           "cardinality": "one"
         },
@@ -1577,12 +1569,11 @@
       }
     },
     {
-      "id": "site-theme",
-      "name": "site-theme: Site theme",
-      "definition": "com.clodhub.site-theme",
+      "id": "theme",
+      "name": "theme: Theme noir",
+      "definition": "com.clodhub.theme-noir",
       "configuration": {
-        "themeName": "noir",
-        "accentColour": "none"
+        "primaryColour": "none"
       }
     },
     {
@@ -2034,12 +2025,12 @@
     },
     {
       "source": {
-        "instance": "site-theme",
-        "port": "site-theme"
+        "instance": "theme",
+        "port": "theme"
       },
       "target": {
         "instance": "application",
-        "port": "site-theme"
+        "port": "theme"
       }
     },
     {

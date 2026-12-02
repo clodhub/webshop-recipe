@@ -1,15 +1,15 @@
 // Writes the Xcode project of the shop's app for iPhone, iPad and Mac with apple-host's renderer and the installed settings:
-// project.yml and its Info.plist, the look (site-theme's tokens as Swift, with the theme's fonts), the app's texts
+// project.yml and its Info.plist, the look's fonts (the theme component's Swift gives its values), the app's texts
 // (Localizable.xcstrings from messages/<language>/app.json by the translations generator, and Swift accessors) and the test
 // targets. Run from this folder: `node generate-project.ts`, then `xcodegen generate`. SERVER_ADDRESS replaces the shop's
 // address, PYTHON the Python 3 that runs the translations generator.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { basename } from "node:path";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { appleHostSettings, renderApple, writeApple } from "../components/apple-host/server/index.ts";
-import { installedSettings, resolveTheme, themeFonts, themes, type SiteTheme } from "../components/site-theme/web/index.ts";
+import { fontFiles, tokens } from "../components/theme/web/index.ts";
 import { languages as offeredLanguages } from "../components/translations/web/index.ts";
 import { settings } from "../src/config.ts";
 
@@ -36,78 +36,34 @@ if (!Object.keys(files).length) {
   process.exit(0);
 }
 
-// The look: the installed theme's colours, corners and type scale as Swift, and its bundled fonts in the app's Art folder,
-// which the app bundle keeps as a folder (the build needs that folder to exist, fonts or not).
-const theme = resolveTheme(themes, installedSettings());
-const fonts = themeFonts(theme);
-const fontFolder = `${scheme}/Art/Fonts`;
-rmSync(path(fontFolder), { recursive: true, force: true });
-mkdirSync(path(fontFolder), { recursive: true });
-const fontFile = (family: typeof fonts.heading) => {
-  if (!family) return null;
-  for (const file of family.files) {
-    const source = new URL(`../components/site-theme/web/${file.path}`, import.meta.url);
-    if (createHash("sha256").update(readFileSync(source)).digest("hex") !== file.digest) throw new Error(`site-theme font ${file.path}: digest mismatch`);
-    copyFileSync(source, path(`${fontFolder}/${basename(file.path)}`));
+// The look: the installed theme component's own Swift reads its tokens. Its Apple font files and their licences go into the
+// bundle's clod-theme-assets/ folder at their destinations, each checked against its digest first, and Info.plist lists the
+// fonts in UIAppFonts, so the system registers them at launch, as apple-host delivers a look's fonts.
+const look = tokens();
+const fonts = fontFiles(look, "apple");
+const assetFolder = `${scheme}/clod-theme-assets`;
+rmSync(path(assetFolder), { recursive: true, force: true });
+mkdirSync(path(assetFolder), { recursive: true });
+for (const font of fonts) {
+  for (const entry of [font, font.licence]) {
+    if (!/^fonts\/[a-z0-9-]+\/[A-Za-z0-9._-]+$/.test(entry.destination)) throw new Error(`theme font: not a destination below fonts/: ${entry.destination}`);
+    const source = new URL(`../${entry.source}`, import.meta.url);
+    if (createHash("sha256").update(readFileSync(source)).digest("hex") !== entry.digest) throw new Error(`theme font ${entry.source}: digest mismatch`);
+    mkdirSync(dirname(path(`${assetFolder}/${entry.destination}`)), { recursive: true });
+    copyFileSync(source, path(`${assetFolder}/${entry.destination}`));
   }
-  copyFileSync(new URL(`../components/site-theme/web/${family.licence}`, import.meta.url), path(`${fontFolder}/${family.family.replace(/[^A-Za-z0-9]/g, "")}-OFL.txt`));
-  // A variable font has one file; of fixed weights, the regular one.
-  const regular = family.files.find((file) => file.weight.includes(" ") || file.weight === "400") ?? family.files[0];
-  return basename(regular.path);
-};
-const swiftString = (text: string | null) => (text === null ? "nil" : JSON.stringify(text));
-const colour = (hex: string) => {
-  const [red, green, blue] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
-  return `Color(.sRGB, red: ${red} / 255, green: ${green} / 255, blue: ${blue} / 255)`;
-};
-const points = (length: string) => (length.endsWith("rem") || length.endsWith("em") ? parseFloat(length) * 16 : parseFloat(length));
-const WEIGHTS: Record<string, string> = { "100": "ultraLight", "200": "thin", "300": "light", "400": "regular", "500": "medium", "600": "semibold", "700": "bold", "800": "heavy", "900": "black" };
-const DESIGNS: Record<string, string> = { serif: "serif", "ui-serif": "serif", monospace: "monospaced", "ui-monospace": "monospaced", "ui-rounded": "rounded" };
-// Each step of the web's type scale and the system text style whose size, and Dynamic Type, it follows.
-const STYLES: Array<[keyof SiteTheme["scale"], string, string]> = [
-  ["display", "display", "largeTitle"], ["h1", "h1", "title"], ["h2", "h2", "title2"], ["h3", "h3", "title3"], ["h4", "h4", "headline"],
-  ["body-lg", "bodyLarge", "body"], ["body", "body", "body"], ["body-sm", "bodySmall", "subheadline"], ["caption", "caption", "caption"],
-];
-const themeSwift = [
-  `// Generated by generate-project.ts from site-theme's tokens (the ${theme.name} theme); nothing else writes this file.`,
-  "import SwiftUI",
-  "",
-  "enum ShopTheme {",
-  `    static let name = ${JSON.stringify(theme.name)}`,
-  `    static let scheme: ColorScheme = .${theme.scheme}`,
-  "",
-  "    enum Colour {",
-  ...Object.entries(theme.colour).map(([name, hex]) => `        static let ${name} = ${colour(hex)}`),
-  "    }",
-  "",
-  "    enum Radius {",
-  ...Object.entries(theme.radius).map(([name, length]) => `        static let ${name}: CGFloat = ${points(length)}`),
-  "    }",
-  "",
-  "    enum Family {",
-  "        case heading, body",
-  "    }",
-  "",
-  "    struct Step {",
-  "        let family: Family",
-  "        let weight: Font.Weight",
-  "        let style: Font.TextStyle",
-  "    }",
-  "",
-  "    // The type scale: each step's family and weight; its size follows the system text style, so Dynamic Type applies.",
-  "    enum Scale {",
-  ...STYLES.map(([step, name, style]) => `        static let ${name} = Step(family: .${theme.scale[step].family}, weight: .${WEIGHTS[theme.scale[step].weight] ?? "regular"}, style: .${style})`),
-  "    }",
-  "",
-  "    // Each family's bundled font file (in Art/Fonts), or nil for the system font of its design.",
-  `    static let headingFont: String? = ${swiftString(fontFile(fonts.heading))}`,
-  `    static let bodyFont: String? = ${swiftString(fontFile(fonts.body))}`,
-  `    static let headingDesign: Font.Design = .${DESIGNS[theme.font.heading.at(-1) ?? ""] ?? "default"}`,
-  `    static let bodyDesign: Font.Design = .${DESIGNS[theme.font.body.at(-1) ?? ""] ?? "default"}`,
-  "}",
-  "",
-].join("\n");
-files[`${scheme}/Sources/ShopTheme.swift`] = themeSwift;
+}
+// apple-host's project names the app's Art folder, which the build needs to exist, art or not.
+mkdirSync(path(`${scheme}/Art`), { recursive: true });
+const artFolder = `      - path: ${scheme}/Art\n        type: folder\n        buildPhase: resources\n        optional: true\n`;
+if (!files["project.yml"].includes(artFolder)) throw new Error("apple-host's project.yml changed shape");
+files["project.yml"] = files["project.yml"].replace(artFolder, `${artFolder}      - path: ${assetFolder}\n        type: folder\n        buildPhase: resources\n`);
+for (const name of Object.keys(files).filter((file) => file.endsWith("Info.plist"))) {
+  if (files[name].includes("<key>UIAppFonts</key>") || !files[name].includes("<dict>\n")) throw new Error(`apple-host's ${name} changed shape`);
+  if (!fonts.length) continue;
+  const list = fonts.map((font) => `\t\t<string>clod-theme-assets/${font.destination}</string>\n`).join("");
+  files[name] = files[name].replace("<dict>\n", `<dict>\n\t<key>UIAppFonts</key>\n\t<array>\n${list}\t</array>\n`);
+}
 
 // The app's texts: messages/<language>/app.json in each language the shop offers, keys flattened from app.home.title to
 // app_home_title, made into the string catalogue by the translations generator and given Swift accessors.
@@ -202,4 +158,4 @@ if (testTargets.length) {
 }
 
 writeApple(path("."), files);
-console.log(`${message} Theme ${theme.name}; languages ${languages.join(" ")}; ${Object.keys(texts.en).length} texts${testTargets.length ? `; test targets ${testTargets.length}` : ""}.`);
+console.log(`${message} Look ${look.name}, ${fonts.length} font files; languages ${languages.join(" ")}; ${Object.keys(texts.en).length} texts${testTargets.length ? `; test targets ${testTargets.length}` : ""}.`);

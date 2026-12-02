@@ -34,11 +34,11 @@ export default function HomeVisitMap({ base, point, onPick, tiles, attribution, 
   attribution: string;
   labels: { shop: string; home: string };
 }) {
-  const shopIcon = useMemo(() => dot('bg-shop-text-soft'), []);
-  const homeIcon = useMemo(() => dot('bg-shop-accent'), []);
+  const shopIcon = useMemo(() => dot('bg-text-secondary'), []);
+  const homeIcon = useMemo(() => dot('bg-action-primary'), []);
   return (
     // Without animations, a map that leaves the page (the customer goes on) has nothing left to finish.
-    <MapContainer center={[base.lat, base.lng]} zoom={12} scrollWheelZoom={false} zoomAnimation={false} fadeAnimation={false} markerZoomAnimation={false} className="z-0 h-72 w-full rounded-md border border-shop-border">
+    <MapContainer center={[base.lat, base.lng]} zoom={12} scrollWheelZoom={false} zoomAnimation={false} fadeAnimation={false} markerZoomAnimation={false} className="z-0 h-72 w-full rounded-md border border-border-default">
       <TileLayer url={tiles} attribution={attribution} />
       <Marker position={[base.lat, base.lng]} icon={shopIcon} title={labels.shop} alt={labels.shop} />
       {point && (

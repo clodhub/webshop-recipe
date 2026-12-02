@@ -4,7 +4,7 @@ import { routing } from './i18n/routing.ts';
 export default createMiddleware(routing);
 
 export const config = {
-  // Everything but the server routes, Next.js's own files, the images and the two files the site serves at the root: a path
-  // no page answers (with a dot or not) then reaches the shop's not-found page in a known language.
-  matcher: ['/((?!api|_next|_vercel|images/|robots\\.txt|sitemap\\.xml).*)', '/'],
+  // Everything but the server routes, Next.js's own files, the images, the look's fonts and the two files the site serves at
+  // the root: a path no page answers (with a dot or not) then reaches the shop's not-found page in a known language.
+  matcher: ['/((?!api|_next|_vercel|images/|theme-fonts/|robots\\.txt|sitemap\\.xml).*)', '/'],
 };

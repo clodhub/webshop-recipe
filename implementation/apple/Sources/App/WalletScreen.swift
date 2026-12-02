@@ -13,11 +13,11 @@ struct WalletScreen: View {
 
     var body: some View {
         Column {
-            if wallet.offline { Notice(text: AppText.commonOffline, tone: ShopTheme.Colour.warning) }
+            if wallet.offline { Notice(text: AppText.commonOffline, tone: Color.statusWarning) }
             if let failure = wallet.failure { Notice(text: failure) }
-            if let refund { Notice(text: refund, tone: ShopTheme.Colour.info) }
+            if let refund { Notice(text: refund, tone: Color.statusInfo) }
             if wallet.isEmpty {
-                Card { Text(AppText.walletEmpty).bodyText(ShopTheme.Colour.muted) }
+                Card { Text(AppText.walletEmpty).bodyText(Color.textMuted) }
             }
             if !wallet.bookings.isEmpty {
                 Text(AppText.walletBookings).heading()
@@ -49,7 +49,7 @@ struct WalletScreen: View {
                 Text(AppText.walletPurchases).heading()
                 ForEach(waiting) { entry in
                     Card {
-                        StatusLabel(text: AppText.walletStatusPending, tone: ShopTheme.Colour.warning)
+                        StatusLabel(text: AppText.walletStatusPending, tone: Color.statusWarning)
                         if let ends = Dates.instant(entry.purchase.expiresAt) {
                             Text(AppText.walletValidUntil(date: Dates.moment(ends, timeZone: shop.timeZone))).mutedText()
                         }
@@ -60,7 +60,7 @@ struct WalletScreen: View {
                 Text(AppText.walletMembers).heading()
                 ForEach(wallet.members) { entry in
                     Card {
-                        Text(entry.member.code).font(.codeText).foregroundStyle(ShopTheme.Colour.accent).textSelection(.enabled)
+                        Text(entry.member.code).font(.codeText).foregroundStyle(Color.actionPrimary).textSelection(.enabled)
                         if let plan = entry.member.plan.title { Text(AppText.walletMemberPlan(plan: plan)).bodyText() }
                         MemberStatusLabel(status: entry.member.status)
                         if let ends = Dates.instant(entry.member.expiresAt) {
@@ -115,9 +115,9 @@ struct MemberStatusLabel: View {
 
     var body: some View {
         switch status {
-        case .active: StatusLabel(text: AppText.walletStatusActive, tone: ShopTheme.Colour.success)
-        case .expired: StatusLabel(text: AppText.walletStatusMemberExpired, tone: ShopTheme.Colour.error)
-        case .revoked: StatusLabel(text: AppText.walletStatusRevoked, tone: ShopTheme.Colour.error)
+        case .active: StatusLabel(text: AppText.walletStatusActive, tone: Color.statusSuccess)
+        case .expired: StatusLabel(text: AppText.walletStatusMemberExpired, tone: Color.statusError)
+        case .revoked: StatusLabel(text: AppText.walletStatusRevoked, tone: Color.statusError)
         case .unknown(let value): StatusLabel(text: value)
         }
     }
@@ -128,9 +128,9 @@ struct GiftCardStatusLabel: View {
 
     var body: some View {
         switch status {
-        case .issued: StatusLabel(text: AppText.walletStatusIssued, tone: ShopTheme.Colour.success)
-        case .redeemed: StatusLabel(text: AppText.walletStatusRedeemed, tone: ShopTheme.Colour.warning)
-        case .expired: StatusLabel(text: AppText.walletStatusCardExpired, tone: ShopTheme.Colour.error)
+        case .issued: StatusLabel(text: AppText.walletStatusIssued, tone: Color.statusSuccess)
+        case .redeemed: StatusLabel(text: AppText.walletStatusRedeemed, tone: Color.statusWarning)
+        case .expired: StatusLabel(text: AppText.walletStatusCardExpired, tone: Color.statusError)
         case .unknown(let value): StatusLabel(text: value)
         }
     }
@@ -146,8 +146,8 @@ struct GiftCardView: View {
 
     var body: some View {
         Card {
-            Text(card.item?.name ?? card.value.text).heading(ShopTheme.Scale.h4)
-            Text(card.code).font(.codeText).foregroundStyle(ShopTheme.Colour.accent).textSelection(.enabled)
+            Text(card.item?.name ?? card.value.text).heading(.label)
+            Text(card.code).font(.codeText).foregroundStyle(Color.actionPrimary).textSelection(.enabled)
                 .accessibilityLabel(card.code.map { String($0) }.joined(separator: " "))
             if let balance = card.balance {
                 Text(AppText.walletBalance(amount: balance.text)).bodyText()
@@ -173,10 +173,10 @@ struct ImportSheet: View {
     var body: some View {
         NavigationStack {
             Column {
-                Text(AppText.walletImport).heading(ShopTheme.Scale.h2)
-                Text(AppText.walletImportText).bodyText(ShopTheme.Colour.textSoft)
+                Text(AppText.walletImport).heading(.heading)
+                Text(AppText.walletImportText).bodyText(Color.textSecondary)
                 if let found {
-                    Notice(text: AppText.walletImported(count: String(found)), tone: ShopTheme.Colour.success)
+                    Notice(text: AppText.walletImported(count: String(found)), tone: Color.statusSuccess)
                     Button(AppText.commonDone) { dismiss() }.buttonStyle(PrimaryButtonStyle())
                 } else {
                     VerificationView(model: verification) {

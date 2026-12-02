@@ -31,16 +31,16 @@ export default async function CategoryPage({ params }: Props) {
   const common = await getTranslations('Common');
   return (
     <main>
-      <section className="bg-shop-surface py-16">
+      <section className="bg-surface-default py-16">
         <Container>
-          <nav className="mb-4 text-sm text-shop-muted" aria-label={t('breadcrumbs')}>
-            <Link href="/" className="hover:text-shop-text-soft">{t('home')}</Link>
+          <nav className="mb-4 text-sm text-text-muted" aria-label={t('breadcrumbs')}>
+            <Link href="/" className="hover:text-text-secondary">{t('home')}</Link>
             {' › '}
-            <Link href="/services" className="hover:text-shop-text-soft">{t('title')}</Link>
+            <Link href="/services" className="hover:text-text-secondary">{t('title')}</Link>
             {' › '}
-            <span className="text-shop-text-soft">{category.name}</span>
+            <span className="text-text-secondary">{category.name}</span>
           </nav>
-          <h1 className="font-heading text-4xl font-bold text-shop-text-soft md:text-5xl">{category.name}</h1>
+          <h1 className="font-heading text-4xl font-bold text-text-secondary md:text-5xl">{category.name}</h1>
         </Container>
       </section>
       <Container className="py-16">

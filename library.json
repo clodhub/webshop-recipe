@@ -25,9 +25,11 @@
     "shop-catalogue",
     "site-host",
     "site-metadata",
-    "site-theme",
     "staff-access",
     "stripe-payments",
+    "theme-ivory",
+    "theme-noir",
+    "theme-sage",
     "voucher-codes"
   ],
   "recipes": [
@@ -58,8 +60,8 @@
     "shop-catalogue-class",
     "site-host-class",
     "site-metadata-class",
-    "site-theme-class",
     "staff-access-class",
+    "theme-class",
     "translations-class",
     "voucher-codes-class"
   ]

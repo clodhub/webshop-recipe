@@ -38,8 +38,8 @@ Rules for every answer:
 | `languages` | unless-settled | none | `translations.languages` to the answer |
 | `defaultLanguage` | default | none | `application.defaultLanguage` to the answer |
 | `currency` | unless-settled | none | `money.currency` to the answer; `payments.currency` to the answer, mapped (EUR to eur, GBP to gbp, USD to usd, ...) |
-| `look` | default | none | `site-theme.themeName` to the answer |
-| `accentColour` | default | none | `site-theme.accentColour` to the answer |
+| `look` | default | chooses the candidate in the `look` job | none |
+| `accentColour` | default | none | `theme.primaryColour` to the answer |
 | `businessType` | default | none | `site-metadata.businessType` to the answer |
 | `booking` | unless-settled | `appointment-slots`, `basket`, `booking-policy`, `calendar`, `email-verification`, `fair-shuffle`, `home-visits`, `mail`, `payments`, `reservations`, `voucher-codes` | `application.booking` to the answer |
 | `depositPercent` | default, when `booking` | none | `booking-policy.depositPercent` to the answer |
@@ -51,7 +51,7 @@ Rules for every answer:
 | `giftCards` | default | `email-verification`, `fair-shuffle`, `gift-cards`, `mail`, `payments`, `voucher-codes` | `application.giftCards` to the answer |
 | `promotions` | default | `email-verification`, `fair-shuffle`, `gift-cards`, `mail`, `payments`, `promotions`, `voucher-codes` | `application.promotions` to the answer |
 | `memberPricing` | default | `email-verification`, `fair-shuffle`, `mail`, `member-pricing`, `voucher-codes` | `application.memberPricing` to the answer |
-| `scale` | unless-settled | chooses the candidate in the `calendar`, `hosting`, `records` jobs | none |
+| `scale` | unless-settled | chooses the candidate in the `calendar`, `hosting`, `look`, `records` jobs | none |
 | `hosting` | required | chooses the candidate in the `hosting`, `records` jobs | none |
 | `siteAddress` | unless-settled, when `hosting == 'own-hardware'` | none | `site-host.siteAddress` to the answer; `application.siteAddress` to the answer |
 | `publicAddress` | required, when `hosting in ['netlify', 'vercel']` | none | `site-host.siteAddress` to the answer; `application.siteAddress` to the answer |

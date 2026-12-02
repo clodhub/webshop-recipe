@@ -144,12 +144,6 @@
     "licences": "unchanged"
   },
   {
-    "component": "site-theme",
-    "foundationFields": "matched",
-    "templates": "matched",
-    "licences": "unchanged"
-  },
-  {
     "component": "staff-access",
     "foundationFields": "matched",
     "templates": "matched",
@@ -157,6 +151,24 @@
   },
   {
     "component": "stripe-payments",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "theme-ivory",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "theme-noir",
+    "foundationFields": "matched",
+    "templates": "matched",
+    "licences": "unchanged"
+  },
+  {
+    "component": "theme-sage",
     "foundationFields": "matched",
     "templates": "matched",
     "licences": "unchanged"

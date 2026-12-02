@@ -42,12 +42,12 @@ export function PinGate({ role, title, children }: { role: Role; title: string; 
     <main>
       <Container className="py-24">
         <Card padding="lg" className="mx-auto max-w-sm">
-          <h1 className="font-heading text-2xl font-bold text-shop-text-soft">{title}</h1>
+          <h1 className="font-heading text-2xl font-bold text-text-secondary">{title}</h1>
           {state === 'checking' ? (
-            <p className="mt-4 text-shop-muted">{t('checking')}</p>
+            <p className="mt-4 text-text-muted">{t('checking')}</p>
           ) : (
             <form onSubmit={submit} className="mt-6 space-y-4">
-              <label className="block text-sm text-shop-muted" htmlFor="pin">
+              <label className="block text-sm text-text-muted" htmlFor="pin">
                 {role === 'admin' ? t('adminPin') : t('staffPin')}
               </label>
               <input id="pin" type="password" inputMode="numeric" autoComplete="current-password" value={pin} onChange={(event) => setPin(event.target.value)} className={inputClass} />

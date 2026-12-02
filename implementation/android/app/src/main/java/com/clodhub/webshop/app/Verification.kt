@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.clodhub.webshop.api.emailverification.ConfirmRequest
@@ -77,7 +78,7 @@ fun VerificationView(model: EmailVerificationModel, confirmed: suspend () -> Uni
     val scope = rememberCoroutineScope()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Heading(AppText.verificationTitle)
-        BodyText(AppText.verificationExplain, colour = ShopTheme.Colour.textSoft)
+        BodyText(AppText.verificationExplain, colour = Color.textSecondary)
         ShopField(AppText.bookingEmail, model.email, { model.email = it }, "verification-email", FieldKind.EMAIL)
         val sentTo = model.sentTo
         if (sentTo != null) {

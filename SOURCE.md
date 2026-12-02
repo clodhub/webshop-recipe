@@ -6,13 +6,12 @@ Everything that names Total Sculpt (brand, wording, prices, contact details, ope
 
 ## Site frame
 
-- `implementation/src/app/[locale]/layout.tsx` <- `app/[locale]/layout.tsx`: metadata, alternates and the LocalBusiness JSON-LD; the opening hours come from the active schedule (opening-hours) instead of a hand-written table, the theme's CSS variables from site-theme.
-- `implementation/src/features/fonts.ts` <- `web/packages/ui/src/fonts.ts`: the web fonts of every look site-theme offers, loaded with `next/font/local` from the font files site-theme bundles instead of downloaded from Google Fonts, with only the installed look's two attached.
+- `implementation/src/app/[locale]/layout.tsx` <- `app/[locale]/layout.tsx`: metadata, alternates and the LocalBusiness JSON-LD; the opening hours come from the active schedule (opening-hours) instead of a hand-written table, the look's CSS variables and font rules from the theme.
 - `implementation/src/ui/site-header.tsx` <- `app/[locale]/page-header.tsx` and `web/packages/ui/src/components/{header,language-switcher}.tsx`: the staff links follow the signed-in role (staff-access) and the features the shop offers.
 - `implementation/src/ui/site-footer.tsx` <- `web/packages/ui/src/components/footer.tsx` and the footer groups in `app/[locale]/page.tsx:350-377`; the legal links come from the shop's legal pages.
 - `implementation/src/ui/cookie-banner.tsx`, `implementation/src/features/consent.ts` <- `web/packages/ui/src/components/cookie-consent.tsx`; the consent cookie and categories come from cookie-consent.
 - `implementation/src/ui/catalogue-search.tsx`, `implementation/src/app/api/catalogue/search/route.ts` <- `components/catalog-search.tsx`, `app/api/catalog-search/route.ts`.
-- `implementation/src/ui/primitives.tsx` <- `web/packages/ui/src/components/{button,card,container,grid,section-heading,hero-section,pricing-table,testimonial-card,treatment-card,booking-cta}.tsx`, with the theme's `shop-*` classes in place of the gold-on-black ones.
+- `implementation/src/ui/primitives.tsx` <- `web/packages/ui/src/components/{button,card,container,grid,section-heading,hero-section,pricing-table,testimonial-card,treatment-card,booking-cta}.tsx`, with the theme's colour classes (`bg-surface-base`, `text-action-primary` and the other role paths) in place of the gold-on-black ones.
 - `implementation/src/i18n/*`, `implementation/src/middleware.ts` <- `src/i18n/*`, `src/middleware.ts`: the languages come from the translations setting and the default language from the application settings; every path but the server routes, images and root files goes through the language middleware, so an unknown path gets the shop's not-found page (`[locale]/[...rest]/page.tsx`, new) instead of an error.
 - `implementation/next.config.mjs` <- `next.config.mjs`: the security headers come from site-host.
 - `implementation/netlify.toml`: new; Netlify runs `npm run build`, which builds the catalogue before Next.js.

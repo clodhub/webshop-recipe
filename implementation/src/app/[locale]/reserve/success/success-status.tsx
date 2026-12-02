@@ -52,7 +52,7 @@ export function SuccessStatus({ checkout, booked }: { checkout: string; booked: 
     };
   }, [checkout]);
 
-  const tone = state === 'confirmed' ? 'text-lg text-shop-text-soft' : state === 'slotLost' || state === 'tooLate' ? 'text-shop-error' : 'text-shop-muted';
+  const tone = state === 'confirmed' ? 'text-lg text-text-secondary' : state === 'slotLost' || state === 'tooLate' ? 'text-status-error' : 'text-text-muted';
   return (
     <p role="status" className={tone}>
       {t(state)}

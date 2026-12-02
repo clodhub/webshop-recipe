@@ -278,7 +278,7 @@ def tail(path, lines=30):
 
 def build(theme, log_path):
     subprocess.run([sys.executable, "-B", str(HERE / "assemble_local.py"), "--out", str(APP), "--node-modules", str(NODE_MODULES),
-                    "--use", "records=memory-records", "--set", f"site-theme.themeName={theme}"], check=True)
+                    "--use", "records=memory-records", "--use", f"theme=theme-{theme}"], check=True)
     with open(log_path, "wb") as log:
         result = subprocess.run(["npm", "run", "build"], cwd=APP, env={**os.environ, "NEXT_TELEMETRY_DISABLED": "1"},
                                 stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)

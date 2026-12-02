@@ -1,5 +1,6 @@
 package com.clodhub.webshop.app
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,7 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.clickable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -25,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.clodhub.theme.ThemeTypeStepName
 import com.clodhub.webshop.api.giftcards.GiftCard
 import com.clodhub.webshop.api.shop.Shop
 import kotlinx.coroutines.launch
@@ -48,9 +50,9 @@ fun GiftCardTab(model: AppModel, shop: Shop) {
             GiftCardModel.Step.PAYING -> PaymentWait({ scope.launch { gift.checkPayment(asked = true) } }, gift::openPaymentPageAgain)
             GiftCardModel.Step.DONE -> {
                 Row(Modifier.testTag("gift-done").semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.ic_tab_gifts), contentDescription = null, tint = ShopTheme.Colour.success, modifier = Modifier.size(28.dp))
+                    Icon(painterResource(R.drawable.ic_tab_gifts), contentDescription = null, tint = Color.statusSuccess, modifier = Modifier.size(28.dp))
                     Spacer(Modifier.width(8.dp))
-                    Heading(AppText.giftsDoneTitle, step = ShopTheme.Scale.h2, colour = ShopTheme.Colour.success)
+                    Heading(AppText.giftsDoneTitle, step = ThemeTypeStepName.heading, colour = Color.statusSuccess)
                 }
                 BodyText(AppText.giftsDoneText(gift.recipientEmail))
                 for (card in gift.cards) GiftCardView(card, shop.timeZone)
@@ -58,7 +60,7 @@ fun GiftCardTab(model: AppModel, shop: Shop) {
             }
         }
         gift.failure?.let { Notice(it) }
-        gift.notice?.let { Notice(it, ShopTheme.Colour.info) }
+        gift.notice?.let { Notice(it, Color.statusInfo) }
         if (gift.busy) Busy()
     }
 }
@@ -71,7 +73,7 @@ private fun Choose(gift: GiftCardModel) {
         if (gift.failure == null) LoadingView() else SecondaryButton(AppText.commonRetry, Modifier.testTag("retry")) { scope.launch { gift.load() } }
         return
     }
-    BodyText(AppText.giftsIntro(options.validityDays.toString()), colour = ShopTheme.Colour.textSoft)
+    BodyText(AppText.giftsIntro(options.validityDays.toString()), colour = Color.textSecondary)
     if (options.amounts.isNotEmpty()) {
         Heading(AppText.giftsAmount)
         val columns = if (LocalConfiguration.current.screenWidthDp >= 600) 6 else 3
@@ -90,7 +92,7 @@ private fun Choose(gift: GiftCardModel) {
         Heading(AppText.giftsService)
         for (item in options.items) {
             ShopCard {
-                Heading(item.title, step = ShopTheme.Scale.h4)
+                Heading(item.title, step = ThemeTypeStepName.label)
                 MutedText(item.category)
                 for (option in item.options) {
                     Row(Modifier.clickable(role = Role.Button) { gift.choose(GiftCardModel.Choice.Item(item.itemSlug, item.title, option)) }.padding(vertical = 4.dp)
@@ -111,13 +113,13 @@ private fun People(gift: GiftCardModel) {
         gift.failure = null
         gift.step = GiftCardModel.Step.CHOOSE
     }, modifier = Modifier.testTag("gift-back")) {
-        Icon(painterResource(R.drawable.ic_back), contentDescription = null, tint = ShopTheme.Colour.accent, modifier = Modifier.size(18.dp))
+        Icon(painterResource(R.drawable.ic_back), contentDescription = null, tint = Color.actionPrimary, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(4.dp))
-        Text(AppText.commonBack, color = ShopTheme.Colour.accent, style = ShopTheme.Scale.bodySmall.style())
+        Text(AppText.commonBack, color = Color.actionPrimary, style = ThemeTypeStepName.bodySmall.style())
     }
     ShopCard {
         when (choice) {
-            is GiftCardModel.Choice.Amount -> Heading(choice.money.text, step = ShopTheme.Scale.h2)
+            is GiftCardModel.Choice.Amount -> Heading(choice.money.text, step = ThemeTypeStepName.heading)
             is GiftCardModel.Choice.Item -> AmountRow("${choice.title}, ${choice.option.label}", choice.option.price.text, strong = true)
         }
     }
@@ -137,7 +139,7 @@ private fun People(gift: GiftCardModel) {
 @Composable
 fun GiftCardView(card: GiftCard, timeZone: String, modifier: Modifier = Modifier) {
     ShopCard(modifier.semantics(mergeDescendants = true) {}) {
-        Heading(card.item?.name ?: card.value.text, step = ShopTheme.Scale.h4)
+        Heading(card.item?.name ?: card.value.text, step = ThemeTypeStepName.label)
         CodeText(card.code)
         val balance = card.balance
         BodyText(if (balance != null) AppText.walletBalance(balance.text) else AppText.walletSessions(card.sessionsLeft.toString(), card.sessionsTotal.toString()))

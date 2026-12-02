@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -31,6 +32,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.clodhub.theme.ThemeTokens
+import com.clodhub.theme.ThemeTypeStepName
 import com.clodhub.webshop.api.giftcards.GiftCardKind
 import com.clodhub.webshop.api.giftcards.GiftCardState
 import com.clodhub.webshop.api.giftcards.IssuedBy
@@ -66,8 +69,8 @@ private fun StaffSignInView(staff: StaffModel) {
         Unit
     }
     staff.waitUntil?.let { until -> LaunchedEffect(until) { staff.waitOut() } }
-    Heading(AppText.staffEntry, step = ShopTheme.Scale.h2)
-    BodyText(AppText.staffSignInText, colour = ShopTheme.Colour.textSoft)
+    Heading(AppText.staffEntry, step = ThemeTypeStepName.heading)
+    BodyText(AppText.staffSignInText, colour = Color.textSecondary)
     Choice(AppText.staffRole, listOf(Triple(StaffRole.Staff, AppText.staffRoleStaff, "staff-role-staff"), Triple(StaffRole.Admin, AppText.staffRoleAdmin, "staff-role-admin")),
         staff.role) { staff.role = it }
     ShopField(AppText.staffPin, staff.pin, { staff.pin = it }, "staff-pin", FieldKind.SECRET, onSubmit = signIn)
@@ -103,7 +106,7 @@ private fun StaffDeskView(staff: StaffModel, shop: Shop) {
         PrimaryButton(AppText.staffLookUp, Modifier.testTag("desk-look-up"), enabled = desk.canLookUp, onClick = lookUp)
     }
     desk.failure?.let { Notice(it) }
-    desk.outcome?.let { Notice(it, ShopTheme.Colour.success) }
+    desk.outcome?.let { Notice(it, Color.statusSuccess) }
     if (desk.busy) Busy()
     desk.card?.let { DeskCardView(it, desk, shop.timeZone) }
     desk.member?.let { DeskMemberView(it, shop.timeZone) }
@@ -114,14 +117,13 @@ private fun StaffDeskView(staff: StaffModel, shop: Shop) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun <T> Choice(label: String, options: List<Triple<T, String, String>>, selected: T, onSelect: (T) -> Unit) {
-    val c = ShopTheme.Colour
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().semantics { contentDescription = label }) {
         options.forEachIndexed { index, (value, text, tag) ->
             SegmentedButton(
                 selected = value == selected, onClick = { onSelect(value) }, shape = SegmentedButtonDefaults.itemShape(index, options.size), modifier = Modifier.testTag(tag),
-                colors = SegmentedButtonDefaults.colors(activeContainerColor = c.raised, activeContentColor = c.accent, activeBorderColor = c.accent,
-                    inactiveContainerColor = c.surface, inactiveContentColor = c.textSoft, inactiveBorderColor = c.border),
-            ) { Text(text, style = ShopTheme.Scale.bodySmall.style()) }
+                colors = SegmentedButtonDefaults.colors(activeContainerColor = Color.surfaceRaised, activeContentColor = Color.actionPrimary, activeBorderColor = Color.actionPrimary,
+                    inactiveContainerColor = Color.surfaceDefault, inactiveContentColor = Color.textSecondary, inactiveBorderColor = Color.borderDefault),
+            ) { Text(text, style = ThemeTypeStepName.bodySmall.style()) }
         }
     }
 }
@@ -142,7 +144,7 @@ private fun DeskCardView(card: StaffGiftCard, desk: DeskModel, timeZone: String)
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     ShopCard {
-        Heading(kind(card), step = ShopTheme.Scale.h4)
+        Heading(kind(card), step = ThemeTypeStepName.label)
         CodeText(card.code)
         GiftCardStatusLabel(card.status)
         AmountRow(AppText.staffValue, card.value.text)
@@ -191,7 +193,7 @@ private fun MoneyField(label: String, value: String, onValueChange: (String) -> 
         value = value, onValueChange = { onValueChange(TypedMoney.filtered(it, currency)) }, modifier = Modifier.fillMaxWidth().testTag(tag),
         label = { Text(label) }, prefix = { Text(TypedMoney.symbol(currency)) }, placeholder = { Text(TypedMoney.placeholder(currency)) }, singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = if (TypedMoney.fractionDigits(currency) > 0) KeyboardType.Decimal else KeyboardType.Number, imeAction = ImeAction.Done),
-        textStyle = ShopTheme.Scale.body.style(), shape = RoundedCornerShape(ShopTheme.Radius.md), colors = fieldColours(),
+        textStyle = ThemeTypeStepName.body.style(), shape = RoundedCornerShape(ThemeTokens.current.radius.control.dp), colors = fieldColours(),
     )
 }
 
@@ -199,7 +201,7 @@ private fun MoneyField(label: String, value: String, onValueChange: (String) -> 
 @Composable
 private fun DeskMemberView(member: StaffMember, timeZone: String) {
     ShopCard(Modifier.semantics(mergeDescendants = true) {}.testTag("desk-member")) {
-        Heading(member.name, step = ShopTheme.Scale.h4)
+        Heading(member.name, step = ThemeTypeStepName.label)
         CodeText(member.code)
         MemberStatusLabel(member.status)
         member.plan.title?.let { BodyText(AppText.walletMemberPlan(it)) }
@@ -225,25 +227,25 @@ private fun DeskMemberView(member: StaffMember, timeZone: String) {
 private fun HoursSection(hours: HoursModel, shop: Shop) {
     val scope = rememberCoroutineScope()
     ShopCard {
-        Heading(AppText.staffHours, step = ShopTheme.Scale.h4)
+        Heading(AppText.staffHours, step = ThemeTypeStepName.label)
         MutedText(AppText.staffHoursText)
         for (option in shop.openingHours.schedules) {
             Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 BodyText(option.name ?: option.id, Modifier.weight(1f))
                 Spacer(Modifier.width(8.dp))
                 if (option.id == shop.openingHours.schedule) {
-                    StatusLabel(AppText.staffInForce, Modifier.testTag("hours-in-force-${option.id}"), tone = ShopTheme.Colour.success)
+                    StatusLabel(AppText.staffInForce, Modifier.testTag("hours-in-force-${option.id}"), tone = Color.statusSuccess)
                 } else {
                     TextButton(onClick = { hours.asking = option }, enabled = !hours.busy, modifier = Modifier.testTag("hours-use-${option.id}")) {
-                        Text(AppText.staffUseHours, style = ShopTheme.Scale.bodySmall.style())
+                        Text(AppText.staffUseHours, style = ThemeTypeStepName.bodySmall.style())
                     }
                 }
             }
         }
-        HorizontalDivider(color = ShopTheme.Colour.border)
+        HorizontalDivider(color = Color.borderDefault)
         OpeningHoursList(shop.openingHours.days)
     }
-    hours.switched?.let { Notice(it, ShopTheme.Colour.success) }
+    hours.switched?.let { Notice(it, Color.statusSuccess) }
     hours.failure?.let { Notice(it) }
     if (hours.busy) Busy()
     hours.asking?.let { option ->
@@ -255,12 +257,12 @@ private fun HoursSection(hours: HoursModel, shop: Shop) {
                 TextButton(onClick = {
                     hours.asking = null
                     scope.launch { hours.choose(option) }
-                }, modifier = Modifier.testTag("hours-switch")) { Text(AppText.staffSwitch, color = ShopTheme.Colour.accent) }
+                }, modifier = Modifier.testTag("hours-switch")) { Text(AppText.staffSwitch, color = Color.actionPrimary) }
             },
             dismissButton = {
-                TextButton(onClick = { hours.asking = null }, modifier = Modifier.testTag("hours-keep")) { Text(AppText.staffKeepHours, color = ShopTheme.Colour.accent) }
+                TextButton(onClick = { hours.asking = null }, modifier = Modifier.testTag("hours-keep")) { Text(AppText.staffKeepHours, color = Color.actionPrimary) }
             },
-            containerColor = ShopTheme.Colour.surface, titleContentColor = ShopTheme.Colour.textSoft, textContentColor = ShopTheme.Colour.text,
+            containerColor = Color.surfaceDefault, titleContentColor = Color.textSecondary, textContentColor = Color.textPrimary,
         )
     }
 }

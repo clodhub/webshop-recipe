@@ -14,20 +14,20 @@ struct CatalogueScreen: View {
 
     var body: some View {
         Column {
-            if catalogue.offline { Notice(text: AppText.commonOffline, tone: ShopTheme.Colour.warning) }
+            if catalogue.offline { Notice(text: AppText.commonOffline, tone: Color.statusWarning) }
             if let answer = catalogue.catalogue {
-                if answer.categories.isEmpty { Text(AppText.catalogueEmpty).bodyText(ShopTheme.Colour.muted) }
+                if answer.categories.isEmpty { Text(AppText.catalogueEmpty).bodyText(Color.textMuted) }
                 ForEach(answer.categories, id: \.slug) { category in
                     NavigationLink(value: CatalogueRoute.category(category.slug)) {
                         Card {
                             HStack(alignment: .center, spacing: 12) {
                                 if category.image != nil { Picture(address: category.image, height: 64).frame(width: 64) }
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(category.name).heading(ShopTheme.Scale.h4)
+                                    Text(category.name).heading(.label)
                                     if let price = category.minPrice { Text(AppText.catalogueFrom(price: price.text)).mutedText() }
                                 }
                                 Spacer()
-                                Image(systemName: "chevron.right").foregroundStyle(ShopTheme.Colour.muted).accessibilityHidden(true)
+                                Image(systemName: "chevron.right").foregroundStyle(Color.textMuted).accessibilityHidden(true)
                             }
                         }
                     }
@@ -65,9 +65,9 @@ struct CategoryScreen: View {
                 NavigationLink(value: CatalogueRoute.item(item.slug)) {
                     Card {
                         Picture(address: item.image, height: 140)
-                        Text(item.title).heading(ShopTheme.Scale.h4)
-                        Text(item.summary).bodyText(ShopTheme.Colour.textSoft).lineLimit(3)
-                        if let cheapest = item.options.first { Text(AppText.catalogueFrom(price: cheapest.price.text)).foregroundStyle(ShopTheme.Colour.accent).font(.shop(ShopTheme.Scale.body)) }
+                        Text(item.title).heading(.label)
+                        Text(item.summary).bodyText(Color.textSecondary).lineLimit(3)
+                        if let cheapest = item.options.first { Text(AppText.catalogueFrom(price: cheapest.price.text)).foregroundStyle(Color.actionPrimary).themeFont(.body) }
                     }
                 }
                 .buttonStyle(.plain)
@@ -91,12 +91,12 @@ struct ItemScreen: View {
     var body: some View {
         Column {
             Picture(address: item.image, height: 200)
-            Text(item.title).heading(ShopTheme.Scale.h1)
-            Text(item.summary).bodyText(ShopTheme.Colour.textSoft)
+            Text(item.title).heading(.title)
+            Text(item.summary).bodyText(Color.textSecondary)
             if item.atHome && shop.features.homeVisits { Label(AppText.catalogueAtHome, systemImage: "house").mutedText() }
             if item.asGift && shop.features.giftCards { Label(AppText.catalogueAsGift, systemImage: "gift").mutedText() }
             Card {
-                Text(AppText.cataloguePrices).heading(ShopTheme.Scale.h4)
+                Text(AppText.cataloguePrices).heading(.label)
                 ForEach(item.options, id: \.label) { option in
                     VStack(alignment: .leading, spacing: 8) {
                         AmountRow(label: option.label, amount: option.price.text)
@@ -125,13 +125,13 @@ struct ItemScreen: View {
 
     private func section(_ content: ShopCatalogueHTTP.ItemSection) -> some View {
         Card {
-            Text(content.heading).heading(ShopTheme.Scale.h4)
+            Text(content.heading).heading(.label)
             ForEach(Array(content.paragraphs.enumerated()), id: \.offset) { _, paragraph in
-                Text(paragraph).bodyText(ShopTheme.Colour.textSoft)
+                Text(paragraph).bodyText(Color.textSecondary)
             }
             ForEach(Array(content.bullets.enumerated()), id: \.offset) { _, line in
-                Label { Text(line).bodyText(ShopTheme.Colour.textSoft) } icon: {
-                    Image(systemName: "circle.fill").font(.system(size: 6)).foregroundStyle(ShopTheme.Colour.accent)
+                Label { Text(line).bodyText(Color.textSecondary) } icon: {
+                    Image(systemName: "circle.fill").font(.system(size: 6)).foregroundStyle(Color.actionPrimary)
                 }
             }
         }
@@ -150,11 +150,11 @@ struct Picture: View {
             AsyncImage(url: url) { picture in
                 picture.resizable().scaledToFill()
             } placeholder: {
-                ShopTheme.Colour.raised
+                Color.surfaceRaised
             }
             .frame(maxWidth: .infinity)
             .frame(height: height)
-            .clipShape(RoundedRectangle(cornerRadius: ShopTheme.Radius.md))
+            .clipShape(RoundedRectangle(cornerRadius: ThemeTokens.current.radius.control))
             .accessibilityHidden(true)
         }
     }

@@ -42,27 +42,27 @@ export default async function ItemPage({ params }: Props) {
 
   return (
     <main>
-      <section className="bg-shop-surface py-16">
+      <section className="bg-surface-default py-16">
         <Container>
-          <nav className="mb-4 text-sm text-shop-muted" aria-label={t('breadcrumbs')}>
-            <Link href="/" className="hover:text-shop-text-soft">{t('home')}</Link>
+          <nav className="mb-4 text-sm text-text-muted" aria-label={t('breadcrumbs')}>
+            <Link href="/" className="hover:text-text-secondary">{t('home')}</Link>
             {' › '}
-            <Link href="/services" className="hover:text-shop-text-soft">{t('title')}</Link>
+            <Link href="/services" className="hover:text-text-secondary">{t('title')}</Link>
             {' › '}
-            <Link href={`/services/${categorySlug}`} className="hover:text-shop-text-soft">{category?.name ?? categorySlug}</Link>
+            <Link href={`/services/${categorySlug}`} className="hover:text-text-secondary">{category?.name ?? categorySlug}</Link>
             {' › '}
-            <span className="text-shop-text-soft">{item.title}</span>
+            <span className="text-text-secondary">{item.title}</span>
           </nav>
           <div className="flex flex-col md:flex-row md:items-start md:gap-10">
             <div className="flex min-w-0 flex-1 items-start gap-6">
               {item.icon && (
-                <span className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-xl bg-shop-raised">
+                <span className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-xl bg-surface-raised">
                   <img src={item.icon} alt="" className="h-14 w-14" />
                 </span>
               )}
               <div>
-                <h1 className="font-heading text-3xl font-bold text-shop-text-soft md:text-4xl">{item.title}</h1>
-                <p className="mt-4 text-lg text-shop-muted">{item.summary}</p>
+                <h1 className="font-heading text-3xl font-bold text-text-secondary md:text-4xl">{item.title}</h1>
+                <p className="mt-4 text-lg text-text-muted">{item.summary}</p>
               </div>
             </div>
             {item.image && <img src={item.image} alt={item.title} className="mt-8 aspect-[4/3] w-full shrink-0 rounded-md object-cover md:mt-0 md:w-80 lg:w-96" />}
@@ -80,7 +80,7 @@ export default async function ItemPage({ params }: Props) {
           <div className="space-y-12 lg:col-span-2">
             {item.options.length > 0 && (
               <section>
-                <h2 className="mb-4 font-heading text-xl font-semibold text-shop-text-soft">{t('prices')}</h2>
+                <h2 className="mb-4 font-heading text-xl font-semibold text-text-secondary">{t('prices')}</h2>
                 <Card>
                   <PricingTable rows={item.options.map((option) => ({ label: option.label, price: price(option.price, locale) }))} labels={{ option: t('option'), price: t('price') }} />
                 </Card>
@@ -88,12 +88,12 @@ export default async function ItemPage({ params }: Props) {
             )}
             {item.sections.map((section, index) => (
               <section key={`${index}-${section.heading}`}>
-                <h2 className="mb-4 font-heading text-xl font-semibold text-shop-text-soft">{section.heading}</h2>
+                <h2 className="mb-4 font-heading text-xl font-semibold text-text-secondary">{section.heading}</h2>
                 {section.paragraphs.map((paragraph, at) => (
-                  <p key={at} className="mb-4 leading-relaxed text-shop-muted">{paragraph}</p>
+                  <p key={at} className="mb-4 leading-relaxed text-text-muted">{paragraph}</p>
                 ))}
                 {section.bullets.length > 0 && (
-                  <ul className="list-disc space-y-2 pl-6 text-shop-muted">
+                  <ul className="list-disc space-y-2 pl-6 text-text-muted">
                     {section.bullets.map((bullet, at) => (
                       <li key={at}>{bullet}</li>
                     ))}
@@ -104,8 +104,8 @@ export default async function ItemPage({ params }: Props) {
           </div>
           <aside>
             <Card padding="lg" className="sticky top-24">
-              <h2 className="mb-4 font-heading text-lg font-semibold text-shop-text-soft">{settings.booking ? t('bookTitle') : t('askTitle')}</h2>
-              {lowest !== null && <p className="mb-4 text-2xl font-bold text-shop-accent">{priceLabel(item.options)}</p>}
+              <h2 className="mb-4 font-heading text-lg font-semibold text-text-secondary">{settings.booking ? t('bookTitle') : t('askTitle')}</h2>
+              {lowest !== null && <p className="mb-4 text-2xl font-bold text-action-primary">{priceLabel(item.options)}</p>}
               {settings.booking ? (
                 <ButtonLink href={`${pathPrefix(locale)}/reserve?item=${encodeURIComponent(item.slug)}`} size="lg" className="w-full">
                   {t('bookCta')}

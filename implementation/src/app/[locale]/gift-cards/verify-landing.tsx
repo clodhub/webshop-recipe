@@ -53,26 +53,26 @@ export function VerifyLanding({ email, code, giftCardsPath }: { email: string; c
     <main>
       <Container className="py-20">
         <Card padding="lg" className="mx-auto max-w-md text-center">
-          {state === 'checking' && <p className="text-shop-muted">{t('landingChecking')}</p>}
+          {state === 'checking' && <p className="text-text-muted">{t('landingChecking')}</p>}
           {state === 'confirmed' && (
             <>
-              <h1 className="font-heading text-2xl font-bold text-shop-text-soft">{t('landingConfirmedTitle')}</h1>
-              <p className="mt-4 text-shop-muted">{t('landingConfirmed', { email })}</p>
+              <h1 className="font-heading text-2xl font-bold text-text-secondary">{t('landingConfirmedTitle')}</h1>
+              <p className="mt-4 text-text-muted">{t('landingConfirmed', { email })}</p>
               {giftCardsPath && <ButtonLink href={giftCardsPath} variant="secondary" className="mt-6">{t('landingBack')}</ButtonLink>}
             </>
           )}
           {state === 'elsewhere' && (
             <>
-              <h1 className="font-heading text-2xl font-bold text-shop-text-soft">{t('landingElsewhereTitle')}</h1>
-              <p className="mt-4 text-shop-muted">{t('landingElsewhere')}</p>
-              <p className="mt-6 font-mono text-3xl tracking-widest text-shop-accent">{code}</p>
+              <h1 className="font-heading text-2xl font-bold text-text-secondary">{t('landingElsewhereTitle')}</h1>
+              <p className="mt-4 text-text-muted">{t('landingElsewhere')}</p>
+              <p className="mt-6 font-mono text-3xl tracking-widest text-action-primary">{code}</p>
               <Button variant="ghost" className="mt-6" disabled={busy} onClick={confirmHere}>{t('landingConfirmHere')}</Button>
             </>
           )}
           {state === 'failed' && (
             <>
-              <h1 className="font-heading text-2xl font-bold text-shop-text-soft">{t('landingFailedTitle')}</h1>
-              <p className="mt-4 text-shop-muted">{t('landingFailed')}</p>
+              <h1 className="font-heading text-2xl font-bold text-text-secondary">{t('landingFailedTitle')}</h1>
+              <p className="mt-4 text-text-muted">{t('landingFailed')}</p>
               {giftCardsPath && <ButtonLink href={giftCardsPath} variant="secondary" className="mt-6">{t('landingBack')}</ButtonLink>}
             </>
           )}

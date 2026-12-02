@@ -48,7 +48,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -64,67 +63,85 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.clodhub.theme.ThemeFonts
+import com.clodhub.theme.ThemeTokens
+import com.clodhub.theme.ThemeTypeStepName
+import com.clodhub.theme.shellPalette
 
-// The theme's colours, corners and type scale over Material's, so Material's own parts (fields, the tab bar, dialogs) wear them.
+// The installed look's colour roles (theme 2.0.0, ThemeTokens.current with the primary colour setting applied), by the names
+// web-host gives them.
+val Color.Companion.surfaceBase: Color get() = Color(ThemeTokens.current.colour.surface.base)
+val Color.Companion.surfaceDefault: Color get() = Color(ThemeTokens.current.colour.surface.default)
+val Color.Companion.surfaceRaised: Color get() = Color(ThemeTokens.current.colour.surface.raised)
+val Color.Companion.textPrimary: Color get() = Color(ThemeTokens.current.colour.text.primary)
+val Color.Companion.textSecondary: Color get() = Color(ThemeTokens.current.colour.text.secondary)
+val Color.Companion.textMuted: Color get() = Color(ThemeTokens.current.colour.text.muted)
+val Color.Companion.actionPrimary: Color get() = Color(ThemeTokens.current.colour.action.primary)
+val Color.Companion.actionOnPrimary: Color get() = Color(ThemeTokens.current.colour.action.onPrimary)
+val Color.Companion.actionPrimaryHover: Color get() = Color(ThemeTokens.current.colour.action.primaryHover)
+val Color.Companion.actionPrimaryPressed: Color get() = Color(ThemeTokens.current.colour.action.primaryPressed)
+val Color.Companion.borderDefault: Color get() = Color(ThemeTokens.current.colour.border.default)
+val Color.Companion.statusError: Color get() = Color(ThemeTokens.current.colour.status.error)
+val Color.Companion.statusSuccess: Color get() = Color(ThemeTokens.current.colour.status.success)
+val Color.Companion.statusWarning: Color get() = Color(ThemeTokens.current.colour.status.warning)
+val Color.Companion.statusInfo: Color get() = Color(ThemeTokens.current.colour.status.info)
+
+// The look's colours, corners and type scale over Material's, so Material's own parts (fields, the tab bar, dialogs) wear them:
+// the colour scheme is the look's shell palette, each role drawn on its ground.
 @Composable
 fun ShopLook(content: @Composable () -> Unit) {
-    val c = ShopTheme.Colour
-    val scheme = if (ShopTheme.DARK) {
-        darkColorScheme(primary = c.accent, onPrimary = c.onAccent, primaryContainer = c.raised, onPrimaryContainer = c.text, secondary = c.accentLight,
-            background = c.background, onBackground = c.text, surface = c.surface, onSurface = c.text, surfaceVariant = c.raised, onSurfaceVariant = c.textSoft,
-            surfaceContainer = c.surface, surfaceContainerHigh = c.raised, surfaceContainerHighest = c.raised, outline = c.border, outlineVariant = c.border,
-            error = c.error, onError = c.background)
-    } else {
-        lightColorScheme(primary = c.accent, onPrimary = c.onAccent, primaryContainer = c.raised, onPrimaryContainer = c.text, secondary = c.accentDark,
-            background = c.background, onBackground = c.text, surface = c.surface, onSurface = c.text, surfaceVariant = c.raised, onSurfaceVariant = c.textSoft,
-            surfaceContainer = c.surface, surfaceContainerHigh = c.raised, surfaceContainerHighest = c.raised, outline = c.border, outlineVariant = c.border,
-            error = c.error, onError = c.surface)
-    }
-    val s = ShopTheme.Scale
-    val typography = Typography(
-        displayLarge = s.display.style(), displayMedium = s.display.style(), displaySmall = s.display.style(),
-        headlineLarge = s.h1.style(), headlineMedium = s.h1.style(), headlineSmall = s.h2.style(),
-        titleLarge = s.h3.style(), titleMedium = s.h4.style(), titleSmall = s.bodyLarge.style().copy(fontWeight = FontWeight.SemiBold),
-        bodyLarge = s.body.style(), bodyMedium = s.body.style(), bodySmall = s.bodySmall.style(),
-        labelLarge = s.body.style().copy(fontWeight = FontWeight.SemiBold), labelMedium = s.bodySmall.style(), labelSmall = s.caption.style(),
+    val p = ThemeTokens.current.shellPalette()
+    val scheme = (if (p.dark) darkColorScheme() else lightColorScheme()).copy(
+        primary = Color(p.primary), onPrimary = Color(p.onPrimary), primaryContainer = Color(p.primaryContainer),
+        onPrimaryContainer = Color(p.onPrimaryContainer), secondary = Color(p.secondary), onSecondary = Color(p.onSecondary),
+        background = Color(p.background), onBackground = Color(p.onBackground), surface = Color(p.surface), onSurface = Color(p.onSurface),
+        surfaceVariant = Color(p.surfaceVariant), onSurfaceVariant = Color(p.onSurfaceVariant), surfaceContainer = Color(p.surfaceContainer),
+        surfaceContainerHigh = Color(p.surfaceContainerHigh), surfaceContainerHighest = Color(p.surfaceContainerHighest),
+        outline = Color(p.outline), outlineVariant = Color(p.outlineVariant), error = Color(p.error), onError = Color(p.onError),
     )
-    val r = ShopTheme.Radius
-    val shapes = Shapes(extraSmall = RoundedCornerShape(r.sm), small = RoundedCornerShape(r.sm), medium = RoundedCornerShape(r.md),
-        large = RoundedCornerShape(r.lg), extraLarge = RoundedCornerShape(r.lg))
+    val typography = Typography(
+        displayLarge = ThemeTypeStepName.display.style(), displayMedium = ThemeTypeStepName.display.style(),
+        displaySmall = ThemeTypeStepName.display.style(), headlineLarge = ThemeTypeStepName.title.style(),
+        headlineMedium = ThemeTypeStepName.title.style(), headlineSmall = ThemeTypeStepName.heading.style(),
+        titleLarge = ThemeTypeStepName.subheading.style(), titleMedium = ThemeTypeStepName.label.style(),
+        titleSmall = ThemeTypeStepName.bodyLarge.style().copy(fontWeight = FontWeight.SemiBold), bodyLarge = ThemeTypeStepName.body.style(),
+        bodyMedium = ThemeTypeStepName.body.style(), bodySmall = ThemeTypeStepName.bodySmall.style(),
+        labelLarge = ThemeTypeStepName.body.style().copy(fontWeight = FontWeight.SemiBold), labelMedium = ThemeTypeStepName.bodySmall.style(),
+        labelSmall = ThemeTypeStepName.caption.style(),
+    )
+    val r = ThemeTokens.current.radius
+    val shapes = Shapes(extraSmall = RoundedCornerShape(r.tag.dp), small = RoundedCornerShape(r.tag.dp), medium = RoundedCornerShape(r.control.dp),
+        large = RoundedCornerShape(r.panel.dp), extraLarge = RoundedCornerShape(r.panel.dp))
     MaterialTheme(colorScheme = scheme, typography = typography, shapes = shapes) {
-        CompositionLocalProvider(LocalContentColor provides c.text) { content() }
+        CompositionLocalProvider(LocalContentColor provides Color.textPrimary) { content() }
     }
 }
 
-// A step of the theme's type scale in its family; sizes are in sp, so the system's font size applies.
-fun ShopTheme.Step.style(): TextStyle = TextStyle(
-    fontFamily = if (family == ShopTheme.Family.HEADING) ShopTheme.headingFont else ShopTheme.bodyFont,
-    fontWeight = weight, fontSize = size, lineHeight = lineHeight,
-)
-
-// 0xAARRGGBB, as android-host's ShellPalette takes colours.
-fun Color.argb(): Long = toArgb().toLong() and 0xFFFFFFFFL
+// A step of the look's type scale in its family, with the compact size on a narrow window; sizes are in sp, so the system's
+// font size applies.
+@Composable
+fun ThemeTypeStepName.style(): TextStyle = ThemeFonts.style(this)
 
 @Composable
-fun Heading(text: String, modifier: Modifier = Modifier, step: ShopTheme.Step = ShopTheme.Scale.h3, colour: Color = ShopTheme.Colour.textSoft) {
+fun Heading(text: String, modifier: Modifier = Modifier, step: ThemeTypeStepName = ThemeTypeStepName.subheading, colour: Color = Color.textSecondary) {
     Text(text, modifier.semantics { heading() }, color = colour, style = step.style())
 }
 
 @Composable
-fun BodyText(text: String, modifier: Modifier = Modifier, colour: Color = ShopTheme.Colour.text) {
-    Text(text, modifier, color = colour, style = ShopTheme.Scale.body.style())
+fun BodyText(text: String, modifier: Modifier = Modifier, colour: Color = Color.textPrimary) {
+    Text(text, modifier, color = colour, style = ThemeTypeStepName.body.style())
 }
 
 @Composable
-fun MutedText(text: String, modifier: Modifier = Modifier, colour: Color = ShopTheme.Colour.muted) {
-    Text(text, modifier, color = colour, style = ShopTheme.Scale.bodySmall.style())
+fun MutedText(text: String, modifier: Modifier = Modifier, colour: Color = Color.textMuted) {
+    Text(text, modifier, color = colour, style = ThemeTypeStepName.bodySmall.style())
 }
 
 // A screen: its bar with the title, an optional way back and actions, over a scrolling column no wider than reads well on a
 // tablet.
 @Composable
 fun Screen(title: String, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxSize().background(ShopTheme.Colour.background)) {
+    Column(Modifier.fillMaxSize().background(Color.surfaceBase)) {
         TopBar(title, onBack, actions)
         Box(Modifier.weight(1f).fillMaxWidth().imePadding(), contentAlignment = Alignment.TopCenter) {
             Column(
@@ -138,35 +155,35 @@ fun Screen(title: String, onBack: (() -> Unit)? = null, actions: @Composable Row
 
 @Composable
 fun TopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
-    Column(Modifier.fillMaxWidth().background(ShopTheme.Colour.surface).statusBarsPadding()) {
+    Column(Modifier.fillMaxWidth().background(Color.surfaceDefault).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
                 IconButton(onClick = onBack, modifier = Modifier.testTag("back")) {
-                    Icon(painterResource(R.drawable.ic_back), contentDescription = AppText.commonBack, tint = ShopTheme.Colour.accent)
+                    Icon(painterResource(R.drawable.ic_back), contentDescription = AppText.commonBack, tint = Color.actionPrimary)
                 }
             } else {
                 Spacer(Modifier.width(12.dp))
             }
-            Text(title, Modifier.weight(1f).then(if (title.isEmpty()) Modifier else Modifier.semantics { heading() }), color = ShopTheme.Colour.textSoft,
-                style = ShopTheme.Scale.h4.style(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, Modifier.weight(1f).then(if (title.isEmpty()) Modifier else Modifier.semantics { heading() }), color = Color.textSecondary,
+                style = ThemeTypeStepName.label.style(), maxLines = 1, overflow = TextOverflow.Ellipsis)
             actions()
         }
-        HorizontalDivider(color = ShopTheme.Colour.border)
+        HorizontalDivider(color = Color.borderDefault)
     }
 }
 
 @Composable
 fun BarAction(text: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
     TextButton(onClick = onClick, enabled = enabled, modifier = Modifier.testTag(tag)) {
-        Text(text, color = ShopTheme.Colour.accent, style = ShopTheme.Scale.body.style())
+        Text(text, color = Color.actionPrimary, style = ThemeTypeStepName.body.style())
     }
 }
 
 @Composable
 fun ShopCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(ShopTheme.Radius.lg)
+    val shape = RoundedCornerShape(ThemeTokens.current.radius.panel.dp)
     Column(
-        modifier.fillMaxWidth().clip(shape).background(ShopTheme.Colour.surface).border(1.dp, ShopTheme.Colour.border, shape)
+        modifier.fillMaxWidth().clip(shape).background(Color.surfaceDefault).border(1.dp, Color.borderDefault, shape)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         content = content,
@@ -175,61 +192,61 @@ fun ShopCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, conte
 
 @Composable
 fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(ShopTheme.Radius.md)
+    val shape = RoundedCornerShape(ThemeTokens.current.radius.control.dp)
     Box(
-        modifier.fillMaxWidth().defaultMinSize(minHeight = 50.dp).clip(shape).background(ShopTheme.Colour.accent.copy(alpha = if (enabled) 1f else 0.45f))
+        modifier.fillMaxWidth().defaultMinSize(minHeight = 50.dp).clip(shape).background(Color.actionPrimary.copy(alpha = if (enabled) 1f else 0.45f))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = ShopTheme.Colour.onAccent, style = ShopTheme.Scale.h4.style(), textAlign = TextAlign.Center)
+        Text(text, color = Color.actionOnPrimary, style = ThemeTypeStepName.label.style(), textAlign = TextAlign.Center)
     }
 }
 
 @Composable
 fun SecondaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, icon: Int? = null, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(ShopTheme.Radius.md)
+    val shape = RoundedCornerShape(ThemeTokens.current.radius.control.dp)
     Row(
-        modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).clip(shape).border(1.dp, ShopTheme.Colour.borderAccent.copy(alpha = if (enabled) 1f else 0.45f), shape)
+        modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).clip(shape).border(1.dp, Color.actionPrimary.copy(alpha = if (enabled) 1f else 0.45f), shape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Icon(painterResource(icon), contentDescription = null, tint = ShopTheme.Colour.accent, modifier = Modifier.size(20.dp))
+            Icon(painterResource(icon), contentDescription = null, tint = Color.actionPrimary, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, color = ShopTheme.Colour.accent.copy(alpha = if (enabled) 1f else 0.45f), style = ShopTheme.Scale.body.style(), textAlign = TextAlign.Center)
+        Text(text, color = Color.actionPrimary.copy(alpha = if (enabled) 1f else 0.45f), style = ThemeTypeStepName.body.style(), textAlign = TextAlign.Center)
     }
 }
 
 // A label and its amount, the amount as the shop wrote it, read as one.
 @Composable
 fun AmountRow(label: String, amount: String, strong: Boolean = false, modifier: Modifier = Modifier) {
-    val step = if (strong) ShopTheme.Scale.h4 else ShopTheme.Scale.body
+    val step = if (strong) ThemeTypeStepName.label else ThemeTypeStepName.body
     Row(modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f), color = ShopTheme.Colour.text, style = step.style())
+        Text(label, Modifier.weight(1f), color = Color.textPrimary, style = step.style())
         Spacer(Modifier.width(12.dp))
-        Text(amount, color = ShopTheme.Colour.accent, style = step.style())
+        Text(amount, color = Color.actionPrimary, style = step.style())
     }
 }
 
 // A state as a label: its name in the shop's language, in a capsule of the state's colour.
 @Composable
-fun StatusLabel(text: String, modifier: Modifier = Modifier, tone: Color = ShopTheme.Colour.muted) {
+fun StatusLabel(text: String, modifier: Modifier = Modifier, tone: Color = Color.textMuted) {
     val shape = RoundedCornerShape(percent = 50)
     Text(
         text,
         modifier.clip(shape).background(tone.copy(alpha = 0.2f)).border(1.dp, tone.copy(alpha = 0.7f), shape).padding(horizontal = 10.dp, vertical = 3.dp),
-        color = ShopTheme.Colour.text, style = ShopTheme.Scale.bodySmall.style(),
+        color = Color.textPrimary, style = ThemeTypeStepName.bodySmall.style(),
     )
 }
 
 @Composable
-fun Notice(text: String, tone: Color = ShopTheme.Colour.error) {
-    val shape = RoundedCornerShape(ShopTheme.Radius.md)
+fun Notice(text: String, tone: Color = Color.statusError) {
+    val shape = RoundedCornerShape(ThemeTokens.current.radius.control.dp)
     Text(
         text,
         Modifier.fillMaxWidth().clip(shape).background(tone.copy(alpha = 0.18f)).border(1.dp, tone.copy(alpha = 0.6f), shape).padding(12.dp).testTag("notice"),
-        color = ShopTheme.Colour.text, style = ShopTheme.Scale.bodySmall.style(),
+        color = Color.textPrimary, style = ThemeTypeStepName.bodySmall.style(),
     )
 }
 
@@ -254,23 +271,23 @@ fun ShopField(label: String, value: String, onValueChange: (String) -> Unit, tag
         label = { Text(label) }, singleLine = kind != FieldKind.PLAIN, maxLines = if (kind == FieldKind.PLAIN) 4 else 1,
         keyboardOptions = keyboard, keyboardActions = onSubmit?.let { submit -> KeyboardActions(onAny = { submit() }) } ?: KeyboardActions.Default,
         visualTransformation = if (kind == FieldKind.SECRET) PasswordVisualTransformation() else VisualTransformation.None,
-        textStyle = ShopTheme.Scale.body.style(), shape = RoundedCornerShape(ShopTheme.Radius.md), colors = fieldColours(),
+        textStyle = ThemeTypeStepName.body.style(), shape = RoundedCornerShape(ThemeTokens.current.radius.control.dp), colors = fieldColours(),
     )
 }
 
 @Composable
-fun fieldColours() = ShopTheme.Colour.let { c ->
-    OutlinedTextFieldDefaults.colors(focusedTextColor = c.text, unfocusedTextColor = c.text, focusedContainerColor = c.raised, unfocusedContainerColor = c.raised,
-        focusedBorderColor = c.accent, unfocusedBorderColor = c.border, focusedLabelColor = c.accent, unfocusedLabelColor = c.muted, cursorColor = c.accent,
-        focusedPrefixColor = c.muted, unfocusedPrefixColor = c.muted, focusedPlaceholderColor = c.muted, unfocusedPlaceholderColor = c.muted)
-}
+fun fieldColours() = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.textPrimary, unfocusedTextColor = Color.textPrimary,
+    focusedContainerColor = Color.surfaceRaised, unfocusedContainerColor = Color.surfaceRaised, focusedBorderColor = Color.actionPrimary,
+    unfocusedBorderColor = Color.borderDefault, focusedLabelColor = Color.actionPrimary, unfocusedLabelColor = Color.textMuted,
+    cursorColor = Color.actionPrimary, focusedPrefixColor = Color.textMuted, unfocusedPrefixColor = Color.textMuted,
+    focusedPlaceholderColor = Color.textMuted, unfocusedPlaceholderColor = Color.textMuted)
 
 // What a screen shows while its answer is on the way, or when it failed.
 @Composable
 fun LoadingView(modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().defaultMinSize(minHeight = 160.dp).semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center) {
-        CircularProgressIndicator(color = ShopTheme.Colour.accent)
+        CircularProgressIndicator(color = Color.actionPrimary)
         Spacer(Modifier.size(8.dp))
         MutedText(AppText.commonLoading)
     }
@@ -286,7 +303,7 @@ fun FailureView(message: String, retry: () -> Unit) {
 
 @Composable
 fun Busy() {
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = ShopTheme.Colour.accent, modifier = Modifier.size(28.dp)) }
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Color.actionPrimary, modifier = Modifier.size(28.dp)) }
 }
 
 // Opens an address outside the app: web pages in the default browser, mail, phone and maps in their apps. False when no app

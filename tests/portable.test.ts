@@ -285,6 +285,6 @@ test("the manifest lists every packaged file and every listed file exists", () =
   const listed = new Set(manifest.files.map((item: { path: string }) => item.path));
   for (const path of listed) assert.ok(existsSync(join(root, path as string)), `listed but missing: ${path}`);
   const packaged = walk(root).filter((path) => !/^(authoring|scripts|proof|upstream|\.git|\.opencode)\//.test(path) &&
-    !["component.json", "AGENTS.md", ".gitignore", ".gitattributes", "library.json"].includes(path));
+    !["component.json", "AGENTS.md", ".git", ".gitignore", ".gitattributes", "library.json"].includes(path));
   for (const path of packaged) assert.ok(listed.has(path), `on disk but not listed: ${path}`);
 });

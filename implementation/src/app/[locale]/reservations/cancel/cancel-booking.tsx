@@ -48,15 +48,15 @@ export function CancelBooking({ token, bookHref, homeHref }: { token: string; bo
   const shopTime = (iso: string, zone: string) => new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeStyle: 'short', timeZone: zone }).format(new Date(iso));
   const amount = booking?.deposit != null ? price(booking.deposit, locale) : '';
   const details = booking && (
-    <div className="mb-6 space-y-1 rounded-md border border-shop-border bg-shop-raised p-4 text-sm text-shop-muted">
-      <p>{t('when')}: <strong className="text-shop-text-soft">{shopTime(booking.startsAt, booking.timeZone)}</strong></p>
-      <p>{t('services')}: <strong className="text-shop-text-soft">{booking.items.map((item) => t('serviceLine', { item: item.itemName, minutes: item.minutes })).join(', ')}</strong></p>
-      <p>{t('client')}: <strong className="text-shop-text-soft">{booking.clientName}</strong></p>
+    <div className="mb-6 space-y-1 rounded-md border border-border-default bg-surface-raised p-4 text-sm text-text-muted">
+      <p>{t('when')}: <strong className="text-text-secondary">{shopTime(booking.startsAt, booking.timeZone)}</strong></p>
+      <p>{t('services')}: <strong className="text-text-secondary">{booking.items.map((item) => t('serviceLine', { item: item.itemName, minutes: item.minutes })).join(', ')}</strong></p>
+      <p>{t('client')}: <strong className="text-text-secondary">{booking.clientName}</strong></p>
       {booking.homeVisit && <p>{t('homeVisit')}</p>}
     </div>
   );
 
-  if (loading) return <p className="mt-8 text-center text-shop-muted">{t('loading')}</p>;
+  if (loading) return <p className="mt-8 text-center text-text-muted">{t('loading')}</p>;
   if (error) {
     return (
       <Card padding="lg" className="mt-8 text-center">
@@ -76,10 +76,10 @@ export function CancelBooking({ token, bookHref, homeHref }: { token: string; bo
       : t('outcomeFailed');
     return (
       <Card padding="lg" className="mt-8 text-center">
-        <p className="text-lg font-semibold text-shop-text-soft">{t('cancelled')}</p>
+        <p className="text-lg font-semibold text-text-secondary">{t('cancelled')}</p>
         <div className="mt-4 text-left">{details}</div>
-        <p className="text-sm text-shop-muted">{outcome || booking.status !== 'cancelled' ? message : t('alreadyCancelled')}</p>
-        {outcome?.cardConsumed && booking.giftCardCode && <p className="mt-2 text-sm text-shop-muted">{t('cardUsed', { code: booking.giftCardCode })}</p>}
+        <p className="text-sm text-text-muted">{outcome || booking.status !== 'cancelled' ? message : t('alreadyCancelled')}</p>
+        {outcome?.cardConsumed && booking.giftCardCode && <p className="mt-2 text-sm text-text-muted">{t('cardUsed', { code: booking.giftCardCode })}</p>}
         <ButtonLink href={bookHref} className="mt-6">{t('bookNew')}</ButtonLink>
       </Card>
     );
@@ -99,15 +99,15 @@ export function CancelBooking({ token, bookHref, homeHref }: { token: string; bo
     : booking.refundEligible ? t('confirmRefund') : t('confirmNoRefund');
   return (
     <Card padding="lg" className="mt-8">
-      <p className="mb-4 text-shop-muted">{t(booking.by === 'owner' ? 'introOwner' : 'intro')}</p>
+      <p className="mb-4 text-text-muted">{t(booking.by === 'owner' ? 'introOwner' : 'intro')}</p>
       {details}
       {booking.deposit !== null && (
-        <div className="mb-6 space-y-1 rounded-md border border-shop-border bg-shop-raised p-4 text-sm">
-          <p className="text-shop-muted">{t('depositPaid', { amount })}</p>
-          <p className="text-shop-text-soft">
+        <div className="mb-6 space-y-1 rounded-md border border-border-default bg-surface-raised p-4 text-sm">
+          <p className="text-text-muted">{t('depositPaid', { amount })}</p>
+          <p className="text-text-secondary">
             {booking.by === 'owner' ? t('ownerRefund', { amount }) : booking.refundEligible ? t('refundFull', { amount }) : t('refundNone')}
           </p>
-          <p className="text-shop-muted">{t('deadline', { deadline })}</p>
+          <p className="text-text-muted">{t('deadline', { deadline })}</p>
         </div>
       )}
       {booking.giftCardCode && booking.giftCardForfeited && <Notice tone="warning">{t('cardWarning', { code: booking.giftCardCode })}</Notice>}

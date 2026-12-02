@@ -26,8 +26,8 @@ struct GiftCardScreen: View {
             case .done: done
             }
             if let failure = model.failure { Notice(text: failure) }
-            if let notice = model.notice { Notice(text: notice, tone: ShopTheme.Colour.info) }
-            if model.busy { ProgressView().tint(ShopTheme.Colour.accent).frame(maxWidth: .infinity) }
+            if let notice = model.notice { Notice(text: notice, tone: Color.statusInfo) }
+            if model.busy { ProgressView().tint(Color.actionPrimary).frame(maxWidth: .infinity) }
         }
         .shopScreen()
         .navigationTitle(AppText.tabsGiftCards)
@@ -43,7 +43,7 @@ struct GiftCardScreen: View {
 
     @ViewBuilder private var choose: some View {
         if let options = model.options {
-            Text(AppText.giftsIntro(days: String(options.validityDays))).bodyText(ShopTheme.Colour.textSoft)
+            Text(AppText.giftsIntro(days: String(options.validityDays))).bodyText(Color.textSecondary)
             if !options.amounts.isEmpty {
                 Text(AppText.giftsAmount).heading()
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], spacing: 8) {
@@ -58,7 +58,7 @@ struct GiftCardScreen: View {
                 Text(AppText.giftsService).heading()
                 ForEach(options.items, id: \.itemSlug) { item in
                     Card {
-                        Text(item.title).heading(ShopTheme.Scale.h4)
+                        Text(item.title).heading(.label)
                         Text(item.category).mutedText()
                         ForEach(item.options, id: \.label) { option in
                             Button { model.choose(.item(itemSlug: item.itemSlug, title: item.title, option: option)) } label: {
@@ -84,12 +84,12 @@ struct GiftCardScreen: View {
                 model.failure = nil
                 model.step = .choose
             } label: {
-                Label(AppText.commonBack, systemImage: "chevron.left").font(.shop(ShopTheme.Scale.bodySmall))
+                Label(AppText.commonBack, systemImage: "chevron.left").themeFont(.bodySmall)
             }
-            .foregroundStyle(ShopTheme.Colour.accent)
+            .foregroundStyle(Color.actionPrimary)
             Card {
                 switch choice {
-                case .amount(let money): Text(money.text).heading(ShopTheme.Scale.h2)
+                case .amount(let money): Text(money.text).heading(.heading)
                 case .item(_, let title, let option): AmountRow(label: "\(title), \(option.label)", amount: option.price.text, strong: true)
                 }
             }
@@ -109,7 +109,7 @@ struct GiftCardScreen: View {
     }
 
     @ViewBuilder private var done: some View {
-        Label(AppText.giftsDoneTitle, systemImage: "gift.fill").font(.shop(ShopTheme.Scale.h2)).foregroundStyle(ShopTheme.Colour.success)
+        Label(AppText.giftsDoneTitle, systemImage: "gift.fill").themeFont(.heading).foregroundStyle(Color.statusSuccess)
             .accessibilityIdentifier("gift-done")
         Text(AppText.giftsDoneText(email: model.recipientEmail)).bodyText()
         ForEach(model.cards, id: \.code) { GiftCardView(card: $0, timeZone: shop.timeZone) }

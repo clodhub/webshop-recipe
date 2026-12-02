@@ -9,17 +9,17 @@ struct HomeScreen: View {
     var body: some View {
         Column {
             VStack(alignment: .leading, spacing: 6) {
-                Text(AppText.homeWelcome(shop: shop.name)).heading(ShopTheme.Scale.h1)
-                Text(shop.tagline).bodyText(ShopTheme.Colour.textSoft)
+                Text(AppText.homeWelcome(shop: shop.name)).heading(.title)
+                Text(shop.tagline).bodyText(Color.textSecondary)
             }
-            if model.offline { Notice(text: AppText.commonOffline, tone: ShopTheme.Colour.warning) }
+            if model.offline { Notice(text: AppText.commonOffline, tone: Color.statusWarning) }
             Text(AppText.homeNextBooking).heading()
             if let next = wallet.nextBooking {
                 Button { model.tab = .wallet } label: { BookingCard(booking: next.booking) }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("home-next-booking")
             } else {
-                Card { Text(AppText.homeNoBooking).bodyText(ShopTheme.Colour.muted) }
+                Card { Text(AppText.homeNoBooking).bodyText(Color.textMuted) }
             }
             if shop.features.booking {
                 Button(AppText.homeBook) { model.tab = .services }
@@ -47,7 +47,7 @@ struct BookingCard: View {
 
     var body: some View {
         Card {
-            Text(booking.services.map(\.itemName).joined(separator: ", ")).heading(ShopTheme.Scale.h4)
+            Text(booking.services.map(\.itemName).joined(separator: ", ")).heading(.label)
             Text(AppText.commonDateAtTime(date: Dates.day(booking.date), time: Dates.time(booking.time))).bodyText()
             if case .shop(let place) = booking.place {
                 Text([place.name, place.address].filter { !$0.isEmpty }.joined(separator: ", ")).mutedText()
@@ -74,9 +74,9 @@ func bookingStatusText(_ status: ReservationsHTTP.BookingStatus) -> String {
 
 func bookingStatusTone(_ status: ReservationsHTTP.BookingStatus) -> Color {
     switch status {
-    case .confirmed, .completed: ShopTheme.Colour.success
-    case .pending: ShopTheme.Colour.warning
-    default: ShopTheme.Colour.error
+    case .confirmed, .completed: Color.statusSuccess
+    case .pending: Color.statusWarning
+    default: Color.statusError
     }
 }
 
@@ -95,17 +95,17 @@ struct PromotionCard: View {
                 AsyncImage(url: url) { picture in
                     picture.resizable().scaledToFill()
                 } placeholder: {
-                    ShopTheme.Colour.raised
+                    Color.surfaceRaised
                 }
                 .frame(height: 140)
                 .frame(maxWidth: .infinity)
-                .clipShape(RoundedRectangle(cornerRadius: ShopTheme.Radius.md))
+                .clipShape(RoundedRectangle(cornerRadius: ThemeTokens.current.radius.control))
                 .accessibilityHidden(true)
             }
-            Text(promotion.title).heading(ShopTheme.Scale.h4)
+            Text(promotion.title).heading(.label)
             Text([AppText.homePackOf(count: String(promotion.packSize)), AppText.homePercentOff(percent: String(promotion.discountPercent))].joined(separator: ", "))
-                .font(.shop(ShopTheme.Scale.bodySmall))
-                .foregroundStyle(ShopTheme.Colour.accent)
+                .themeFont(.bodySmall)
+                .foregroundStyle(Color.actionPrimary)
             if !promotion.conditions.isEmpty { Text(promotion.conditions).mutedText() }
             ForEach(promotion.items, id: \.itemSlug) { item in
                 VStack(alignment: .leading, spacing: 2) {

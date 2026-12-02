@@ -15,11 +15,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.clodhub.theme.ThemeTypeStepName
 import com.clodhub.webshop.api.shop.Shop
 import com.clodhub.webshop.api.shopcatalogue.CatalogueItem
 import com.clodhub.webshop.api.shopcatalogue.Category
@@ -48,12 +50,12 @@ private fun CatalogueScreen(model: AppModel, catalogue: CatalogueModel) {
     val scope = rememberCoroutineScope()
     LaunchedEffect(catalogue) { if (catalogue.catalogue == null) catalogue.load() }
     Screen(AppText.tabsServices) {
-        if (catalogue.offline) Notice(AppText.commonOffline, ShopTheme.Colour.warning)
+        if (catalogue.offline) Notice(AppText.commonOffline, Color.statusWarning)
         val answer = catalogue.catalogue
         val failure = catalogue.failure
         when {
             answer != null -> {
-                if (answer.categories.isEmpty()) BodyText(AppText.catalogueEmpty, colour = ShopTheme.Colour.muted)
+                if (answer.categories.isEmpty()) BodyText(AppText.catalogueEmpty, colour = Color.textMuted)
                 for (category in answer.categories) {
                     ShopCard(Modifier.testTag("category-${category.slug}").semantics(mergeDescendants = true) {}, onClick = { model.opened.add(CatalogueRoute.Category(category.slug)) }) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -62,10 +64,10 @@ private fun CatalogueScreen(model: AppModel, catalogue: CatalogueModel) {
                                 Spacer(Modifier.width(12.dp))
                             }
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Heading(category.name, step = ShopTheme.Scale.h4)
+                                Heading(category.name, step = ThemeTypeStepName.label)
                                 category.minPrice?.let { MutedText(AppText.catalogueFrom(it.text)) }
                             }
-                            Icon(painterResource(R.drawable.ic_chevron), contentDescription = null, tint = ShopTheme.Colour.muted)
+                            Icon(painterResource(R.drawable.ic_chevron), contentDescription = null, tint = Color.textMuted)
                         }
                     }
                 }
@@ -82,9 +84,9 @@ private fun CategoryScreen(model: AppModel, category: Category, back: () -> Unit
         for (item in category.items) {
             ShopCard(Modifier.testTag("item-${item.slug}").semantics(mergeDescendants = true) {}, onClick = { model.opened.add(CatalogueRoute.Item(item.slug)) }) {
                 Picture(item.image, 140.dp)
-                Heading(item.title, step = ShopTheme.Scale.h4)
-                Text(item.summary, color = ShopTheme.Colour.textSoft, style = ShopTheme.Scale.body.style(), maxLines = 3, overflow = TextOverflow.Ellipsis)
-                item.options.firstOrNull()?.let { BodyText(AppText.catalogueFrom(it.price.text), colour = ShopTheme.Colour.accent) }
+                Heading(item.title, step = ThemeTypeStepName.label)
+                Text(item.summary, color = Color.textSecondary, style = ThemeTypeStepName.body.style(), maxLines = 3, overflow = TextOverflow.Ellipsis)
+                item.options.firstOrNull()?.let { BodyText(AppText.catalogueFrom(it.price.text), colour = Color.actionPrimary) }
             }
         }
     }
@@ -94,12 +96,12 @@ private fun CategoryScreen(model: AppModel, category: Category, back: () -> Unit
 private fun ItemScreen(item: CatalogueItem, shop: Shop, back: () -> Unit, book: (PriceOption) -> Unit) {
     Screen(item.title, onBack = back) {
         Picture(item.image, 200.dp)
-        Heading(item.title, step = ShopTheme.Scale.h1)
-        BodyText(item.summary, colour = ShopTheme.Colour.textSoft)
+        Heading(item.title, step = ThemeTypeStepName.title)
+        BodyText(item.summary, colour = Color.textSecondary)
         if (item.atHome && shop.features.homeVisits) MutedText(AppText.catalogueAtHome)
         if (item.asGift && shop.features.giftCards) MutedText(AppText.catalogueAsGift)
         ShopCard {
-            Heading(AppText.cataloguePrices, step = ShopTheme.Scale.h4)
+            Heading(AppText.cataloguePrices, step = ThemeTypeStepName.label)
             for (option in item.options) {
                 Column(Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     AmountRow(option.label, option.price.text)
@@ -117,8 +119,8 @@ private fun ItemScreen(item: CatalogueItem, shop: Shop, back: () -> Unit, book: 
 @Composable
 private fun Section(section: ItemSection) {
     ShopCard {
-        Heading(section.heading, step = ShopTheme.Scale.h4)
-        for (paragraph in section.paragraphs) BodyText(paragraph, colour = ShopTheme.Colour.textSoft)
-        for (line in section.bullets) BodyText("\u2022 $line", colour = ShopTheme.Colour.textSoft)
+        Heading(section.heading, step = ThemeTypeStepName.label)
+        for (paragraph in section.paragraphs) BodyText(paragraph, colour = Color.textSecondary)
+        for (line in section.bullets) BodyText("\u2022 $line", colour = Color.textSecondary)
     }
 }

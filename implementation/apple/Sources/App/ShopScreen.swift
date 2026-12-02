@@ -9,16 +9,16 @@ struct ShopScreen: View {
 
     var body: some View {
         Column {
-            Text(shop.name).heading(ShopTheme.Scale.h1)
-            Text(shop.description).bodyText(ShopTheme.Colour.textSoft)
+            Text(shop.name).heading(.title)
+            Text(shop.description).bodyText(Color.textSecondary)
             Card {
-                Text(AppText.shopHours).heading(ShopTheme.Scale.h4)
+                Text(AppText.shopHours).heading(.label)
                 OpeningHoursList(days: shop.openingHours.days)
             }
             .accessibilityIdentifier("shop-hours")
             if let address = shop.address, !address.text.isEmpty {
                 Card {
-                    Text(AppText.shopAddress).heading(ShopTheme.Scale.h4)
+                    Text(AppText.shopAddress).heading(.label)
                     Text(address.text).bodyText().textSelection(.enabled)
                     if let maps = mapsAddress(address.text) {
                         Button { openURL(maps) } label: { Label(AppText.shopOpenInMaps, systemImage: "map") }
@@ -30,15 +30,15 @@ struct ShopScreen: View {
             let contacts = contactLinks
             if !contacts.isEmpty {
                 Card {
-                    Text(AppText.shopContact).heading(ShopTheme.Scale.h4)
+                    Text(AppText.shopContact).heading(.label)
                     ForEach(contacts, id: \.label) { contact in
                         Button { openURL(contact.url) } label: {
                             HStack {
-                                Label(contact.label, systemImage: contact.symbol).foregroundStyle(ShopTheme.Colour.text)
+                                Label(contact.label, systemImage: contact.symbol).foregroundStyle(Color.textPrimary)
                                 Spacer(minLength: 12)
-                                Text(contact.value).foregroundStyle(ShopTheme.Colour.accent).multilineTextAlignment(.trailing)
+                                Text(contact.value).foregroundStyle(Color.actionPrimary).multilineTextAlignment(.trailing)
                             }
-                            .font(.shop(ShopTheme.Scale.body))
+                            .themeFont(.body)
                             .frame(minHeight: 44)
                         }
                         .buttonStyle(.plain)
@@ -47,14 +47,14 @@ struct ShopScreen: View {
             }
             if !shop.legal.isEmpty {
                 Card {
-                    Text(AppText.shopLegal).heading(ShopTheme.Scale.h4)
+                    Text(AppText.shopLegal).heading(.label)
                     ForEach(shop.legal, id: \.page) { page in
                         if let url = URL(string: page.url) {
                             Button { openURL(url) } label: {
                                 HStack {
                                     Text(page.title).bodyText()
                                     Spacer()
-                                    Image(systemName: "arrow.up.right.square").foregroundStyle(ShopTheme.Colour.muted).accessibilityHidden(true)
+                                    Image(systemName: "arrow.up.right.square").foregroundStyle(Color.textMuted).accessibilityHidden(true)
                                 }
                                 .frame(minHeight: 44)
                             }
@@ -69,11 +69,11 @@ struct ShopScreen: View {
                     StaffScreen(staff: staff)
                 } label: {
                     HStack {
-                        Label(staff.signedIn ? AppText.staffDesk : AppText.staffEntry, systemImage: "person.badge.key").foregroundStyle(ShopTheme.Colour.textSoft)
+                        Label(staff.signedIn ? AppText.staffDesk : AppText.staffEntry, systemImage: "person.badge.key").foregroundStyle(Color.textSecondary)
                         Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(ShopTheme.Colour.muted).accessibilityHidden(true)
+                        Image(systemName: "chevron.right").foregroundStyle(Color.textMuted).accessibilityHidden(true)
                     }
-                    .font(.shop(ShopTheme.Scale.bodySmall))
+                    .themeFont(.bodySmall)
                     .frame(minHeight: 44)
                 }
                 .accessibilityIdentifier("shop-staff")
@@ -129,7 +129,7 @@ struct OpeningHoursList: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(weekday(day.day)).bodyText()
                 Spacer(minLength: 12)
-                Text(hours(day)).bodyText(day.windows.isEmpty ? ShopTheme.Colour.muted : ShopTheme.Colour.textSoft).multilineTextAlignment(.trailing)
+                Text(hours(day)).bodyText(day.windows.isEmpty ? Color.textMuted : Color.textSecondary).multilineTextAlignment(.trailing)
             }
             .accessibilityElement(children: .combine)
         }

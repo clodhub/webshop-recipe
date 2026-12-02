@@ -1989,88 +1989,6 @@
     },
     {
       "reference": {
-        "name": "pkg:clod/com.clodhub/site-theme-class",
-        "version": "1.0.0",
-        "digest": "22420819447dd8b884dd21eb040150698d8c62ec090c52d229fa934e677adb71"
-      },
-      "descriptor": {
-        "format": 3,
-        "name": "pkg:clod/com.clodhub/site-theme-class",
-        "version": "1.0.0",
-        "title": "Site theme",
-        "summary": "A shop's look as named themes (noir, ivory, sage) with an accent colour, rendered to CSS variables that one Tailwind CSS build reads",
-        "category": "presentation/design-tokens",
-        "presentation": "visual",
-        "provides": [
-          {
-            "type": "com.clodhub/site-theme",
-            "version": "1.0.0",
-            "path": "classes/site-theme-class/site-theme.json",
-            "modules": {
-              "web": [
-                "web/index.ts"
-              ]
-            }
-          }
-        ],
-        "requires": [],
-        "settings": {
-          "type": "object",
-          "properties": {
-            "themeName": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9-]{0,63}$"
-            },
-            "accentColour": {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9 -]{0,63}$"
-            }
-          },
-          "required": [],
-          "additionalProperties": false
-        },
-        "inventory": [
-          {
-            "path": "classes/site-theme-class/check.mjs",
-            "digest": "4684242915a08d89d4b267fdd2836d092ea90d9ddce82861c428ee08d4e1a4dc"
-          },
-          {
-            "path": "classes/site-theme-class/runtime.mjs",
-            "digest": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0"
-          },
-          {
-            "path": "classes/site-theme-class/site-theme.json",
-            "digest": "1f7c6d009cd66723916001a1072ea5259c5aeca33375c7e2af274a9681a9d642"
-          }
-        ],
-        "verification": [
-          {
-            "id": "shared",
-            "root": "package",
-            "argv": [
-              "node",
-              "classes/site-theme-class/check.mjs"
-            ],
-            "cwd": ".",
-            "prepare": [],
-            "tools": {
-              "node": "26.5"
-            },
-            "fixtures": [
-              "classes/site-theme-class/check.mjs"
-            ],
-            "locks": [],
-            "network": false,
-            "timeoutSeconds": 60,
-            "expectedExit": 0,
-            "scope": "required-local",
-            "requirements": []
-          }
-        ]
-      }
-    },
-    {
-      "reference": {
         "name": "pkg:clod/com.clodhub/staff-access-class",
         "version": "1.1.0",
         "digest": "bff439efa37754071c9188b93847bdb2a268ce2b3fd793040258ece35198c8a2"
@@ -2179,6 +2097,145 @@
             "locks": [],
             "network": false,
             "timeoutSeconds": 60,
+            "expectedExit": 0,
+            "scope": "required-local",
+            "requirements": []
+          }
+        ]
+      }
+    },
+    {
+      "reference": {
+        "name": "pkg:clod/com.clodhub/theme-class",
+        "version": "2.0.0",
+        "digest": "559c5be683add360bef7b8767551b482a930c94ebc1a7015ad0879af834732f7"
+      },
+      "descriptor": {
+        "format": 3,
+        "name": "pkg:clod/com.clodhub/theme-class",
+        "version": "2.0.0",
+        "title": "Theme",
+        "summary": "One look with shared colours, type, spacing, fonts and platform mappings",
+        "category": "presentation/design-tokens",
+        "presentation": "visual",
+        "provides": [
+          {
+            "type": "com.clodhub/theme",
+            "version": "2.0.0",
+            "path": "classes/theme-class/theme.json",
+            "modules": {
+              "web": [
+                "web/index.ts"
+              ],
+              "server": [
+                "server/index.ts"
+              ],
+              "android": [
+                "android/src/main/java"
+              ],
+              "ios": [
+                "apple/Sources"
+              ],
+              "macos": [
+                "apple/Sources"
+              ],
+              "tvos": [
+                "apple/Sources"
+              ],
+              "windows": [
+                "web/index.ts"
+              ]
+            }
+          }
+        ],
+        "requires": [],
+        "settings": {
+          "type": "object",
+          "properties": {
+            "primaryColour": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9 -]{0,63}$"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "inventory": [
+          {
+            "path": "classes/theme-class/apple.mjs",
+            "digest": "d1a5c253024f0e6300f66d0f1a1b00aa55c3795464ab1baf0b2977781bd85f1c"
+          },
+          {
+            "path": "classes/theme-class/check.mjs",
+            "digest": "20bd7167035ecbd0661b2e5d6b7ef8dff6e3036dddee9203bebc9ee819a3276b"
+          },
+          {
+            "path": "classes/theme-class/fixtures/linear.json",
+            "digest": "23e413612568fd77dc5fd3e216cad436352336cfdf733c98dfc39d5ae05bcb1a"
+          },
+          {
+            "path": "classes/theme-class/fixtures/shared.json",
+            "digest": "9a36eb1e13be80a28191ae1b3057dfe582c3f3f8bca34641947e0b0e1e8f6f23"
+          },
+          {
+            "path": "classes/theme-class/reference.mjs",
+            "digest": "363541df658dc90af593827d3a9a90b25bfae38704446349b23ccd45860a7d81"
+          },
+          {
+            "path": "classes/theme-class/runtime.mjs",
+            "digest": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0"
+          },
+          {
+            "path": "classes/theme-class/theme.json",
+            "digest": "1486a194b3b4881697794252baea9bc39dcbcea6dfca2f34aff075ed883e9f34"
+          },
+          {
+            "path": "classes/theme-class/theme.tokens.schema.json",
+            "digest": "e16e0492e270f7539f71206f9916442ae455bb51dededeb7c07cac4fa9716b93"
+          }
+        ],
+        "verification": [
+          {
+            "id": "shared",
+            "root": "package",
+            "argv": [
+              "node",
+              "classes/theme-class/check.mjs"
+            ],
+            "cwd": ".",
+            "prepare": [],
+            "tools": {
+              "node": "26.5"
+            },
+            "fixtures": [
+              "classes/theme-class/check.mjs"
+            ],
+            "locks": [],
+            "network": false,
+            "timeoutSeconds": 120,
+            "expectedExit": 0,
+            "scope": "required-local",
+            "requirements": []
+          },
+          {
+            "id": "apple-values",
+            "root": "package",
+            "argv": [
+              "node",
+              "classes/theme-class/apple.mjs"
+            ],
+            "cwd": ".",
+            "prepare": [],
+            "tools": {
+              "node": "26.5",
+              "swiftc": "6.4"
+            },
+            "fixtures": [
+              "classes/theme-class/apple.mjs"
+            ],
+            "locks": [],
+            "network": false,
+            "timeoutSeconds": 180,
             "expectedExit": 0,
             "scope": "required-local",
             "requirements": []
@@ -22604,8 +22661,7 @@
         "body::-webkit-font-smoothing",
         "body::font-family",
         "html::background-color",
-        "html::color",
-        "html::color-scheme"
+        "html::color"
       ],
       "conflicts": []
     }

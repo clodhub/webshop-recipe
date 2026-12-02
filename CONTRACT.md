@@ -27,13 +27,13 @@ None. The storefront is the end of every connection.
 
 ## Required interfaces
 24 ports, one per slot, each named by its class's type and described by a copy of the class's document in `interfaces/required-<port>.json`.
-- Required (10): `records`, `money`, `shop-catalogue`, `language` (translations), `site-theme`, `site-metadata`, `site-host`, `cookie-consent`, `staff-access`, `opening-hours`.
+- Required (10): `records`, `money`, `shop-catalogue`, `language` (translations), `theme`, `site-metadata`, `site-host`, `cookie-consent`, `staff-access`, `opening-hours`.
 - Optional (14), each exactly when its slot has an `includedWhen` in `recipe.json`: `mail`, `payments`, `calendar`, `basket`, `appointment-slots`, `booking-policy`, `reservations`, `home-visits`, `random-source` (fair-shuffle), `voucher-codes`, `gift-cards`, `email-verification`, `promotions`, `member-pricing`.
 
 ## Integration
 See `INSTRUCTIONS.md` for what to answer, install, write and deploy.
 - Content: `npm run build` first runs `scripts/build-content.ts`, which builds the catalogue with shop-catalogue and money from `content/catalogue/` (stopping at a price that is not in the shop's currency, `scripts/price-rule.ts`, and at a shop that offers home visits without its map position, `scripts/position-rule.ts`), and renders `content/pages/` and `content/legal/` with the shop's details from `content/shop.json`.
-- Site frame: `next.config.mjs` takes site-host's security headers, `tailwind.config.ts` site-theme's preset, and the root layout site-theme's CSS variables, site-metadata's page data and the LocalBusiness data, and opening-hours' active schedule.
+- Site frame: `next.config.mjs` takes site-host's security headers, `tailwind.config.ts` the theme's preset, and the root layout the theme's CSS variables and `@font-face` rules, site-metadata's page data and the LocalBusiness data, and opening-hours' active schedule. Before each build, `scripts/theme-fonts.ts` copies the theme's web fonts and their licences to `public/theme-fonts/`, each checked against its digest.
 - Payments: one webhook, `/api/payments/webhook`, sends each completed checkout on by its metadata `kind` (`reservation` or `gift`, `src/features/checkouts.ts`).
 - Mail: the client is created with the shop's name as sender. The owner gets a copy only when `EMAIL_BUSINESS` holds an address. While the site is not live, `/admin/outbox` and `GET /api/admin/outbox` show the emails it would have sent.
 - Staff: `/api/admin/login` signs in the admin or staff role with staff-access. Every route that reads or changes the shop's records for staff checks the role on the server; the staff pages ask for the PIN and render only the public catalogue and opening hours without it.

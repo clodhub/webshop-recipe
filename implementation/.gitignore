@@ -2,6 +2,7 @@
 node_modules/
 .next/
 src/generated/
+public/theme-fonts/
 data/
 .env*
 !.env.example

@@ -24,24 +24,24 @@ export default async function SimulatedCheckoutPage({ params, searchParams }: Pr
     <main>
       <Container className="py-16">
         <Card padding="lg" className="mx-auto max-w-lg">
-          <h1 className="font-heading text-2xl font-bold text-shop-text-soft">{t('title')}</h1>
+          <h1 className="font-heading text-2xl font-bold text-text-secondary">{t('title')}</h1>
           <div className="mt-4">
             <Notice tone="warning">{t('notice')}</Notice>
           </div>
-          <ul className="mt-6 divide-y divide-shop-border">
+          <ul className="mt-6 divide-y divide-border-default">
             {details.lineItems.map((line, index) => (
               <li key={index} className="flex justify-between gap-4 py-3 text-sm">
-                <span className="text-shop-text-soft">
+                <span className="text-text-secondary">
                   {line.name}
                   {line.quantity && line.quantity > 1 ? ` × ${line.quantity}` : ''}
                 </span>
-                <span className="text-shop-accent">{price(line.amount * (line.quantity ?? 1), locale)}</span>
+                <span className="text-action-primary">{price(line.amount * (line.quantity ?? 1), locale)}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-4 flex justify-between border-t border-shop-border pt-4 font-semibold">
+          <p className="mt-4 flex justify-between border-t border-border-default pt-4 font-semibold">
             <span>{t('total')}</span>
-            <span className="text-shop-accent">{price(details.summary.amountTotal, locale)}</span>
+            <span className="text-action-primary">{price(details.summary.amountTotal, locale)}</span>
           </p>
           <SimulatedPay id={id} paid={details.summary.paid} />
         </Card>

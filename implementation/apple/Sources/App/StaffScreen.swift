@@ -33,8 +33,8 @@ struct StaffSignInView: View {
 
     var body: some View {
         Column {
-            Text(AppText.staffEntry).heading(ShopTheme.Scale.h2)
-            Text(AppText.staffSignInText).bodyText(ShopTheme.Colour.textSoft)
+            Text(AppText.staffEntry).heading(.heading)
+            Text(AppText.staffSignInText).bodyText(Color.textSecondary)
             Picker(AppText.staffRole, selection: $staff.role) {
                 Text(AppText.staffRoleStaff).tag(StaffAccessHTTP.StaffRole.staff)
                 Text(AppText.staffRoleAdmin).tag(StaffAccessHTTP.StaffRole.admin)
@@ -52,7 +52,7 @@ struct StaffSignInView: View {
             if let until = staff.waitUntil {
                 Text(AppText.staffTryAgainAt(time: Dates.clock(until))).mutedText().accessibilityIdentifier("staff-wait")
             }
-            if staff.busy { ProgressView().tint(ShopTheme.Colour.accent).frame(maxWidth: .infinity) }
+            if staff.busy { ProgressView().tint(Color.actionPrimary).frame(maxWidth: .infinity) }
         }
     }
 
@@ -93,8 +93,8 @@ struct StaffDeskView: View {
                     .accessibilityIdentifier("desk-look-up")
             }
             if let failure = desk.failure { Notice(text: failure) }
-            if let outcome = desk.outcome { Notice(text: outcome, tone: ShopTheme.Colour.success) }
-            if desk.busy { ProgressView().tint(ShopTheme.Colour.accent).frame(maxWidth: .infinity) }
+            if let outcome = desk.outcome { Notice(text: outcome, tone: Color.statusSuccess) }
+            if desk.busy { ProgressView().tint(Color.actionPrimary).frame(maxWidth: .infinity) }
             if let card = desk.card, let shop { DeskCardView(card: card, desk: desk, timeZone: shop.timeZone) }
             if let member = desk.member, let shop { DeskMemberView(member: member, timeZone: shop.timeZone) }
             if staff.isAdmin, let shop { HoursSection(hours: hours, shop: shop) }
@@ -131,8 +131,8 @@ struct DeskCardView: View {
 
     var body: some View {
         Card {
-            Text(kind).heading(ShopTheme.Scale.h4)
-            Text(card.code).font(.codeText).foregroundStyle(ShopTheme.Colour.accent).textSelection(.enabled)
+            Text(kind).heading(.label)
+            Text(card.code).font(.codeText).foregroundStyle(Color.actionPrimary).textSelection(.enabled)
                 .accessibilityLabel(card.code.map { String($0) }.joined(separator: " "))
             GiftCardStatusLabel(status: card.status)
             AmountRow(label: AppText.staffValue, amount: card.value.text)
@@ -192,17 +192,17 @@ struct MoneyField: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).mutedText()
             HStack(spacing: 8) {
-                Text(TypedMoney.symbol(currency)).foregroundStyle(ShopTheme.Colour.muted).accessibilityHidden(true)
+                Text(TypedMoney.symbol(currency)).foregroundStyle(Color.textMuted).accessibilityHidden(true)
                 TextField(TypedMoney.placeholder(currency), text: $text)
                     .keyboardType(TypedMoney.fractionDigits(currency) > 0 ? .decimalPad : .numberPad)
                     .accessibilityLabel("\(label), \(currency)")
                     .accessibilityIdentifier(identifier)
             }
-            .font(.shop(ShopTheme.Scale.body))
-            .foregroundStyle(ShopTheme.Colour.text)
+            .themeFont(.body)
+            .foregroundStyle(Color.textPrimary)
             .padding(12)
-            .background(RoundedRectangle(cornerRadius: ShopTheme.Radius.md).fill(ShopTheme.Colour.raised))
-            .overlay(RoundedRectangle(cornerRadius: ShopTheme.Radius.md).strokeBorder(ShopTheme.Colour.border))
+            .background(RoundedRectangle(cornerRadius: ThemeTokens.current.radius.control).fill(Color.surfaceRaised))
+            .overlay(RoundedRectangle(cornerRadius: ThemeTokens.current.radius.control).strokeBorder(Color.borderDefault))
         }
         .onChange(of: text) { _, typed in
             let kept = TypedMoney.filtered(typed, currency: currency)
@@ -218,8 +218,8 @@ struct DeskMemberView: View {
 
     var body: some View {
         Card {
-            Text(member.name).heading(ShopTheme.Scale.h4)
-            Text(member.code).font(.codeText).foregroundStyle(ShopTheme.Colour.accent).textSelection(.enabled)
+            Text(member.name).heading(.label)
+            Text(member.code).font(.codeText).foregroundStyle(Color.actionPrimary).textSelection(.enabled)
                 .accessibilityLabel(member.code.map { String($0) }.joined(separator: " "))
             MemberStatusLabel(status: member.status)
             if let plan = member.plan.title { Text(AppText.walletMemberPlan(plan: plan)).bodyText() }
@@ -256,25 +256,25 @@ struct HoursSection: View {
 
     var body: some View {
         Card {
-            Text(AppText.staffHours).heading(ShopTheme.Scale.h4)
+            Text(AppText.staffHours).heading(.label)
             Text(AppText.staffHoursText).mutedText()
             ForEach(shop.openingHours.schedules, id: \.id) { option in
                 HStack(spacing: 12) {
                     Text(option.name ?? option.id).bodyText()
                     Spacer(minLength: 8)
                     if option.id == shop.openingHours.schedule {
-                        StatusLabel(text: AppText.staffInForce, tone: ShopTheme.Colour.success).accessibilityIdentifier("hours-in-force-\(option.id)")
+                        StatusLabel(text: AppText.staffInForce, tone: Color.statusSuccess).accessibilityIdentifier("hours-in-force-\(option.id)")
                     } else {
                         Button(AppText.staffUseHours) { hours.asking = option }
-                            .font(.shop(ShopTheme.Scale.bodySmall))
-                            .foregroundStyle(ShopTheme.Colour.accent)
+                            .themeFont(.bodySmall)
+                            .foregroundStyle(Color.actionPrimary)
                             .disabled(hours.busy)
                             .accessibilityIdentifier("hours-use-\(option.id)")
                     }
                 }
                 .frame(minHeight: 44)
             }
-            Divider().overlay(ShopTheme.Colour.border)
+            Divider().overlay(Color.borderDefault)
             OpeningHoursList(days: shop.openingHours.days)
         }
         .confirmationDialog(hours.asking.map { AppText.staffSwitchQuestion(name: $0.name ?? $0.id) } ?? "",
@@ -286,8 +286,8 @@ struct HoursSection: View {
         } message: { _ in
             Text(AppText.staffSwitchText)
         }
-        if let switched = hours.switched { Notice(text: switched, tone: ShopTheme.Colour.success) }
+        if let switched = hours.switched { Notice(text: switched, tone: Color.statusSuccess) }
         if let failure = hours.failure { Notice(text: failure) }
-        if hours.busy { ProgressView().tint(ShopTheme.Colour.accent).frame(maxWidth: .infinity) }
+        if hours.busy { ProgressView().tint(Color.actionPrimary).frame(maxWidth: .infinity) }
     }
 }

@@ -11,12 +11,14 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.ViewModelProvider
 import com.clodhub.androidhost.ShellActivity
 import com.clodhub.androidhost.ShellPalette
+import com.clodhub.theme.ThemeTokens
+import com.clodhub.theme.shellPalette
 import kotlinx.coroutines.CompletableDeferred
 
-// The one activity: android-host's shell supplies the window and its palette, taken from the shop's theme; this class keeps
-// the app's state across restarts and asks for notifications when the customer wants reminders.
+// The one activity: android-host's shell supplies the window and its palette, taken from the look's shell palette; this
+// class keeps the app's state across restarts and asks for notifications when the customer wants reminders.
 class MainActivity : ShellActivity() {
-    override val palette = ShopTheme.Colour.let { ShellPalette(it.accent.argb(), it.accentLight.argb(), it.background.argb(), it.surface.argb(), it.onAccent.argb()) }
+    override val palette = ThemeTokens.current.shellPalette().let { ShellPalette(it.primary, it.secondary, it.background, it.surface, it.onPrimary) }
     private lateinit var holder: AppHolder
     private var answer: CompletableDeferred<Boolean>? = null
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -35,7 +37,7 @@ class MainActivity : ShellActivity() {
     }
 
     override fun onShellCreated() {
-        val bars = if (ShopTheme.DARK) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        val bars = if (ThemeTokens.current.shellPalette().dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
         Texts.lookup = ResourceTexts(applicationContext)
         Dates.hour24 = { DateFormat.is24HourFormat(applicationContext) }

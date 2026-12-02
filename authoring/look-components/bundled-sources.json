@@ -1,0 +1,150 @@
+[
+  {
+    "name": "Playfair Display",
+    "version": "5026800714d07231937d92eb4cceabf06e05d74e",
+    "revision": "5026800714d07231937d92eb4cceabf06e05d74e",
+    "repository": "https://github.com/google/fonts",
+    "purl": "pkg:github/google/fonts@5026800714d07231937d92eb4cceabf06e05d74e#ofl/playfairdisplay",
+    "licence": "OFL-1.1",
+    "notices": [
+      "notices/fonts/playfairdisplay/OFL.txt"
+    ],
+    "delivery": {
+      "kind": "bundled",
+      "files": [
+        {
+          "path": "implementation/web/fonts/playfairdisplay/PlayfairDisplay-Variable.ttf",
+          "digest": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6"
+        },
+        {
+          "path": "implementation/web/fonts/playfairdisplay/OFL.txt",
+          "digest": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Inter",
+    "version": "5026800714d07231937d92eb4cceabf06e05d74e",
+    "revision": "5026800714d07231937d92eb4cceabf06e05d74e",
+    "repository": "https://github.com/google/fonts",
+    "purl": "pkg:github/google/fonts@5026800714d07231937d92eb4cceabf06e05d74e#ofl/inter",
+    "licence": "OFL-1.1",
+    "notices": [
+      "notices/fonts/inter/OFL.txt"
+    ],
+    "delivery": {
+      "kind": "bundled",
+      "files": [
+        {
+          "path": "implementation/web/fonts/inter/Inter-Variable.ttf",
+          "digest": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+        },
+        {
+          "path": "implementation/web/fonts/inter/OFL.txt",
+          "digest": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Cormorant Garamond",
+    "version": "5026800714d07231937d92eb4cceabf06e05d74e",
+    "revision": "5026800714d07231937d92eb4cceabf06e05d74e",
+    "repository": "https://github.com/google/fonts",
+    "purl": "pkg:github/google/fonts@5026800714d07231937d92eb4cceabf06e05d74e#ofl/cormorantgaramond",
+    "licence": "OFL-1.1",
+    "notices": [
+      "notices/fonts/cormorantgaramond/OFL.txt"
+    ],
+    "delivery": {
+      "kind": "bundled",
+      "files": [
+        {
+          "path": "implementation/web/fonts/cormorantgaramond/CormorantGaramond-Variable.ttf",
+          "digest": "b20b7d9626dd956b2c5e558692ad328b1f19e3275e2782db4fa07670d83f35e0"
+        },
+        {
+          "path": "implementation/web/fonts/cormorantgaramond/OFL.txt",
+          "digest": "60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Lato",
+    "version": "5026800714d07231937d92eb4cceabf06e05d74e",
+    "revision": "5026800714d07231937d92eb4cceabf06e05d74e",
+    "repository": "https://github.com/google/fonts",
+    "purl": "pkg:github/google/fonts@5026800714d07231937d92eb4cceabf06e05d74e#ofl/lato",
+    "licence": "OFL-1.1",
+    "notices": [
+      "notices/fonts/lato/OFL.txt"
+    ],
+    "delivery": {
+      "kind": "bundled",
+      "files": [
+        {
+          "path": "implementation/web/fonts/lato/Lato-Regular.ttf",
+          "digest": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251"
+        },
+        {
+          "path": "implementation/web/fonts/lato/Lato-Bold.ttf",
+          "digest": "8a0aace75d33794eece4b28187bfc1df0bbd2888b5d8a56e01788c8d65d16be1"
+        },
+        {
+          "path": "implementation/web/fonts/lato/OFL.txt",
+          "digest": "74ba064d03f1f1c4a952da936c3eb71866c34404916734de3cae73b34357e59e"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Fraunces",
+    "version": "5026800714d07231937d92eb4cceabf06e05d74e",
+    "revision": "5026800714d07231937d92eb4cceabf06e05d74e",
+    "repository": "https://github.com/google/fonts",
+    "purl": "pkg:github/google/fonts@5026800714d07231937d92eb4cceabf06e05d74e#ofl/fraunces",
+    "licence": "OFL-1.1",
+    "notices": [
+      "notices/fonts/fraunces/OFL.txt"
+    ],
+    "delivery": {
+      "kind": "bundled",
+      "files": [
+        {
+          "path": "implementation/web/fonts/fraunces/Fraunces-Variable.ttf",
+          "digest": "177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb"
+        },
+        {
+          "path": "implementation/web/fonts/fraunces/OFL.txt",
+          "digest": "bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b"
+        }
+      ]
+    }
+  },
+  {
+    "name": "Nunito Sans",
+    "version": "5026800714d07231937d92eb4cceabf06e05d74e",
+    "revision": "5026800714d07231937d92eb4cceabf06e05d74e",
+    "repository": "https://github.com/google/fonts",
+    "purl": "pkg:github/google/fonts@5026800714d07231937d92eb4cceabf06e05d74e#ofl/nunitosans",
+    "licence": "OFL-1.1",
+    "notices": [
+      "notices/fonts/nunitosans/OFL.txt"
+    ],
+    "delivery": {
+      "kind": "bundled",
+      "files": [
+        {
+          "path": "implementation/web/fonts/nunitosans/NunitoSans-Variable.ttf",
+          "digest": "f934d7142fb4784bf828da485b7dcbd90c0c80d514e9d49a5da0ed3a1ae2491d"
+        },
+        {
+          "path": "implementation/web/fonts/nunitosans/OFL.txt",
+          "digest": "efbb0c9e864cef973982d9a17567e6be5c3d1759695574586f3f18c7ecca064b"
+        }
+      ]
+    }
+  }
+]

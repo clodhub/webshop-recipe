@@ -69,7 +69,7 @@ struct VerificationView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(AppText.verificationTitle).heading()
-            Text(AppText.verificationExplain).bodyText(ShopTheme.Colour.textSoft)
+            Text(AppText.verificationExplain).bodyText(Color.textSecondary)
             ShopField(label: AppText.bookingEmail, text: $model.email, kind: .email, identifier: "verification-email")
             if let sentTo = model.sentTo {
                 Text(AppText.verificationSent(email: sentTo)).mutedText()

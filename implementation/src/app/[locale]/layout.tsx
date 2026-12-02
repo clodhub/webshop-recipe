@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
-import { fontClasses } from '@/features/fonts';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
-import { themeCss } from '@/features/theme';
+import { fontCss, themeCss } from '@/features/theme';
 import { activeSchedule, schemaHours } from '@/features/hours';
 import { businessScript, metadataFor } from '@/features/metadata';
 import { shop, text } from '@/content';
@@ -38,15 +37,16 @@ export default async function LocaleLayout({ children, params }: Props) {
   const { schedule } = await activeSchedule();
   const common = await getTranslations({ locale, namespace: 'Common' });
   return (
-    <html lang={locale} className={fontClasses}>
+    <html lang={locale}>
       <head>
+        <style dangerouslySetInnerHTML={{ __html: fontCss }} />
         <style dangerouslySetInnerHTML={{ __html: themeCss }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: businessScript(schemaHours(schedule), locale) }} />
       </head>
-      <body className="bg-shop-background font-body text-shop-text-soft antialiased">
+      <body className="bg-surface-base font-body text-text-secondary antialiased">
         <NextIntlClientProvider>
           {!settings.live && !isLocal() && (
-            <p role="status" data-simulated-site className="border-b border-shop-warning bg-shop-surface px-4 py-2 text-center text-sm font-medium text-shop-warning">
+            <p role="status" data-simulated-site className="border-b border-status-warning bg-surface-default px-4 py-2 text-center text-sm font-medium text-status-warning">
               {common('simulatedSite')}
             </p>
           )}

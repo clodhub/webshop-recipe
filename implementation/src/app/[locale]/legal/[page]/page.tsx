@@ -26,9 +26,9 @@ export default async function LegalPage({ params }: Props) {
   if (!document) notFound();
   return (
     <main>
-      <section className="bg-shop-surface py-16">
+      <section className="bg-surface-default py-16">
         <Container>
-          <h1 className="text-center font-heading text-4xl font-bold text-shop-text-soft md:text-5xl">{document.title}</h1>
+          <h1 className="text-center font-heading text-4xl font-bold text-text-secondary md:text-5xl">{document.title}</h1>
         </Container>
       </section>
       <Container className="py-16">

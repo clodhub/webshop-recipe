@@ -103,7 +103,7 @@ Slot id = class short name. Every interface is `com.clodhub/<slot>` version 1.0.
 | staff-access | people-and-accounts/permissions | staff-access | server | |
 | cookie-consent | people-and-accounts/preferences | cookie-consent | web | |
 | site-metadata | presentation/page-sections | site-metadata | server | |
-| site-theme | presentation/design-tokens (visual) | site-theme | web | |
+| theme | presentation/design-tokens (visual) | theme-noir (theme-ivory, theme-sage), by the look answer | web, server, apple, android | |
 | site-host | devices-and-hosts/web | site-host | server | |
 | records | data-and-storage/documents (new category) | mongodb-records (memory-records) | server | |
 | mail | communication/email | resend-mail | server | |
@@ -407,18 +407,15 @@ jsonLdScript(value): string    // safe to embed: escapes "<"
 settingsFrom, installedSettings
 ```
 
-### site-theme (visual)
-Source: `packages/ui/src/{tokens/*,tailwind-preset.ts,theme-provider.tsx,fonts.ts,globals.css}`.
-Generalised: the gold-on-black tokens become the `noir` theme in a themes file; a light `ivory` and a green `sage` theme are added; an accent colour setting (`"hex C9A84C"`, the same form as the poker theme's colour settings) derives light and dark accents; the Tailwind preset reads CSS variables so one build serves any theme; the per-site override (`sportswear` gold) is the accent setting.
-Settings: `themeName` (slug, `noir`), `accentColour` (label, optional, no default).
+### theme (visual): theme-noir, theme-ivory, theme-sage
+Each look is a component of `theme-class` 2.0.0 (`com.clodhub/theme` 2.0.0, `authoring/theme-2.0/README.md`), assembled by `make_look_components.py` from ClodHub's staged provider tree and `look-components/`: its token file, its two font families (SIL Open Font Licence, from site-theme's records) with their notices, and web, server, Swift and Kotlin modules. The look answer picks one through the `look` job; the slot is `theme` whichever it is.
+Settings: `primaryColour` (label, `none`), set by the `accentColour` answer; an accent must read at 4.5:1, with its derived hover and pressed colours.
 ```ts
-export type SiteTheme = { name: string; scheme: "dark" | "light"; colour: { background; surface; raised; accent; accentLight; accentDark; onAccent; text; textSoft; muted; border; borderAccent; success; error; warning; info }; font: { heading: string[]; body: string[] }; radius: Record<string, string>; shadow: Record<string, string>; scale: Record<string, { size; lineHeight; weight; family }> };
-themes: { format: 1; default: string; themes: SiteTheme[] }
-themeNames(file); resolveTheme(file, options?: { themeName?; accentColour? }): SiteTheme;  parseColour(text): string   // "hex C9A84C" or "#c9a84c" to "#c9a84c"
-cssVariables(theme): Record<string, string>; renderCss(theme): string; tailwindPreset(): object; validateTheme(theme): string[]
-settingsFrom, installedSettings
+tokens(): Tokens;  renderCss(tokens): string;  tailwindPreset(): object;  colourTable(tokens): Record<string, string>
+fontFiles(tokens, "web" | "apple" | "android"): { source; destination; digest; licence: { source; destination; digest } }[]
+fontFaceRules(tokens, base?): string;  shellAppearance(tokens);  shellPalette(tokens)
 ```
-Images: `examples/images.ts` scenes (a product card, a header, a button row) for each theme; images rendered with headless Chrome into `images/` (at least one; presentation is visual).
+Swift `ThemeTokens.current`, `Color(ThemeColour)`, `.shell`, `View.themeFont(_:)`, `ThemeFonts.missing()`; Kotlin `ThemeTokens.current`, `shellPalette()`, `ThemeFonts.style(step)`.
 
 ### site-host
 Source: `next.config.mjs` (security headers), `web:README.md` (Vercel deployment), `web:turbo.json`, `package.json` (scripts), `web:.env.example`.
@@ -537,9 +534,10 @@ The recipe must install a generic version of the app that still works: no domain
 
 George authorised ClodHub's foundation round: themes, icon collections, forms, transactional email and object storage. The shop is the reference application for their substitution proofs, so each joins it as a slot the proofs can swap with no change outside the slot's folder. This work starts after the generic batch is committed.
 
-- **Theme** (slot `theme`): the look components `theme-noir`, `theme-ivory` and `theme-sage` replace `site-theme`, chosen by the look answer through a job, as in `authoring/theme-2.0/` section 3. This waits for ClodHub's `theme-class` 2.0.0 and `animated-background-class` 1.0.0 in `classes/`, and its decisions on that README's open questions.
-  - **Storefront files:** `src/features/theme.ts`, `src/app/[locale]/layout.tsx` (the `@font-face` rules), `tailwind.config.ts`, `src/app/globals.css`, and a build step that copies the look's web fonts into `public/theme-fonts/`.
-  - **Apps:** `apple/generate-project.ts` and `android/generate-project.ts` pass the look's font records and stop writing `ShopTheme` files.
+- **Theme** (slot `theme`): the look components `theme-noir`, `theme-ivory` and `theme-sage` replace `site-theme`, chosen by the look answer through a job, as in `authoring/theme-2.0/` section 3. Prepared on the branch `theme-2.0` against ClodHub's staged `theme-class` 2.0.0 and provider trees; ClodHub publishes the class and refreshes the class copies at its switch with OurPoker.
+  - **Looks:** `make_look_components.py` assembles each from the staged tree and `look-components/` (tests, examples, images, licence).
+  - **Storefront files:** `src/features/theme.ts`, `src/app/[locale]/layout.tsx` (the `@font-face` rules), `tailwind.config.ts`, `src/app/globals.css`, `src/middleware.ts` (the fonts' addresses), and `scripts/theme-fonts.ts`, which copies the look's web fonts into `public/theme-fonts/`. `rename_theme_classes.py` renames the colour classes by README 2.2, again for pages added on main.
+  - **Apps:** `apple/generate-project.ts` and `android/generate-project.ts` deliver the look's fonts and stop writing `ShopTheme` files; `Look.swift` and `Look.kt` read the theme's own Swift and Kotlin.
 - **Icons** (slot `icons`, `icon-collection-class` 1.0.0, web only): lucide-icons 0.1.0 is preferred, and tabler-icons 0.1.0 is chosen by an answer, as the look is.
   - **Storefront files:** `src/features/icons.ts` with its stand-in, and `src/ui/icon.tsx`.
   - **What uses it:** the header's menu and close icons, and the basket, back, booking and confirmation icons, using only the twelve common names in `classes/icon-collection-class/icons.json`.
@@ -606,7 +604,7 @@ George wants native apps like McInPoker's on its platforms, with the website's f
   - **The recipe's own component** mounts the handlers under `/api/v1/`, requires every `<x>-http` its screens call (so the design's diagram and connection checks show which server serves them), and owns only `GET /shop` and `POST /wallet` (`com.clodhub/webshop-http`).
   - **Costs:** an endpoint change is a new class version once published, and about nine components gain a second provided type and Swift and Kotlin modules. No class provides two types yet; ClodHub says its tools loop over every provided type, and asks to hear which tool trips if one does.
   - **Until the move,** the documents (`implementation/api/v1/<x>-http.json`), handlers and fixtures live in the recipe, one set of files per owner, so each moves into its class and component whole. Prices travel as minor units with the text already formatted for the asked language, so no client formats money.
-- **Generated once, delivered to every platform:** the look (site-theme's tokens to CSS, Swift and Kotlin constants), the texts (translations' generator: `strings.json`, `Localizable.xcstrings`, `strings.xml`) and the catalogue (a JSON snapshot each app caches for browsing offline).
+- **Generated once, delivered to every platform:** the look (the theme component's tokens: CSS on the web, its own Swift and Kotlin in the apps), the texts (translations' generator: `strings.json`, `Localizable.xcstrings`, `strings.xml`) and the catalogue (a JSON snapshot each app caches for browsing offline).
 - **Screens per platform** in the recipe's own component: SwiftUI (iPhone, iPad, Mac through Mac Catalyst, Apple TV), Compose (Android), React (the website; and a Vite build of the same React screens packed by windows-desktop for Windows). Screens are the only code written once per platform.
 - Considered and not taken: Compose Multiplatform would share screens between Android and iPhone, but apple-host builds Swift sources with XcodeGen, it does not run on Apple TV, and the shop would be the only recipe on a second set of screen tools. McInPoker's own rules components (poker-hand-ranking, poker-odds, turn-engine, chip-ledger) are server-only TypeScript, and its client-facing ones (holdem-rules, tournament, realtime-rooms) add one Swift and one Kotlin file each: the same split as here.
 
@@ -617,7 +615,7 @@ Extended:
 - **payments:** PaymentIntents beside Checkout, the `payment_intent.succeeded` webhook, and a native payment sheet on Apple (Stripe's iOS SDK: cards and Apple Pay) and Android (cards and Google Pay), with a simulated sheet when the site is not live. Apple Pay needs an Apple merchant identifier in the Apple team that signs the app, with Stripe's certificate.
 - **reservations, gift-cards:** a booking or gift card paid from an app; the customer's bookings and cards found by a verified email address, for an app installed later.
 - **staff-access:** a bearer token beside the cookie, for staff signed in on an app.
-- **site-theme** (renamed `shop-theme`): Swift and Kotlin token outputs, and its looks' font files (all under the SIL Open Font Licence) bundled for every platform; the website then loads them with `next/font/local` and stops downloading from Google Fonts at build time (one build in several failed on that download, 26 November).
+- **theme** (theme-noir, theme-ivory, theme-sage): Swift and Kotlin modules, and each look's font files (SIL Open Font Licence) for every platform; the website copies its web fonts to `public/theme-fonts/` at build time.
 - **shop-catalogue, basket:** Swift and Kotlin models of the catalogue snapshot and the basket kept on the device.
 
 New, each with web, Apple and Android modules and shared fixtures:
@@ -680,7 +678,7 @@ Each is a component in the new formats (`components/<name>/`, class `classes/<na
   - The admin chooses the opening hours in force.
 - **Apple TV display:** promotions in turn, today's free times, and a QR code (Core Image) to the booking page. No payments, no wallet.
 - **Strings:** the apps' texts are a table built from `implementation/messages/` (keys under `app.*`). The translations generator turns it into `Localizable.xcstrings` and `strings.xml`. Placeholders are `{name}` only, since the generator does not read ICU plurals, so app texts avoid them.
-- **Look:** site-theme's Swift and Kotlin token outputs. The fonts are registered at run time (`CTFontManagerRegisterFontsForURL`), so Info.plist needs no `UIAppFonts`; Android takes them from `res/font`.
+- **Look:** the theme component's Swift and Kotlin: `ThemeTokens.current`, `themeFont` and `ThemeFonts.style`, so phones get the compact sizes. The generators copy the look's fonts, each checked against its digest, into the bundle's `clod-theme-assets/` (listed in `UIAppFonts`, so the system registers them at launch) and into the Android assets at `fonts/<folder>/<file>`.
 - **Tested here:**
   - Xcode 27.2 with XcodeGen 2.46: iPhone and iPad simulators on iOS 26.5 and 27.0, an Apple TV simulator on tvOS 27.0, and Mac Catalyst on this Mac.
   - The Android emulator, which already has two virtual devices.
@@ -738,7 +736,6 @@ The website version is live on clodhub.com as 0.1.0: https://clodhub.com/recipes
 ### Changes queued for the next component versions (from the app slices, 27 November)
 Published components change only with new versions, so these wait to be batched with round C's class changes:
 - **booking-calendar:** TalkBack reads each day and time once, says "Selected" only on the chosen one and never reads the arrow signs (today: "Not selected. Monday, November 30, 2026, available. 30. Button"); the views take the theme's fonts (today `.font(.headline)` and the like are fixed); weekday names centred over their columns and kept on one line at large text; `BookingTimesView` takes a label per time, so the app formats times by the device's clock.
-- **site-theme:** Swift and Kotlin token outputs (the apps generate them in their `generate-project.ts` today), each font file's PostScript name, font files outside `web/`, Android-valid font resource names, and the mapping of the web type scale to iOS text styles.
 - **customer-wallet:** an `@Observable` store for iOS 17; a neutral name for the Keychain store, which the app also uses for the staff session.
 - **booking-reminders:** a stand-in point in Kotlin, as Swift's `ReminderCenter`, so the scheduling can be unit-tested; on Android, a window of about 10 minutes for each alarm instead of the system's hour (no exact-alarm permission needed).
 - **device-calendar:** the app passes the shop's product id, so the file matches the server's; the blank editor right after the notification question (seen twice on iOS) needs a look.

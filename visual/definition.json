@@ -46,12 +46,12 @@
       "cardinality": "one"
     },
     {
-      "id": "site-theme",
-      "name": "Site theme",
+      "id": "theme",
+      "name": "Theme",
       "direction": "input",
       "kind": "interface",
-      "type": "com.clodhub/site-theme",
-      "version": "1.0.0",
+      "type": "com.clodhub/theme",
+      "version": "2.0.0",
       "required": true,
       "cardinality": "one"
     },

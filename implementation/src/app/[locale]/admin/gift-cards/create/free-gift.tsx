@@ -58,9 +58,9 @@ export function FreeGiftForm({ language, languages, minimum, maximum, digits, it
   if (created) {
     return (
       <Card padding="lg" className="mx-auto max-w-md text-center">
-        <h1 className="font-heading text-2xl font-bold text-shop-text-soft">{t('createdTitle')}</h1>
-        <p className="mt-4 text-shop-muted">{t('createdBody', { email: recipientEmail.trim() })}</p>
-        <p className="mt-4 font-mono text-2xl text-shop-accent">{created}</p>
+        <h1 className="font-heading text-2xl font-bold text-text-secondary">{t('createdTitle')}</h1>
+        <p className="mt-4 text-text-muted">{t('createdBody', { email: recipientEmail.trim() })}</p>
+        <p className="mt-4 font-mono text-2xl text-action-primary">{created}</p>
         <Button variant="secondary" className="mt-6" onClick={another}>{t('createAnother')}</Button>
       </Card>
     );
@@ -68,8 +68,8 @@ export function FreeGiftForm({ language, languages, minimum, maximum, digits, it
 
   return (
     <div className="mx-auto max-w-lg">
-      <h1 className="font-heading text-3xl font-bold text-shop-text-soft">{t('title')}</h1>
-      <p className="mt-2 text-sm text-shop-muted">{t('subtitle')}</p>
+      <h1 className="font-heading text-3xl font-bold text-text-secondary">{t('title')}</h1>
+      <p className="mt-2 text-sm text-text-muted">{t('subtitle')}</p>
       <Card padding="lg" className="mt-8">
         <form onSubmit={submit} className="space-y-5">
           <div>
@@ -96,7 +96,7 @@ export function FreeGiftForm({ language, languages, minimum, maximum, digits, it
                   </select>
                 </label>
               )}
-              {option && <p className="text-sm text-shop-muted">{t('itemValue', { amount: price(option.price, language) })}</p>}
+              {option && <p className="text-sm text-text-muted">{t('itemValue', { amount: price(option.price, language) })}</p>}
             </>
           ) : (
             <label className="block">

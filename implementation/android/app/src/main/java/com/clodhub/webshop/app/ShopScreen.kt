@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -20,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.clodhub.bookingcalendar.weekdayName
+import com.clodhub.theme.ThemeTypeStepName
 import com.clodhub.webshop.api.shop.OpeningDay
 import com.clodhub.webshop.api.shop.Shop
 import java.time.format.TextStyle
@@ -30,15 +32,15 @@ import java.time.format.TextStyle
 fun ShopScreen(model: AppModel, shop: Shop) {
     val context = LocalContext.current
     Screen(AppText.tabsShop) {
-        Heading(shop.name, step = ShopTheme.Scale.h1)
-        BodyText(shop.description, colour = ShopTheme.Colour.textSoft)
+        Heading(shop.name, step = ThemeTypeStepName.title)
+        BodyText(shop.description, colour = Color.textSecondary)
         ShopCard(Modifier.testTag("shop-hours")) {
-            Heading(AppText.shopHours, step = ShopTheme.Scale.h4)
+            Heading(AppText.shopHours, step = ThemeTypeStepName.label)
             OpeningHoursList(shop.openingHours.days)
         }
         shop.address?.text?.trim()?.takeIf { it.isNotEmpty() }?.let { address ->
             ShopCard {
-                Heading(AppText.shopAddress, step = ShopTheme.Scale.h4)
+                Heading(AppText.shopAddress, step = ThemeTypeStepName.label)
                 BodyText(address)
                 SecondaryButton(AppText.shopOpenInMaps, Modifier.testTag("shop-maps")) { openMap(context, shop, address) }
             }
@@ -46,25 +48,25 @@ fun ShopScreen(model: AppModel, shop: Shop) {
         val contacts = contactLinks(shop)
         if (contacts.isNotEmpty()) {
             ShopCard {
-                Heading(AppText.shopContact, step = ShopTheme.Scale.h4)
+                Heading(AppText.shopContact, step = ThemeTypeStepName.label)
                 for (contact in contacts) {
                     Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).clickable(role = Role.Button) { openOutside(context, contact.address, contact.web) },
                         verticalAlignment = Alignment.CenterVertically) {
                         BodyText(contact.label, Modifier.weight(1f))
                         Spacer(Modifier.width(12.dp))
-                        Text(contact.value, color = ShopTheme.Colour.accent, style = ShopTheme.Scale.body.style(), textAlign = TextAlign.End)
+                        Text(contact.value, color = Color.actionPrimary, style = ThemeTypeStepName.body.style(), textAlign = TextAlign.End)
                     }
                 }
             }
         }
         if (shop.legal.isNotEmpty()) {
             ShopCard {
-                Heading(AppText.shopLegal, step = ShopTheme.Scale.h4)
+                Heading(AppText.shopLegal, step = ThemeTypeStepName.label)
                 for (page in shop.legal) {
                     Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).clickable(role = Role.Button) { openOutside(context, page.url) }.testTag("shop-legal-${page.page}"),
                         verticalAlignment = Alignment.CenterVertically) {
                         BodyText(page.title, Modifier.weight(1f))
-                        Icon(painterResource(R.drawable.ic_open), contentDescription = null, tint = ShopTheme.Colour.muted)
+                        Icon(painterResource(R.drawable.ic_open), contentDescription = null, tint = Color.textMuted)
                     }
                 }
             }
@@ -72,11 +74,11 @@ fun ShopScreen(model: AppModel, shop: Shop) {
         model.staff?.let { staff ->
             Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).clickable(role = Role.Button) { model.staffOpen = true }.testTag("shop-staff"),
                 verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.ic_staff), contentDescription = null, tint = ShopTheme.Colour.textSoft)
+                Icon(painterResource(R.drawable.ic_staff), contentDescription = null, tint = Color.textSecondary)
                 Spacer(Modifier.width(12.dp))
-                Text(if (staff.signedIn) AppText.staffDesk else AppText.staffEntry, Modifier.weight(1f), color = ShopTheme.Colour.textSoft,
-                    style = ShopTheme.Scale.bodySmall.style())
-                Icon(painterResource(R.drawable.ic_chevron), contentDescription = null, tint = ShopTheme.Colour.muted)
+                Text(if (staff.signedIn) AppText.staffDesk else AppText.staffEntry, Modifier.weight(1f), color = Color.textSecondary,
+                    style = ThemeTypeStepName.bodySmall.style())
+                Icon(painterResource(R.drawable.ic_chevron), contentDescription = null, tint = Color.textMuted)
             }
         }
     }
@@ -91,8 +93,8 @@ fun OpeningHoursList(days: List<OpeningDay>) {
         Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
             BodyText(weekday(day.day))
             Spacer(Modifier.width(12.dp))
-            Text(hours(day), Modifier.weight(1f), color = if (day.windows.isEmpty()) ShopTheme.Colour.muted else ShopTheme.Colour.textSoft,
-                style = ShopTheme.Scale.body.style(), textAlign = TextAlign.End)
+            Text(hours(day), Modifier.weight(1f), color = if (day.windows.isEmpty()) Color.textMuted else Color.textSecondary,
+                style = ThemeTypeStepName.body.style(), textAlign = TextAlign.End)
         }
     }
 }

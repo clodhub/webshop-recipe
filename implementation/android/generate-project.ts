@@ -1,17 +1,17 @@
 // Writes the Gradle project of the shop's Android app with android-host's renderer and the installed settings: the build files
-// and manifest, the Gradle wrapper with this folder's dependency locks, the look (site-theme's tokens as Kotlin, the theme's
-// fonts in res/font and a launcher icon in its colours) and the app's texts (strings.xml from messages/<language>/app.json by
-// the translations generator, and Kotlin accessors). Run from this folder: `node generate-project.ts`, then
+// and manifest, the Gradle wrapper with this folder's dependency locks, the look's fonts in the assets (the theme component's
+// Kotlin gives its values), a launcher icon in its colours and the app's texts (strings.xml from messages/<language>/app.json
+// by the translations generator, and Kotlin accessors). Run from this folder: `node generate-project.ts`, then
 // `./gradlew assembleDebug`. The app talks to the shop's address; SERVER_ADDRESS replaces it here, and
 // `./gradlew assembleDebug -PserverUrl=<address>` at build time (an emulator reaches this Mac's localhost as
 // http://10.0.2.2:<port>). PYTHON names the Python 3 that runs the translations generator.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { basename } from "node:path";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { androidHostSettings, renderAndroid, writeAndroid, writeWrapper, type DependencyFiles } from "../components/android-host/server/index.ts";
-import { installedSettings, resolveTheme, themeFonts, themes, type SiteTheme } from "../components/site-theme/web/index.ts";
+import { colourTable, fontFiles, tokens } from "../components/theme/web/index.ts";
 import { languages as offeredLanguages } from "../components/translations/web/index.ts";
 import { settings } from "../src/config.ts";
 
@@ -94,92 +94,33 @@ manifest = manifest.replace('android:allowBackup="false"', 'android:allowBackup=
 manifest = manifest.replace("    </application>", [...componentEntries, "    </application>"].join("\n"));
 files["app/src/main/AndroidManifest.xml"] = manifest;
 
-// The look: the installed theme's colours, corners and type scale as Kotlin, its bundled fonts in res/font (each family's
-// licence beside the app's other licences, in assets/licences), and the launcher icon in its colours.
-const theme = resolveTheme(themes, installedSettings());
-const fonts = themeFonts(theme);
-const fontFolder = "app/src/main/res/font";
-const licenceFolder = "app/src/main/assets/licences";
-for (const folder of [fontFolder, licenceFolder]) {
-  rmSync(path(folder), { recursive: true, force: true });
-  mkdirSync(path(folder), { recursive: true });
-}
-const resourceName = (file: string) => basename(file).replace(/\.[A-Za-z0-9]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "_");
-const GENERIC: Record<string, string> = { serif: "Serif", "ui-serif": "Serif", monospace: "Monospace", "ui-monospace": "Monospace", cursive: "Cursive" };
-const fontFamily = (family: typeof fonts.heading, stack: string[]) => {
-  if (!family) return `FontFamily.${GENERIC[stack.at(-1) ?? ""] ?? "SansSerif"}`;
-  const entries: string[] = [];
-  for (const file of family.files) {
-    const source = new URL(`../components/site-theme/web/${file.path}`, import.meta.url);
-    if (createHash("sha256").update(readFileSync(source)).digest("hex") !== file.digest) throw new Error(`site-theme font ${file.path}: digest mismatch`);
-    copyFileSync(source, path(`${fontFolder}/${resourceName(file.path)}${file.path.slice(file.path.lastIndexOf("."))}`));
-    // A variable font serves every weight of its range, each set on its weight axis; a fixed one, its own weight.
-    const [low, high] = file.weight.split(" ").map(Number);
-    for (let weight = low; weight <= (high ?? low); weight += 100) entries.push(`Font(R.font.${resourceName(file.path)}, FontWeight(${weight}))`);
+// The look: the installed theme component's own Kotlin reads its tokens. Its Android font files and their licences go into
+// the app's assets at their destinations (fonts/<folder>/<file>), each checked against its digest first, from the application
+// root one folder up, as android-host delivers a look's fonts with applicationRoot "..". The launcher icon takes the look's
+// colour table.
+const look = tokens();
+const fonts = fontFiles(look, "android");
+const assetFolder = "app/src/main/assets";
+rmSync(path(`${assetFolder}/fonts`), { recursive: true, force: true });
+for (const font of fonts) {
+  for (const entry of [font, font.licence]) {
+    if (!/^fonts\/[a-z0-9-]+\/[A-Za-z0-9._-]+$/.test(entry.destination)) throw new Error(`theme font: not a destination below fonts/: ${entry.destination}`);
+    const source = new URL(`../${entry.source}`, import.meta.url);
+    if (createHash("sha256").update(readFileSync(source)).digest("hex") !== entry.digest) throw new Error(`theme font ${entry.source}: digest mismatch`);
+    mkdirSync(dirname(path(`${assetFolder}/${entry.destination}`)), { recursive: true });
+    copyFileSync(source, path(`${assetFolder}/${entry.destination}`));
   }
-  copyFileSync(new URL(`../components/site-theme/web/${family.licence}`, import.meta.url), path(`${licenceFolder}/${family.family.replace(/[^A-Za-z0-9]/g, "")}-OFL.txt`));
-  return `FontFamily(\n        ${entries.join(",\n        ")},\n    )`;
-};
-const colour = (hex: string) => `Color(0xFF${hex.slice(1).toUpperCase()})`;
-const number = (value: number) => (Number.isInteger(value) ? `${value}` : `${Number(value.toFixed(2))}`);
-const length = (text: string) => (text.endsWith("rem") || text.endsWith("em") ? parseFloat(text) * 16 : parseFloat(text));
-// Each step of the web's type scale and its size in sp on a phone; sp follows the system's font size.
-const STEPS: Array<[keyof SiteTheme["scale"], string, number]> = [
-  ["display", "display", 34], ["h1", "h1", 28], ["h2", "h2", 22], ["h3", "h3", 20], ["h4", "h4", 18],
-  ["body-lg", "bodyLarge", 17], ["body", "body", 16], ["body-sm", "bodySmall", 14], ["caption", "caption", 12],
-];
-const themeKotlin = [
-  `// Generated by generate-project.ts from site-theme's tokens (the ${theme.name} theme); nothing else writes this file.`,
-  `package ${PACKAGE}`,
-  "",
-  "import androidx.compose.ui.graphics.Color",
-  "import androidx.compose.ui.text.font.Font",
-  "import androidx.compose.ui.text.font.FontFamily",
-  "import androidx.compose.ui.text.font.FontWeight",
-  "import androidx.compose.ui.unit.TextUnit",
-  "import androidx.compose.ui.unit.dp",
-  "import androidx.compose.ui.unit.sp",
-  "",
-  "object ShopTheme {",
-  `    const val NAME = ${JSON.stringify(theme.name)}`,
-  `    const val DARK = ${theme.scheme === "dark"}`,
-  "",
-  "    object Colour {",
-  ...Object.entries(theme.colour).map(([name, hex]) => `        val ${name} = ${colour(hex)}`),
-  "    }",
-  "",
-  "    object Radius {",
-  ...Object.entries(theme.radius).map(([name, text]) => `        val ${name} = ${number(length(text))}.dp`),
-  "    }",
-  "",
-  "    enum class Family { HEADING, BODY }",
-  "",
-  "    class Step(val family: Family, val weight: FontWeight, val size: TextUnit, val lineHeight: TextUnit)",
-  "",
-  "    // The type scale: each step's family, weight, size and line height.",
-  "    object Scale {",
-  ...STEPS.map(([step, name, size]) => {
-    const token = theme.scale[step];
-    return `        val ${name} = Step(Family.${token.family.toUpperCase()}, FontWeight(${token.weight}), ${size}.sp, ${number(size * parseFloat(token.lineHeight))}.sp)`;
-  }),
-  "    }",
-  "",
-  "    // Each family's bundled font (res/font), or the system font of its kind.",
-  `    val headingFont: FontFamily = ${fontFamily(fonts.heading, theme.font.heading)}`,
-  `    val bodyFont: FontFamily = ${fontFamily(fonts.body, theme.font.body)}`,
-  "}",
-  "",
-].join("\n");
-files[`${generated}/ShopTheme.kt`] = themeKotlin;
+}
+const colours = colourTable(look);
 const icon = (body: string) => ['<?xml version="1.0" encoding="utf-8"?>',
   '<vector xmlns:android="http://schemas.android.com/apk/res/android"',
   '    android:width="108dp" android:height="108dp"',
   '    android:viewportWidth="108" android:viewportHeight="108">', body, "</vector>", ""].join("\n");
-files["app/src/main/res/drawable/ic_launcher_background.xml"] = icon(`    <path android:fillColor="${theme.colour.background}" android:pathData="M0,0h108v108h-108z" />`);
+files["app/src/main/res/drawable/ic_launcher_background.xml"] = icon(`    <path android:fillColor="${colours.surfaceBase}" android:pathData="M0,0h108v108h-108z" />`);
 files["app/src/main/res/drawable/ic_launcher_foreground.xml"] = icon([
-  `    <path android:fillColor="${theme.colour.accent}" android:pathData="M37,35h34a6,6 0 0 1 6,6v30a6,6 0 0 1 -6,6h-34a6,6 0 0 1 -6,-6v-30a6,6 0 0 1 6,-6z" />`,
-  `    <path android:fillColor="${theme.colour.textSoft}" android:pathData="M42,29h5v12h-5z M61,29h5v12h-5z" />`,
-  `    <path android:fillColor="${theme.colour.background}" android:pathData="M45,57l4,-4l5,5l11,-11l4,4l-15,15z" />`,
+  `    <path android:fillColor="${colours.actionPrimary}" android:pathData="M37,35h34a6,6 0 0 1 6,6v30a6,6 0 0 1 -6,6h-34a6,6 0 0 1 -6,-6v-30a6,6 0 0 1 6,-6z" />`,
+  `    <path android:fillColor="${colours.textSecondary}" android:pathData="M42,29h5v12h-5z M61,29h5v12h-5z" />`,
+  `    <path android:fillColor="${colours.surfaceBase}" android:pathData="M45,57l4,-4l5,5l11,-11l4,4l-15,15z" />`,
 ].join("\n"));
 
 // The app's texts: messages/<language>/app.json in each language the shop offers, keys flattened from app.home.title to
@@ -239,4 +180,4 @@ files[`${generated}/AppText.kt`] = [
 
 rmSync(path(generated), { recursive: true, force: true });
 writeAndroid(path("."), files);
-console.log(`Android project written with ${names.length} component folders; theme ${theme.name}; languages ${languages.join(" ")}; ${Object.keys(texts.en).length} texts${androidTests ? "; instrumented tests" : ""}.`);
+console.log(`Android project written with ${names.length} component folders; look ${look.name}, ${fonts.length} font files; languages ${languages.join(" ")}; ${Object.keys(texts.en).length} texts${androidTests ? "; instrumented tests" : ""}.`);

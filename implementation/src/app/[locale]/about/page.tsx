@@ -22,10 +22,10 @@ export default async function AboutPage({ params }: Props) {
   const about = page('about', locale);
   return (
     <main>
-      <section className="bg-shop-surface py-16">
+      <section className="bg-surface-default py-16">
         <Container>
-          <h1 className="text-center font-heading text-4xl font-bold text-shop-text-soft md:text-5xl">{about?.title ?? t('aboutTitle')}</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-center text-lg text-shop-muted">{text(shop.tagline, locale)}</p>
+          <h1 className="text-center font-heading text-4xl font-bold text-text-secondary md:text-5xl">{about?.title ?? t('aboutTitle')}</h1>
+          <p className="mx-auto mt-4 max-w-2xl text-center text-lg text-text-muted">{text(shop.tagline, locale)}</p>
         </Container>
       </section>
       <Container className="py-16">

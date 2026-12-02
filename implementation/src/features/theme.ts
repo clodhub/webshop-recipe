@@ -1,6 +1,9 @@
-// The site's look: the site-theme component's installed theme and accent colour, as CSS variables.
-import { cssVariables, installedSettings, renderCss, resolveTheme, themes } from '../../components/site-theme/web/index.ts';
+// The site's look: the theme component's installed look (components/theme/) with its primary colour setting, as the stylesheet
+// of CSS variables, the @font-face rules for the font files the build copies to public/ (scripts/theme-fonts.ts), and the
+// opaque colour table the emails use.
+import { colourTable, fontFaceRules, renderCss, tokens } from '../../components/theme/web/index.ts';
 
-export const theme = resolveTheme(themes, installedSettings());
-export const themeVariables: Record<string, string> = cssVariables(theme);
-export const themeCss: string = renderCss(theme);
+const look = tokens();
+export const themeCss: string = renderCss(look);
+export const fontCss: string = fontFaceRules(look, '/');
+export const colours = colourTable(look);

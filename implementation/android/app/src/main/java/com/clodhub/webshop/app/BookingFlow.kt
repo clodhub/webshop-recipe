@@ -20,6 +20,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -33,16 +34,16 @@ import com.clodhub.bookingcalendar.BookingMonthView
 import com.clodhub.bookingcalendar.BookingTimesView
 import com.clodhub.bookingcalendar.monthGrid
 import com.clodhub.devicecalendar.DeviceCalendar
+import com.clodhub.theme.ThemeTokens
+import com.clodhub.theme.ThemeTypeStepName
 import com.clodhub.webshop.api.reservations.DiscountStatus
 import com.clodhub.webshop.api.reservations.GiftCardStatus
 import kotlinx.coroutines.launch
 
 // booking-calendar's views in the shop's look.
 val shopCalendarStyle: BookingCalendarStyle
-    get() = ShopTheme.Colour.let {
-        BookingCalendarStyle(text = it.text, muted = it.muted, accent = it.accent, onAccent = it.onAccent, border = it.border, surface = it.surface, booked = it.raised,
-            corner = ShopTheme.Radius.md)
-    }
+    get() = BookingCalendarStyle(text = Color.textPrimary, muted = Color.textMuted, accent = Color.actionPrimary, onAccent = Color.actionOnPrimary,
+        border = Color.borderDefault, surface = Color.surfaceDefault, booked = Color.surfaceRaised, corner = ThemeTokens.current.radius.control.dp)
 
 val shopCalendarLabels: BookingCalendarLabels
     get() = BookingCalendarLabels(bookable = AppText.bookingDayBookable, closed = AppText.bookingDayClosed, byAppointment = AppText.bookingDayByAppointment,
@@ -73,7 +74,7 @@ fun BookingFlow(model: BookingModel, wide: Boolean, close: () -> Unit) {
         BarAction(if (done) AppText.commonDone else AppText.commonClose, "booking-close", onClick = close)
     }) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Heading(AppText.bookingTitle(model.item.title), step = ShopTheme.Scale.h2)
+            Heading(AppText.bookingTitle(model.item.title), step = ThemeTypeStepName.heading)
             MutedText(model.option.label)
             if (!done) MutedText(AppText.bookingStep(model.stepNumber.toString(), "5"), Modifier.testTag("booking-step"))
         }
@@ -87,7 +88,7 @@ fun BookingFlow(model: BookingModel, wide: Boolean, close: () -> Unit) {
             BookingModel.Step.DONE -> DoneStep(model, close)
         }
         model.failure?.let { Notice(it) }
-        model.notice?.let { Notice(it, ShopTheme.Colour.info) }
+        model.notice?.let { Notice(it, Color.statusInfo) }
         if (model.busy) Busy()
     }
 }
@@ -112,9 +113,9 @@ private fun BackStep(model: BookingModel, to: BookingModel.Step) {
         model.failure = null
         model.step = to
     }, modifier = Modifier.testTag("booking-back")) {
-        Icon(painterResource(R.drawable.ic_back), contentDescription = null, tint = ShopTheme.Colour.accent, modifier = Modifier.size(18.dp))
+        Icon(painterResource(R.drawable.ic_back), contentDescription = null, tint = Color.actionPrimary, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(4.dp))
-        Text(AppText.commonBack, color = ShopTheme.Colour.accent, style = ShopTheme.Scale.bodySmall.style())
+        Text(AppText.commonBack, color = Color.actionPrimary, style = ThemeTypeStepName.bodySmall.style())
     }
 }
 
@@ -127,7 +128,7 @@ private fun TimeStep(model: BookingModel, wide: Boolean) {
         if (date != null) {
             MutedText(AppText.bookingTimes(Dates.day(date)))
             if (model.slots.isEmpty()) {
-                BodyText(AppText.bookingNoTimes, colour = ShopTheme.Colour.muted)
+                BodyText(AppText.bookingNoTimes, colour = Color.textMuted)
             } else {
                 // booking-calendar shows each time as it is given, so it is given as the device shows times; the chosen one goes back to
                 // the shop's HH:MM.
@@ -147,7 +148,7 @@ private fun DetailsStep(model: BookingModel) {
         Heading(AppText.bookingDetails)
         val date = model.date
         val time = model.time
-        if (date != null && time != null) BodyText(AppText.commonDateAtTime(Dates.day(date), Dates.time(time)), colour = ShopTheme.Colour.textSoft)
+        if (date != null && time != null) BodyText(AppText.commonDateAtTime(Dates.day(date), Dates.time(time)), colour = Color.textSecondary)
         ShopField(AppText.bookingName, model.name, { model.name = it }, "booking-name", FieldKind.NAME)
         ShopField(AppText.bookingPhone, model.phone, { model.phone = it }, "booking-phone", FieldKind.PHONE)
         ShopField(AppText.bookingEmail, model.email, { model.email = it }, "booking-email", FieldKind.EMAIL)
@@ -172,7 +173,7 @@ private fun SummaryStep(model: BookingModel) {
             for (line in quote.lines) AmountRow("${line.itemName}, ${AppText.commonMinutes(line.minutes.toString())}", line.price.text)
             if (quote.member.status == DiscountStatus.Applied) AmountRow(AppText.bookingMemberSaving, quote.member.saving.text)
             if (quote.giftCard.status == GiftCardStatus.Applied) AmountRow(AppText.bookingGiftCard, quote.giftCard.value.text)
-            HorizontalDivider(color = ShopTheme.Colour.border)
+            HorizontalDivider(color = Color.borderDefault)
             AmountRow(AppText.bookingTotal, quote.total.text, strong = true)
             AmountRow(AppText.bookingDeposit, quote.deposit.text)
             AmountRow(AppText.bookingBalance, quote.balance.text)
@@ -196,9 +197,9 @@ private fun DoneStep(model: BookingModel, close: () -> Unit) {
     var noCalendar by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.testTag("booking-done").semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(R.drawable.ic_done), contentDescription = null, tint = ShopTheme.Colour.success, modifier = Modifier.size(28.dp))
+            Icon(painterResource(R.drawable.ic_done), contentDescription = null, tint = Color.statusSuccess, modifier = Modifier.size(28.dp))
             Spacer(Modifier.width(8.dp))
-            Heading(AppText.bookingDoneTitle, step = ShopTheme.Scale.h2, colour = ShopTheme.Colour.success)
+            Heading(AppText.bookingDoneTitle, step = ThemeTypeStepName.heading, colour = Color.statusSuccess)
         }
         model.booking?.let { booking ->
             BodyText(AppText.bookingDoneText(booking.services.joinToString(", ") { it.itemName }, Dates.day(booking.date), Dates.time(booking.time)))
@@ -208,7 +209,7 @@ private fun DoneStep(model: BookingModel, close: () -> Unit) {
             SecondaryButton(AppText.bookingAddToCalendar, Modifier.testTag("booking-add-to-calendar"), icon = R.drawable.ic_calendar) {
                 noCalendar = !DeviceCalendar.add(context, entry)
             }
-            if (noCalendar) Notice(AppText.bookingNoCalendar, ShopTheme.Colour.info)
+            if (noCalendar) Notice(AppText.bookingNoCalendar, Color.statusInfo)
         }
         when (model.reminders) {
             BookingModel.Reminders.OFFERED -> SecondaryButton(AppText.bookingRemindMe, Modifier.testTag("booking-remind-me"), icon = R.drawable.ic_reminder) {
@@ -227,7 +228,7 @@ private fun DoneStep(model: BookingModel, close: () -> Unit) {
 fun PaymentWait(check: () -> Unit, again: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Heading(AppText.paymentWaitingTitle)
-        BodyText(AppText.paymentWaitingText, colour = ShopTheme.Colour.textSoft)
+        BodyText(AppText.paymentWaitingText, colour = Color.textSecondary)
         PrimaryButton(AppText.paymentCheck, Modifier.testTag("payment-check"), onClick = check)
         SecondaryButton(AppText.paymentOpenAgain, Modifier.testTag("payment-open-again"), onClick = again)
     }

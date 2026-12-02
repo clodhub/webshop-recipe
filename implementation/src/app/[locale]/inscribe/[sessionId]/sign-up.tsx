@@ -85,14 +85,14 @@ export function SignUp({ sessionId }: { sessionId: string }) {
   let content;
   if (problem === 'expired') content = <Notice tone="error">{t('expired')}</Notice>;
   else if (problem === 'error') content = <Notice tone="error">{t('errors.default')}</Notice>;
-  else if (!view) content = <p className="text-center text-shop-muted">{t('loading')}</p>;
+  else if (!view) content = <p className="text-center text-text-muted">{t('loading')}</p>;
   else if (view.state === 'approved')
     content = (
       <Card padding="lg">
         <div className="flex flex-col items-center gap-4 text-center">
-          <span className="text-4xl text-shop-success" aria-hidden="true">✓</span>
-          <p className="text-lg font-semibold text-shop-text-soft">{t('approved')}</p>
-          <p className="text-shop-muted">{t('checkEmail')}</p>
+          <span className="text-4xl text-status-success" aria-hidden="true">✓</span>
+          <p className="text-lg font-semibold text-text-secondary">{t('approved')}</p>
+          <p className="text-text-muted">{t('checkEmail')}</p>
         </div>
       </Card>
     );
@@ -100,9 +100,9 @@ export function SignUp({ sessionId }: { sessionId: string }) {
     content = (
       <Card padding="lg">
         <div className="flex flex-col items-center gap-4 text-center" role="status">
-          <span className="h-8 w-8 animate-spin rounded-full border-2 border-shop-accent border-t-transparent" aria-hidden="true" />
-          <p className="text-shop-text-soft">{t('waiting')}</p>
-          <p className="text-sm text-shop-muted">{t('waitingNote')}</p>
+          <span className="h-8 w-8 animate-spin rounded-full border-2 border-action-primary border-t-transparent" aria-hidden="true" />
+          <p className="text-text-secondary">{t('waiting')}</p>
+          <p className="text-sm text-text-muted">{t('waitingNote')}</p>
         </div>
       </Card>
     );
@@ -111,14 +111,14 @@ export function SignUp({ sessionId }: { sessionId: string }) {
       <>
         {view.plan && (
           <Card padding="lg">
-            <p className="mb-1 text-xs uppercase tracking-wider text-shop-muted">{t('planLabel')}</p>
-            <p className="text-lg font-semibold text-shop-accent">{view.plan.title}</p>
+            <p className="mb-1 text-xs uppercase tracking-wider text-text-muted">{t('planLabel')}</p>
+            <p className="text-lg font-semibold text-action-primary">{view.plan.title}</p>
             {view.plan.summary.mode === 'discount' ? (
-              <p className="mt-2 text-shop-text-soft">
+              <p className="mt-2 text-text-secondary">
                 {t('off', { percent: view.plan.summary.discountPercent })}: {view.plan.summary.allItems ? t('allItems') : view.plan.summary.scope.join(', ')}
               </p>
             ) : (
-              <ul className="mt-2 space-y-1 text-sm text-shop-text-soft">
+              <ul className="mt-2 space-y-1 text-sm text-text-secondary">
                 {view.plan.summary.lines.map((line) => (
                   <li key={line.name}>
                     {line.name}: {line.price !== null ? t('fixedLine', { minutes: line.minutes ?? 0, price: line.price }) : t('off', { percent: line.discountPercent ?? 0 })}
@@ -126,22 +126,22 @@ export function SignUp({ sessionId }: { sessionId: string }) {
                 ))}
               </ul>
             )}
-            <p className="mt-2 text-sm text-shop-muted">{validity(view.plan.validity)}</p>
-            {view.plan.conditions && <p className="mt-2 text-sm text-shop-muted">{view.plan.conditions}</p>}
+            <p className="mt-2 text-sm text-text-muted">{validity(view.plan.validity)}</p>
+            {view.plan.conditions && <p className="mt-2 text-sm text-text-muted">{view.plan.conditions}</p>}
           </Card>
         )}
         <Card padding="lg" className="mt-4">
           <form onSubmit={submit} className="space-y-4" noValidate>
-            <p className="text-sm text-shop-muted">{t('enterDetails')}</p>
+            <p className="text-sm text-text-muted">{t('enterDetails')}</p>
             <label className="block">
               <span className={labelClass}>{t('name')}</span>
               <input type="text" value={name} onChange={(event) => setName(event.target.value)} className={inputClass} autoComplete="name" required />
-              {nameError && <span className="mt-1 block text-sm text-shop-error">{nameError}</span>}
+              {nameError && <span className="mt-1 block text-sm text-status-error">{nameError}</span>}
             </label>
             <label className="block">
               <span className={labelClass}>{t('email')}</span>
               <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} className={inputClass} autoComplete="email" required />
-              {emailError && <span className="mt-1 block text-sm text-shop-error">{emailError}</span>}
+              {emailError && <span className="mt-1 block text-sm text-status-error">{emailError}</span>}
             </label>
             {submitError && <Notice tone="error">{submitError}</Notice>}
             <Button type="submit" className="w-full" disabled={busy}>

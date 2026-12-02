@@ -162,7 +162,7 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
   }
 
   const choice = (selected: boolean) =>
-    `flex w-full flex-col justify-start rounded-md border p-4 text-left transition-colors ${selected ? 'border-shop-accent bg-shop-raised' : 'border-shop-border hover:border-shop-accent'}`;
+    `flex w-full flex-col justify-start rounded-md border p-4 text-left transition-colors ${selected ? 'border-action-primary bg-surface-raised' : 'border-border-default hover:border-action-primary'}`;
   const description = packMode
     ? packItem ? t('describePack', { count: pack.packSize, item: packItem.title }) : ''
     : kind === 'amount' ? (amount !== null ? t('describeAmount', { amount: price(amount, language) }) : '')
@@ -175,7 +175,7 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
           <li
             key={number}
             className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
-              number < shown ? 'bg-shop-accent text-shop-on-accent' : number === shown ? 'border-2 border-shop-accent text-shop-accent' : 'border border-shop-border text-shop-muted'
+              number < shown ? 'bg-action-primary text-action-on-primary' : number === shown ? 'border-2 border-action-primary text-action-primary' : 'border border-border-default text-text-muted'
             }`}
           >
             {number < shown ? '✓' : number}
@@ -194,15 +194,15 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
           {packMode ? (
             <>
               <Card>
-                <p className="font-heading text-lg font-semibold text-shop-accent">{pack.title}</p>
-                {pack.conditions && <p className="mt-2 text-sm text-shop-muted">{pack.conditions}</p>}
+                <p className="font-heading text-lg font-semibold text-action-primary">{pack.title}</p>
+                {pack.conditions && <p className="mt-2 text-sm text-text-muted">{pack.conditions}</p>}
               </Card>
               <SectionHeading as="h2">{t('packChooseItem')}</SectionHeading>
               <div className="space-y-2">
                 {pack.items.map((item) => (
                   <button key={item.slug} type="button" className={choice(itemSlug === item.slug)}
                     onClick={() => { setItemSlug(item.slug); setMinutes(item.options.length === 1 ? item.options[0].minutes : undefined); }}>
-                    <span className="text-shop-text-soft">{item.title}</span>
+                    <span className="text-text-secondary">{item.title}</span>
                   </button>
                 ))}
               </div>
@@ -212,9 +212,9 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
                   {packItem.options.map((option) => (
                     <button key={option.minutes} type="button" className={choice(minutes === option.minutes)} onClick={() => setMinutes(option.minutes)}>
                       <span className="flex items-center justify-between gap-4">
-                        <span className="text-shop-text-soft">{option.label}</span>
-                        <span className="text-sm text-shop-muted">
-                          <span className="line-through">{option.full}</span> <span className="font-semibold text-shop-accent">{option.pack}</span>
+                        <span className="text-text-secondary">{option.label}</span>
+                        <span className="text-sm text-text-muted">
+                          <span className="line-through">{option.full}</span> <span className="font-semibold text-action-primary">{option.pack}</span>
                         </span>
                       </span>
                     </button>
@@ -224,10 +224,10 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
               {packOption && (
                 <Card>
                   <dl className="space-y-2 text-sm">
-                    <div className="flex justify-between"><dt className="text-shop-muted">{t('rowSessions')}</dt><dd>{t('sessionsOf', { count: pack.packSize, length: packOption.label })}</dd></div>
-                    <div className="flex justify-between"><dt className="text-shop-muted">{t('packFullPrice')}</dt><dd className="line-through">{packOption.full}</dd></div>
-                    <div className="flex justify-between"><dt className="text-shop-muted">{t('rowDiscount')}</dt><dd>{t('percentOff', { percent: pack.discountPercent })}</dd></div>
-                    <div className="flex justify-between border-t border-shop-border pt-2 font-semibold text-shop-accent"><dt>{t('packYouPay')}</dt><dd>{packOption.pack}</dd></div>
+                    <div className="flex justify-between"><dt className="text-text-muted">{t('rowSessions')}</dt><dd>{t('sessionsOf', { count: pack.packSize, length: packOption.label })}</dd></div>
+                    <div className="flex justify-between"><dt className="text-text-muted">{t('packFullPrice')}</dt><dd className="line-through">{packOption.full}</dd></div>
+                    <div className="flex justify-between"><dt className="text-text-muted">{t('rowDiscount')}</dt><dd>{t('percentOff', { percent: pack.discountPercent })}</dd></div>
+                    <div className="flex justify-between border-t border-border-default pt-2 font-semibold text-action-primary"><dt>{t('packYouPay')}</dt><dd>{packOption.pack}</dd></div>
                   </dl>
                 </Card>
               )}
@@ -238,12 +238,12 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
                 <SectionHeading as="h2">{t('chooseTitle')}</SectionHeading>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <button type="button" className={choice(kind === 'amount')} onClick={() => { setKind('amount'); setItemSlug(null); setMinutes(undefined); }}>
-                    <span className="block font-heading text-lg font-semibold text-shop-text-soft">{t('amountTitle')}</span>
-                    <span className="mt-2 block text-sm text-shop-muted">{t('amountDescription')}</span>
+                    <span className="block font-heading text-lg font-semibold text-text-secondary">{t('amountTitle')}</span>
+                    <span className="mt-2 block text-sm text-text-muted">{t('amountDescription')}</span>
                   </button>
                   <button type="button" className={choice(kind === 'item')} onClick={() => { setKind('item'); setPreset(null); setCustom(''); }}>
-                    <span className="block font-heading text-lg font-semibold text-shop-text-soft">{t('itemTitle')}</span>
-                    <span className="mt-2 block text-sm text-shop-muted">{t('itemDescription')}</span>
+                    <span className="block font-heading text-lg font-semibold text-text-secondary">{t('itemTitle')}</span>
+                    <span className="mt-2 block text-sm text-text-muted">{t('itemDescription')}</span>
                   </button>
                 </div>
                 {kind === 'amount' && (
@@ -252,7 +252,7 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
                     <div className="flex flex-wrap gap-3">
                       {gift.presets.map((value) => (
                         <button key={value} type="button" onClick={() => { setPreset(value); setCustom(''); }}
-                          className={`rounded-md px-6 py-3 text-lg font-medium transition-colors ${preset === value ? 'bg-shop-accent text-shop-on-accent' : 'border border-shop-border text-shop-muted hover:border-shop-accent hover:text-shop-text-soft'}`}>
+                          className={`rounded-md px-6 py-3 text-lg font-medium transition-colors ${preset === value ? 'bg-action-primary text-action-on-primary' : 'border border-border-default text-text-muted hover:border-action-primary hover:text-text-secondary'}`}>
                           {price(value, language)}
                         </button>
                       ))}
@@ -291,8 +291,8 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
                         {giftItem.options.map((option) => (
                           <button key={`${option.minutes}-${option.label}`} type="button" className={choice(minutes === option.minutes)} onClick={() => setMinutes(option.minutes)}>
                             <span className="flex items-center justify-between gap-4">
-                              <span className="text-shop-text-soft">{option.label}</span>
-                              <span className="font-medium text-shop-accent">{price(option.price, language)}</span>
+                              <span className="text-text-secondary">{option.label}</span>
+                              <span className="font-medium text-action-primary">{price(option.price, language)}</span>
                             </span>
                           </button>
                         ))}
@@ -312,7 +312,7 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
       {step === 2 && (
         <div className="space-y-6">
           <SectionHeading as="h2">{packMode ? t('packDetailsTitle') : t('detailsTitle')}</SectionHeading>
-          {packMode && <p className="text-sm text-shop-muted">{t('packDetailsHint')}</p>}
+          {packMode && <p className="text-sm text-text-muted">{t('packDetailsHint')}</p>}
           <Card padding="lg">
             <div className="space-y-4">
               {!packMode && (
@@ -356,20 +356,20 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
           <Card padding="lg">
             {!sent ? (
               <div className="space-y-4 text-center">
-                <p className="text-shop-muted">{t('verifyDescription', { email: senderEmail.trim() })}</p>
+                <p className="text-text-muted">{t('verifyDescription', { email: senderEmail.trim() })}</p>
                 <Button size="lg" className="w-full" disabled={busy} onClick={sendCode}>{busy ? t('verifySending') : t('verifySend')}</Button>
               </div>
             ) : (
               <div className="space-y-4">
-                <p className="text-center text-lg font-medium text-shop-text-soft">{t('verifySentTitle')}</p>
-                <p className="text-center text-shop-muted">{t('verifySentMessage', { email: senderEmail.trim() })}</p>
+                <p className="text-center text-lg font-medium text-text-secondary">{t('verifySentTitle')}</p>
+                <p className="text-center text-text-muted">{t('verifySentMessage', { email: senderEmail.trim() })}</p>
                 <label className="block">
                   <span className={labelClass}>{t('verifyCodeLabel')}</span>
                   <input value={code} onChange={(event) => setCode(event.target.value.toUpperCase())} className={`${inputClass} font-mono tracking-widest`} maxLength={12} autoComplete="one-time-code" />
                 </label>
                 <Button className="w-full" disabled={busy || code.trim().length < 4} onClick={confirmCode}>{t('verifyConfirm')}</Button>
-                <p className="text-center text-sm text-shop-muted">{t('verifyWaiting')}</p>
-                <button type="button" className="mx-auto block text-sm text-shop-accent underline" disabled={busy} onClick={() => { setSent(false); setCode(''); setError(''); }}>
+                <p className="text-center text-sm text-text-muted">{t('verifyWaiting')}</p>
+                <button type="button" className="mx-auto block text-sm text-action-primary underline" disabled={busy} onClick={() => { setSent(false); setCode(''); setError(''); }}>
                   {t('verifyResend')}
                 </button>
               </div>
@@ -385,23 +385,23 @@ export function PurchaseForm({ language, verification, validityDays, gift, pack,
           {verification && verified && <Notice tone="success">{t('verifiedNote', { email: senderEmail.trim() })}</Notice>}
           <Card padding="lg">
             <dl className="space-y-3">
-              <div className="flex justify-between gap-4"><dt className="text-shop-muted">{packMode ? t('rowPack') : t('rowGift')}</dt><dd className="text-right">{description}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-text-muted">{packMode ? t('rowPack') : t('rowGift')}</dt><dd className="text-right">{description}</dd></div>
               {packMode && packOption && (
                 <>
-                  <div className="flex justify-between gap-4"><dt className="text-shop-muted">{t('rowLength')}</dt><dd>{packOption.label}</dd></div>
-                  <div className="flex justify-between gap-4"><dt className="text-shop-muted">{t('rowDiscount')}</dt><dd>{t('percentOff', { percent: pack.discountPercent })}</dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-text-muted">{t('rowLength')}</dt><dd>{packOption.label}</dd></div>
+                  <div className="flex justify-between gap-4"><dt className="text-text-muted">{t('rowDiscount')}</dt><dd>{t('percentOff', { percent: pack.discountPercent })}</dd></div>
                 </>
               )}
               {!packMode && (
                 <>
-                  <div className="flex justify-between gap-4"><dt className="text-shop-muted">{t('rowFor')}</dt><dd className="text-right">{recipientName.trim()} ({recipientEmail.trim()})</dd></div>
-                  {message.trim() && <div className="flex justify-between gap-4"><dt className="text-shop-muted">{t('rowMessage')}</dt><dd className="text-right italic">&ldquo;{message.trim()}&rdquo;</dd></div>}
+                  <div className="flex justify-between gap-4"><dt className="text-text-muted">{t('rowFor')}</dt><dd className="text-right">{recipientName.trim()} ({recipientEmail.trim()})</dd></div>
+                  {message.trim() && <div className="flex justify-between gap-4"><dt className="text-text-muted">{t('rowMessage')}</dt><dd className="text-right italic">&ldquo;{message.trim()}&rdquo;</dd></div>}
                 </>
               )}
-              <div className="flex justify-between gap-4"><dt className="text-shop-muted">{t('rowFrom')}</dt><dd className="text-right">{senderName.trim()} ({senderEmail.trim()})</dd></div>
-              <div className="flex justify-between gap-4 border-t border-shop-border pt-3 text-lg font-semibold text-shop-accent"><dt>{t('rowTotal')}</dt><dd>{total}</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-text-muted">{t('rowFrom')}</dt><dd className="text-right">{senderName.trim()} ({senderEmail.trim()})</dd></div>
+              <div className="flex justify-between gap-4 border-t border-border-default pt-3 text-lg font-semibold text-action-primary"><dt>{t('rowTotal')}</dt><dd>{total}</dd></div>
             </dl>
-            <p className="mt-6 text-sm text-shop-muted">{t('codeNote', { days: validityDays })}</p>
+            <p className="mt-6 text-sm text-text-muted">{t('codeNote', { days: validityDays })}</p>
           </Card>
           <div className="flex gap-3">
             <Button variant="ghost" disabled={busy} onClick={() => { setError(''); setStep(2); }}>{t('back')}</Button>

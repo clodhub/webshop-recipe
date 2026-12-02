@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.clodhub.theme.ThemeTypeStepName
 import com.clodhub.webshop.api.promotions.Promotion
 import com.clodhub.webshop.api.reservations.Booking
 import com.clodhub.webshop.api.reservations.BookingStatus
@@ -20,16 +21,16 @@ import java.time.Instant
 fun HomeScreen(model: AppModel, shop: Shop, wallet: WalletModel) {
     Screen(shop.name) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Heading(AppText.homeWelcome(shop.name), step = ShopTheme.Scale.h1)
-            BodyText(shop.tagline, colour = ShopTheme.Colour.textSoft)
+            Heading(AppText.homeWelcome(shop.name), step = ThemeTypeStepName.title)
+            BodyText(shop.tagline, colour = Color.textSecondary)
         }
-        if (model.offline) Notice(AppText.commonOffline, ShopTheme.Colour.warning)
+        if (model.offline) Notice(AppText.commonOffline, Color.statusWarning)
         Heading(AppText.homeNextBooking)
         val next = wallet.nextBooking
         if (next != null) {
             BookingCard(next.booking, Modifier.testTag("home-next-booking")) { model.tab = AppTab.WALLET }
         } else {
-            ShopCard { BodyText(AppText.homeNoBooking, colour = ShopTheme.Colour.muted) }
+            ShopCard { BodyText(AppText.homeNoBooking, colour = Color.textMuted) }
         }
         if (shop.features.booking) PrimaryButton(AppText.homeBook, Modifier.testTag("home-book")) { model.tab = AppTab.SERVICES }
         if (model.promotions.isNotEmpty()) {
@@ -43,7 +44,7 @@ fun HomeScreen(model: AppModel, shop: Shop, wallet: WalletModel) {
 @Composable
 fun BookingCard(booking: Booking, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     ShopCard(modifier.semantics(mergeDescendants = true) {}, onClick) {
-        Heading(booking.services.joinToString(", ") { it.itemName }, step = ShopTheme.Scale.h4)
+        Heading(booking.services.joinToString(", ") { it.itemName }, step = ThemeTypeStepName.label)
         BodyText(AppText.commonDateAtTime(Dates.day(booking.date), Dates.time(booking.time)))
         (booking.place as? PlaceShop)?.let { place ->
             val where = listOf(place.name, place.address).filter { it.isNotEmpty() }.joinToString(", ")
@@ -57,9 +58,9 @@ fun BookingCard(booking: Booking, modifier: Modifier = Modifier, onClick: (() ->
 }
 
 fun bookingStatusTone(status: BookingStatus): Color = when (status) {
-    BookingStatus.Confirmed, BookingStatus.Completed -> ShopTheme.Colour.success
-    BookingStatus.Pending -> ShopTheme.Colour.warning
-    else -> ShopTheme.Colour.error
+    BookingStatus.Confirmed, BookingStatus.Completed -> Color.statusSuccess
+    BookingStatus.Pending -> Color.statusWarning
+    else -> Color.statusError
 }
 
 fun bookingStatusText(status: BookingStatus): String = when (status) {
@@ -80,9 +81,9 @@ fun freeCancellationText(until: Instant, timeZone: String, now: Instant = Instan
 fun PromotionCard(promotion: Promotion) {
     ShopCard {
         Picture(promotion.image, 140.dp)
-        Heading(promotion.title, step = ShopTheme.Scale.h4)
+        Heading(promotion.title, step = ThemeTypeStepName.label)
         MutedText(listOf(AppText.homePackOf(promotion.packSize.toString()), AppText.homePercentOff(promotion.discountPercent.toString())).joinToString(", "),
-            colour = ShopTheme.Colour.accent)
+            colour = Color.actionPrimary)
         if (promotion.conditions.isNotEmpty()) MutedText(promotion.conditions)
         for (item in promotion.items) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

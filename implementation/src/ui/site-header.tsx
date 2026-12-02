@@ -55,7 +55,7 @@ export function SiteHeader({ shopName, logo, features, languages }: { shopName: 
         value={locale}
         onChange={(event) => router.replace(pathname, { locale: event.target.value })}
         aria-label={ls('label')}
-        className="rounded-md border border-shop-accent bg-shop-surface px-2 py-1 text-sm text-shop-text-soft"
+        className="rounded-md border border-action-primary bg-surface-default px-2 py-1 text-sm text-text-secondary"
       >
         {languages.map((code) => (
           <option key={code} value={code}>
@@ -68,17 +68,17 @@ export function SiteHeader({ shopName, logo, features, languages }: { shopName: 
   const all = [...links, ...staffLinks];
   return (
     <header
-      className="sticky top-0 z-50 border-b border-shop-border backdrop-blur-sm"
-      style={{ backgroundColor: 'color-mix(in srgb, var(--colour-background) 92%, transparent)' }}
+      className="sticky top-0 z-50 border-b border-border-default backdrop-blur-sm"
+      style={{ backgroundColor: 'color-mix(in srgb, var(--colour-surface-base) 92%, transparent)' }}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-3 font-heading text-xl font-bold text-shop-accent">
+        <Link href="/" className="flex items-center gap-3 font-heading text-xl font-bold text-action-primary">
           {logo && <img src={logo} alt="" className="h-10 w-auto" />}
           <span>{shopName}</span>
         </Link>
         <nav className="hidden items-center gap-5 lg:flex" aria-label={t('navigation')}>
           {links.map((link) => (
-            <Link key={link.href} href={link.href} className="whitespace-nowrap text-sm text-shop-muted transition-colors hover:text-shop-text-soft">
+            <Link key={link.href} href={link.href} className="whitespace-nowrap text-sm text-text-muted transition-colors hover:text-text-secondary">
               {link.label}
             </Link>
           ))}
@@ -87,7 +87,7 @@ export function SiteHeader({ shopName, logo, features, languages }: { shopName: 
         </nav>
         <button
           type="button"
-          className="p-2 text-shop-muted hover:text-shop-text-soft lg:hidden"
+          className="p-2 text-text-muted hover:text-text-secondary lg:hidden"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-expanded={menuOpen}
           aria-label={menuOpen ? t('closeMenu') : t('openMenu')}
@@ -98,10 +98,10 @@ export function SiteHeader({ shopName, logo, features, languages }: { shopName: 
         </button>
       </div>
       {staffLinks.length > 0 && (
-        <nav className="hidden border-t border-shop-border lg:block" aria-label={t('staffNavigation')}>
+        <nav className="hidden border-t border-border-default lg:block" aria-label={t('staffNavigation')}>
           <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-1 px-4 py-1.5 sm:px-6 lg:px-8">
             {staffLinks.map((link) => (
-              <Link key={link.href} href={link.href} className="whitespace-nowrap text-xs text-shop-muted transition-colors hover:text-shop-text-soft">
+              <Link key={link.href} href={link.href} className="whitespace-nowrap text-xs text-text-muted transition-colors hover:text-text-secondary">
                 {link.label}
               </Link>
             ))}
@@ -109,12 +109,12 @@ export function SiteHeader({ shopName, logo, features, languages }: { shopName: 
         </nav>
       )}
       {menuOpen && (
-        <nav className="border-t border-shop-border bg-shop-background px-4 pb-4 lg:hidden" aria-label={t('navigation')}>
-          <div className="border-b border-shop-border py-3">
+        <nav className="border-t border-border-default bg-surface-base px-4 pb-4 lg:hidden" aria-label={t('navigation')}>
+          <div className="border-b border-border-default py-3">
             <CatalogueSearch />
           </div>
           {all.map((link) => (
-            <Link key={link.href} href={link.href} className="block border-b border-shop-border py-3 text-shop-muted last:border-0 hover:text-shop-text-soft">
+            <Link key={link.href} href={link.href} className="block border-b border-border-default py-3 text-text-muted last:border-0 hover:text-text-secondary">
               {link.label}
             </Link>
           ))}

@@ -4,9 +4,8 @@
 
 @layer base {
   html {
-    background-color: var(--colour-background);
-    color: var(--colour-text-soft);
-    color-scheme: var(--colour-scheme, dark);
+    background-color: var(--colour-surface-base);
+    color: var(--colour-text-secondary);
   }
 
   body {
@@ -20,7 +19,7 @@
     font-size: 1.5rem;
     font-weight: 700;
     margin: 2rem 0 0.75rem;
-    color: var(--colour-text-soft);
+    color: var(--colour-text-secondary);
   }
 
   .prose-shop h3,
@@ -29,7 +28,7 @@
     font-size: 1.2rem;
     font-weight: 600;
     margin: 1.5rem 0 0.5rem;
-    color: var(--colour-text-soft);
+    color: var(--colour-text-secondary);
   }
 
   .prose-shop p,
@@ -38,7 +37,7 @@
   .prose-shop table {
     margin: 0.75rem 0;
     line-height: 1.7;
-    color: var(--colour-muted);
+    color: var(--colour-text-muted);
   }
 
   .prose-shop ul {
@@ -52,12 +51,12 @@
   }
 
   .prose-shop a {
-    color: var(--colour-accent);
+    color: var(--colour-action-primary);
     text-decoration: underline;
   }
 
   .prose-shop strong {
-    color: var(--colour-text-soft);
+    color: var(--colour-text-secondary);
   }
 
   .prose-shop table {
@@ -67,13 +66,13 @@
 
   .prose-shop th,
   .prose-shop td {
-    border-bottom: 1px solid var(--colour-border);
+    border-bottom: 1px solid var(--colour-border-default);
     padding: 0.5rem;
     text-align: left;
   }
 
   .prose-shop hr {
-    border-color: var(--colour-border);
+    border-color: var(--colour-border-default);
     margin: 2rem 0;
   }
 }

@@ -15,11 +15,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.clodhub.theme.ThemeTokens
 import java.net.HttpURLConnection
 import java.net.URI
 import kotlinx.coroutines.Dispatchers
@@ -37,7 +40,7 @@ fun Picture(address: String?, height: Dp, modifier: Modifier = Modifier) {
     val image by produceState(pictures.get(address), address) {
         if (value == null) value = withContext(Dispatchers.IO) { loadPicture(address) }?.also { pictures.put(address, it) }
     }
-    Box(modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(ShopTheme.Radius.md)).background(ShopTheme.Colour.raised).clearAndSetSemantics {}) {
+    Box(modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(ThemeTokens.current.radius.control.dp)).background(Color.surfaceRaised).clearAndSetSemantics {}) {
         image?.let { Image(it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
     }
 }

@@ -17,15 +17,15 @@ export async function SiteFooter({ locale }: { locale: string }) {
   // A contact detail the shop does not have is left out, and so is the column when it has none.
   const contact = Boolean(shop.email || shop.phone || shop.social?.length);
   return (
-    <footer className="border-t border-shop-border bg-shop-background">
+    <footer className="border-t border-border-default bg-surface-base">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
           <div>
-            <h2 className="text-sm font-semibold text-shop-text-soft">{t('navigation')}</h2>
+            <h2 className="text-sm font-semibold text-text-secondary">{t('navigation')}</h2>
             <ul className="mt-3 space-y-2">
               {navigation.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="text-sm text-shop-muted hover:text-shop-text-soft">
+                  <Link href={link.href} className="text-sm text-text-muted hover:text-text-secondary">
                     {link.label}
                   </Link>
                 </li>
@@ -34,11 +34,11 @@ export async function SiteFooter({ locale }: { locale: string }) {
           </div>
           {legal.length > 0 && (
             <div>
-              <h2 className="text-sm font-semibold text-shop-text-soft">{t('legalTitle')}</h2>
+              <h2 className="text-sm font-semibold text-text-secondary">{t('legalTitle')}</h2>
               <ul className="mt-3 space-y-2">
                 {legal.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="text-sm text-shop-muted hover:text-shop-text-soft">
+                    <Link href={link.href} className="text-sm text-text-muted hover:text-text-secondary">
                       {link.label}
                     </Link>
                   </li>
@@ -48,25 +48,25 @@ export async function SiteFooter({ locale }: { locale: string }) {
           )}
           {contact && (
             <div className="col-span-2">
-              <h2 className="text-sm font-semibold text-shop-text-soft">{t('contact')}</h2>
-              <ul className="mt-3 space-y-2 text-sm text-shop-muted">
+              <h2 className="text-sm font-semibold text-text-secondary">{t('contact')}</h2>
+              <ul className="mt-3 space-y-2 text-sm text-text-muted">
                 {shop.email && (
                   <li>
-                    <a href={`mailto:${shop.email}`} className="hover:text-shop-text-soft">
+                    <a href={`mailto:${shop.email}`} className="hover:text-text-secondary">
                       {shop.email}
                     </a>
                   </li>
                 )}
                 {shop.phone && (
                   <li>
-                    <a href={`tel:${shop.phone.replace(/\s+/g, '')}`} className="hover:text-shop-text-soft">
+                    <a href={`tel:${shop.phone.replace(/\s+/g, '')}`} className="hover:text-text-secondary">
                       {shop.phone}
                     </a>
                   </li>
                 )}
                 {(shop.social ?? []).map((link) => (
                   <li key={link.href}>
-                    <a href={link.href} target="_blank" rel="noopener noreferrer" className="hover:text-shop-text-soft">
+                    <a href={link.href} target="_blank" rel="noopener noreferrer" className="hover:text-text-secondary">
                       {link.label}
                     </a>
                   </li>
@@ -75,7 +75,7 @@ export async function SiteFooter({ locale }: { locale: string }) {
             </div>
           )}
         </div>
-        <p className="mt-8 border-t border-shop-border pt-8 text-sm text-shop-muted">
+        <p className="mt-8 border-t border-border-default pt-8 text-sm text-text-muted">
           {t('copyright', { year: new Date().getFullYear(), shop: shop.legalName || shop.name })}
         </p>
       </div>

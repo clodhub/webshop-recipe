@@ -34,39 +34,39 @@ export function CookieBanner() {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-[100] p-4" role="dialog" aria-label={t('title')}>
-      <div className="mx-auto max-w-2xl rounded-lg border border-shop-border bg-shop-surface p-6 shadow-lg">
-        <h2 className="font-heading text-lg font-semibold text-shop-text-soft">{t('title')}</h2>
-        <p className="mt-2 text-sm text-shop-muted">
+      <div className="mx-auto max-w-2xl rounded-lg border border-border-default bg-surface-default p-6 shadow-lg">
+        <h2 className="font-heading text-lg font-semibold text-text-secondary">{t('title')}</h2>
+        <p className="mt-2 text-sm text-text-muted">
           {t('description')}{' '}
           <Link href="/legal/cookies" className="underline">
             {t('policy')}
           </Link>
         </p>
         <div className="mt-4 space-y-2">
-          <label className="flex items-center gap-3 text-sm text-shop-muted">
-            <input type="checkbox" checked disabled className="accent-[var(--colour-accent)]" />
+          <label className="flex items-center gap-3 text-sm text-text-muted">
+            <input type="checkbox" checked disabled className="accent-[var(--colour-action-primary)]" />
             {t('essential')}
           </label>
           {categories.map((category) => (
-            <label key={category} className="flex cursor-pointer items-center gap-3 text-sm text-shop-muted">
+            <label key={category} className="flex cursor-pointer items-center gap-3 text-sm text-text-muted">
               <input
                 type="checkbox"
                 checked={Boolean(choices[category])}
                 onChange={(event) => setChoices({ ...choices, [category]: event.target.checked })}
-                className="accent-[var(--colour-accent)]"
+                className="accent-[var(--colour-action-primary)]"
               />
               {t.has(`category.${category}`) ? t(`category.${category}`) : category}
             </label>
           ))}
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          <button onClick={() => save(acceptAll(categories))} className="rounded-md bg-shop-accent px-4 py-2 text-sm font-medium text-shop-on-accent hover:bg-shop-accent-light">
+          <button onClick={() => save(acceptAll(categories))} className="rounded-md bg-action-primary px-4 py-2 text-sm font-medium text-action-on-primary hover:bg-action-primary-hover">
             {t('acceptAll')}
           </button>
-          <button onClick={() => save({ ...choices })} className="rounded-md border border-shop-accent px-4 py-2 text-sm font-medium text-shop-accent">
+          <button onClick={() => save({ ...choices })} className="rounded-md border border-action-primary px-4 py-2 text-sm font-medium text-action-primary">
             {t('acceptSelected')}
           </button>
-          <button onClick={() => save(rejectAll(categories))} className="rounded-md border border-shop-border px-4 py-2 text-sm font-medium text-shop-muted hover:text-shop-text-soft">
+          <button onClick={() => save(rejectAll(categories))} className="rounded-md border border-border-default px-4 py-2 text-sm font-medium text-text-muted hover:text-text-secondary">
             {t('rejectAll')}
           </button>
         </div>

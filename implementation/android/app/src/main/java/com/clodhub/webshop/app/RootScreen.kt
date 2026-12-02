@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -47,7 +48,7 @@ fun RootScreen(model: AppModel) {
     // Back in front, maybe after paying in the browser.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { scope.launch { model.becameActive() } }
     val shop = model.shop
-    Box(Modifier.fillMaxSize().background(ShopTheme.Colour.background).semantics { testTagsAsResourceId = true }) {
+    Box(Modifier.fillMaxSize().background(Color.surfaceBase).semantics { testTagsAsResourceId = true }) {
         when {
             model.client == null -> Screen("") { Notice(AppText.commonNoAddress) }
             shop != null && model.walletModel != null && model.catalogue != null -> Tabs(model, shop, model.walletModel, model.catalogue)
@@ -84,19 +85,18 @@ private fun Tabs(model: AppModel, shop: Shop, wallet: WalletModel, catalogue: Ca
     // and every icon names its tab to TalkBack.
     val crowded = !wide && LocalDensity.current.fontScale > 1.3f
     val tabs = AppTab.entries.filter { it != AppTab.GIFT_CARDS || shop.features.giftCards }
-    val c = ShopTheme.Colour
     BackHandler(enabled = model.tab != AppTab.HOME && !(model.tab == AppTab.SERVICES && model.opened.isNotEmpty())) { model.tab = AppTab.HOME }
     val covered = model.booking != null || model.importing != null || (model.staffOpen && model.staff != null)
     Row(Modifier.fillMaxSize().then(if (covered) Modifier.clearAndSetSemantics {} else Modifier)) {
         if (wide) {
-            NavigationRail(containerColor = c.surface, windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical)) {
+            NavigationRail(containerColor = Color.surfaceDefault, windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical)) {
                 for (tab in tabs) {
                     NavigationRailItem(
                         selected = model.tab == tab, onClick = { model.tab = tab },
                         icon = { Icon(painterResource(tab.icon), contentDescription = null) },
                         label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        colors = NavigationRailItemDefaults.colors(selectedIconColor = c.accent, selectedTextColor = c.accent, indicatorColor = c.raised,
-                            unselectedIconColor = c.muted, unselectedTextColor = c.muted),
+                        colors = NavigationRailItemDefaults.colors(selectedIconColor = Color.actionPrimary, selectedTextColor = Color.actionPrimary, indicatorColor = Color.surfaceRaised,
+                            unselectedIconColor = Color.textMuted, unselectedTextColor = Color.textMuted),
                         modifier = Modifier.testTag("tab-${tab.tag}"),
                     )
                 }
@@ -113,15 +113,15 @@ private fun Tabs(model: AppModel, shop: Shop, wallet: WalletModel, catalogue: Ca
                 }
             }
             if (!wide) {
-                NavigationBar(containerColor = c.surface) {
+                NavigationBar(containerColor = Color.surfaceDefault) {
                     for (tab in tabs) {
                         val selected = model.tab == tab
                         NavigationBarItem(
                             selected = selected, onClick = { model.tab = tab }, alwaysShowLabel = !crowded,
                             icon = { Icon(painterResource(tab.icon), contentDescription = if (crowded && !selected) tab.label else null) },
                             label = { Text(tab.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            colors = NavigationBarItemDefaults.colors(selectedIconColor = c.accent, selectedTextColor = c.accent, indicatorColor = c.raised,
-                                unselectedIconColor = c.muted, unselectedTextColor = c.muted),
+                            colors = NavigationBarItemDefaults.colors(selectedIconColor = Color.actionPrimary, selectedTextColor = Color.actionPrimary, indicatorColor = Color.surfaceRaised,
+                                unselectedIconColor = Color.textMuted, unselectedTextColor = Color.textMuted),
                             modifier = Modifier.testTag("tab-${tab.tag}"),
                         )
                     }

@@ -52,11 +52,11 @@ export default async function GiftCardsPage({ params, searchParams }: Props) {
         <main>
           <Container className="py-20">
             <Card padding="lg" className="mx-auto max-w-md text-center">
-              <h1 className="font-heading text-2xl font-bold text-shop-text-soft">{t('packTitle')}</h1>
+              <h1 className="font-heading text-2xl font-bold text-text-secondary">{t('packTitle')}</h1>
               <div className="mt-6">
                 <Notice tone="warning">{known ? t(`errors.${pack.code}`) : t('errors.FAILED')}</Notice>
               </div>
-              <a href={`${pathPrefix(locale)}/promotions`} className="mt-6 inline-block text-shop-accent underline">{t('allPromotions')}</a>
+              <a href={`${pathPrefix(locale)}/promotions`} className="mt-6 inline-block text-action-primary underline">{t('allPromotions')}</a>
             </Card>
           </Container>
         </main>
@@ -79,10 +79,10 @@ export default async function GiftCardsPage({ params, searchParams }: Props) {
 
   return (
     <main>
-      <section className="bg-shop-surface py-16">
+      <section className="bg-surface-default py-16">
         <Container>
-          <h1 className="text-center font-heading text-4xl font-bold text-shop-text-soft md:text-5xl">{heading}</h1>
-          <p className="mt-4 text-center text-lg text-shop-muted">{subheading}</p>
+          <h1 className="text-center font-heading text-4xl font-bold text-text-secondary md:text-5xl">{heading}</h1>
+          <p className="mt-4 text-center text-lg text-text-muted">{subheading}</p>
         </Container>
       </section>
       <Container className="py-16">{form}</Container>

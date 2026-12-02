@@ -289,13 +289,13 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                   <legend className={labelClass}>{t('mode')}</legend>
                   <div className="flex flex-wrap gap-6">
                     {(['discount', 'custom', 'mixed'] as const).map((mode) => (
-                      <label key={mode} className="flex cursor-pointer items-center gap-2 text-sm text-shop-text-soft">
-                        <input type="radio" name="mode" checked={form.mode === mode} onChange={() => update({ mode })} className="accent-shop-accent" />
+                      <label key={mode} className="flex cursor-pointer items-center gap-2 text-sm text-text-secondary">
+                        <input type="radio" name="mode" checked={form.mode === mode} onChange={() => update({ mode })} className="accent-action-primary" />
                         {t(`mode_${mode}`)}
                       </label>
                     ))}
                   </div>
-                  <p className="mt-2 text-xs text-shop-muted">{t(`modeNote_${form.mode}`)}</p>
+                  <p className="mt-2 text-xs text-text-muted">{t(`modeNote_${form.mode}`)}</p>
                 </fieldset>
 
                 {form.mode === 'discount' ? (
@@ -304,29 +304,29 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                       <legend className={labelClass}>{t('scope')}</legend>
                       <div className="mb-3 flex flex-wrap gap-6">
                         {(['items', 'categories', 'all'] as const).map((scope) => (
-                          <label key={scope} className="flex cursor-pointer items-center gap-2 text-sm text-shop-text-soft">
-                            <input type="radio" name="scope" checked={form.scope === scope} onChange={() => update({ scope })} className="accent-shop-accent" />
+                          <label key={scope} className="flex cursor-pointer items-center gap-2 text-sm text-text-secondary">
+                            <input type="radio" name="scope" checked={form.scope === scope} onChange={() => update({ scope })} className="accent-action-primary" />
                             {t(`scope_${scope}`)}
                           </label>
                         ))}
                       </div>
                       {form.scope === 'items' && (
-                        <div className="max-h-56 overflow-y-auto rounded-md border border-shop-border bg-shop-raised p-3">
+                        <div className="max-h-56 overflow-y-auto rounded-md border border-border-default bg-surface-raised p-3">
                           {items.map((item) => (
                             <label key={item.slug} className="flex cursor-pointer items-center gap-2 py-1 text-sm">
-                              <input type="checkbox" checked={form.itemSlugs.includes(item.slug)} onChange={() => update({ itemSlugs: toggle(form.itemSlugs, item.slug) })} className="accent-shop-accent" />
-                              <span className="text-shop-text-soft">{item.name}</span>
-                              <span className="text-xs text-shop-muted">({item.categoryName})</span>
+                              <input type="checkbox" checked={form.itemSlugs.includes(item.slug)} onChange={() => update({ itemSlugs: toggle(form.itemSlugs, item.slug) })} className="accent-action-primary" />
+                              <span className="text-text-secondary">{item.name}</span>
+                              <span className="text-xs text-text-muted">({item.categoryName})</span>
                             </label>
                           ))}
                         </div>
                       )}
                       {form.scope === 'categories' && (
-                        <div className="rounded-md border border-shop-border bg-shop-raised p-3">
+                        <div className="rounded-md border border-border-default bg-surface-raised p-3">
                           {categories.map((category) => (
                             <label key={category.slug} className="flex cursor-pointer items-center gap-2 py-1 text-sm">
-                              <input type="checkbox" checked={form.categorySlugs.includes(category.slug)} onChange={() => update({ categorySlugs: toggle(form.categorySlugs, category.slug) })} className="accent-shop-accent" />
-                              <span className="text-shop-text-soft">{category.name}</span>
+                              <input type="checkbox" checked={form.categorySlugs.includes(category.slug)} onChange={() => update({ categorySlugs: toggle(form.categorySlugs, category.slug) })} className="accent-action-primary" />
+                              <span className="text-text-secondary">{category.name}</span>
                             </label>
                           ))}
                         </div>
@@ -340,12 +340,12 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                 ) : (
                   <fieldset>
                     <legend className={labelClass}>{t('pricedItems')}</legend>
-                    <div className="max-h-56 overflow-y-auto rounded-md border border-shop-border bg-shop-raised p-3">
+                    <div className="max-h-56 overflow-y-auto rounded-md border border-border-default bg-surface-raised p-3">
                       {items.map((item) => (
                         <label key={item.slug} className="flex cursor-pointer items-center gap-2 py-1 text-sm">
-                          <input type="checkbox" checked={Boolean(form.pricing[item.slug])} onChange={() => togglePriced(item)} className="accent-shop-accent" />
-                          <span className="text-shop-text-soft">{item.name}</span>
-                          <span className="text-xs text-shop-muted">({item.categoryName})</span>
+                          <input type="checkbox" checked={Boolean(form.pricing[item.slug])} onChange={() => togglePriced(item)} className="accent-action-primary" />
+                          <span className="text-text-secondary">{item.name}</span>
+                          <span className="text-xs text-text-muted">({item.categoryName})</span>
                         </label>
                       ))}
                     </div>
@@ -354,9 +354,9 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                         const entry = form.pricing[item.slug];
                         const fixed = form.mode === 'custom' || entry.type === 'fixed';
                         return (
-                          <div key={item.slug} className="space-y-2 rounded-md border border-shop-border px-3 py-2">
+                          <div key={item.slug} className="space-y-2 rounded-md border border-border-default px-3 py-2">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="min-w-[10rem] flex-1 text-sm text-shop-text-soft">{item.name}</span>
+                              <span className="min-w-[10rem] flex-1 text-sm text-text-secondary">{item.name}</span>
                               {form.mode === 'mixed' && (
                                 <div className="flex gap-2">
                                   {(['fixed', 'discount'] as const).map((type) => (
@@ -386,12 +386,12 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                                   onChange={(event) => setEntry(item.slug, { price: Math.round(Number(event.target.value) * unit) })}
                                   className={`${inputClass} w-32`}
                                 />
-                                <span className="text-sm text-shop-accent">{price(entry.price, locale)}</span>
+                                <span className="text-sm text-action-primary">{price(entry.price, locale)}</span>
                               </div>
                             ) : (
                               <div className="flex items-center gap-2">
                                 <input type="number" aria-label={t('discountPercent')} min={1} max={99} value={entry.discountPercent} onChange={(event) => setEntry(item.slug, { discountPercent: Number(event.target.value) })} className={`${inputClass} w-24`} />
-                                <span className="text-sm text-shop-muted">%</span>
+                                <span className="text-sm text-text-muted">%</span>
                               </div>
                             )}
                           </div>
@@ -416,16 +416,16 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                   </label>
                 </div>
 
-                <div className="rounded-md border border-shop-border bg-shop-raised p-4">
-                  <p className="mb-2 text-xs uppercase tracking-wider text-shop-muted">{t('preview')}</p>
+                <div className="rounded-md border border-border-default bg-surface-raised p-4">
+                  <p className="mb-2 text-xs uppercase tracking-wider text-text-muted">{t('preview')}</p>
                   {(() => {
                     const draft = body() as { mode: Mode; discountPercent?: number; itemSlugs?: string[]; categorySlugs?: string[]; allItems?: boolean; itemPricing?: Record<string, ItemPrice> };
                     const rule: Rule = { mode: draft.mode, discountPercent: draft.discountPercent ?? 0, itemSlugs: draft.itemSlugs ?? [], categorySlugs: draft.categorySlugs ?? [], allItems: draft.allItems ?? false, itemPricing: draft.itemPricing };
                     const lines = ruleLines(rule);
                     return (
-                      <div className="space-y-1 text-sm text-shop-text-soft">
-                        {lines.length ? lines.map((line) => <p key={line}>{line}</p>) : <p className="text-shop-muted">{t('previewNone')}</p>}
-                        <p className="text-shop-muted">{validity({ amount: form.amount, unit: form.unit })}</p>
+                      <div className="space-y-1 text-sm text-text-secondary">
+                        {lines.length ? lines.map((line) => <p key={line}>{line}</p>) : <p className="text-text-muted">{t('previewNone')}</p>}
+                        <p className="text-text-muted">{validity({ amount: form.amount, unit: form.unit })}</p>
                       </div>
                     );
                   })()}
@@ -473,10 +473,10 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
               <Notice tone="error">{error}</Notice>
             </div>
           )}
-          {plans === null && <p className="py-8 text-center text-shop-muted">{t('loading')}</p>}
+          {plans === null && <p className="py-8 text-center text-text-muted">{t('loading')}</p>}
           {plans?.length === 0 && (
             <Card padding="lg">
-              <p className="text-center text-shop-muted">{t('noPlans')}</p>
+              <p className="text-center text-text-muted">{t('noPlans')}</p>
             </Card>
           )}
           <div className="space-y-4">
@@ -486,12 +486,12 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                 <Card key={plan.id} padding="lg">
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-3">
-                      <h2 className="font-medium text-shop-text-soft">{local(plan.title)}</h2>
-                      <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${plan.active ? 'border-shop-success text-shop-success' : 'border-shop-border text-shop-muted'}`}>
+                      <h2 className="font-medium text-text-secondary">{local(plan.title)}</h2>
+                      <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${plan.active ? 'border-status-success text-status-success' : 'border-border-default text-text-muted'}`}>
                         {plan.active ? t('statusOn') : t('statusOff')}
                       </span>
                     </div>
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-shop-muted">
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-muted">
                       <span>{summary(plan)}</span>
                       {plan.rule.mode === 'discount' && <span>{scopeOf(plan.rule)}</span>}
                       <span>{t('memberCount', { count: plan.memberCount })}</span>
@@ -519,8 +519,8 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                       </Button>
                     </div>
                     {confirmDelete === plan.id && (
-                      <div className="border-t border-shop-border pt-4">
-                        <p className="mb-3 text-sm text-shop-text-soft">{t('confirmDelete')}</p>
+                      <div className="border-t border-border-default pt-4">
+                        <p className="mb-3 text-sm text-text-secondary">{t('confirmDelete')}</p>
                         <div className="flex gap-2">
                           <Button
                             size="sm"
@@ -539,13 +539,13 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                     )}
                   </div>
 
-                  <div className="mt-4 border-t border-shop-border pt-4">
+                  <div className="mt-4 border-t border-border-default pt-4">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs uppercase tracking-wider text-shop-muted">{t('members')}</p>
+                      <p className="text-xs uppercase tracking-wider text-text-muted">{t('members')}</p>
                       {active.length > 0 &&
                         (resendAll?.planId === plan.id && resendAll.state === 'confirm' ? (
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs text-shop-text-soft">{t('resendAllConfirm', { count: active.length })}</span>
+                            <span className="text-xs text-text-secondary">{t('resendAllConfirm', { count: active.length })}</span>
                             <Button size="sm" onClick={() => sendAll(plan.id)}>
                               {t('resendAllSend')}
                             </Button>
@@ -555,8 +555,8 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                           </div>
                         ) : (
                           <div className="flex flex-wrap items-center gap-2">
-                            {resendAll?.planId === plan.id && resendAll.state === 'done' && <span className="text-xs text-shop-success">{t('resendAllDone', { sent: resendAll.sent ?? 0, failed: resendAll.failed ?? 0 })}</span>}
-                            {resendAll?.planId === plan.id && resendAll.state === 'error' && <span className="text-xs text-shop-error">{t('errors.default')}</span>}
+                            {resendAll?.planId === plan.id && resendAll.state === 'done' && <span className="text-xs text-status-success">{t('resendAllDone', { sent: resendAll.sent ?? 0, failed: resendAll.failed ?? 0 })}</span>}
+                            {resendAll?.planId === plan.id && resendAll.state === 'error' && <span className="text-xs text-status-error">{t('errors.default')}</span>}
                             <Button variant="ghost" size="sm" disabled={resendAll?.planId === plan.id && resendAll.state === 'sending'} onClick={() => setResendAll({ planId: plan.id, state: 'confirm' })}>
                               {t('resendAll')}
                             </Button>
@@ -564,24 +564,24 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                         ))}
                     </div>
                     {plan.members.length === 0 ? (
-                      <p className="text-sm italic text-shop-muted">{t('noMembers')}</p>
+                      <p className="text-sm italic text-text-muted">{t('noMembers')}</p>
                     ) : (
                       <div className="space-y-1">
                         {plan.members.map((member) => (
                           <div key={member.code}>
                             <div className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                               <div className="min-w-0">
-                                <p className="text-sm font-medium leading-tight text-shop-text-soft">{member.name}</p>
-                                <p className="truncate text-sm text-shop-muted">{member.email}</p>
+                                <p className="text-sm font-medium leading-tight text-text-secondary">{member.name}</p>
+                                <p className="truncate text-sm text-text-muted">{member.email}</p>
                               </div>
                               <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-                                <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${member.status === 'active' ? 'border-shop-success text-shop-success' : member.status === 'expired' ? 'border-shop-warning text-shop-warning' : 'border-shop-error text-shop-error'}`}>
+                                <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${member.status === 'active' ? 'border-status-success text-status-success' : member.status === 'expired' ? 'border-status-warning text-status-warning' : 'border-status-error text-status-error'}`}>
                                   {t(`member_${member.status}`)}
                                 </span>
-                                <button type="button" onClick={() => router.push(`/admin/member-pricing?code=${encodeURIComponent(member.code)}`)} className="font-mono text-xs text-shop-muted hover:text-shop-accent">
+                                <button type="button" onClick={() => router.push(`/admin/member-pricing?code=${encodeURIComponent(member.code)}`)} className="font-mono text-xs text-text-muted hover:text-action-primary">
                                   {member.code}
                                 </button>
-                                <span className="text-xs text-shop-muted">{day(member.expiresAt)}</span>
+                                <span className="text-xs text-text-muted">{day(member.expiresAt)}</span>
                                 <Button variant="ghost" size="sm" onClick={() => setResend(resend?.code === member.code ? null : { code: member.code, email: member.email, state: 'idle' })}>
                                   {t('resend')}
                                 </Button>
@@ -591,8 +591,8 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                               </div>
                             </div>
                             {confirmRemove === member.code && (
-                              <div className="mb-2 rounded-md border border-shop-border bg-shop-raised p-3">
-                                <p className="mb-2 text-sm text-shop-text-soft">{t('confirmRemove', { name: member.name })}</p>
+                              <div className="mb-2 rounded-md border border-border-default bg-surface-raised p-3">
+                                <p className="mb-2 text-sm text-text-secondary">{t('confirmRemove', { name: member.name })}</p>
                                 <div className="flex gap-2">
                                   <Button
                                     size="sm"
@@ -610,12 +610,12 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                               </div>
                             )}
                             {resend?.code === member.code && (
-                              <div className="mb-2 rounded-md border border-shop-border bg-shop-raised p-3">
+                              <div className="mb-2 rounded-md border border-border-default bg-surface-raised p-3">
                                 {resend.state === 'sent' ? (
-                                  <p className="text-sm text-shop-success">{t('resendSent', { email: resend.email })}</p>
+                                  <p className="text-sm text-status-success">{t('resendSent', { email: resend.email })}</p>
                                 ) : (
                                   <>
-                                    <p className="mb-2 text-sm text-shop-text-soft">{t('resendTo')}</p>
+                                    <p className="mb-2 text-sm text-text-secondary">{t('resendTo')}</p>
                                     <div className="flex gap-2">
                                       <input type="email" value={resend.email} onChange={(event) => setResend({ ...resend, email: event.target.value })} className={`${inputClass} py-1.5 text-sm`} />
                                       <Button size="sm" disabled={resend.state === 'sending'} onClick={sendAgain}>
@@ -640,26 +640,26 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
 
       {signUp && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-labelledby="sign-up-title">
-          <div className="relative w-full max-w-md rounded-xl border border-shop-border bg-shop-background p-8">
-            <button type="button" onClick={() => setSignUp(null)} className="absolute right-4 top-4 text-xl leading-none text-shop-muted hover:text-shop-text-soft" aria-label={t('close')}>
+          <div className="relative w-full max-w-md rounded-xl border border-border-default bg-surface-base p-8">
+            <button type="button" onClick={() => setSignUp(null)} className="absolute right-4 top-4 text-xl leading-none text-text-muted hover:text-text-secondary" aria-label={t('close')}>
               ×
             </button>
-            <h2 id="sign-up-title" className="mb-6 text-xl font-semibold text-shop-text-soft">
+            <h2 id="sign-up-title" className="mb-6 text-xl font-semibold text-text-secondary">
               {t('signUpTitle')}
             </h2>
             {signUp.state === 'approved' ? (
               <div className="space-y-3 text-center">
-                <p className="text-4xl text-shop-success" aria-hidden="true">✓</p>
-                <p className="font-medium text-shop-success">{t('approvedMessage', { name: signUp.name ?? '', email: signUp.email ?? '' })}</p>
+                <p className="text-4xl text-status-success" aria-hidden="true">✓</p>
+                <p className="font-medium text-status-success">{t('approvedMessage', { name: signUp.name ?? '', email: signUp.email ?? '' })}</p>
                 {signUp.emailSent === false && <Notice tone="warning">{t('approvedNoEmail')}</Notice>}
               </div>
             ) : signUp.state === 'expired' ? (
-              <p className="text-center text-shop-error">{t('signUpExpired')}</p>
+              <p className="text-center text-status-error">{t('signUpExpired')}</p>
             ) : signUp.state === 'pending_approval' ? (
               <div className="space-y-4">
-                <div className="rounded-md border border-shop-border bg-shop-raised p-4 text-center">
-                  <p className="text-lg font-semibold text-shop-text-soft">{signUp.name}</p>
-                  <p className="text-sm text-shop-muted">{signUp.email}</p>
+                <div className="rounded-md border border-border-default bg-surface-raised p-4 text-center">
+                  <p className="text-lg font-semibold text-text-secondary">{signUp.name}</p>
+                  <p className="text-sm text-text-muted">{signUp.email}</p>
                 </div>
                 {error && <Notice tone="error">{error}</Notice>}
                 <Button className="w-full" onClick={approve}>
@@ -671,9 +671,9 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                 <div className="flex justify-center">
                   <img src={signUp.qr} alt={t('qrAlt')} width={200} height={200} className="rounded-lg" />
                 </div>
-                <p className="text-center text-sm text-shop-muted">{t('scanHint')}</p>
-                <div className="flex items-center gap-2 rounded-md border border-shop-border bg-shop-raised px-3 py-2">
-                  <span className="flex-1 truncate font-mono text-xs text-shop-text-soft">{signUp.address}</span>
+                <p className="text-center text-sm text-text-muted">{t('scanHint')}</p>
+                <div className="flex items-center gap-2 rounded-md border border-border-default bg-surface-raised px-3 py-2">
+                  <span className="flex-1 truncate font-mono text-xs text-text-secondary">{signUp.address}</span>
                   <Button
                     type="button"
                     variant="ghost"
@@ -688,7 +688,7 @@ export function MembersAdmin({ languages, items, categories, limits, code, timeZ
                     {copied ? t('copied') : t('copy')}
                   </Button>
                 </div>
-                <p className="animate-pulse text-center text-sm text-shop-muted">{t('waitingForDetails')}</p>
+                <p className="animate-pulse text-center text-sm text-text-muted">{t('waitingForDetails')}</p>
               </div>
             )}
           </div>
@@ -755,10 +755,10 @@ function MemberLookup({ code, items, categories, timeZone }: { code: string; ite
               </Button>
             )}
           </div>
-          {member === undefined && <p className="py-8 text-center text-shop-muted">{t('loading')}</p>}
+          {member === undefined && <p className="py-8 text-center text-text-muted">{t('loading')}</p>}
           {member === null && (
             <Card padding="lg">
-              <p className="text-center text-shop-error">{t('notFoundCode', { code })}</p>
+              <p className="text-center text-status-error">{t('notFoundCode', { code })}</p>
             </Card>
           )}
           {member && (
@@ -766,17 +766,17 @@ function MemberLookup({ code, items, categories, timeZone }: { code: string; ite
               <div className="space-y-5">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <h2 className="text-lg font-semibold text-shop-text-soft">{member.name}</h2>
-                    <p className="text-sm text-shop-muted">{member.email}</p>
+                    <h2 className="text-lg font-semibold text-text-secondary">{member.name}</h2>
+                    <p className="text-sm text-text-muted">{member.email}</p>
                   </div>
-                  <span className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium ${member.status === 'active' ? 'border-shop-success text-shop-success' : member.status === 'expired' ? 'border-shop-warning text-shop-warning' : 'border-shop-error text-shop-error'}`}>
+                  <span className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium ${member.status === 'active' ? 'border-status-success text-status-success' : member.status === 'expired' ? 'border-status-warning text-status-warning' : 'border-status-error text-status-error'}`}>
                     {t(`member_${member.status}`)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between rounded-md border border-shop-border bg-shop-raised px-4 py-3">
+                <div className="flex items-center justify-between rounded-md border border-border-default bg-surface-raised px-4 py-3">
                   <div>
-                    <p className="mb-1 text-xs uppercase tracking-wider text-shop-muted">{t('code')}</p>
-                    <p className="font-mono text-lg tracking-wider text-shop-text-soft">{member.code}</p>
+                    <p className="mb-1 text-xs uppercase tracking-wider text-text-muted">{t('code')}</p>
+                    <p className="font-mono text-lg tracking-wider text-text-secondary">{member.code}</p>
                   </div>
                   <Button
                     variant="ghost"
@@ -793,37 +793,37 @@ function MemberLookup({ code, items, categories, timeZone }: { code: string; ite
                 </div>
                 <div className="grid gap-4 text-sm sm:grid-cols-2">
                   <div>
-                    <p className="mb-1 text-xs uppercase tracking-wider text-shop-muted">{t('plan')}</p>
-                    <p className="text-shop-text-soft">{member.planTitle ? member.planTitle[locale] ?? Object.values(member.planTitle)[0] : t('planRemoved')}</p>
+                    <p className="mb-1 text-xs uppercase tracking-wider text-text-muted">{t('plan')}</p>
+                    <p className="text-text-secondary">{member.planTitle ? member.planTitle[locale] ?? Object.values(member.planTitle)[0] : t('planRemoved')}</p>
                   </div>
                   <div>
-                    <p className="mb-1 text-xs uppercase tracking-wider text-shop-muted">{t('prices')}</p>
+                    <p className="mb-1 text-xs uppercase tracking-wider text-text-muted">{t('prices')}</p>
                     {member.rule.mode === 'discount' ? (
-                      <p className="text-shop-text-soft">
+                      <p className="text-text-secondary">
                         {m('off', { percent: member.rule.discountPercent })}:{' '}
                         {member.rule.allItems ? m('allItems') : [...member.rule.categorySlugs.map((value) => categories.find((category) => category.slug === value)?.name ?? value), ...member.rule.itemSlugs.map(itemName)].join(', ')}
                       </p>
                     ) : (
                       Object.entries(member.rule.itemPricing ?? {}).map(([value, entry]) => (
-                        <p key={value} className="text-shop-text-soft">
+                        <p key={value} className="text-text-secondary">
                           {itemName(value)}: {entry.type === 'discount' ? m('off', { percent: entry.discountPercent ?? 0 }) : m('fixedLine', { minutes: entry.minutes, price: price(entry.price, locale) })}
                         </p>
                       ))
                     )}
                   </div>
                   <div>
-                    <p className="mb-1 text-xs uppercase tracking-wider text-shop-muted">{t('issued')}</p>
-                    <p className="text-shop-text-soft">{day(member.issuedAt)}</p>
+                    <p className="mb-1 text-xs uppercase tracking-wider text-text-muted">{t('issued')}</p>
+                    <p className="text-text-secondary">{day(member.issuedAt)}</p>
                   </div>
                   <div>
-                    <p className="mb-1 text-xs uppercase tracking-wider text-shop-muted">{t('expires')}</p>
-                    <p className="text-shop-text-soft">{day(member.expiresAt)}</p>
+                    <p className="mb-1 text-xs uppercase tracking-wider text-text-muted">{t('expires')}</p>
+                    <p className="text-text-secondary">{day(member.expiresAt)}</p>
                   </div>
                 </div>
 
                 {member.status === 'active' && priced.length > 0 && (
-                  <div className="space-y-3 border-t border-shop-border pt-4">
-                    <p className="font-medium text-shop-text-soft">{t('priceCheck')}</p>
+                  <div className="space-y-3 border-t border-border-default pt-4">
+                    <p className="font-medium text-text-secondary">{t('priceCheck')}</p>
                     <div className="grid gap-3 sm:grid-cols-2">
                       <select
                         aria-label={t('chooseItem')}
@@ -851,14 +851,14 @@ function MemberLookup({ code, items, categories, timeZone }: { code: string; ite
                       </select>
                     </div>
                     {chosen && minutes !== null && (
-                      <div className="rounded-lg border border-shop-accent bg-shop-raised p-4 text-center">
+                      <div className="rounded-lg border border-action-primary bg-surface-raised p-4 text-center">
                         {result ? (
                           <>
-                            {regular && regular.price !== result.price && <p className="text-sm text-shop-muted line-through">{price(regular.price, locale)}</p>}
-                            <p className="mt-1 text-3xl font-bold text-shop-accent">{price(result.price, locale)}</p>
+                            {regular && regular.price !== result.price && <p className="text-sm text-text-muted line-through">{price(regular.price, locale)}</p>}
+                            <p className="mt-1 text-3xl font-bold text-action-primary">{price(result.price, locale)}</p>
                           </>
                         ) : (
-                          <p className="text-sm text-shop-muted">{t('notSold')}</p>
+                          <p className="text-sm text-text-muted">{t('notSold')}</p>
                         )}
                       </div>
                     )}
@@ -867,7 +867,7 @@ function MemberLookup({ code, items, categories, timeZone }: { code: string; ite
 
                 {error && <Notice tone="error">{error}</Notice>}
                 {member.status === 'active' && role === 'admin' && (
-                  <div className="border-t border-shop-border pt-4">
+                  <div className="border-t border-border-default pt-4">
                     <Button variant="secondary" onClick={revoke}>
                       {t('revoke')}
                     </Button>

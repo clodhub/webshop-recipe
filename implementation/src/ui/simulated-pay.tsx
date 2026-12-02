@@ -22,7 +22,7 @@ export function SimulatedPay({ id, paid }: { id: string; paid: boolean }) {
     setError(t('failed'));
   }
 
-  if (paid) return <p className="mt-6 text-shop-muted">{t('alreadyPaid')}</p>;
+  if (paid) return <p className="mt-6 text-text-muted">{t('alreadyPaid')}</p>;
   return (
     <div className="mt-6 space-y-3">
       {error && <Notice tone="error">{error}</Notice>}

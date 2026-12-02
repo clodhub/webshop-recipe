@@ -37,30 +37,30 @@ export function OutboxList() {
         {t('refresh')}
       </Button>
       {failed && <Notice tone="error">{t('failed')}</Notice>}
-      {messages && messages.length === 0 && <p className="text-shop-muted">{t('empty')}</p>}
+      {messages && messages.length === 0 && <p className="text-text-muted">{t('empty')}</p>}
       {messages?.map((message, index) => {
         const links = linksOf(message.html);
         return (
           <Card key={`${messages.length - index}`}>
-            <p className="text-sm text-shop-muted">
+            <p className="text-sm text-text-muted">
               {t('to')}: {message.to.join(', ')}
             </p>
-            <h2 className="mt-1 text-lg font-medium text-shop-text">{message.subject}</h2>
-            <p className="mt-4 text-sm font-medium text-shop-text-soft">{t('links')}</p>
+            <h2 className="mt-1 text-lg font-medium text-text-primary">{message.subject}</h2>
+            <p className="mt-4 text-sm font-medium text-text-secondary">{t('links')}</p>
             {links.length ? (
               <ul className="mt-1 space-y-1 text-sm">
                 {links.map((href) => (
                   <li key={href}>
-                    <a href={href} className="break-all text-shop-accent underline">
+                    <a href={href} className="break-all text-action-primary underline">
                       {href}
                     </a>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-1 text-sm text-shop-muted">{t('noLinks')}</p>
+              <p className="mt-1 text-sm text-text-muted">{t('noLinks')}</p>
             )}
-            <iframe title={message.subject} sandbox="" srcDoc={message.html} className="mt-4 h-96 w-full rounded-md border border-shop-border bg-white" />
+            <iframe title={message.subject} sandbox="" srcDoc={message.html} className="mt-4 h-96 w-full rounded-md border border-border-default bg-white" />
           </Card>
         );
       })}

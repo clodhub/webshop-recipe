@@ -36,7 +36,7 @@ export default async function AdminSchedulePage({ params }: Props) {
         <Container className="py-16">
           <div className="mx-auto max-w-4xl">
             <SectionHeading as="h1">{t('title')}</SectionHeading>
-            <p className="mb-8 mt-4 text-shop-muted">{t('intro')}</p>
+            <p className="mb-8 mt-4 text-text-muted">{t('intro')}</p>
             <ScheduleSwitch cards={cards} active={active.id} updatedAt={updatedAt ? updatedAt.toISOString() : null} timeZone={bookingCalendar.timeZone} />
           </div>
         </Container>

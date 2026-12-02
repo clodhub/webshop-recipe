@@ -66,7 +66,7 @@ export default async function ReservePage({ params, searchParams }: Props) {
       <Container className="py-16">
         <div className="mx-auto max-w-xl">
           <SectionHeading as="h1">{t('title')}</SectionHeading>
-          <p className="mb-8 mt-4 text-shop-muted">{t('subtitle')}</p>
+          <p className="mb-8 mt-4 text-text-muted">{t('subtitle')}</p>
           <ReserveForm
             items={items}
             dates={dates}

@@ -255,34 +255,34 @@ export function PromotionsAdmin({ languages, items, categories, limits }: { lang
                   <legend className={labelClass}>{t('scope')}</legend>
                   <div className="mb-3 flex flex-wrap gap-6">
                     {(['items', 'categories', 'all'] as const).map((scope) => (
-                      <label key={scope} className="flex cursor-pointer items-center gap-2 text-sm text-shop-text-soft">
-                        <input type="radio" name="scope" checked={form.scope === scope} onChange={() => update({ scope })} className="accent-shop-accent" />
+                      <label key={scope} className="flex cursor-pointer items-center gap-2 text-sm text-text-secondary">
+                        <input type="radio" name="scope" checked={form.scope === scope} onChange={() => update({ scope })} className="accent-action-primary" />
                         {t(`scope_${scope}`)}
                       </label>
                     ))}
                   </div>
                   {form.scope === 'items' && (
-                    <div className="max-h-56 overflow-y-auto rounded-md border border-shop-border bg-shop-raised p-3">
+                    <div className="max-h-56 overflow-y-auto rounded-md border border-border-default bg-surface-raised p-3">
                       {items.map((item) => (
                         <label key={item.slug} className="flex cursor-pointer items-center gap-2 py-1 text-sm">
-                          <input type="checkbox" checked={form.itemSlugs.includes(item.slug)} onChange={() => update({ itemSlugs: toggle(form.itemSlugs, item.slug) })} className="accent-shop-accent" />
-                          <span className="text-shop-text-soft">{item.name}</span>
-                          <span className="text-xs text-shop-muted">({item.categoryName})</span>
+                          <input type="checkbox" checked={form.itemSlugs.includes(item.slug)} onChange={() => update({ itemSlugs: toggle(form.itemSlugs, item.slug) })} className="accent-action-primary" />
+                          <span className="text-text-secondary">{item.name}</span>
+                          <span className="text-xs text-text-muted">({item.categoryName})</span>
                         </label>
                       ))}
                     </div>
                   )}
                   {form.scope === 'categories' && (
-                    <div className="rounded-md border border-shop-border bg-shop-raised p-3">
+                    <div className="rounded-md border border-border-default bg-surface-raised p-3">
                       {categories.map((category) => (
                         <label key={category.slug} className="flex cursor-pointer items-center gap-2 py-1 text-sm">
                           <input
                             type="checkbox"
                             checked={form.categorySlugs.includes(category.slug)}
                             onChange={() => update({ categorySlugs: toggle(form.categorySlugs, category.slug) })}
-                            className="accent-shop-accent"
+                            className="accent-action-primary"
                           />
-                          <span className="text-shop-text-soft">{category.name}</span>
+                          <span className="text-text-secondary">{category.name}</span>
                         </label>
                       ))}
                     </div>
@@ -311,44 +311,44 @@ export function PromotionsAdmin({ languages, items, categories, limits }: { lang
                       <input type="datetime-local" value={form.deactivateAt} onChange={(event) => update({ deactivateAt: event.target.value })} className={inputClass} />
                     </label>
                   </div>
-                  <p className="mt-2 text-xs text-shop-muted">{t('scheduleNote', { zone: limits.timeZone })}</p>
+                  <p className="mt-2 text-xs text-text-muted">{t('scheduleNote', { zone: limits.timeZone })}</p>
                 </div>
 
                 <div className="space-y-3">
                   <span className={labelClass}>{t('image')}</span>
                   <div className="flex flex-wrap items-center gap-3">
-                    <label className="inline-flex cursor-pointer items-center rounded-md border border-shop-accent px-3 py-1.5 text-sm text-shop-accent hover:bg-shop-accent hover:text-shop-on-accent">
+                    <label className="inline-flex cursor-pointer items-center rounded-md border border-action-primary px-3 py-1.5 text-sm text-action-primary hover:bg-action-primary hover:text-action-on-primary">
                       {t('chooseImage')}
                       <input type="file" accept={limits.imageTypes.map((type) => `image/${type}`).join(',')} onChange={chooseImage} className="sr-only" />
                     </label>
                     {form.image ? (
                       <>
-                        <span className="text-sm text-shop-muted">{t('imageSize', { size: kilobytes(form.image.bytes) })}</span>
+                        <span className="text-sm text-text-muted">{t('imageSize', { size: kilobytes(form.image.bytes) })}</span>
                         <Button type="button" variant="ghost" size="sm" onClick={() => update({ image: null, imageChanged: true })}>
                           {t('removeImage')}
                         </Button>
                       </>
                     ) : (
-                      <span className="text-sm text-shop-muted">{t('noImage')}</span>
+                      <span className="text-sm text-text-muted">{t('noImage')}</span>
                     )}
                   </div>
-                  <p className="text-xs text-shop-muted">{t('imageLimits', { types: limits.imageTypes.join(', '), size: kilobytes(limits.maximumImageBytes) })}</p>
-                  {form.image && <img src={form.image.src} alt="" className="w-full max-w-sm rounded-md border border-shop-border object-cover" />}
+                  <p className="text-xs text-text-muted">{t('imageLimits', { types: limits.imageTypes.join(', '), size: kilobytes(limits.maximumImageBytes) })}</p>
+                  {form.image && <img src={form.image.src} alt="" className="w-full max-w-sm rounded-md border border-border-default object-cover" />}
                 </div>
 
-                <div className="rounded-md border border-shop-border bg-shop-raised p-4">
-                  <p className="mb-2 text-xs uppercase tracking-wider text-shop-muted">{t('preview')}</p>
+                <div className="rounded-md border border-border-default bg-surface-raised p-4">
+                  <p className="mb-2 text-xs uppercase tracking-wider text-text-muted">{t('preview')}</p>
                   {preview?.first ? (
                     <div className="space-y-1 text-sm">
-                      <p className="text-shop-muted">{t('previewCount', { count: preview.itemCount })}</p>
+                      <p className="text-text-muted">{t('previewCount', { count: preview.itemCount })}</p>
                       {preview.first.rows.map((row) => (
-                        <p key={row.label} className="text-shop-text-soft">
+                        <p key={row.label} className="text-text-secondary">
                           {t('previewLine', { item: preview.first?.name ?? '', label: row.label, pack: row.pack, full: row.full, count: form.packSize })}
                         </p>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-sm text-shop-muted">{t('previewNone')}</p>
+                    <p className="text-sm text-text-muted">{t('previewNone')}</p>
                   )}
                 </div>
 
@@ -382,10 +382,10 @@ export function PromotionsAdmin({ languages, items, categories, limits }: { lang
               <Notice tone="error">{error}</Notice>
             </div>
           )}
-          {promotions === null && <p className="py-8 text-center text-shop-muted">{t('loading')}</p>}
+          {promotions === null && <p className="py-8 text-center text-text-muted">{t('loading')}</p>}
           {promotions?.length === 0 && (
             <Card padding="lg">
-              <p className="text-center text-shop-muted">{t('none')}</p>
+              <p className="text-center text-text-muted">{t('none')}</p>
             </Card>
           )}
           <div className="space-y-4">
@@ -395,16 +395,16 @@ export function PromotionsAdmin({ languages, items, categories, limits }: { lang
                   {promotion.image && <img src={promotion.image.src} alt="" className="h-24 w-40 shrink-0 rounded-md object-cover" />}
                   <div className="min-w-0 flex-1 space-y-3">
                     <div className="flex flex-wrap items-center gap-3">
-                      <h2 className="font-medium text-shop-text-soft">{titleOf(promotion.title)}</h2>
+                      <h2 className="font-medium text-text-secondary">{titleOf(promotion.title)}</h2>
                       <span
                         className={`rounded-full border px-2 py-0.5 text-xs font-medium ${
-                          promotion.status === 'active' ? 'border-shop-success text-shop-success' : promotion.status === 'scheduled' ? 'border-shop-info text-shop-info' : 'border-shop-border text-shop-muted'
+                          promotion.status === 'active' ? 'border-status-success text-status-success' : promotion.status === 'scheduled' ? 'border-status-info text-status-info' : 'border-border-default text-text-muted'
                         }`}
                       >
                         {t(`status_${promotion.status}`)}
                       </span>
                     </div>
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-shop-muted">
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-text-muted">
                       <span>{t('packSummary', { count: promotion.packSize, percent: promotion.discountPercent })}</span>
                       <span>{scopeLabel(promotion)}</span>
                       {promotion.activateAt && <span>{t('starts', { date: when(promotion.activateAt) })}</span>}
@@ -422,8 +422,8 @@ export function PromotionsAdmin({ languages, items, categories, limits }: { lang
                       </Button>
                     </div>
                     {confirmDelete === promotion.id && (
-                      <div className="border-t border-shop-border pt-4">
-                        <p className="mb-3 text-sm text-shop-text-soft">{t('confirmDelete')}</p>
+                      <div className="border-t border-border-default pt-4">
+                        <p className="mb-3 text-sm text-text-secondary">{t('confirmDelete')}</p>
                         <div className="flex gap-2">
                           <Button size="sm" onClick={() => act(promotion, 'DELETE')}>
                             {t('deleteConfirm')}

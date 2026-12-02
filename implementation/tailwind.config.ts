@@ -1,7 +1,7 @@
 import type { Config } from 'tailwindcss';
-import { tailwindPreset } from './components/site-theme/web/index.ts';
+import { tailwindPreset } from './components/theme/web/index.ts';
 
-// Colours, fonts, radii and shadows come from the theme's CSS variables, so one build serves whichever theme is installed.
+// Colours, fonts, type sizes, radii and shadows come from the look's CSS variables, so one build serves whichever look is installed.
 const config: Config = {
   presets: [tailwindPreset() as Config],
   content: ['./src/**/*.{ts,tsx}'],

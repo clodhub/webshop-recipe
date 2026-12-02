@@ -26,14 +26,16 @@ APPLICATION = "application"
 # slot id -> preferred component. The slot id is the class's short name.
 SLOTS = {
     "records": "mongodb-records", "money": "money", "shop-catalogue": "shop-catalogue", "translations": "translations",
-    "site-theme": "site-theme", "site-metadata": "site-metadata", "site-host": "site-host", "cookie-consent": "cookie-consent",
+    "theme": "theme-noir", "site-metadata": "site-metadata", "site-host": "site-host", "cookie-consent": "cookie-consent",
     "staff-access": "staff-access", "opening-hours": "opening-hours", "mail": "resend-mail", "payments": "stripe-payments",
     "calendar": "records-calendar", "basket": "basket", "appointment-slots": "appointment-slots", "booking-policy": "booking-policy",
     "reservations": "reservations", "home-visits": "home-visits", "fair-shuffle": "fair-shuffle", "voucher-codes": "voucher-codes",
     "gift-cards": "gift-cards", "email-verification": "email-verification", "promotions": "promotions", "member-pricing": "member-pricing",
 }
 # Components that can fill a slot besides its preferred one (job candidates).
-ALTERNATIVES = {"records": ["memory-records"], "calendar": ["google-calendar"]}
+ALTERNATIVES = {"records": ["memory-records"], "calendar": ["google-calendar"], "theme": ["theme-ivory", "theme-sage"]}
+# The looks: each is a component of theme-class, and the look answer selects one through the look job.
+LOOKS = ["noir", "ivory", "sage"]
 
 BOOKING = "booking"
 SELLING = "booking || giftCards || promotions"
@@ -97,10 +99,10 @@ QUESTIONS = [
      "effects": [{"sets": {"money.currency": "$answer", "payments.currency": {"map": {c: c.lower() for c in CURRENCIES}}}}]},
     {"id": "look", "ask": "default", "question": "Which look: noir (dark with a gold accent), ivory (light and warm) or sage (light with green)?",
      "askAgent": "Match the owner's brand or current site: dark brands noir, light ones ivory or sage.",
-     "type": "choice", "options": ["noir", "ivory", "sage"], "default": "noir", "effects": [{"sets": {"site-theme.themeName": "$answer"}}]},
+     "type": "choice", "options": LOOKS, "default": "noir", "effects": []},
     {"id": "accentColour", "ask": "default", "question": "Which accent colour, written hex and six hexadecimal digits (for example hex C9A84C)? Leave empty for the look's own.",
-     "askAgent": "The brand colour, written as `hex RRGGBB` (for example `hex C9A84C`); empty keeps the look's accent.",
-     "type": "text", "default": "", "effects": [{"sets": {"site-theme.accentColour": "$answer"}}]},
+     "askAgent": "The brand colour, written as `hex RRGGBB` (for example `hex C9A84C`); empty keeps the look's accent. It must read at 4.5:1 on the look's surfaces, and so must the hover and pressed colours derived from it, or the build stops on every platform.",
+     "type": "text", "default": "", "effects": [{"sets": {"theme.primaryColour": "$answer"}}]},
     {"id": "businessType", "ask": "default", "question": "What kind of business is it, for search engines?",
      "askAgent": "The closest schema.org type below LocalBusiness for the shop's trade, such as AutoRepair, Dentist, ProfessionalService or Store; LocalBusiness when none fits.",
      "type": "choice", "options": BUSINESS_TYPES, "default": "LocalBusiness", "effects": [{"sets": {"site-metadata.businessType": "$answer"}}]},
@@ -222,6 +224,8 @@ JOBS = [
     ]},
     {"id": "calendar", "slot": "calendar", "overrideQuestion": "calendar",
      "candidates": [{"component": f"{PREFIX}/records-calendar", "profile": "shop"}, {"component": f"{PREFIX}/google-calendar", "profile": "google"}]},
+    {"id": "look", "slot": "theme",
+     "candidates": [{"component": f"{PREFIX}/theme-{look}", "profile": "any", "includedWhen": f"look == '{look}'"} for look in LOOKS]},
 ]
 
 DEFAULT_ANSWERS = {
@@ -262,7 +266,7 @@ ANSWER_SETS = [
     {"id": "gift-cards-only", "answers": answers(booking=False, promotions=False, languages=["en", "fr"])},
     {"id": "home-visits", "answers": answers(homeVisits=True, homeVisitRadiusKm=15, homeVisitFee=3000, position="47.3769, 8.5417", languages=["en", "de"],
                                              currency="CHF")},
-    {"id": "members-and-mongodb-on-own-machine", "answers": answers(memberPricing=True, database="mongodb", accentColour="hex 2F6B4F")},
+    {"id": "members-and-mongodb-on-own-machine", "answers": answers(memberPricing=True, database="mongodb", accentColour="hex D4A843")},
     {"id": "large-on-vercel", "answers": answers(hosting="vercel", scale="large", live=True, languages=["en", "es", "fr", "de"], siteAddress="https://shop.example.net")},
     {"id": "no-deposit", "answers": answers(depositPercent=0, giftCards=False, promotions=False, leadDays=0)},
 ]

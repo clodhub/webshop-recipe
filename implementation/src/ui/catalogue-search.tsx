@@ -48,15 +48,15 @@ export function CatalogueSearch() {
         onFocus={() => query.trim() && setOpen(true)}
         placeholder={t('placeholder')}
         aria-label={t('placeholder')}
-        className="w-full rounded-md border border-shop-border bg-shop-surface px-3 py-1.5 text-sm text-shop-text-soft placeholder:text-shop-muted focus:border-shop-accent focus:outline-none"
+        className="w-full rounded-md border border-border-default bg-surface-default px-3 py-1.5 text-sm text-text-secondary placeholder:text-text-muted focus:border-action-primary focus:outline-none"
       />
       {open && found.length > 0 && (
-        <ul className="absolute z-50 mt-1 max-h-72 w-full min-w-64 overflow-y-auto rounded-md border border-shop-border bg-shop-surface shadow-lg">
+        <ul className="absolute z-50 mt-1 max-h-72 w-full min-w-64 overflow-y-auto rounded-md border border-border-default bg-surface-default shadow-lg">
           {found.map((entry) => (
             <li key={`${entry.kind}-${entry.href}`}>
-              <Link href={entry.href} className="flex items-center justify-between gap-3 px-3 py-2 text-sm text-shop-text-soft hover:bg-shop-raised">
+              <Link href={entry.href} className="flex items-center justify-between gap-3 px-3 py-2 text-sm text-text-secondary hover:bg-surface-raised">
                 <span className="truncate">{entry.name}</span>
-                <span className="shrink-0 rounded bg-shop-background px-1.5 py-0.5 text-[11px] text-shop-muted">
+                <span className="shrink-0 rounded bg-surface-base px-1.5 py-0.5 text-[11px] text-text-muted">
                   {entry.kind === 'category' ? t('category') : t('item')}
                 </span>
               </Link>
@@ -65,7 +65,7 @@ export function CatalogueSearch() {
         </ul>
       )}
       {open && words.length > 0 && found.length === 0 && (
-        <div className="absolute z-50 mt-1 w-full min-w-64 rounded-md border border-shop-border bg-shop-surface px-3 py-2.5 text-sm text-shop-muted shadow-lg">
+        <div className="absolute z-50 mt-1 w-full min-w-64 rounded-md border border-border-default bg-surface-default px-3 py-2.5 text-sm text-text-muted shadow-lg">
           {t('noResults')}
         </div>
       )}

@@ -3,8 +3,8 @@ import SwiftUI
 extension BookingCalendarStyle {
     // booking-calendar's views in the shop's look.
     static var shop: BookingCalendarStyle {
-        BookingCalendarStyle(text: ShopTheme.Colour.text, muted: ShopTheme.Colour.muted, accent: ShopTheme.Colour.accent, onAccent: ShopTheme.Colour.onAccent,
-                             border: ShopTheme.Colour.border, surface: ShopTheme.Colour.surface, booked: ShopTheme.Colour.raised, corner: ShopTheme.Radius.md)
+        BookingCalendarStyle(text: Color.textPrimary, muted: Color.textMuted, accent: Color.actionPrimary, onAccent: Color.actionOnPrimary,
+                             border: Color.borderDefault, surface: Color.surfaceDefault, booked: Color.surfaceRaised, corner: ThemeTokens.current.radius.control)
     }
 }
 
@@ -30,7 +30,7 @@ struct BookingFlowView: View {
         NavigationStack {
             Column {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(AppText.bookingTitle(service: model.item.title)).heading(ShopTheme.Scale.h2)
+                    Text(AppText.bookingTitle(service: model.item.title)).heading(.heading)
                     Text(model.option.label).mutedText()
                     if model.step != .done {
                         Text(AppText.bookingStep(number: String(model.stepNumber), count: "5")).mutedText().accessibilityIdentifier("booking-step")
@@ -38,8 +38,8 @@ struct BookingFlowView: View {
                 }
                 step
                 if let failure = model.failure { Notice(text: failure) }
-                if let notice = model.notice { Notice(text: notice, tone: ShopTheme.Colour.info) }
-                if model.busy { ProgressView().tint(ShopTheme.Colour.accent).frame(maxWidth: .infinity) }
+                if let notice = model.notice { Notice(text: notice, tone: Color.statusInfo) }
+                if model.busy { ProgressView().tint(Color.actionPrimary).frame(maxWidth: .infinity) }
             }
             .shopScreen()
             .navigationBarTitleDisplayMode(.inline)
@@ -50,7 +50,7 @@ struct BookingFlowView: View {
                 }
             }
         }
-        .tint(ShopTheme.Colour.accent)
+        .tint(Color.actionPrimary)
         .task {
             model.openPage = { openURL($0) }
             await model.start()
@@ -97,7 +97,7 @@ struct BookingFlowView: View {
             if let date = model.date {
                 Text(AppText.bookingTimes(date: Dates.day(date))).mutedText()
                 if model.slots.isEmpty {
-                    Text(AppText.bookingNoTimes).bodyText(ShopTheme.Colour.muted)
+                    Text(AppText.bookingNoTimes).bodyText(Color.textMuted)
                 } else {
                     // booking-calendar shows each time as it is given, so it is given as the device shows times; the chosen one
                     // goes back to the shop's HH:MM.
@@ -115,7 +115,7 @@ struct BookingFlowView: View {
             back(to: .time)
             Text(AppText.bookingDetails).heading()
             if let date = model.date, let time = model.time {
-                Text(AppText.commonDateAtTime(date: Dates.day(date), time: Dates.time(time))).bodyText(ShopTheme.Colour.textSoft)
+                Text(AppText.commonDateAtTime(date: Dates.day(date), time: Dates.time(time))).bodyText(Color.textSecondary)
             }
             ShopField(label: AppText.bookingName, text: $model.name, kind: .name, identifier: "booking-name")
             ShopField(label: AppText.bookingPhone, text: $model.phone, kind: .phone, identifier: "booking-phone")
@@ -150,7 +150,7 @@ struct BookingFlowView: View {
                     if quote.giftCard.status == .applied {
                         AmountRow(label: AppText.bookingGiftCard, amount: quote.giftCard.value.text)
                     }
-                    Divider().overlay(ShopTheme.Colour.border)
+                    Divider().overlay(Color.borderDefault)
                     AmountRow(label: AppText.bookingTotal, amount: quote.total.text, strong: true)
                     AmountRow(label: AppText.bookingDeposit, amount: quote.deposit.text)
                     AmountRow(label: AppText.bookingBalance, amount: quote.balance.text)
@@ -178,8 +178,8 @@ struct BookingFlowView: View {
     @ViewBuilder private var doneStep: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label(AppText.bookingDoneTitle, systemImage: "checkmark.circle.fill")
-                .font(.shop(ShopTheme.Scale.h2))
-                .foregroundStyle(ShopTheme.Colour.success)
+                .themeFont(.heading)
+                .foregroundStyle(Color.statusSuccess)
                 .accessibilityIdentifier("booking-done")
             if let booking = model.booking {
                 Text(AppText.bookingDoneText(services: booking.services.map(\.itemName).joined(separator: ", "), date: Dates.day(booking.date), time: Dates.time(booking.time)))
@@ -216,9 +216,9 @@ struct BookingFlowView: View {
             model.failure = nil
             model.step = step
         } label: {
-            Label(AppText.commonBack, systemImage: "chevron.left").font(.shop(ShopTheme.Scale.bodySmall))
+            Label(AppText.commonBack, systemImage: "chevron.left").themeFont(.bodySmall)
         }
-        .foregroundStyle(ShopTheme.Colour.accent)
+        .foregroundStyle(Color.actionPrimary)
         .accessibilityIdentifier("booking-back")
     }
 }
@@ -231,7 +231,7 @@ struct PaymentWait: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(AppText.paymentWaitingTitle).heading()
-            Text(AppText.paymentWaitingText).bodyText(ShopTheme.Colour.textSoft)
+            Text(AppText.paymentWaitingText).bodyText(Color.textSecondary)
             Button(AppText.paymentCheck) { Task { await check() } }
                 .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("payment-check")

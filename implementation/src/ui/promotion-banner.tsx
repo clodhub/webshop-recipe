@@ -38,32 +38,32 @@ export function PromotionBanner({ itemSlug }: { itemSlug: string }) {
   const buy = (minutes: number | null) =>
     `/gift-cards?promotion=${encodeURIComponent(offer.id)}&item=${encodeURIComponent(itemSlug)}${minutes ? `&minutes=${minutes}` : ''}`;
   return (
-    <Card padding="lg" className="mb-10 border-shop-accent">
+    <Card padding="lg" className="mb-10 border-action-primary">
       <div className="flex flex-col gap-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-wider text-shop-accent">{t('special')}</p>
-            <h2 className="mt-1 font-heading text-xl font-semibold text-shop-text-soft">{offer.title}</h2>
+            <p className="text-xs uppercase tracking-wider text-action-primary">{t('special')}</p>
+            <h2 className="mt-1 font-heading text-xl font-semibold text-text-secondary">{offer.title}</h2>
           </div>
-          <span className="shrink-0 rounded-full bg-shop-accent px-3 py-1 text-sm font-bold text-shop-on-accent">{t('off', { percent: offer.discountPercent })}</span>
+          <span className="shrink-0 rounded-full bg-action-primary px-3 py-1 text-sm font-bold text-action-on-primary">{t('off', { percent: offer.discountPercent })}</span>
         </div>
-        {offer.packSize > 1 && <p className="text-sm font-medium text-shop-accent">{t('packOf', { count: offer.packSize })}</p>}
+        {offer.packSize > 1 && <p className="text-sm font-medium text-action-primary">{t('packOf', { count: offer.packSize })}</p>}
         {offer.rows.length > 0 && (
-          <div className="space-y-2 rounded-md border border-shop-border p-3">
+          <div className="space-y-2 rounded-md border border-border-default p-3">
             {offer.rows.map((row) => (
               <div key={row.label} className="flex items-center justify-between gap-3">
                 <span className="flex items-baseline gap-2">
-                  <span className="text-sm font-semibold text-shop-accent">{row.label}</span>
-                  <span className="text-xs text-shop-muted line-through">{row.full}</span>
+                  <span className="text-sm font-semibold text-action-primary">{row.label}</span>
+                  <span className="text-xs text-text-muted line-through">{row.full}</span>
                 </span>
-                <Link href={buy(row.minutes)} className="shrink-0 rounded-full bg-shop-accent px-3 py-1 text-sm font-bold text-shop-on-accent">
+                <Link href={buy(row.minutes)} className="shrink-0 rounded-full bg-action-primary px-3 py-1 text-sm font-bold text-action-on-primary">
                   {row.pack}
                 </Link>
               </div>
             ))}
           </div>
         )}
-        <p className="text-sm leading-relaxed text-shop-muted">{offer.conditions}</p>
+        <p className="text-sm leading-relaxed text-text-muted">{offer.conditions}</p>
         <div className="flex flex-wrap gap-3">
           <Link href="/promotions" className={buttonClasses('secondary')}>
             {t('backToPromotions')}

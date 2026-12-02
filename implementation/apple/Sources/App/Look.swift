@@ -1,74 +1,51 @@
-import CoreText
 import SwiftUI
 import UIKit
 
-// The theme's fonts, registered from the bundled files for this process at launch, so Info.plist needs no UIAppFonts.
-enum ShopFonts {
-    private(set) static var names: [ShopTheme.Family: String] = [:]
-
-    static func register() {
-        for (family, file) in [(ShopTheme.Family.heading, ShopTheme.headingFont), (.body, ShopTheme.bodyFont)] {
-            guard let file, let url = Bundle.main.url(forResource: file, withExtension: nil, subdirectory: "Art/Fonts") else { continue }
-            // Registering a file twice (one font for both families) fails harmlessly.
-            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
-            if let descriptors = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor], let first = descriptors.first,
-               let name = CTFontDescriptorCopyAttribute(first, kCTFontNameAttribute) as? String {
-                names[family] = name
-            }
-        }
-    }
+// The installed look's colour roles (theme 2.0.0, ThemeTokens.current with the primary colour setting applied), by the names
+// web-host gives them.
+extension Color {
+    static let surfaceBase = Color(ThemeTokens.current.colour.surface.base)
+    static let surfaceDefault = Color(ThemeTokens.current.colour.surface.default)
+    static let surfaceRaised = Color(ThemeTokens.current.colour.surface.raised)
+    static let textPrimary = Color(ThemeTokens.current.colour.text.primary)
+    static let textSecondary = Color(ThemeTokens.current.colour.text.secondary)
+    static let textMuted = Color(ThemeTokens.current.colour.text.muted)
+    static let actionPrimary = Color(ThemeTokens.current.colour.action.primary)
+    static let actionOnPrimary = Color(ThemeTokens.current.colour.action.onPrimary)
+    static let actionPrimaryHover = Color(ThemeTokens.current.colour.action.primaryHover)
+    static let actionPrimaryPressed = Color(ThemeTokens.current.colour.action.primaryPressed)
+    static let borderDefault = Color(ThemeTokens.current.colour.border.default)
+    static let statusError = Color(ThemeTokens.current.colour.status.error)
+    static let statusSuccess = Color(ThemeTokens.current.colour.status.success)
+    static let statusWarning = Color(ThemeTokens.current.colour.status.warning)
+    static let statusInfo = Color(ThemeTokens.current.colour.status.info)
 }
 
 extension Font {
-    // A step of the theme's type scale in its family, sized by the step's text style so it follows Dynamic Type.
-    static func shop(_ step: ShopTheme.Step) -> Font {
-        if let name = ShopFonts.names[step.family] {
-            return .custom(name, size: baseSize(step.style), relativeTo: step.style).weight(step.weight)
-        }
-        return .system(step.style, design: step.family == .heading ? ShopTheme.headingDesign : ShopTheme.bodyDesign).weight(step.weight)
-    }
-
     // A card's or member's code, read out or typed at the desk: monospaced, each character apart.
     static var codeText: Font { .system(.title3, design: .monospaced).weight(.semibold) }
-
-    // The size of each text style at the default Dynamic Type setting.
-    private static func baseSize(_ style: Font.TextStyle) -> CGFloat {
-        switch style {
-        case .largeTitle: 34
-        case .title: 28
-        case .title2: 22
-        case .title3: 20
-        case .headline, .body: 17
-        case .callout: 16
-        case .subheadline: 15
-        case .footnote: 13
-        case .caption: 12
-        case .caption2: 11
-        default: 17
-        }
-    }
 }
 
 extension View {
     // A screen in the theme's colours, with its navigation bar.
     func shopScreen() -> some View {
         scrollContentBackground(.hidden)
-            .background(ShopTheme.Colour.background.ignoresSafeArea())
-            .toolbarBackground(ShopTheme.Colour.surface, for: .navigationBar)
+            .background(Color.surfaceBase.ignoresSafeArea())
+            .toolbarBackground(Color.surfaceDefault, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarColorScheme(ShopTheme.scheme, for: .navigationBar)
+            .toolbarColorScheme(ThemeTokens.current.shell.colourScheme, for: .navigationBar)
     }
 
-    func heading(_ step: ShopTheme.Step = ShopTheme.Scale.h3) -> some View {
-        font(.shop(step)).foregroundStyle(ShopTheme.Colour.textSoft).accessibilityAddTraits(.isHeader)
+    func heading(_ step: ThemeTypeStepName = .subheading) -> some View {
+        themeFont(step).foregroundStyle(Color.textSecondary).accessibilityAddTraits(.isHeader)
     }
 
-    func bodyText(_ colour: Color = ShopTheme.Colour.text) -> some View {
-        font(.shop(ShopTheme.Scale.body)).foregroundStyle(colour)
+    func bodyText(_ colour: Color = Color.textPrimary) -> some View {
+        themeFont(.body).foregroundStyle(colour)
     }
 
     func mutedText() -> some View {
-        font(.shop(ShopTheme.Scale.bodySmall)).foregroundStyle(ShopTheme.Colour.muted)
+        themeFont(.bodySmall).foregroundStyle(Color.textMuted)
     }
 }
 
@@ -93,8 +70,8 @@ struct Card<Content: View>: View {
         VStack(alignment: .leading, spacing: 8) { content }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: ShopTheme.Radius.lg).fill(ShopTheme.Colour.surface))
-            .overlay(RoundedRectangle(cornerRadius: ShopTheme.Radius.lg).strokeBorder(ShopTheme.Colour.border))
+            .background(RoundedRectangle(cornerRadius: ThemeTokens.current.radius.panel).fill(Color.surfaceDefault))
+            .overlay(RoundedRectangle(cornerRadius: ThemeTokens.current.radius.panel).strokeBorder(Color.borderDefault))
     }
 }
 
@@ -109,13 +86,13 @@ struct PrimaryButtonStyle: ButtonStyle {
 
         var body: some View {
             configuration.label
-                .font(.shop(ShopTheme.Scale.h4))
+                .themeFont(.label)
                 .multilineTextAlignment(.center)
-                .foregroundStyle(ShopTheme.Colour.onAccent)
+                .foregroundStyle(Color.actionOnPrimary)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
                 .frame(maxWidth: .infinity, minHeight: 50)
-                .background(RoundedRectangle(cornerRadius: ShopTheme.Radius.md).fill(ShopTheme.Colour.accent))
+                .background(RoundedRectangle(cornerRadius: ThemeTokens.current.radius.control).fill(Color.actionPrimary))
                 .opacity(enabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
         }
     }
@@ -124,13 +101,13 @@ struct PrimaryButtonStyle: ButtonStyle {
 struct SecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.shop(ShopTheme.Scale.body))
+            .themeFont(.body)
             .multilineTextAlignment(.center)
-            .foregroundStyle(ShopTheme.Colour.accent)
+            .foregroundStyle(Color.actionPrimary)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, minHeight: 44)
-            .overlay(RoundedRectangle(cornerRadius: ShopTheme.Radius.md).strokeBorder(ShopTheme.Colour.borderAccent))
+            .overlay(RoundedRectangle(cornerRadius: ThemeTokens.current.radius.control).strokeBorder(Color.actionPrimary))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
@@ -143,9 +120,9 @@ struct AmountRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(label).font(.shop(strong ? ShopTheme.Scale.h4 : ShopTheme.Scale.body)).foregroundStyle(ShopTheme.Colour.text)
+            Text(label).themeFont(strong ? .label : .body).foregroundStyle(Color.textPrimary)
             Spacer(minLength: 12)
-            Text(amount).font(.shop(strong ? ShopTheme.Scale.h4 : ShopTheme.Scale.body)).foregroundStyle(ShopTheme.Colour.accent)
+            Text(amount).themeFont(strong ? .label : .body).foregroundStyle(Color.actionPrimary)
         }
         .accessibilityElement(children: .combine)
     }
@@ -154,12 +131,12 @@ struct AmountRow: View {
 // A state as a label: its name in the shop's language, in a capsule of the state's colour.
 struct StatusLabel: View {
     let text: String
-    var tone: Color = ShopTheme.Colour.muted
+    var tone: Color = Color.textMuted
 
     var body: some View {
         Text(text)
-            .font(.shop(ShopTheme.Scale.bodySmall))
-            .foregroundStyle(ShopTheme.Colour.text)
+            .themeFont(.bodySmall)
+            .foregroundStyle(Color.textPrimary)
             .padding(.horizontal, 10)
             .padding(.vertical, 3)
             .background(Capsule().fill(tone.opacity(0.2)))
@@ -169,16 +146,16 @@ struct StatusLabel: View {
 
 struct Notice: View {
     let text: String
-    var tone: Color = ShopTheme.Colour.error
+    var tone: Color = Color.statusError
 
     var body: some View {
         Text(text)
-            .font(.shop(ShopTheme.Scale.bodySmall))
-            .foregroundStyle(ShopTheme.Colour.text)
+            .themeFont(.bodySmall)
+            .foregroundStyle(Color.textPrimary)
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: ShopTheme.Radius.md).fill(tone.opacity(0.18)))
-            .overlay(RoundedRectangle(cornerRadius: ShopTheme.Radius.md).strokeBorder(tone.opacity(0.6)))
+            .background(RoundedRectangle(cornerRadius: ThemeTokens.current.radius.control).fill(tone.opacity(0.18)))
+            .overlay(RoundedRectangle(cornerRadius: ThemeTokens.current.radius.control).strokeBorder(tone.opacity(0.6)))
             .accessibilityIdentifier("notice")
     }
 }
@@ -198,11 +175,11 @@ struct ShopField: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).mutedText()
             field
-                .font(.shop(ShopTheme.Scale.body))
-                .foregroundStyle(ShopTheme.Colour.text)
+                .themeFont(.body)
+                .foregroundStyle(Color.textPrimary)
                 .padding(12)
-                .background(RoundedRectangle(cornerRadius: ShopTheme.Radius.md).fill(ShopTheme.Colour.raised))
-                .overlay(RoundedRectangle(cornerRadius: ShopTheme.Radius.md).strokeBorder(ShopTheme.Colour.border))
+                .background(RoundedRectangle(cornerRadius: ThemeTokens.current.radius.control).fill(Color.surfaceRaised))
+                .overlay(RoundedRectangle(cornerRadius: ThemeTokens.current.radius.control).strokeBorder(Color.borderDefault))
                 .accessibilityLabel(label)
                 .accessibilityIdentifier(identifier)
         }
@@ -238,8 +215,8 @@ func hideKeyboard() {
 struct LoadingView: View {
     var body: some View {
         ProgressView(AppText.commonLoading)
-            .tint(ShopTheme.Colour.accent)
-            .foregroundStyle(ShopTheme.Colour.muted)
+            .tint(Color.actionPrimary)
+            .foregroundStyle(Color.textMuted)
             .frame(maxWidth: .infinity, minHeight: 160)
     }
 }

@@ -65,11 +65,11 @@ export function GiftCardDesk({ initialCode, language, timeZone }: { initialCode:
   }
 
   const kindLabel = card ? (card.pack ? t('typePack', { count: card.sessionsTotal, item: card.itemName }) : card.kind === 'amount' ? t('typeAmount') : t('typeItem', { item: card.itemName })) : '';
-  const statusTone = card?.status === 'issued' ? 'text-shop-success' : card?.status === 'redeemed' ? 'text-shop-warning' : 'text-shop-error';
+  const statusTone = card?.status === 'issued' ? 'text-status-success' : card?.status === 'redeemed' ? 'text-status-warning' : 'text-status-error';
 
   return (
     <div className="mx-auto max-w-lg">
-      <h1 className="font-heading text-3xl font-bold text-shop-text-soft">{t('title')}</h1>
+      <h1 className="font-heading text-3xl font-bold text-text-secondary">{t('title')}</h1>
       <Card padding="lg" className="mt-8">
         <form onSubmit={(event) => { event.preventDefault(); void lookup(code); }} className="space-y-4">
           <label className="block">
@@ -83,22 +83,22 @@ export function GiftCardDesk({ initialCode, language, timeZone }: { initialCode:
       {card && (
         <Card padding="lg" className="mt-6">
           <dl className="space-y-3 text-sm">
-            <div className="flex justify-between gap-4"><dt className="text-shop-muted">{t('code')}</dt><dd className="font-mono text-shop-accent">{card.code}</dd></div>
-            <div className="flex justify-between gap-4"><dt className="text-shop-muted">{t('type')}</dt><dd className="text-right">{kindLabel}{card.minutes ? ` (${t('minutes', { count: card.minutes })})` : ''}</dd></div>
-            <div className="flex justify-between gap-4"><dt className="text-shop-muted">{card.kind === 'amount' || card.issuedBy === 'admin' ? t('value') : t('paid')}</dt><dd className="text-lg font-bold text-shop-accent">{price(card.amount, language)}</dd></div>
-            {card.balance !== null && card.balance !== card.amount && <div className="flex justify-between gap-4"><dt className="text-shop-muted">{t('balance')}</dt><dd className="font-bold text-shop-accent">{price(card.balance, language)}</dd></div>}
-            <div className="flex justify-between gap-4"><dt className="text-shop-muted">{t('recipient')}</dt><dd>{card.recipientName}</dd></div>
-            <div className="flex justify-between gap-4"><dt className="text-shop-muted">{t('from')}</dt><dd>{card.senderName}</dd></div>
-            <div className="flex justify-between gap-4"><dt className="text-shop-muted">{t('status')}</dt><dd className={`font-medium ${statusTone}`}>{t(`statuses.${card.status}`)}</dd></div>
-            <div className="flex justify-between gap-4"><dt className="text-shop-muted">{t('issued')}</dt><dd>{date(card.issuedAt)}{card.issuedBy === 'admin' ? ` (${t('given')})` : ''}</dd></div>
-            <div className="flex justify-between gap-4"><dt className="text-shop-muted">{t('expires')}</dt><dd>{date(card.expiresAt)}</dd></div>
-            {card.redeemedAt && <div className="flex justify-between gap-4"><dt className="text-shop-muted">{t('redeemed')}</dt><dd>{date(card.redeemedAt)}</dd></div>}
+            <div className="flex justify-between gap-4"><dt className="text-text-muted">{t('code')}</dt><dd className="font-mono text-action-primary">{card.code}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-text-muted">{t('type')}</dt><dd className="text-right">{kindLabel}{card.minutes ? ` (${t('minutes', { count: card.minutes })})` : ''}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-text-muted">{card.kind === 'amount' || card.issuedBy === 'admin' ? t('value') : t('paid')}</dt><dd className="text-lg font-bold text-action-primary">{price(card.amount, language)}</dd></div>
+            {card.balance !== null && card.balance !== card.amount && <div className="flex justify-between gap-4"><dt className="text-text-muted">{t('balance')}</dt><dd className="font-bold text-action-primary">{price(card.balance, language)}</dd></div>}
+            <div className="flex justify-between gap-4"><dt className="text-text-muted">{t('recipient')}</dt><dd>{card.recipientName}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-text-muted">{t('from')}</dt><dd>{card.senderName}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-text-muted">{t('status')}</dt><dd className={`font-medium ${statusTone}`}>{t(`statuses.${card.status}`)}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-text-muted">{t('issued')}</dt><dd>{date(card.issuedAt)}{card.issuedBy === 'admin' ? ` (${t('given')})` : ''}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-text-muted">{t('expires')}</dt><dd>{date(card.expiresAt)}</dd></div>
+            {card.redeemedAt && <div className="flex justify-between gap-4"><dt className="text-text-muted">{t('redeemed')}</dt><dd>{date(card.redeemedAt)}</dd></div>}
           </dl>
           {card.sessionsTotal > 1 && (
-            <div className="mt-4 border-t border-shop-border pt-4">
-              <p className="flex justify-between text-sm"><span className="text-shop-muted">{t('sessions')}</span><span>{t('sessionsProgress', { used: card.sessionsUsed, total: card.sessionsTotal })}</span></p>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-shop-raised">
-                <div className="h-full rounded-full bg-shop-accent" style={{ width: `${Math.round((card.sessionsUsed / card.sessionsTotal) * 100)}%` }} />
+            <div className="mt-4 border-t border-border-default pt-4">
+              <p className="flex justify-between text-sm"><span className="text-text-muted">{t('sessions')}</span><span>{t('sessionsProgress', { used: card.sessionsUsed, total: card.sessionsTotal })}</span></p>
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-surface-raised">
+                <div className="h-full rounded-full bg-action-primary" style={{ width: `${Math.round((card.sessionsUsed / card.sessionsTotal) * 100)}%` }} />
               </div>
             </div>
           )}

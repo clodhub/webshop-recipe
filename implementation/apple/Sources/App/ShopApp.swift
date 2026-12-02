@@ -5,14 +5,14 @@ struct ShopApp: App {
     @State private var model: AppModel
 
     init() {
-        ShopFonts.register()
         _model = State(initialValue: AppModel.live())
     }
 
     var body: some Scene {
         let model = model
-        return ApplicationShell(ShellConfiguration(displayName: ShellSettings.current.displayName, tint: ShopTheme.Colour.accent,
-                                                   colourScheme: ShopTheme.scheme,
+        let shell = ThemeTokens.current.shell
+        return ApplicationShell(ShellConfiguration(displayName: ShellSettings.current.displayName, tint: shell.tint,
+                                                   colourScheme: shell.colourScheme,
                                                    becameActive: { Task { @MainActor in await model.becameActive() } })) {
             RootView().environment(model)
         }
@@ -53,12 +53,12 @@ struct RootView: View {
                     .tabItem { Label(AppText.tabsShop, systemImage: "storefront") }
                     .tag(AppTab.shop)
             }
-            .toolbarBackground(ShopTheme.Colour.surface, for: .tabBar)
+            .toolbarBackground(Color.surfaceDefault, for: .tabBar)
             .toolbarBackground(.visible, for: .tabBar)
         } else if let failure = model.failure {
             Column { FailureView(message: failure) { Task { await model.start() } } }.shopScreen()
         } else {
-            LoadingView().frame(maxWidth: .infinity, maxHeight: .infinity).background(ShopTheme.Colour.background.ignoresSafeArea())
+            LoadingView().frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.surfaceBase.ignoresSafeArea())
         }
     }
 }

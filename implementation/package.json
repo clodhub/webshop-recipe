@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "content": "node scripts/build-content.ts",
+    "content": "node scripts/build-content.ts && node scripts/theme-fonts.ts",
     "dev": "npm run content && next dev",
     "build": "npm run content && next build",
     "start": "next start",

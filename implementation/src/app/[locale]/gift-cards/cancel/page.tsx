@@ -25,7 +25,7 @@ export default async function GiftCardCancelPage({ params, searchParams }: Props
       <Container className="py-20">
         <div className="mx-auto max-w-lg text-center">
           <SectionHeading className="text-center">{t('title')}</SectionHeading>
-          <p className="mt-6 text-shop-muted">{t('message')}</p>
+          <p className="mt-6 text-text-muted">{t('message')}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <ButtonLink href={retry}>{t('tryAgain')}</ButtonLink>
             <ButtonLink href={prefix || '/'} variant="ghost">{t('backHome')}</ButtonLink>
