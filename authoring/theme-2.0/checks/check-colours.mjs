@@ -46,13 +46,16 @@ export async function check(t) {
     const palette = R.shellPalette(R.resolve(look(item.look)));
     t.ok(palette.dark === item.dark && JSON.stringify(palette.numbers) === JSON.stringify(item.numbers), `${item.look}: the palette differs from the fixture`);
   }
-  // The translucent look shows the grounds: drawn over the base instead, error, outline and onSurface would differ.
+  // The translucent look shows the grounds: drawn over the base instead, error, outline, outlineVariant and onSurface would differ.
+  // outline is text.muted, the control boundary, and outlineVariant border.default, the decorative line (README 1.11).
   const tokens = R.resolve(look("translucent"));
-  const base = R.parse(tokens.colour.surface.base), numbers = palettes.looks.find((p) => p.look === "translucent").numbers;
+  const base = R.parse(tokens.colour.surface.base), panel = R.over(tokens.colour.surface.default, base);
+  const numbers = palettes.looks.find((p) => p.look === "translucent").numbers;
   const argb = (c) => ((255 << 24) | (c.r << 16) | (c.g << 8) | c.b) >>> 0;
-  for (const [role, colour] of [["error", tokens.colour.status.error], ["outline", tokens.colour.border.default], ["onSurface", tokens.colour.text.primary]]) {
-    t.ok(numbers[role] !== argb(R.over(colour, base)), `translucent: ${role} drawn over the base would give the same number`);
+  for (const [role, colour] of [["error", tokens.colour.status.error], ["outline", tokens.colour.text.muted], ["outlineVariant", tokens.colour.border.default],
+    ["onSurface", tokens.colour.text.primary]]) {
+    t.ok(numbers[role] === argb(R.over(colour, panel)) && numbers[role] !== argb(R.over(colour, base)), `translucent: ${role} is not drawn over the panel, or the base would give the same number`);
   }
   t.facts = { linear, greys, halves, roundedDown, ratios, palettes: palettes.looks.length };
-  t.summary = `linear.json's ${linear} values equal their formula; adjustLightness gives hsl.json's ${greys} grey results and ${halves} half cases (${roundedDown} halves rounded down in 64-bit floating point); readablePairs gives the ${ratios} exact ratios of readable-pairs.json; shellPalette gives palette.json's ${palettes.looks.length} palettes, the translucent look's error, outline and onSurface drawn over the panel`;
+  t.summary = `linear.json's ${linear} values equal their formula; adjustLightness gives hsl.json's ${greys} grey results and ${halves} half cases (${roundedDown} halves rounded down in 64-bit floating point); readablePairs gives the ${ratios} exact ratios of readable-pairs.json; shellPalette gives palette.json's ${palettes.looks.length} palettes, the translucent look's error, outline (text.muted), outlineVariant (border.default) and onSurface drawn over the panel`;
 }

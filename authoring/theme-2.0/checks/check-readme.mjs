@@ -1,5 +1,5 @@
 // The README's statements, read from its text and compared with the drafts and with what the other checks found: the providers and
-// the default of 1.1 against ClodHub's classes/prepare_theme_candidates.py, the tables of 1.3, 1.4, 1.8, 1.9, 1.11 and section 3, the
+// the default of 1.1 against ClodHub's classes/prepare_theme_candidates.py, the tables of 1.3, 1.4, 1.6, 1.8, 1.9, 1.11 and section 3, the
 // values, rules and ratios quoted, and section 5's results; then no long dashes or abbreviations in any draft.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { CHECKS, DRAFTS, ROOT, applyPatch, bare, examples, look, read, themeDocument, validateShape } from "./lib.mjs";
@@ -79,6 +79,27 @@ export async function check(t, { facts }) {
     const v = p.value.value;
     return web.durations.milliseconds[p.path.split("/")[3]] === Math.floor((p.value.unit === "s" ? v * 1000 : v) + 0.5);
   }), "1.7: durations as whole milliseconds");
+  // 1.6: the pairs' table, kind by kind, in readablePairs' order; their counts; the control boundaries' lowest pair.
+  const pairRows = [...section("### 1.6", "### 1.7").matchAll(/^\| (text|boundary) \| (.+?) \| (.+?) \| ([\d.]+) \|$/gm)];
+  const names = (cell) => { let group = ""; return [...cell.matchAll(/`([\w.]+)`/g)].map((m) => (m[1].startsWith(".") ? group + m[1] : ((group = m[1].split(".")[0]), m[1]))); };
+  const tabled = pairRows.flatMap(([, kind, fores, grounds, minimum]) => names(fores).flatMap((fore) => names(grounds).map((ground) => [fore, ground, Number(minimum), kind])));
+  check(pairRows.length === 4 && JSON.stringify(tabled) === JSON.stringify(R.PAIRS), "1.6: the pairs' table");
+  const [, pairCount, textCount, boundaryCount] = claim(/That is (\d+) pairs, in this order: (\d+) of text and (\d+) of control boundaries/);
+  check([pairCount, textCount, boundaryCount].map(Number).join() === [R.PAIRS.length, facts.contrast.text, facts.contrast.boundary].join(), "1.6: the pairs' counts");
+  const [, boundaryLook, boundaryRole, boundaryGround, boundaryRatio] = claim(/The boundaries' lowest is ([a-z-]+)'s `([\w.]+)` on (the base|the panel|raised areas), (\d\.\d\d)\./);
+  const groundName = { "the base": "colour.surface.base", "the panel": "colour.surface.default", "raised areas": "colour.surface.raised" };
+  const { lowestBoundary } = facts.contrast;
+  check(lowestBoundary.look === boundaryLook && lowestBoundary.foreground === `colour.${boundaryRole}` && lowestBoundary.background === groundName[boundaryGround]
+    && R.floor2(lowestBoundary.ratio).toFixed(2) === boundaryRatio, "1.6: the control boundaries' lowest pair");
+  // 1.3, 1.6 and 1.11: the role that marks a control's boundary is the boundary pairs' foreground and the palette's outline; the
+  // decorative border is outlineVariant only.
+  const [, boundaryPath] = claim(/^\| `colour\.([\w.]+)` \| core \| [^|]*the boundary that identifies a control[^|]*\|$/m);
+  const [, decorativePath] = claim(/^\| `colour\.([\w.]+)` \| core \| Decorative only[^|]*\|$/m);
+  const [, outlineFrom, variantFrom] = claim(/^\| `outline`, `outlineVariant` \| `([\w.]+)`; `([\w.]+)` \| the panel \|$/m);
+  const boundaryFores = [...new Set(R.PAIRS.filter((p) => p[3] === "boundary").map((p) => p[0]))];
+  const others = [...section("### 1.11", "### 1.12").matchAll(/^\| (`\w+`(?:, `\w+`)*) \| (.+?) \| (.+?) \|$/gm)].filter((m) => !m[1].startsWith("`outline`")).map((m) => m[2]);
+  check(boundaryFores.join() === boundaryPath && outlineFrom === boundaryPath && variantFrom === decorativePath && decorativePath === "border.default"
+    && others.every((cell) => !cell.includes(`\`${decorativePath}\``)), "1.3, 1.6 and 1.11: the control boundary and the decorative border");
   // 1.5 and 1.6: sage's accent today, the lowest pair.
   const [, sageRatio] = claim(/`hex 2F7F86` on sage, accepted today, now reads at (\d\.\d\d):1/);
   check(facts.refusals.sageRatio?.toFixed(2) === sageRatio, "1.5: sage's hex 2F7F86");
@@ -154,7 +175,8 @@ export async function check(t, { facts }) {
   const [, rule8Form] = claim(/Its sentences read `(Rule 8: [^`]+)`/);
   const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const colourName = "colour\\.[\\w.]+(?: \\(derived\\))?";
-  const rule8 = new RegExp(`^${escape(rule8Form ?? "").replace("<foreground>", colourName).replace("<ground>", colourName).replace("<ratio>", "\\d+(?:\\.\\d{1,2})?")}$`);
+  const minimums = [...new Set(R.PAIRS.map((p) => p[2]))].map((m) => escape(String(m))).join("|");
+  const rule8 = new RegExp(`^${escape(rule8Form ?? "").replace("<foreground>", colourName).replace("<ground>", colourName).replace("<ratio>", "\\d+(?:\\.\\d{1,2})?").replace("<minimum>", `(?:${minimums})`)}$`);
   const blackSentences = R.validateTokenFile(look("black"), validateShape);
   check(blackSentences.length === 2 && blackSentences.every((sentence) => rule8.test(sentence) && sentence.includes("(derived)")), "1.12: rule 8's sentences");
   // 1.14: a font stack, the duration variable and the Tailwind font sizes.
@@ -199,8 +221,10 @@ export async function check(t, { facts }) {
   check(Number(ex) === f.schema.examples && Number(refused) === f.schema.refused && Number(malformed) === f.schema.malformed && Number(documents) === f.schema.documents && Number(parts) === f.schema.parts, "section 5: check-schema.mjs");
   const [exact, cases] = numbers(row("check-rules.mjs"), /(\d+) of (\d+) rule cases/);
   check(Number(exact) === f.rules.exact && Number(cases) === f.rules.cases, "section 5: check-rules.mjs");
-  const [low1, low1Look, low1Role, low2, low2Look, low2Colour] = numbers(row("check-contrast.mjs"), /lowest (\d\.\d\d) \(([a-z-]+)'s `([\w.]+)` on the base\) and (\d\.\d\d) \(([a-z-]+) without extras, `(\w+)`\)/);
-  check(low1 === shown(lowest) && low1Look === lowest.look && `colour.${low1Role}` === lowest.foreground && low2 === shown(lowestConsumer) && low2Look === lowestConsumer.look && low2Colour === lowestConsumer.foreground, "section 5: check-contrast.mjs");
+  const [low1, low1Look, low1Role, low2, low2Look, low2Colour, low3, low3Look, low3Role, low3Ground] = numbers(row("check-contrast.mjs"),
+    /lowest (\d\.\d\d) \(([a-z-]+)'s `([\w.]+)` on the base\) and (\d\.\d\d) \(([a-z-]+) without extras, `(\w+)`\); control boundaries lowest (\d\.\d\d) \(([a-z-]+)'s `([\w.]+)` on (the base|the panel|raised areas)\)/);
+  check(low1 === shown(lowest) && low1Look === lowest.look && `colour.${low1Role}` === lowest.foreground && low2 === shown(lowestConsumer) && low2Look === lowestConsumer.look && low2Colour === lowestConsumer.foreground
+    && low3 === shown(lowestBoundary) && low3Look === lowestBoundary.look && `colour.${low3Role}` === lowestBoundary.foreground && groundName[low3Ground] === lowestBoundary.background, "section 5: check-contrast.mjs");
   const [settings, resolutions, accepted, refusedResolutions] = numbers(row("check-refusals.mjs"), /(\d+) settings and (\d+) resolutions: (\d+) accepted, (\d+) refused/);
   check(Number(settings) === f.refusals.settings && Number(resolutions) === f.refusals.resolutions && Number(accepted) === f.refusals.accepted && Number(refusedResolutions) === f.refusals.refused, "section 5: check-refusals.mjs");
   const [byteFixtures, alphas] = numbers(row("check-alpha.mjs"), /(\d+) fixtures; (\d+) alphas/);

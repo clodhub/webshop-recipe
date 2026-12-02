@@ -300,7 +300,7 @@
               "allOf": [
                 { "$ref": "#/$defs/ColourToken" }
               ],
-              "description": "Core. Hints, captions, placeholders and labels of disabled controls."
+              "description": "Core. Hints, captions, placeholders and labels of disabled controls, and the boundary that identifies a control: a field's outline, a checkbox, a radio button. Read at 4.5:1 as text and at 3:1 as a boundary."
             }
           },
           "required": ["primary", "muted"],
@@ -341,14 +341,14 @@
         },
         "border": {
           "type": "object",
-          "description": "Lines.",
+          "description": "Decorative lines.",
           "properties": {
             "$description": { "type": "string" },
             "default": {
               "allOf": [
                 { "$ref": "#/$defs/ColourToken" }
               ],
-              "description": "Core. Lines between and around panels, fields and rows."
+              "description": "Core. Decorative only: dividers and the edges of panels and cards. A control's boundary uses colour.text.muted."
             }
           },
           "required": ["default"],

@@ -272,12 +272,12 @@ write("hsl.json", {
 // The readable pairs, exact, and the palettes.
 const pairLooks = [...Object.keys(examples), "translucent"];
 write("readable-pairs.json", {
-  description: "readablePairs for each example and the translucent test look: the exact ratio of each pair, luminance from linear.json; only messages and UnreadableTheme's data round ratios down to two decimals.",
+  description: "readablePairs for each example and the translucent test look (README 1.6): 32 pairs each, 29 of text at 4.5, then text.muted as the boundary that identifies a control, at 3, on the base, the panel and the raised colour, each pair with its kind. The exact ratio of each pair, luminance from linear.json; only messages and UnreadableTheme's data round ratios down to two decimals.",
   looks: pairLooks.map((name) => ({ look: name, pairs: R.pairsFor(R.resolve(looks[name])) })),
 }, 150);
 const paletteLooks = [...Object.keys(examples), "black-stated", "grey", "translucent"];
 write("palette.json", {
-  description: "shellPalette for each example and test look (README 1.11): background and surface drawn over the base, every other role over the panel, each on-colour over its role's drawn colour. The translucent look's text, border and error colours have alpha, so the grounds show in its numbers. Numbers are 0xAARRGGBB.",
+  description: "shellPalette for each example and test look (README 1.11): background and surface drawn over the base, every other role over the panel, each on-colour over its role's drawn colour; outline is text.muted, the boundary that identifies a control, and outlineVariant border.default, the decorative line. The translucent look's text, border and error colours have alpha, so the grounds show in its numbers. Numbers are 0xAARRGGBB.",
   looks: paletteLooks.map((name) => {
     const palette = R.shellPalette(R.resolve(looks[name]));
     return { look: name, dark: palette.dark, numbers: palette.numbers, colours: Object.fromEntries(Object.entries(palette.colours).map(([k, v]) => [k, R.hexOf(v)])) };

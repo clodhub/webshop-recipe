@@ -233,18 +233,20 @@ export function grounds(tokens) {
   return { "surface.base": base, "surface.default": panel, "surface.raised": over(c.surface.raised, panel), "action.primary": parse(c.action.primary),
     "action.primaryHover": over(c.action.primaryHover, base), "action.primaryPressed": over(c.action.primaryPressed, base) };
 }
-// The theme's readable pairs: 29.
+// The theme's readable pairs (README 1.6), in readablePairs' order: 29 of text at 4.5, then text.muted as the boundary that
+// identifies a control, at 3, on each surface it sits on.
 export const PAIRS = [
   ...["text.primary", "text.secondary", "text.muted", "action.primary", "action.primaryHover", "action.primaryPressed"]
-    .flatMap((f) => ["surface.base", "surface.default", "surface.raised"].map((g) => [f, g, 4.5])),
-  ...["action.primary", "action.primaryHover", "action.primaryPressed"].map((g) => ["action.onPrimary", g, 4.5]),
-  ...["status.error", "status.success", "status.warning", "status.info"].flatMap((f) => ["surface.base", "surface.default"].map((g) => [f, g, 4.5])),
+    .flatMap((f) => ["surface.base", "surface.default", "surface.raised"].map((g) => [f, g, 4.5, "text"])),
+  ...["action.primary", "action.primaryHover", "action.primaryPressed"].map((g) => ["action.onPrimary", g, 4.5, "text"]),
+  ...["status.error", "status.success", "status.warning", "status.info"].flatMap((f) => ["surface.base", "surface.default"].map((g) => [f, g, 4.5, "text"])),
+  ...["surface.base", "surface.default", "surface.raised"].map((g) => ["text.muted", g, 3, "boundary"]),
 ];
 export function pairsFor(tokens, pairs = PAIRS) {
   const g = grounds(tokens);
-  return pairs.map(([fore, back, minimum]) => {
+  return pairs.map(([fore, back, minimum, kind]) => {
     const ratio = contrast(get(tokens.colour, fore), g[back]);
-    return { foreground: `colour.${fore}`, background: `colour.${back}`, ratio, minimum, passes: ratio >= minimum };
+    return { foreground: `colour.${fore}`, background: `colour.${back}`, kind, ratio, minimum, passes: ratio >= minimum };
   });
 }
 
@@ -262,7 +264,8 @@ export function resolveChecked(file, settings = {}) {
 
 const argb = (c) => ((255 << 24) | (c.r << 16) | (c.g << 8) | c.b) >>> 0;
 // android-host's palette (README 1.11): background and surface drawn over the base; every other role over the panel (surface.default
-// drawn over the base), error and outline included; each on-colour over its role's drawn colour.
+// drawn over the base), error and outline included; each on-colour over its role's drawn colour. outline is the boundary that
+// identifies a control, text.muted; outlineVariant the decorative line, border.default.
 export function shellPalette(tokens) {
   const c = tokens.colour;
   const base = parse(c.surface.base);
@@ -270,7 +273,7 @@ export function shellPalette(tokens) {
   const raised = over(c.surface.raised, panel);
   const primary = over(c.action.primary, panel);
   const secondary = over(c.action.primaryHover, panel);
-  const outline = over(c.border.default, panel);
+  const outline = over(c.text.muted, panel), outlineVariant = over(c.border.default, panel);
   const error = over(c.status.error, panel);
   const p = {
     primary, onPrimary: over(c.action.onPrimary, primary),
@@ -280,7 +283,7 @@ export function shellPalette(tokens) {
     surface: panel, onSurface: over(c.text.primary, panel),
     surfaceVariant: raised, onSurfaceVariant: over(c.text.secondary, raised),
     surfaceContainer: panel, surfaceContainerHigh: raised, surfaceContainerHighest: raised,
-    outline, outlineVariant: outline, error, onError: moreReadable(WHITE, BLACK, error),
+    outline, outlineVariant, error, onError: moreReadable(WHITE, BLACK, error),
   };
   return { dark: tokens.scheme === "dark", colours: p, numbers: Object.fromEntries(Object.entries(p).map(([k, v]) => [k, argb(v)])) };
 }

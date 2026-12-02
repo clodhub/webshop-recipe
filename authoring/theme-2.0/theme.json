@@ -21,7 +21,7 @@
     },
     {
       "name": "validateTokenFile",
-      "description": "The problems with a token file, one sentence each, starting Rule N:, N the number of the rule it breaks (README, Validation); an empty list means a usable 2.0.0 file. Rule 1 is the shape (theme.tokens.schema.json), rules 2 to 8 the rules a schema cannot state, among them the readable pairs of the resolved tokens, derived colours included. Rule 8's sentences read Rule 8: <foreground> on <ground>: <ratio rounded down to two decimals> below 4.5, a derived colour followed by (derived), and the look can state that colour itself.",
+      "description": "The problems with a token file, one sentence each, starting Rule N:, N the number of the rule it breaks (README, Validation); an empty list means a usable 2.0.0 file. Rule 1 is the shape (theme.tokens.schema.json), rules 2 to 8 the rules a schema cannot state, among them the readable pairs of the resolved tokens, derived colours included. Rule 8's sentences read Rule 8: <foreground> on <ground>: <ratio rounded down to two decimals> below <minimum>, a derived colour followed by (derived), and the look can state that colour itself.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -331,7 +331,7 @@
     },
     {
       "name": "readablePairs",
-      "description": "The 29 readable pairs of the tokens (README, Readable text): the foreground, the ground it is drawn on, the exact ratio, the minimum (4.5) and whether it passes, the exact ratio compared with the minimum. Only messages and UnreadableTheme's data show ratios rounded down to two decimals, floor(r times 100) / 100. The grounds are opaque: the panel drawn over the base, the raised colour over the panel. Extras are not among them: the consumers that document extras check their own pairs.",
+      "description": "The 32 readable pairs of the tokens (README, Readable text), in this order: 29 of kind text at 4.5, then 3 of kind boundary at 3, colour.text.muted as the boundary that identifies a control on the base, the panel and the raised colour. Each gives the foreground, the ground it is drawn on, the kind, the exact ratio, the minimum and whether it passes, the exact ratio compared with the minimum. Only messages and UnreadableTheme's data show ratios rounded down to two decimals, floor(r times 100) / 100. The grounds are opaque: the panel drawn over the base, the raised colour over the panel. Extras are not among them: the consumers that document extras check their own pairs.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -529,7 +529,7 @@
     },
     {
       "name": "shellPalette",
-      "description": "android-host's palette: dark, and the Material 3 colour scheme roles as 0xAARRGGBB numbers (README, Scheme and hosts). background and surface are drawn over the base; every other role over the panel (surface.default drawn over the base), error and outline included; each on-colour over its role's drawn colour; all with colourOver. Kotlin: ThemeTokens.shellPalette.",
+      "description": "android-host's palette: dark, and the Material 3 colour scheme roles as 0xAARRGGBB numbers (README, Scheme and hosts). background and surface are drawn over the base; every other role over the panel (surface.default drawn over the base), error and outline included; each on-colour over its role's drawn colour; all with colourOver. outline is colour.text.muted, the boundary that identifies a control; outlineVariant is colour.border.default, the decorative line. Kotlin: ThemeTokens.shellPalette.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -1089,7 +1089,7 @@
                 "allOf": [
                   { "$ref": "#/components/schemas/ColourToken" }
                 ],
-                "description": "Core. Hints, captions, placeholders and labels of disabled controls."
+                "description": "Core. Hints, captions, placeholders and labels of disabled controls, and the boundary that identifies a control: a field's outline, a checkbox, a radio button. Read at 4.5:1 as text and at 3:1 as a boundary."
               }
             },
             "required": ["primary", "muted"],
@@ -1130,14 +1130,14 @@
           },
           "border": {
             "type": "object",
-            "description": "Lines.",
+            "description": "Decorative lines.",
             "properties": {
               "$description": { "type": "string" },
               "default": {
                 "allOf": [
                   { "$ref": "#/components/schemas/ColourToken" }
                 ],
-                "description": "Core. Lines between and around panels, fields and rows."
+                "description": "Core. Decorative only: dividers and the edges of panels and cards. A control's boundary uses colour.text.muted."
               }
             },
             "required": ["default"],
@@ -1946,6 +1946,10 @@
         "properties": {
           "foreground": { "type": "string", "pattern": "^colour\\." },
           "background": { "type": "string", "pattern": "^colour\\." },
+          "kind": {
+            "enum": ["text", "boundary"],
+            "description": "text: read as text, minimum 4.5. boundary: the line that identifies a control, minimum 3."
+          },
           "ratio": {
             "type": "number",
             "minimum": 1,
@@ -1955,7 +1959,7 @@
           "minimum": { "type": "number" },
           "passes": { "type": "boolean", "description": "The exact ratio is at least the minimum." }
         },
-        "required": ["foreground", "background", "ratio", "minimum", "passes"],
+        "required": ["foreground", "background", "kind", "ratio", "minimum", "passes"],
         "additionalProperties": false
       },
       "CssVariables": {
