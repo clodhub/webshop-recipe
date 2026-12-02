@@ -82,15 +82,15 @@
       "includedWhen": null
     },
     {
-      "id": "site-theme",
+      "id": "theme",
       "class": {
-        "name": "pkg:clod/com.clodhub/site-theme-class",
-        "version": "1.0.0",
-        "digest": "22420819447dd8b884dd21eb040150698d8c62ec090c52d229fa934e677adb71"
+        "name": "pkg:clod/com.clodhub/theme-class",
+        "version": "2.0.0",
+        "digest": "1716b904aca9ceffe14f8991da6dda6953da0f4aefad88b085fd1ee1d2277135"
       },
       "preferred": {
-        "name": "pkg:clod/com.clodhub/site-theme",
-        "version": "0.2.0"
+        "name": "pkg:clod/com.clodhub/theme-noir",
+        "version": "0.1.0"
       },
       "configuration": {},
       "includedWhen": null
@@ -497,6 +497,29 @@
           "version": "0.1.0"
         }
       ]
+    },
+    {
+      "id": "look",
+      "slot": "theme",
+      "candidates": [
+        {
+          "component": "pkg:clod/com.clodhub/theme-noir",
+          "profile": "any",
+          "includedWhen": "look == 'noir'"
+        },
+        {
+          "component": "pkg:clod/com.clodhub/theme-ivory",
+          "profile": "any",
+          "includedWhen": "look == 'ivory'",
+          "version": "0.1.0"
+        },
+        {
+          "component": "pkg:clod/com.clodhub/theme-sage",
+          "profile": "any",
+          "includedWhen": "look == 'sage'",
+          "version": "0.1.0"
+        }
+      ]
     }
   ],
   "scale": {
@@ -641,25 +664,19 @@
         "sage"
       ],
       "default": "noir",
-      "effects": [
-        {
-          "sets": {
-            "site-theme.themeName": "$answer"
-          }
-        }
-      ]
+      "effects": []
     },
     {
       "id": "accentColour",
       "ask": "default",
       "question": "Which accent colour, written hex and six hexadecimal digits (for example hex C9A84C)? Leave empty for the look's own.",
-      "askAgent": "The brand colour, written as `hex RRGGBB` (for example `hex C9A84C`); empty keeps the look's accent.",
+      "askAgent": "The brand colour, written as `hex RRGGBB` (for example `hex C9A84C`); empty keeps the look's accent. It must read at 4.5:1 on the look's surfaces, and so must the hover and pressed colours derived from it, or the build stops on every platform.",
       "type": "text",
       "default": "",
       "effects": [
         {
           "sets": {
-            "site-theme.accentColour": "$answer"
+            "theme.primaryColour": "$answer"
           }
         }
       ]
@@ -1570,12 +1587,12 @@
     },
     {
       "source": {
-        "instance": "site-theme",
-        "port": "site-theme"
+        "instance": "theme",
+        "port": "theme"
       },
       "target": {
         "instance": "application",
-        "port": "site-theme"
+        "port": "theme"
       }
     },
     {
@@ -2057,7 +2074,7 @@
           "defaultLanguage": "en",
           "currency": "EUR",
           "look": "noir",
-          "accentColour": "hex 2F6B4F",
+          "accentColour": "hex D4A843",
           "icons": "lucide",
           "businessType": "LocalBusiness",
           "booking": true,

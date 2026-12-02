@@ -55,10 +55,10 @@
 <text xml:space="preserve" text-anchor="start" x="415.12" y="-1664.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">required / one</text>
 <polygon fill="#222b3a" stroke="none" points="535,-1654 535,-1714 605.5,-1714 605.5,-1654 535,-1654"/>
 <polygon fill="#222b3a" stroke="none" points="365.25,-1593 365.25,-1653 534,-1653 534,-1593 365.25,-1593"/>
-<text xml:space="preserve" text-anchor="start" x="410.25" y="-1633.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#65d6ff">●</text>
-<text xml:space="preserve" text-anchor="start" x="417.75" y="-1633.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa"> Site theme</text>
-<text xml:space="preserve" text-anchor="start" x="374.25" y="-1623.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface:</text>
-<text xml:space="preserve" text-anchor="start" x="374.25" y="-1613.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">com.clodhub/site&#45;theme @ 1.0.0</text>
+<text xml:space="preserve" text-anchor="start" x="420.75" y="-1633.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#65d6ff">●</text>
+<text xml:space="preserve" text-anchor="start" x="428.25" y="-1633.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa"> Theme</text>
+<text xml:space="preserve" text-anchor="start" x="374.25" y="-1623.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface: com.clodhub/theme @</text>
+<text xml:space="preserve" text-anchor="start" x="434.62" y="-1613.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">2.0.0</text>
 <text xml:space="preserve" text-anchor="start" x="415.88" y="-1603.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">required / one</text>
 <polygon fill="#222b3a" stroke="none" points="535,-1593 535,-1653 605.5,-1653 605.5,-1593 535,-1593"/>
 <polygon fill="#222b3a" stroke="none" points="365.25,-1522 365.25,-1592 534,-1592 534,-1522 365.25,-1522"/>
@@ -271,10 +271,10 @@
 <text xml:space="preserve" text-anchor="start" x="152.88" y="-1664.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">provided output</text>
 <polygon fill="#222b3a" stroke="none" points="39,-1593 39,-1653 96,-1653 96,-1593 39,-1593"/>
 <polygon fill="#222b3a" stroke="none" points="97,-1593 97,-1653 265.75,-1653 265.75,-1593 97,-1593"/>
-<text xml:space="preserve" text-anchor="start" x="150.25" y="-1633.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa">Site theme </text>
-<text xml:space="preserve" text-anchor="start" x="213.25" y="-1633.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#65d6ff">●</text>
-<text xml:space="preserve" text-anchor="start" x="114.25" y="-1623.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface:</text>
-<text xml:space="preserve" text-anchor="start" x="114.25" y="-1613.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">com.clodhub/site&#45;theme @ 1.0.0</text>
+<text xml:space="preserve" text-anchor="start" x="160.75" y="-1633.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#edf2fa">Theme </text>
+<text xml:space="preserve" text-anchor="start" x="202.75" y="-1633.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#65d6ff">●</text>
+<text xml:space="preserve" text-anchor="start" x="114.25" y="-1623.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">interface: com.clodhub/theme @</text>
+<text xml:space="preserve" text-anchor="start" x="174.62" y="-1613.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">2.0.0</text>
 <text xml:space="preserve" text-anchor="start" x="152.12" y="-1603.5" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#edf2fa">provided output</text>
 <polygon fill="#222b3a" stroke="none" points="39,-1522 39,-1592 96,-1592 96,-1522 39,-1522"/>
 <polygon fill="#222b3a" stroke="none" points="97,-1522 97,-1592 265.75,-1592 265.75,-1522 97,-1522"/>

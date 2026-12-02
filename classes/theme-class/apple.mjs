@@ -10,10 +10,21 @@ const candidate = await load("server/index.ts");
 const file = candidate.tokenFile();
 const current = reference.resolveChecked(file, candidate.installedSettings());
 const fixtures = JSON.parse(readFileSync(new URL("./fixtures/shared.json", import.meta.url), "utf8"));
-const swiftString = value => JSON.stringify(value).replace(/\\u([0-9a-f]{4})/gi, "\\u{$1}");
+const swiftString = value => {
+  if (typeof value !== "string") return JSON.stringify(value);
+  return '"' + [...value].map(character => {
+    if (character === "\\") return "\\\\";
+    if (character === '"') return '\\"';
+    const scalar = character.codePointAt(0);
+    return scalar < 32 || scalar === 127 ? `\\u{${scalar.toString(16)}}` : character;
+  }).join("") + '"';
+};
 const lines = [];
 let serial = 0;
 const emit = line => lines.push(line);
+for (const text of ["literal \\u0041", "\\(not interpolation)", "\b\f\0", "é e\u0301 中 😀"]) {
+  emit(`precondition(Array(${swiftString(text)}.utf8) == ${JSON.stringify([...Buffer.from(text, "utf8")])} as [UInt8]); checks += 1`);
+}
 function values(expression, expected, key = "") {
   if (expected === null) {
     emit(`if let _ = ${expression} { fatalError("Expected no ${key}") }; checks += 1`);

@@ -2254,7 +2254,7 @@
       "reference": {
         "name": "pkg:clod/com.clodhub/theme-class",
         "version": "2.0.0",
-        "digest": "559c5be683add360bef7b8767551b482a930c94ebc1a7015ad0879af834732f7"
+        "digest": "1716b904aca9ceffe14f8991da6dda6953da0f4aefad88b085fd1ee1d2277135"
       },
       "descriptor": {
         "format": 3,
@@ -2309,7 +2309,7 @@
         "inventory": [
           {
             "path": "classes/theme-class/apple.mjs",
-            "digest": "d1a5c253024f0e6300f66d0f1a1b00aa55c3795464ab1baf0b2977781bd85f1c"
+            "digest": "5c39266935dc10be52eb25d5e8c9d115c8fce1a3499904f6c0f07b928415e3b3"
           },
           {
             "path": "classes/theme-class/check.mjs",
@@ -2322,6 +2322,10 @@
           {
             "path": "classes/theme-class/fixtures/shared.json",
             "digest": "9a36eb1e13be80a28191ae1b3057dfe582c3f3f8bca34641947e0b0e1e8f6f23"
+          },
+          {
+            "path": "classes/theme-class/kotlin.mjs",
+            "digest": "6beb6d29e8b2a41ec568a566a718f65422f9822fa254118f89f0dbc18d3dd237"
           },
           {
             "path": "classes/theme-class/reference.mjs",
@@ -2378,6 +2382,30 @@
             },
             "fixtures": [
               "classes/theme-class/apple.mjs"
+            ],
+            "locks": [],
+            "network": false,
+            "timeoutSeconds": 180,
+            "expectedExit": 0,
+            "scope": "required-local",
+            "requirements": []
+          },
+          {
+            "id": "kotlin-values",
+            "root": "package",
+            "argv": [
+              "node",
+              "classes/theme-class/kotlin.mjs"
+            ],
+            "cwd": ".",
+            "prepare": [],
+            "tools": {
+              "node": "26.5",
+              "kotlinc": "2.4",
+              "java": "26"
+            },
+            "fixtures": [
+              "classes/theme-class/kotlin.mjs"
             ],
             "locks": [],
             "network": false,
