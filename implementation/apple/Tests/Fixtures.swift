@@ -122,8 +122,23 @@ final class FakeReminderCenter: ReminderCenter, @unchecked Sendable {
     func removeDeliveredNotifications(withIdentifiers identifiers: [String]) {}
 }
 
-// What every model test starts from: the example shop, a client over the fixtures, an empty wallet in memory and reminders
-// in a fake center, on 26 November 2026 at 09:00 UTC.
+// The payment sheet as the models see it: each presentation recorded and answered in turn (completed when nothing is
+// scripted). A simulated payment it completes is paid through the shop, as the simulated sheet pays it.
+@MainActor
+final class FakeSheet: SheetPaying {
+    var outcomes: [SheetPaymentOutcome] = []
+    private(set) var requests: [SheetPaymentRequest] = []
+
+    func present(_ request: SheetPaymentRequest) async -> SheetPaymentOutcome {
+        requests.append(request)
+        let outcome = outcomes.isEmpty ? .completed : outcomes.removeFirst()
+        if outcome == .completed, case .simulated(_, let settle) = request, let refusal = await settle() { return .failed(refusal) }
+        return outcome
+    }
+}
+
+// What every model test starts from: the example shop, a client over the fixtures, an empty wallet in memory, reminders in a
+// fake center and a fake payment sheet, on 26 November 2026 at 09:00 UTC.
 @MainActor
 class ShopTestCase: XCTestCase {
     var transport: FixtureTransport!
@@ -131,6 +146,7 @@ class ShopTestCase: XCTestCase {
     var center: FakeReminderCenter!
     var wallet: WalletModel!
     var shop: ShopHTTP.Shop!
+    var sheet: FakeSheet!
     let now = ISO8601DateFormatter().date(from: "2026-11-26T09:00:00Z")!
     private var suite = ""
 
@@ -146,6 +162,16 @@ class ShopTestCase: XCTestCase {
         wallet.now = { [now] in now }
         wallet.shopName = "Example Shop"
         shop = try FixtureTransport.value("shop/shop-get.en", as: ShopHTTP.Shop.self)
+        sheet = FakeSheet()
+    }
+
+    // The example shop gone live, with its publishable key.
+    func liveShop() -> ShopHTTP.Shop {
+        var live = shop!
+        live.live = true
+        live.payment.mode = .live
+        live.payment.publishableKey = "pk_test_example"
+        return live
     }
 
     override func tearDown() async throws {

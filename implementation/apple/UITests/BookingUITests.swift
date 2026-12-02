@@ -1,53 +1,16 @@
 import XCTest
 
-// Against a running shop: browse the catalogue, book a time, pay on the shop's simulated payment page in Safari, come back,
-// and find the booking confirmed in the wallet; then a gift card, the shop in Spanish with larger text, and the other screens.
+// Against a running shop that is not live: browse the catalogue, book a time, pay in the app's simulated sheet and find the
+// booking confirmed in the wallet; then a gift card paid another way, on the shop's simulated payment page in Safari; the
+// shop in Spanish with larger text, the other screens, and times on both clocks.
 final class BookingUITests: ShopUITestCase {
-    func testBookPayInTheBrowserAndFindTheBookingInTheWallet() throws {
+    func testBookPayInTheSheetAndFindTheBookingInTheWallet() throws {
+        guard try payment().mode == "simulated" else { throw XCTSkip("a shop that is not live") }
         app.launchArguments += ["-resetWallet", "YES"]
         app.launch()
-        let services = tab("Services")
-        XCTAssertTrue(services.waitForExistence(timeout: 60), "the shop answered")
-        shot("01-home")
-        services.tap()
-
-        let category = app.buttons["category-example-category-1"]
-        XCTAssertTrue(category.waitForExistence(timeout: 30))
-        shot("02-services")
-        category.tap()
-        let item = app.buttons["item-example-service-1"]
-        XCTAssertTrue(item.waitForExistence(timeout: 10))
-        shot("03-category")
-        item.tap()
-        let book = app.buttons["book-60"]
-        XCTAssertTrue(book.waitForExistence(timeout: 10))
-        shot("04-item")
-        book.tap()
-
-        // Each day reads as its full date and its state, as booking-calendar gives it to VoiceOver. A day open by its hours
-        // may have no free time left; the next one is tried then.
-        let days = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@ AND enabled == true", ", available"))
-        XCTAssertTrue(days.firstMatch.waitForExistence(timeout: 30))
-        shot("05-day")
-        let time = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "[0-9]{1,2}:[0-9]{2}.*")).firstMatch
-        for index in 0..<min(days.count, 8) {
-            days.element(boundBy: index).tap()
-            if time.waitForExistence(timeout: 10) { break }
-            app.buttons["booking-back"].tap()
-        }
-        XCTAssertTrue(time.exists, "a day with a free time")
-        shot("06-time")
-        let chosen = time.label
-        time.tap()
-
-        type("booking-name", "Sam Example")
-        type("booking-phone", "600000001")
-        type("booking-email", "app.test@example.com\n")
-        shot("07-details")
-        app.buttons["booking-continue"].tap()
+        let chosen = bookUntilSummary(name: "Sam Example", email: "app.test@example.com", shots: true)
 
         let pay = app.buttons["booking-pay"]
-        XCTAssertTrue(pay.waitForExistence(timeout: 30))
         // The summary writes the time as the times grid did, and the free cancellation as a time to come or as none.
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH %@", " at \(chosen)")).firstMatch.exists, "the summary shows \(chosen)")
         let cancellation = app.staticTexts["booking-free-cancellation"]
@@ -56,27 +19,12 @@ final class BookingUITests: ShopUITestCase {
         shot("08-summary")
         pay.tap()
 
-        // The shop's simulated payment page, in Safari.
-        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
-        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 30), "the payment page opened in the browser")
-        let paySimulated = safari.buttons["Pay (simulated)"]
-        XCTAssertTrue(paySimulated.waitForExistence(timeout: 60))
-        // On a first visit the site's cookie banner covers the page: the customer answers it first.
-        let essentialOnly = safari.buttons["Reject all"]
-        if essentialOnly.waitForExistence(timeout: 10) {
-            shot("09-payment-page-cookies")
-            essentialOnly.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-            XCTAssertTrue(essentialOnly.waitForNonExistence(timeout: 10))
-        }
-        // The page's button is in Safari's tree before the page is drawn; it is tapped where it is drawn.
-        _ = XCTWaiter.wait(for: [expectation(for: NSPredicate(format: "hittable == true"), evaluatedWith: paySimulated)], timeout: 30)
-        shot("09-payment-page")
-        paySimulated.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        XCTAssertTrue(paySimulated.waitForNonExistence(timeout: 30), "the page went on to the shop's success page")
-        shot("10-paid")
-
-        // Back in the app, which reads the booking's state.
-        app.activate()
+        // A shop that is not live takes the sheet's payment in the app's simulated sheet.
+        let sheetPay = app.buttons["simulated-sheet-pay"]
+        XCTAssertTrue(sheetPay.waitForExistence(timeout: 30), "the simulated sheet")
+        XCTAssertEqual(app.staticTexts["simulated-sheet-amount"].label, "€25")
+        shot("09-simulated-sheet")
+        sheetPay.tap()
         let done = app.descendants(matching: .any)["booking-done"]
         XCTAssertTrue(done.waitForExistence(timeout: 30), "the booking is confirmed")
         shot("11-confirmed")
@@ -123,10 +71,12 @@ final class BookingUITests: ShopUITestCase {
         shot("13-wallet")
     }
 
-    // A gift card through the same payment page. The buyer's address is confirmed with the emailed code, which a simulated
-    // shop keeps in its outbox: the test reads it there with the admin PIN (ADMIN_PIN, given as TEST_RUNNER_ADMIN_PIN).
+    // A gift card paid another way: on the payment page, here the shop's simulated one, in Safari. The buyer's address is
+    // confirmed with the emailed code, which a simulated shop keeps in its outbox: the test reads it there with the admin PIN
+    // (ADMIN_PIN, given as TEST_RUNNER_ADMIN_PIN).
     func testBuyAGiftCardAndFindItInTheWallet() throws {
         guard environment["ADMIN_PIN"] != nil else { throw XCTSkip("ADMIN_PIN reads the emailed code from the shop's outbox") }
+        guard try payment().mode == "simulated" else { throw XCTSkip("a shop that is not live") }
         let buyer = "app.buyer.\(Int(Date().timeIntervalSince1970))@example.com"
         app.launch()
         let gifts = tab("Gift cards")
@@ -140,9 +90,9 @@ final class BookingUITests: ShopUITestCase {
         type("gift-recipient-name", "Jo Recipient")
         type("gift-recipient-email", "jo.recipient@example.com\n")
         shot("16-gift-card-details")
-        let buy = app.buttons["gift-buy"]
-        for _ in 0..<4 where app.tabBars.firstMatch.exists && buy.frame.maxY > app.tabBars.firstMatch.frame.minY { app.swipeUp() }
-        buy.tap()
+        let otherWays = app.buttons["gift-other-ways"]
+        reveal(otherWays)
+        otherWays.tap()
 
         let send = app.buttons["verification-send"]
         XCTAssertTrue(send.waitForExistence(timeout: 30), "the buyer's address is confirmed first")

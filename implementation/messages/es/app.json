@@ -87,7 +87,12 @@
       "openAgain": "Abrir de nuevo la página de pago",
       "check": "Ya he pagado",
       "notYet": "El pago aún no ha llegado.",
-      "expired": "Se ha acabado el plazo para pagar, así que no se ha reservado ni comprado nada. Por favor, empieza de nuevo."
+      "expired": "Se ha acabado el plazo para pagar, así que no se ha reservado ni comprado nada. Por favor, empieza de nuevo.",
+      "otherWays": "Otras formas de pago",
+      "sheetWaiting": "Aún no has pagado. Puedes pagar ahora, aquí en la aplicación.",
+      "confirming": "Pago hecho. Esperando la confirmación.",
+      "simulatedTitle": "Pago de prueba",
+      "simulatedText": "Los pagos aún no son reales, así que no se cobra nada."
     },
     "verification": {
       "title": "Confirma tu correo electrónico",

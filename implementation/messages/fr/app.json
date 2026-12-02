@@ -87,7 +87,12 @@
       "openAgain": "Rouvrir la page de paiement",
       "check": "J'ai payé",
       "notYet": "Le paiement n'est pas encore arrivé.",
-      "expired": "Le délai de paiement est passé : rien n'a été réservé ni acheté. Veuillez recommencer."
+      "expired": "Le délai de paiement est passé : rien n'a été réservé ni acheté. Veuillez recommencer.",
+      "otherWays": "Autres moyens de paiement",
+      "sheetWaiting": "Pas encore payé. Vous pouvez payer maintenant, ici dans l'application.",
+      "confirming": "Paiement effectué. En attente de la confirmation.",
+      "simulatedTitle": "Paiement test",
+      "simulatedText": "Les paiements ne sont pas encore réels, rien n'est donc débité."
     },
     "verification": {
       "title": "Confirmez votre adresse e-mail",

@@ -87,7 +87,12 @@
       "openAgain": "Zahlungsseite erneut öffnen",
       "check": "Ich habe bezahlt",
       "notYet": "Die Zahlung ist noch nicht eingegangen.",
-      "expired": "Die Zahlungsfrist ist abgelaufen, daher wurde nichts gebucht oder gekauft. Bitte beginnen Sie von vorn."
+      "expired": "Die Zahlungsfrist ist abgelaufen, daher wurde nichts gebucht oder gekauft. Bitte beginnen Sie von vorn.",
+      "otherWays": "Andere Zahlungsarten",
+      "sheetWaiting": "Noch nicht bezahlt. Sie können jetzt hier in der App bezahlen.",
+      "confirming": "Zahlung erfolgt. Wir warten auf die Bestätigung.",
+      "simulatedTitle": "Testzahlung",
+      "simulatedText": "Zahlungen sind noch nicht echt, es wird also nichts abgebucht."
     },
     "verification": {
       "title": "E-Mail-Adresse bestätigen",

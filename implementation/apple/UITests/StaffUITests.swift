@@ -48,6 +48,7 @@ final class StaffUITests: ShopUITestCase {
 
     func testTheDeskUsesAPackSessionAndPartOfAnAmountCardAndFindsAMember() throws {
         try needPins()
+        guard try payment().mode == "simulated" else { throw XCTSkip("the cards are bought with the simulated payments of a shop that is not live") }
         let cards = try buyCards()
         let member = try makeMember()
         app.launch()

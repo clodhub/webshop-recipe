@@ -74,7 +74,8 @@ struct BookingFlowView: View {
         case .details: detailsStep
         case .summary: summaryStep
         case .verify: VerificationView(model: model.verification) { await model.verified() }
-        case .paying: PaymentWait(check: { await model.checkPayment(asked: true) }, again: model.openPaymentPageAgain)
+        case .paying: PaymentWait(paying: model.paying, amount: model.quote?.deposit.text ?? "", sheetPaid: model.sheetPaid, confirming: model.confirming,
+                                  check: { await model.checkPayment(asked: true) }, pay: { await model.pay() })
         case .done: doneStep
         }
     }
@@ -169,7 +170,7 @@ struct BookingFlowView: View {
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(model.busy)
                         .accessibilityIdentifier("booking-pay")
-                    Text(AppText.paymentInBrowser).mutedText()
+                    OtherWaysToPay(inSheet: model.shop.paysInSheet, busy: model.busy, identifier: "booking-other-ways") { await model.book(way: .page) }
                 }
             }
         }
@@ -223,21 +224,61 @@ struct BookingFlowView: View {
     }
 }
 
-// Waiting while the customer pays in the browser; coming back to the app checks again by itself.
+// "Other ways to pay" beside a sheet's Pay button: the provider's page in the browser. Without the sheet, Pay itself opens the
+// page, and only the note stays.
+struct OtherWaysToPay: View {
+    let inSheet: Bool
+    let busy: Bool
+    let identifier: String
+    let action: () async -> Void
+
+    var body: some View {
+        if inSheet {
+            Button(AppText.paymentOtherWays) { Task { await action() } }
+                .buttonStyle(SecondaryButtonStyle())
+                .disabled(busy)
+                .accessibilityIdentifier(identifier)
+        }
+        Text(AppText.paymentInBrowser).mutedText()
+    }
+}
+
+// Waiting for a payment. On the provider's page in the browser: coming back to the app checks again by itself. In the sheet:
+// closed unpaid, it opens again; paid, the shop confirms it once the payment's event reaches it.
 struct PaymentWait: View {
+    let paying: Paying?
+    let amount: String
+    let sheetPaid: Bool
+    let confirming: Bool
     let check: () async -> Void
-    let again: () -> Void
+    let pay: () async -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(AppText.paymentWaitingTitle).heading()
-            Text(AppText.paymentWaitingText).bodyText(ShopTheme.Colour.textSoft)
-            Button(AppText.paymentCheck) { Task { await check() } }
-                .buttonStyle(PrimaryButtonStyle())
-                .accessibilityIdentifier("payment-check")
-            Button(AppText.paymentOpenAgain, action: again)
-                .buttonStyle(SecondaryButtonStyle())
-                .accessibilityIdentifier("payment-open-again")
+            switch paying {
+            case .sheet? where sheetPaid:
+                Text(AppText.paymentWaitingTitle).heading()
+                Text(AppText.paymentConfirming).bodyText(ShopTheme.Colour.textSoft).accessibilityIdentifier("payment-confirming")
+                if !confirming {
+                    Button(AppText.paymentCheck) { Task { await check() } }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .accessibilityIdentifier("payment-check")
+                }
+            case .sheet?:
+                Text(AppText.paymentSheetWaiting).bodyText(ShopTheme.Colour.textSoft).accessibilityIdentifier("payment-sheet-waiting")
+                Button(AppText.bookingPay(amount: amount)) { Task { await pay() } }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .accessibilityIdentifier("payment-pay-again")
+            default:
+                Text(AppText.paymentWaitingTitle).heading()
+                Text(AppText.paymentWaitingText).bodyText(ShopTheme.Colour.textSoft)
+                Button(AppText.paymentCheck) { Task { await check() } }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .accessibilityIdentifier("payment-check")
+                Button(AppText.paymentOpenAgain) { Task { await pay() } }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .accessibilityIdentifier("payment-open-again")
+            }
         }
     }
 }

@@ -87,7 +87,12 @@
       "openAgain": "Open the payment page again",
       "check": "I have paid",
       "notYet": "The payment has not arrived yet.",
-      "expired": "The time to pay has passed, so nothing was booked or bought. Please start again."
+      "expired": "The time to pay has passed, so nothing was booked or bought. Please start again.",
+      "otherWays": "Other ways to pay",
+      "sheetWaiting": "Not paid yet. You can pay now, here in the app.",
+      "confirming": "Payment made. Waiting for the confirmation.",
+      "simulatedTitle": "Test payment",
+      "simulatedText": "Payments are not live yet, so no money changes hands."
     },
     "verification": {
       "title": "Confirm your email address",
