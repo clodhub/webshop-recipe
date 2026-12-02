@@ -21,8 +21,10 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { clientsOf } from './e2e-shop.ts';
 
 const SHOP = (process.env.SHOP_URL ?? '').replace(/\/+$/, '');
+const clients = clientsOf('files');
 const ADMIN_PIN = process.env.ADMIN_PIN ?? '';
 const STAFF_PIN = process.env.STAFF_PIN ?? '';
 const FILES_EXPORT = process.env.FILES_EXPORT ?? '';
@@ -65,7 +67,7 @@ const REFUSED_TYPES = [
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
 async function call(path: string, init: { method?: string; body?: BodyInit; bearer?: string; cookie?: string; headers?: Record<string, string> } = {}): Promise<Answer> {
-  const headers: Record<string, string> = { ...init.headers };
+  const headers: Record<string, string> = { ...clients.headers(clients.next()), ...init.headers };
   if (init.bearer) headers.authorization = `Bearer ${init.bearer}`;
   if (init.cookie) headers.cookie = init.cookie;
   const response = await fetch(`${SHOP}${path}`, { method: init.method ?? 'GET', headers, body: init.body, redirect: 'manual' });

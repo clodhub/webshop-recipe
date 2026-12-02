@@ -29,6 +29,7 @@ CLOD = Path(os.environ.get("CLOD_CHECKOUT") or WORKSPACE / "clod")
 for path in (CLOD, ROOT / "authoring"):
     sys.path.insert(0, str(path))
 from clod import model  # noqa: E402
+from clod.application_storage import MANIFEST_FORMAT as STORAGE_FORMAT  # noqa: E402
 from make_recipe import CLASS_OF, INCLUDED_WHEN, SLOTS, VERSION  # noqa: E402
 from assemble_local import ONLY_WITH, STAND_INS, installed_path  # noqa: E402
 
@@ -66,6 +67,23 @@ COLLECT = [
     {"id": "live", "type": "boolean", "grammar": "boolean", "required": True, "secret": False, "default": False},
 ]
 IMAGE_CAPTIONS = ROOT / "images" / "captions.json"
+# The folders the shop's documented commands create whole, which hold no installed file. clod leaves them out of its snapshots,
+# approvals and verification copies, and an update moves them into the new version (clod/FOUNDATIONS.md, "Declared folders and
+# seed files"). A declaration can be added later but never removed, renamed or narrowed. The apps' generated sources and
+# apple/Shop.xcodeproj stay unmanaged files, which verification records and updates copy.
+MUTABLE_DIRECTORIES = [
+    {"destination": ".netlify", "purpose": "build"},           # netlify sites:create and netlify deploy
+    {"destination": ".next", "purpose": "build"},              # next build
+    {"destination": ".vercel", "purpose": "build"},            # vercel link
+    {"destination": "android/.gradle", "purpose": "build"},    # ./gradlew
+    {"destination": "android/.kotlin", "purpose": "build"},
+    {"destination": "android/app/build", "purpose": "build"},
+    {"destination": "android/build", "purpose": "build"},
+    {"destination": "apple/build", "purpose": "build"},        # generate-project.ts's work folder
+    {"destination": "data", "purpose": "runtime"},             # the records file and the shop's files (src/features/files.ts)
+    {"destination": "node_modules", "purpose": "build"},       # npm ci
+    {"destination": "src/generated", "purpose": "build"},      # npm run content
+]
 
 
 def read(path):
@@ -199,7 +217,7 @@ def render():
 def manifest_for(files, requires, foundations):
     built = artefacts(files)
     return {
-        "format": model.MANIFEST_FORMAT, "kind": "recipe",
+        "format": STORAGE_FORMAT, "kind": "recipe", "mutableDirectories": MUTABLE_DIRECTORIES,
         "identity": {"name": NAME, "version": VERSION, "sourceRevision": SOURCE_REVISION, "sourceTreeDigest": "0" * 64, "licence": "Apache-2.0"},
         "facilities": [{"id": "application", "description": "The web shop's own component: its pages, routes, emails, texts, example content, stand-ins and end-to-end tests"}],
         "documents": {"contract": "CONTRACT.md", "interfaces": sorted(f for f in files if f.startswith("interfaces/")) + ["suitability.json"],

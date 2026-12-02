@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test, type TestContext } from 'node:test';
-import { emptyContact, serviceWith } from './e2e-shop.ts';
+import { clientsOf, emptyContact, serviceWith } from './e2e-shop.ts';
 
 const SHOP = process.env.SHOP_URL?.replace(/\/+$/, '');
 // The first service with a 60-minute option and its category, and a second service, from the shop's catalogue.
@@ -26,8 +26,10 @@ const CODE = /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 type Reply = { status: number; json: any; text: string; headers: Headers };
 type Mail = { to: string[]; subject: string; html: string; text: string | null };
 
+const clients = clientsOf('member-pricing');
+
 async function call(path: string, init: { method?: string; body?: unknown; cookie?: string } = {}): Promise<Reply> {
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = clients.headers(clients.next());
   if (init.body !== undefined) headers['content-type'] = 'application/json';
   if (init.cookie) headers.cookie = init.cookie;
   const response = await fetch(`${SHOP}${path}`, { method: init.method ?? (init.body === undefined ? 'GET' : 'POST'), headers, body: init.body === undefined ? undefined : JSON.stringify(init.body), redirect: 'manual' });

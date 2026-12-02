@@ -13,7 +13,7 @@
 // skipped; without STAFF_PIN, CALENDAR_FEED_TOKEN or EMAIL_BUSINESS, the checks that need them are.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { business, emptyContact, heading, languages, money, pageLanguage, prefix, priceRows, service, serviceWith, services } from './e2e-shop.ts';
+import { business, clientsOf, emptyContact, heading, languages, money, pageLanguage, prefix, priceRows, service, serviceWith, services } from './e2e-shop.ts';
 
 const base = (process.env.SHOP_URL ?? '').replace(/\/$/, '');
 const adminPin = process.env.ADMIN_PIN ?? '';
@@ -43,7 +43,7 @@ type Slot = { start: string; end: string };
 type Email = { to: string[]; subject: string; html: string; text: string | null };
 
 let adminCookie = '';
-let clients = 0;
+const clients = clientsOf('booking');
 
 type Answer = { status: number; body: Json; text: string; headers: Headers };
 
@@ -54,7 +54,7 @@ async function call(path: string, init: { method?: string; body?: unknown; cooki
   const response = await fetch(`${base}${path}`, {
     method: init.method ?? (init.body === undefined ? 'GET' : 'POST'),
     headers: {
-      'x-forwarded-for': init.from ?? `192.0.2.${(++clients % 250) + 1}`,
+      ...clients.headers(init.from ?? clients.next()),
       ...(init.body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(cookie ? { Cookie: cookie } : {}),
     },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
@@ -459,7 +459,7 @@ const ownMachine = simulated || (/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d
 
 test('one client makes at most ten bookings an hour, refused requests not counted; the next waits, and another client does not', { skip: ownMachine }, async () => {
   const { date, slot } = await freeSlot(28);
-  const from = `198.18.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250) + 1}`;
+  const from = clients.fresh();
   const email = `limit-${run}@example.com`;
   const unknown = request({ date, time: slot.start, email, items: [{ itemSlug: 'no-such-service', minutes: 60 }] });
   for (let attempt = 0; attempt < 3; attempt++) assert.equal((await call('/api/reserve', { body: unknown, from })).body.code, 'UNKNOWN_ITEM', `refusal ${attempt + 1}`);

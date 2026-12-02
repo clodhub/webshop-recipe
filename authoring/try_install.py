@@ -3,7 +3,7 @@
 
 Usage: python3.12 -B recipes/webshop/authoring/try_install.py [ANSWERS ...] [--build-check] [--recipe DIR] [--components DIR]
                                                              [--work DIR] [--port 3110] [--env NAME=VALUE ...] [--mongod PATH]
-                                                             [--pack NAME ...] [--keep] [--no-verify]
+                                                             [--pack NAME ...] [--keep] [--no-verify] [--mongod-port N]
 
 ANSWERS is an answer-set id of recipe.json `tests.answerSets` (`default` for `tests.defaultAnswers`) or the path of an answers
 JSON file; without ANSWERS: shop-on-own-machine, or every answer set with --build-check. It uses only the workspace's clod
@@ -32,6 +32,8 @@ checkout (CLOD_CHECKOUT), as an agent would:
               controls the forms answer names
   install     `clod resolve`, then `clod install` into WORK/designs/NAME/app
   stand-ins   from what clod recorded: the slots left out, the stand-ins installed for them, the end-to-end tests installed
+  declared    .clod/assembly.json is format 3 and records the folders the recipe declares, with filesystem-objects' own
+              (components/files/data) when it fills the files slot, and no other
   environment the server's environment for a trial, as the recipe's instructions list it: ADMIN_PIN and STAFF_PIN (random),
               the shop's signing secret (random, as `openssl rand -base64 32` makes one) under STAFF_SESSION_SECRET and, when
               the design confirms email addresses, EMAIL_TOKEN_SECRET, EMAIL_FROM and EMAIL_BUSINESS (the invented shop's
@@ -49,7 +51,8 @@ checkout (CLOD_CHECKOUT), as an agent would:
               content file and image, as the agent does once it has written the shop's own (the summary counts them); then
               `npm run content`, which refuses a price that is not in the shop's currency, a shop that offers home visits
               without its map position, and a live shop that still shows a placeholder
-  database    for a design that keeps its records in MongoDB: MONGODB_URI from --env, or a mongod of its own (--mongod PATH)
+  database    for a design that keeps its records in MongoDB: MONGODB_URI from --env, or a mongod of its own (--mongod PATH),
+              on 127.0.0.1 at --mongod-port, checked free first, or at a free port
   build       `npm run build`, with the server's environment, as a host builds
   start       `npm start -- --port PORT` (the shop's `next start --hostname localhost`) with that environment, until
               /api/health answers at http://localhost:PORT
@@ -59,10 +62,10 @@ checkout (CLOD_CHECKOUT), as an agent would:
               SHOP_LOG (the server's log). A live answer set (real payments and email, which need accounts) stops at the
               health answer: its e2e step reads `not run: live answer set`
   stop        the server, and the mongod when one was started
-  clean       the recipe's update step: `find APP -type l` prints the links npm ci made (clod refuses them), node_modules
-              and .next are removed, and then it prints nothing
-  reverify    `clod verify` again (not with --no-verify), with the copied content and what the build and the tests wrote
-              in place
+  folders     node_modules, .next and src/generated are in place (data/ is recorded), and no symbolic link is outside a
+              declared folder: what clod checks and an owner approves leaves them out, so nothing is removed
+  reverify    `clod verify` again (not with --no-verify), with node_modules, .next, src/generated, data/, the copied
+              content and what the build and the tests wrote in place
 
 --build-check runs questions, design, selections, install, stand-ins, environment, npm-ci, content, database, `npm run typecheck`
 and build, and nothing else, for each answer set: how the shops that leave features out (their stand-ins) are checked. A MongoDB
@@ -695,19 +698,52 @@ def links(app):
     return found.stdout.splitlines()
 
 
-def clean_for_update(app):
-    """The recipe's update step once the shop is stopped: `find APP -type l` prints the links npm ci made, which clod
-    refuses; node_modules and .next are removed, and then it prints nothing."""
-    before = links(app)
-    if not before:
-        raise Step(f"find {app} -type l printed nothing before cleaning: npm ci made no links")
-    removed = [name for name in ("node_modules", ".next") if (app / name).exists()]
-    for name in removed:
-        shutil.rmtree(app / name)
-    after = links(app)
-    if after:
-        raise Step(f"find {app} -type l still prints {len(after)} after removing {', '.join(removed)}: {', '.join(after[:3])}")
-    return {"linksBefore": len(before), "removed": removed, "linksAfter": 0}
+def declared_folders(app):
+    """The folders .clod/assembly.json records: the recipe's declarations, as its installed package lists them, and
+    filesystem-objects' own below components/files/ when it fills the files slot; no other package's. The assembly must be
+    format 3. Returns the folders by path with their purpose."""
+    clod_folder = app / ".clod"
+    assembly, definition = load(clod_folder / "assembly.json"), load(clod_folder / "definition.json")
+    if assembly.get("format") != 3:
+        raise Step(f".clod/assembly.json is format {assembly.get('format')}, not 3: the recipe declares no folders")
+    digests = {item["name"]: item["digest"] for item in assembly["lock"]["packages"]}
+    recipe = definition["recipe"]["name"]
+    declared = load(clod_folder / "packages" / digests[recipe] / "component.json").get("mutableDirectories") or []
+    if not declared:
+        raise Step("the installed recipe declares no folders")
+    expected = [{"path": item["destination"], "purpose": item["purpose"], "owner": recipe} for item in declared]
+    files = next((item for item in definition["components"] if item["id"] == "files"), None)
+    store = f"{PREFIX}/filesystem-objects"
+    if files and files["name"] == store:
+        own = "components/filesystem-objects/"
+        for item in load(clod_folder / "packages" / digests[store] / "component.json").get("mutableDirectories") or []:
+            expected.append({"path": "components/files/" + item["destination"].removeprefix(own), "purpose": item["purpose"], "owner": store})
+    expected.sort(key=lambda item: item["path"])
+    if assembly.get("mutableDirectories") != expected:
+        raise Step(f".clod/assembly.json records {assembly.get('mutableDirectories')}, not {expected}")
+    return {item["path"]: item["purpose"] for item in expected}
+
+
+def kept_folders(app):
+    """The shop stopped after its build and tests, with nothing removed: node_modules, .next and src/generated are in place,
+    and every symbolic link is inside a folder the assembly declares (node_modules' .bin links); a link elsewhere is what
+    clod refuses. Returns each declared folder's presence and the links found, by folder."""
+    paths = [item["path"] for item in load(app / ".clod" / "assembly.json").get("mutableDirectories", [])]
+    present = {path: (app / path).is_dir() for path in paths}
+    missing = [name for name in ("node_modules", ".next", "src/generated") if not present.get(name)]
+    if missing:
+        raise Step(f"not in place after the build: {', '.join(missing)}")
+    inside, outside = {}, []
+    for link in links(app):
+        relative = Path(link).relative_to(app).as_posix()
+        folder = next((path for path in paths if relative == path or relative.startswith(path + "/")), None)
+        if folder is None:
+            outside.append(relative)
+        else:
+            inside[folder] = inside.get(folder, 0) + 1
+    if outside:
+        raise Step(f"symbolic links outside the declared folders: {', '.join(outside[:5])}")
+    return {"present": present, "linksInside": inside, "linksOutside": 0}
 
 
 # The example content's prices are in euros (implementation/content/catalogue).
@@ -1021,11 +1057,13 @@ def run_design(work, store, policy, recipe, name, answers, store_step, options):
                 "markersRemoved": markers, "built": built[-1] if built else None}
 
     def reverify():
-        """clod verify of the cleaned application, with the shop's content/ and public/images/ in place."""
+        """clod verify of the stopped shop with everything its build and tests wrote in place: node_modules, .next,
+        src/generated and data/ (clod leaves the declared folders out of what it checks), content/ and public/images/."""
         files = sum(1 for path in (app / "content").rglob("*") if path.is_file()) if (app / "content").is_dir() else 0
         if not files:
             raise Step("content/ is not in place")
-        return {**verify("reverify"), "contentFiles": files}
+        kept = {name: (app / name).is_dir() for name in ("node_modules", ".next", "src/generated", "data")}
+        return {**verify("reverify"), "contentFiles": files, "kept": kept}
 
     def stop():
         """Stop every process the design started, the last first, and record it as the stop step."""
@@ -1071,7 +1109,9 @@ def run_design(work, store, policy, recipe, name, answers, store_step, options):
             return {"records": slot["name"], variable: "given"}
         if not options.mongod:
             raise Step(f"the design keeps its records in MongoDB: set {variable} with --env, or give --mongod PATH")
-        port = free_port()
+        port = getattr(options, "mongod_port", None) or free_port()
+        if not port_free(port):
+            raise Step(f"port {port} is in use")
         (folder / "mongodb").mkdir()
         launched = Launched([options.mongod, "--dbpath", folder / "mongodb", "--port", port, "--bind_ip", "127.0.0.1", "--quiet"], folder,
                             node_env({}), log_path(work, f"{name}-mongod"))
@@ -1098,6 +1138,7 @@ def run_design(work, store, policy, recipe, name, answers, store_step, options):
             design.step("selections", lambda: check_selections(load(definition), expected_selections(recipe, used)))
             design.step("install", install)
             design.step("stand-ins", lambda: stand_ins(app))
+            design.step("declared", lambda: declared_folders(app))
             design.step("environment", environment)
             if options.build_check:
                 design.step("npm-ci", npm_ci)
@@ -1124,7 +1165,7 @@ def run_design(work, store, policy, recipe, name, answers, store_step, options):
                     design.step("e2e", lambda: run_e2e(app, node_env({**extra, "SHOP_URL": served["url"], "SHOP_LOG": str(server_log)}), work, name))
                 if started:
                     stop()
-                design.step("clean", lambda: clean_for_update(app))
+                design.step("folders", lambda: kept_folders(app))
                 if options.verify:
                     design.step("reverify", reverify)
         finally:
@@ -1170,6 +1211,7 @@ def main(argv=None):
     parser.add_argument("--work", type=Path, help="a new or empty folder (default: a new folder under the temporary folder)")
     parser.add_argument("--recipe", type=Path, default=RECIPE, help="the recipe package folder (default recipes/webshop)")
     parser.add_argument("--components", type=Path, default=WORKSPACE / "components")
+    parser.add_argument("--mongod-port", type=int, help="the port of the mongod --mongod starts (default a free one)")
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--env", action="append", default=[], metavar="NAME=VALUE", help="for the server and the e2e tests; repeat")
     parser.add_argument("--mongod", help="a mongod to start for each design that keeps its records in MongoDB")

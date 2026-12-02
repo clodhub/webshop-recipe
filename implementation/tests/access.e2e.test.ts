@@ -11,6 +11,7 @@
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { test } from 'node:test';
+import { clientsOf } from './e2e-shop.ts';
 
 const SHOP = (process.env.SHOP_URL ?? '').replace(/\/+$/, '');
 const ADMIN_PIN = process.env.ADMIN_PIN ?? '';
@@ -21,6 +22,7 @@ const NO_CODE = 'ZZZZ-ZZZZ-ZZZZ';
 const NO_ID = 'nothing-here';
 const NO_FILE = 'nothing-here-000000.png';
 const NO_CHECKOUT = 'cs_sim_000000000000000000000000';
+const clients = clientsOf('access');
 
 type Role = 'admin' | 'staff';
 type Json = Record<string, any>;
@@ -37,7 +39,7 @@ const ready = reachable || (!ADMIN_PIN || !STAFF_PIN ? 'ADMIN_PIN and STAFF_PIN 
 
 async function call(path: string, init: { method?: string; body?: unknown; headers?: Record<string, string> } & Credentials = {}): Promise<Answer> {
   const method = init.method ?? (init.body === undefined ? 'GET' : 'POST');
-  const headers: Record<string, string> = { ...init.headers };
+  const headers: Record<string, string> = { ...clients.headers(clients.next()), ...init.headers };
   if (init.body !== undefined) headers['content-type'] = 'application/json';
   if (init.cookie) headers.cookie = init.cookie;
   if (init.bearer) headers.authorization = `Bearer ${init.bearer}`;
@@ -268,31 +270,31 @@ test('a burst of wrong PINs from one address keeps only the PINs compared in the
   // A hundred and twenty at once without a mark: five are compared, and the rest, refused by the address's own limit or by the
   // shared count, are not kept. Were they kept, the shared count (thirty an hour) would hold every new device back; the tries
   // overlap enough to show it on MongoDB records.
-  const address = `198.51.100.${Math.floor(Math.random() * 200) + 20}`;
+  const address = clients.fresh();
   const answers = await Promise.all(Array.from({ length: 120 }, (_, attempt) =>
-    call('/api/v1/staff/sessions', { body: { role: 'admin', pin: `wrong-burst-${attempt}` }, headers: { 'x-forwarded-for': address } })));
+    call('/api/v1/staff/sessions', { body: { role: 'admin', pin: `wrong-burst-${attempt}` }, headers: clients.headers(address) })));
   assert.equal(answers.filter((answer) => answer.status === 401).length, 5, answers.map((answer) => answer.status).join(' '));
-  const fresh = await call('/api/v1/staff/sessions', { body: { role: 'admin', pin: ADMIN_PIN }, headers: { 'x-forwarded-for': `203.0.113.${Math.floor(Math.random() * 200) + 20}` } });
+  const fresh = await call('/api/v1/staff/sessions', { body: { role: 'admin', pin: ADMIN_PIN }, headers: clients.headers(clients.next()) });
   assert.equal(fresh.status, 201, `a device that never signed in, from another address: ${fresh.text}`);
 });
 
 test('wrong PINs are counted by the address the host wrote, whatever a client puts before it', { skip: ownMachine }, async () => {
-  const address = `198.51.100.${Math.floor(Math.random() * 200) + 20}`;
+  const address = clients.fresh();
   for (let attempt = 0; attempt < 5; attempt++) {
-    const answer = await call('/api/v1/staff/sessions', { body: { role: 'admin', pin: `wrong-${attempt}` }, headers: { 'x-forwarded-for': address } });
+    const answer = await call('/api/v1/staff/sessions', { body: { role: 'admin', pin: `wrong-${attempt}` }, headers: clients.headers(address) });
     assert.equal(answer.status, 401, answer.text);
   }
-  const forged = await call('/api/v1/staff/sessions', { body: { role: 'admin', pin: ADMIN_PIN }, headers: { 'x-forwarded-for': `203.0.113.77, ${address}` } });
+  const forged = await call('/api/v1/staff/sessions', { body: { role: 'admin', pin: ADMIN_PIN }, headers: clients.headers(address, clients.next()) });
   assert.equal(forged.status, 429, `an entry the client wrote before the proxy's: ${forged.text}`);
 });
 
 test('wrong PINs from one IPv6 /64 are counted together', { skip: ownMachine }, async () => {
-  const network = `2001:db8:${Math.floor(Math.random() * 0xffff).toString(16)}:7`;
+  const network = clients.network();
   for (let host = 1; host <= 5; host++) {
-    const answer = await call('/api/v1/staff/sessions', { body: { role: 'staff', pin: `wrong-${host}` }, headers: { 'x-forwarded-for': `${network}::${host}` } });
+    const answer = await call('/api/v1/staff/sessions', { body: { role: 'staff', pin: `wrong-${host}` }, headers: clients.headers(`${network}::${host}`) });
     assert.equal(answer.status, 401, answer.text);
   }
-  const next = await call('/api/v1/staff/sessions', { body: { role: 'staff', pin: STAFF_PIN }, headers: { 'x-forwarded-for': `${network}:ffff:ffff:ffff:ffff` } });
+  const next = await call('/api/v1/staff/sessions', { body: { role: 'staff', pin: STAFF_PIN }, headers: clients.headers(`${network}:ffff:ffff:ffff:ffff`) });
   assert.equal(next.status, 429, `another address of the /64: ${next.text}`);
 });
 
