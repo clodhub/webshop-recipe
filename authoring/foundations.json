@@ -2331,7 +2331,7 @@
       "reference": {
         "name": "pkg:clod/com.clodhub/theme-class",
         "version": "2.0.0",
-        "digest": "44a4daee6774f30b2b4687acfab6b8da41cdd1f2ad7b901e3259ea7af54daf46"
+        "digest": "d0731c74e4d96841cf1a0666bcad4c4a5915097b8076cc57c31c22a57aaa2510"
       },
       "descriptor": {
         "format": 3,
@@ -2398,7 +2398,7 @@
           },
           {
             "path": "classes/theme-class/fixtures/shared.json",
-            "digest": "9a36eb1e13be80a28191ae1b3057dfe582c3f3f8bca34641947e0b0e1e8f6f23"
+            "digest": "321ff00a574b20f9ae5f574de0247b8b65c47e7e5c93e943c963a8c5b7a9a93c"
           },
           {
             "path": "classes/theme-class/kotlin.mjs",
@@ -2406,7 +2406,7 @@
           },
           {
             "path": "classes/theme-class/reference.mjs",
-            "digest": "363541df658dc90af593827d3a9a90b25bfae38704446349b23ccd45860a7d81"
+            "digest": "5807a9880495fdc7f452d2531c965c9214d6d2edfeeb53365e72ca20ca483690"
           },
           {
             "path": "classes/theme-class/runtime.mjs",
@@ -2414,11 +2414,11 @@
           },
           {
             "path": "classes/theme-class/schemas/theme.tokens.schema.json",
-            "digest": "e16e0492e270f7539f71206f9916442ae455bb51dededeb7c07cac4fa9716b93"
+            "digest": "c4a6c4f992e5910a5255946635548bd79407ce10190f693e1a6e4fe8aea98273"
           },
           {
             "path": "classes/theme-class/theme.json",
-            "digest": "1486a194b3b4881697794252baea9bc39dcbcea6dfca2f34aff075ed883e9f34"
+            "digest": "9665afa0173947ee773d4a44d4dd3fccbffddddae661b165d97b2015ce867326"
           }
         ],
         "verification": [

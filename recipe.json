@@ -86,7 +86,7 @@
       "class": {
         "name": "pkg:clod/com.clodhub/theme-class",
         "version": "2.0.0",
-        "digest": "44a4daee6774f30b2b4687acfab6b8da41cdd1f2ad7b901e3259ea7af54daf46"
+        "digest": "d0731c74e4d96841cf1a0666bcad4c4a5915097b8076cc57c31c22a57aaa2510"
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/theme-noir",
