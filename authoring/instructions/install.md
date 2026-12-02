@@ -84,7 +84,7 @@ STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder 
       clod apply APP proposal.json --approval approval.json --policy POLICY
       clod finish-update APP --policy POLICY
       ```
-      finish-update keeps the update's report in `.<APP's name>.clod-reports/` beside APP and removes the earlier version's backup; until it runs, clod refuses the next update (`pending-recovery-or-cleanup`). If apply was interrupted, run `clod recover APP --policy POLICY` first: it confirms an apply that had committed, and finish-update follows; otherwise it puts the earlier version back, finish-update refuses (`transaction-unfinished`), and the folder is deleted as in 2 before this step starts again.
+      finish-update keeps the update's report in `.<APP's name>.clod-reports/` beside APP and removes the earlier version's backup; until it runs, clod refuses the next update (`pending-recovery-or-cleanup`). If apply was interrupted, run `clod recover APP --policy POLICY`, then finish-update. If recover put the earlier version back, start this step again afterwards; if finish-update refuses that with `transaction-unfinished`, first delete the folder as in 2.
    6. In APP: `npm ci`, `npm run build`, and start the shop again (part 4).
 
    The approval binds the whole application tree except the declared folders, so nothing else may change between `propose-update` and `apply`.

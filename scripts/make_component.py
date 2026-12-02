@@ -82,6 +82,7 @@ MUTABLE_DIRECTORIES = [
     {"destination": "apple/build", "purpose": "build"},        # generate-project.ts's work folder
     {"destination": "data", "purpose": "runtime"},             # the records file and the shop's files (src/features/files.ts)
     {"destination": "node_modules", "purpose": "build"},       # npm ci
+    {"destination": "public/theme-fonts", "purpose": "build"}, # npm run content: scripts/theme-fonts.ts writes it whole
     {"destination": "src/generated", "purpose": "build"},      # npm run content
 ]
 
