@@ -200,6 +200,7 @@
       ],
       "rules": [8]
     },
-    { "name": "derived hover and pressed colours that do not read", "look": "black", "patch": [], "rules": [8] }
+    { "name": "derived hover and pressed colours that do not read", "look": "black", "patch": [], "rules": [8] },
+    { "name": "a drawn outline below 3:1 on raised", "look": "outline", "patch": [], "rules": [8] }
   ]
 }

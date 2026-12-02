@@ -300,7 +300,7 @@
               "allOf": [
                 { "$ref": "#/$defs/ColourToken" }
               ],
-              "description": "Core. Hints, captions, placeholders and labels of disabled controls, and the boundary that identifies a control: a field's outline, a checkbox, a radio button. Read at 4.5:1 as text and at 3:1 as a boundary."
+              "description": "Core. Hints, captions, placeholders and labels of disabled controls, and the boundary that identifies a control: a field's outline, a checkbox, a radio button. Drawn over the panel as the palette's outline, it must read at 3:1 on the base, the panel and the raised colour (README, Validation, rule 8)."
             }
           },
           "required": ["primary", "muted"],

@@ -1,95 +1,24 @@
 {
-  "description": "readablePairs for each example and the translucent test look (README 1.6): 32 pairs each, 29 of text at 4.5, then text.muted as the boundary that identifies a control, at 3, on the base, the panel and the raised colour, each pair with its kind. The exact ratio of each pair, luminance from linear.json; only messages and UnreadableTheme's data round ratios down to two decimals.",
+  "description": "readablePairs for each example and the translucent test look: the exact ratio of each pair, luminance from linear.json; only messages and UnreadableTheme's data round ratios down to two decimals.",
   "looks": [
     {
       "look": "contrast-night",
       "pairs": [
-        { "foreground": "colour.text.primary", "background": "colour.surface.base", "kind": "text", "ratio": 21, "minimum": 4.5, "passes": true },
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 18.422536070011546,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 14.938418916797357,
-          "minimum": 4.5,
-          "passes": true
-        },
-        { "foreground": "colour.text.secondary", "background": "colour.surface.base", "kind": "text", "ratio": 21, "minimum": 4.5, "passes": true },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 18.422536070011546,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 14.938418916797357,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 15.908084190807749,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 13.955583562377914,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 11.316267895522259,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 14.875009846765208,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 13.049305021133758,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 10.58138707059354,
-          "minimum": 4.5,
-          "passes": true
-        },
+        { "foreground": "colour.text.primary", "background": "colour.surface.base", "ratio": 21, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.primary", "background": "colour.surface.default", "ratio": 18.422536070011546, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.primary", "background": "colour.surface.raised", "ratio": 14.938418916797357, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.base", "ratio": 21, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.default", "ratio": 18.422536070011546, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.raised", "ratio": 14.938418916797357, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.base", "ratio": 15.908084190807749, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.default", "ratio": 13.955583562377914, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.raised", "ratio": 11.316267895522259, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.base", "ratio": 14.875009846765208, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.default", "ratio": 13.049305021133758, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.raised", "ratio": 10.58138707059354, "minimum": 4.5, "passes": true },
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.base",
-          "kind": "text",
           "ratio": 15.874454871755596,
           "minimum": 4.5,
           "passes": true
@@ -97,7 +26,6 @@
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.default",
-          "kind": "text",
           "ratio": 13.926081784127998,
           "minimum": 4.5,
           "passes": true
@@ -105,7 +33,6 @@
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.raised",
-          "kind": "text",
           "ratio": 11.292345569051417,
           "minimum": 4.5,
           "passes": true
@@ -113,7 +40,6 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.base",
-          "kind": "text",
           "ratio": 16.91633598298098,
           "minimum": 4.5,
           "passes": true
@@ -121,7 +47,6 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.default",
-          "kind": "text",
           "ratio": 14.840086181852444,
           "minimum": 4.5,
           "passes": true
@@ -129,7 +54,6 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.raised",
-          "kind": "text",
           "ratio": 12.03349111671728,
           "minimum": 4.5,
           "passes": true
@@ -137,7 +61,6 @@
         {
           "foreground": "colour.action.onPrimary",
           "background": "colour.action.primary",
-          "kind": "text",
           "ratio": 14.875009846765208,
           "minimum": 4.5,
           "passes": true
@@ -145,7 +68,6 @@
         {
           "foreground": "colour.action.onPrimary",
           "background": "colour.action.primaryHover",
-          "kind": "text",
           "ratio": 15.874454871755596,
           "minimum": 4.5,
           "passes": true
@@ -153,204 +75,38 @@
         {
           "foreground": "colour.action.onPrimary",
           "background": "colour.action.primaryPressed",
-          "kind": "text",
           "ratio": 16.91633598298098,
           "minimum": 4.5,
           "passes": true
         },
-        {
-          "foreground": "colour.status.error",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 8.651371155793685,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.error",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 7.589533198698411,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.success",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 16.04009038102123,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.success",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 14.071387790981372,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.warning",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 12.752123962043441,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.warning",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 11.186974460000183,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.info",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 14.875009846765208,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.info",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 13.049305021133758,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.base",
-          "kind": "boundary",
-          "ratio": 15.908084190807749,
-          "minimum": 3,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.default",
-          "kind": "boundary",
-          "ratio": 13.955583562377914,
-          "minimum": 3,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.raised",
-          "kind": "boundary",
-          "ratio": 11.316267895522259,
-          "minimum": 3,
-          "passes": true
-        }
+        { "foreground": "colour.status.error", "background": "colour.surface.base", "ratio": 8.651371155793685, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.error", "background": "colour.surface.default", "ratio": 7.589533198698411, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.success", "background": "colour.surface.base", "ratio": 16.04009038102123, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.success", "background": "colour.surface.default", "ratio": 14.071387790981372, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.warning", "background": "colour.surface.base", "ratio": 12.752123962043441, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.warning", "background": "colour.surface.default", "ratio": 11.186974460000183, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.info", "background": "colour.surface.base", "ratio": 14.875009846765208, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.info", "background": "colour.surface.default", "ratio": 13.049305021133758, "minimum": 4.5, "passes": true }
       ]
     },
     {
       "look": "daylight",
       "pairs": [
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 15.077334488061,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 17.268026824012097,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 14.740156641472273,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 15.077334488061,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 17.268026824012097,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 14.740156641472273,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 6.581566479899135,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 7.537848723122214,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 6.434381417802769,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 5.600030419609651,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 6.413698361449519,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 5.474795670774536,
-          "minimum": 4.5,
-          "passes": true
-        },
+        { "foreground": "colour.text.primary", "background": "colour.surface.base", "ratio": 15.077334488061, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.primary", "background": "colour.surface.default", "ratio": 17.268026824012097, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.primary", "background": "colour.surface.raised", "ratio": 14.740156641472273, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.base", "ratio": 15.077334488061, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.default", "ratio": 17.268026824012097, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.raised", "ratio": 14.740156641472273, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.base", "ratio": 6.581566479899135, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.default", "ratio": 7.537848723122214, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.raised", "ratio": 6.434381417802769, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.base", "ratio": 5.600030419609651, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.default", "ratio": 6.413698361449519, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.raised", "ratio": 5.474795670774536, "minimum": 4.5, "passes": true },
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.base",
-          "kind": "text",
           "ratio": 9.760048423648017,
           "minimum": 4.5,
           "passes": true
@@ -358,7 +114,6 @@
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.default",
-          "kind": "text",
           "ratio": 11.17815474059204,
           "minimum": 4.5,
           "passes": true
@@ -366,7 +121,6 @@
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.raised",
-          "kind": "text",
           "ratio": 9.541782249829748,
           "minimum": 4.5,
           "passes": true
@@ -374,7 +128,6 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.base",
-          "kind": "text",
           "ratio": 15.443906644515607,
           "minimum": 4.5,
           "passes": true
@@ -382,7 +135,6 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.default",
-          "kind": "text",
           "ratio": 17.687860836158375,
           "minimum": 4.5,
           "passes": true
@@ -390,23 +142,14 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.raised",
-          "kind": "text",
           "ratio": 15.09853106175338,
           "minimum": 4.5,
           "passes": true
         },
-        {
-          "foreground": "colour.action.onPrimary",
-          "background": "colour.action.primary",
-          "kind": "text",
-          "ratio": 6.413698361449519,
-          "minimum": 4.5,
-          "passes": true
-        },
+        { "foreground": "colour.action.onPrimary", "background": "colour.action.primary", "ratio": 6.413698361449519, "minimum": 4.5, "passes": true },
         {
           "foreground": "colour.action.onPrimary",
           "background": "colour.action.primaryHover",
-          "kind": "text",
           "ratio": 11.17815474059204,
           "minimum": 4.5,
           "passes": true
@@ -414,204 +157,38 @@
         {
           "foreground": "colour.action.onPrimary",
           "background": "colour.action.primaryPressed",
-          "kind": "text",
           "ratio": 17.687860836158375,
           "minimum": 4.5,
           "passes": true
         },
-        {
-          "foreground": "colour.status.error",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 5.707243323547112,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.error",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 6.536488984854359,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.success",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 4.64738299792007,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.success",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 5.322634072560268,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.warning",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 5.577323971997851,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.warning",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 6.3876927338136085,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.info",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 5.600030419609651,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.info",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 6.413698361449519,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.base",
-          "kind": "boundary",
-          "ratio": 6.581566479899135,
-          "minimum": 3,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.default",
-          "kind": "boundary",
-          "ratio": 7.537848723122214,
-          "minimum": 3,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.raised",
-          "kind": "boundary",
-          "ratio": 6.434381417802769,
-          "minimum": 3,
-          "passes": true
-        }
+        { "foreground": "colour.status.error", "background": "colour.surface.base", "ratio": 5.707243323547112, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.error", "background": "colour.surface.default", "ratio": 6.536488984854359, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.success", "background": "colour.surface.base", "ratio": 4.64738299792007, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.success", "background": "colour.surface.default", "ratio": 5.322634072560268, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.warning", "background": "colour.surface.base", "ratio": 5.577323971997851, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.warning", "background": "colour.surface.default", "ratio": 6.3876927338136085, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.info", "background": "colour.surface.base", "ratio": 5.600030419609651, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.info", "background": "colour.surface.default", "ratio": 6.413698361449519, "minimum": 4.5, "passes": true }
       ]
     },
     {
       "look": "ivory",
       "pairs": [
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 16.365145323101007,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 17.48834208978778,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 14.75823212082665,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 11.447721564201006,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 12.233418457994583,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 10.323656085142385,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 5.588323540554,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 5.971869595784534,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 5.039599364959866,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 5.39454307877545,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 5.764789307831541,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 4.8648464386065715,
-          "minimum": 4.5,
-          "passes": true
-        },
+        { "foreground": "colour.text.primary", "background": "colour.surface.base", "ratio": 16.365145323101007, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.primary", "background": "colour.surface.default", "ratio": 17.48834208978778, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.primary", "background": "colour.surface.raised", "ratio": 14.75823212082665, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.base", "ratio": 11.447721564201006, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.default", "ratio": 12.233418457994583, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.raised", "ratio": 10.323656085142385, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.base", "ratio": 5.588323540554, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.default", "ratio": 5.971869595784534, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.raised", "ratio": 5.039599364959866, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.base", "ratio": 5.39454307877545, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.default", "ratio": 5.764789307831541, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.raised", "ratio": 4.8648464386065715, "minimum": 4.5, "passes": true },
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.base",
-          "kind": "text",
           "ratio": 8.089052723930116,
           "minimum": 4.5,
           "passes": true
@@ -619,7 +196,6 @@
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.default",
-          "kind": "text",
           "ratio": 8.644232509119796,
           "minimum": 4.5,
           "passes": true
@@ -627,7 +203,6 @@
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.raised",
-          "kind": "text",
           "ratio": 7.294778957376504,
           "minimum": 4.5,
           "passes": true
@@ -635,7 +210,6 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.base",
-          "kind": "text",
           "ratio": 9.182176969346058,
           "minimum": 4.5,
           "passes": true
@@ -643,7 +217,6 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.default",
-          "kind": "text",
           "ratio": 9.812381668387554,
           "minimum": 4.5,
           "passes": true
@@ -651,23 +224,14 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.raised",
-          "kind": "text",
           "ratio": 8.280568025071444,
           "minimum": 4.5,
           "passes": true
         },
-        {
-          "foreground": "colour.action.onPrimary",
-          "background": "colour.action.primary",
-          "kind": "text",
-          "ratio": 5.764789307831541,
-          "minimum": 4.5,
-          "passes": true
-        },
+        { "foreground": "colour.action.onPrimary", "background": "colour.action.primary", "ratio": 5.764789307831541, "minimum": 4.5, "passes": true },
         {
           "foreground": "colour.action.onPrimary",
           "background": "colour.action.primaryHover",
-          "kind": "text",
           "ratio": 8.644232509119796,
           "minimum": 4.5,
           "passes": true
@@ -675,204 +239,38 @@
         {
           "foreground": "colour.action.onPrimary",
           "background": "colour.action.primaryPressed",
-          "kind": "text",
           "ratio": 9.812381668387554,
           "minimum": 4.5,
           "passes": true
         },
-        {
-          "foreground": "colour.status.error",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 6.054503134507158,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.error",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 6.4700447145121895,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.success",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 4.693468436862517,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.success",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 5.0155974781114745,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.warning",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 4.606966239724901,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.warning",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 4.923158334725105,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.info",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 6.271203895474018,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.info",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 6.701618401398807,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.base",
-          "kind": "boundary",
-          "ratio": 5.588323540554,
-          "minimum": 3,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.default",
-          "kind": "boundary",
-          "ratio": 5.971869595784534,
-          "minimum": 3,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.raised",
-          "kind": "boundary",
-          "ratio": 5.039599364959866,
-          "minimum": 3,
-          "passes": true
-        }
+        { "foreground": "colour.status.error", "background": "colour.surface.base", "ratio": 6.054503134507158, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.error", "background": "colour.surface.default", "ratio": 6.4700447145121895, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.success", "background": "colour.surface.base", "ratio": 4.693468436862517, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.success", "background": "colour.surface.default", "ratio": 5.0155974781114745, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.warning", "background": "colour.surface.base", "ratio": 4.606966239724901, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.warning", "background": "colour.surface.default", "ratio": 4.923158334725105, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.info", "background": "colour.surface.base", "ratio": 6.271203895474018, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.info", "background": "colour.surface.default", "ratio": 6.701618401398807, "minimum": 4.5, "passes": true }
       ]
     },
     {
       "look": "night",
       "pairs": [
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 16.440228895190913,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 15.454171332688027,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 12.849135432860718,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 16.440228895190913,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 15.454171332688027,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 12.849135432860718,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 7.207351308012166,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 7.08077875989693,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 6.322451727944177,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 9.999027622538355,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 9.399302590257124,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 7.81490701485873,
-          "minimum": 4.5,
-          "passes": true
-        },
+        { "foreground": "colour.text.primary", "background": "colour.surface.base", "ratio": 16.440228895190913, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.primary", "background": "colour.surface.default", "ratio": 15.454171332688027, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.primary", "background": "colour.surface.raised", "ratio": 12.849135432860718, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.base", "ratio": 16.440228895190913, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.default", "ratio": 15.454171332688027, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.raised", "ratio": 12.849135432860718, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.base", "ratio": 7.207351308012166, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.default", "ratio": 7.08077875989693, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.raised", "ratio": 6.322451727944177, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.base", "ratio": 9.999027622538355, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.default", "ratio": 9.399302590257124, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.raised", "ratio": 7.81490701485873, "minimum": 4.5, "passes": true },
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.base",
-          "kind": "text",
           "ratio": 12.018393359630306,
           "minimum": 4.5,
           "passes": true
@@ -880,7 +278,6 @@
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.default",
-          "kind": "text",
           "ratio": 11.297550131902222,
           "minimum": 4.5,
           "passes": true
@@ -888,7 +285,6 @@
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.raised",
-          "kind": "text",
           "ratio": 9.393176028616994,
           "minimum": 4.5,
           "passes": true
@@ -896,7 +292,6 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.base",
-          "kind": "text",
           "ratio": 14.364031101837005,
           "minimum": 4.5,
           "passes": true
@@ -904,7 +299,6 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.default",
-          "kind": "text",
           "ratio": 13.502500426912142,
           "minimum": 4.5,
           "passes": true
@@ -912,23 +306,14 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.raised",
-          "kind": "text",
           "ratio": 11.226448376477059,
           "minimum": 4.5,
           "passes": true
         },
-        {
-          "foreground": "colour.action.onPrimary",
-          "background": "colour.action.primary",
-          "kind": "text",
-          "ratio": 8.92089652205639,
-          "minimum": 4.5,
-          "passes": true
-        },
+        { "foreground": "colour.action.onPrimary", "background": "colour.action.primary", "ratio": 8.92089652205639, "minimum": 4.5, "passes": true },
         {
           "foreground": "colour.action.onPrimary",
           "background": "colour.action.primaryHover",
-          "kind": "text",
           "ratio": 10.72252698662053,
           "minimum": 4.5,
           "passes": true
@@ -936,204 +321,38 @@
         {
           "foreground": "colour.action.onPrimary",
           "background": "colour.action.primaryPressed",
-          "kind": "text",
           "ratio": 12.815249635899887,
           "minimum": 4.5,
           "passes": true
         },
-        {
-          "foreground": "colour.status.error",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 7.0288474190908214,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.error",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 6.60726885120964,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.success",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 7.321446866836073,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.success",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 6.882318671144188,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.warning",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 9.08033593380394,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.warning",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 8.535712499746205,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.info",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 9.999027622538355,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.info",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 9.399302590257124,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.base",
-          "kind": "boundary",
-          "ratio": 7.207351308012166,
-          "minimum": 3,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.default",
-          "kind": "boundary",
-          "ratio": 7.08077875989693,
-          "minimum": 3,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.raised",
-          "kind": "boundary",
-          "ratio": 6.322451727944177,
-          "minimum": 3,
-          "passes": true
-        }
+        { "foreground": "colour.status.error", "background": "colour.surface.base", "ratio": 7.0288474190908214, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.error", "background": "colour.surface.default", "ratio": 6.60726885120964, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.success", "background": "colour.surface.base", "ratio": 7.321446866836073, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.success", "background": "colour.surface.default", "ratio": 6.882318671144188, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.warning", "background": "colour.surface.base", "ratio": 9.08033593380394, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.warning", "background": "colour.surface.default", "ratio": 8.535712499746205, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.info", "background": "colour.surface.base", "ratio": 9.999027622538355, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.info", "background": "colour.surface.default", "ratio": 9.399302590257124, "minimum": 4.5, "passes": true }
       ]
     },
     {
       "look": "noir",
       "pairs": [
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 19.79814571052481,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 17.40432753274219,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 14.353406478158625,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 18.10277647531925,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 15.913947479484666,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 13.124285119054067,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 7.571048488033809,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 6.655623692170514,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 5.488914871296646,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 8.663022490027764,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 7.615565772899765,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 6.280582280122145,
-          "minimum": 4.5,
-          "passes": true
-        },
+        { "foreground": "colour.text.primary", "background": "colour.surface.base", "ratio": 19.79814571052481, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.primary", "background": "colour.surface.default", "ratio": 17.40432753274219, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.primary", "background": "colour.surface.raised", "ratio": 14.353406478158625, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.base", "ratio": 18.10277647531925, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.default", "ratio": 15.913947479484666, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.raised", "ratio": 13.124285119054067, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.base", "ratio": 7.571048488033809, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.default", "ratio": 6.655623692170514, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.raised", "ratio": 5.488914871296646, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.base", "ratio": 8.663022490027764, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.default", "ratio": 7.615565772899765, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.raised", "ratio": 6.280582280122145, "minimum": 4.5, "passes": true },
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.base",
-          "kind": "text",
           "ratio": 12.418309674123435,
           "minimum": 4.5,
           "passes": true
@@ -1141,7 +360,6 @@
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.default",
-          "kind": "text",
           "ratio": 10.916796559213523,
           "minimum": 4.5,
           "passes": true
@@ -1149,7 +367,6 @@
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.raised",
-          "kind": "text",
           "ratio": 9.003118227864498,
           "minimum": 4.5,
           "passes": true
@@ -1157,7 +374,6 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.base",
-          "kind": "text",
           "ratio": 12.724222777038115,
           "minimum": 4.5,
           "passes": true
@@ -1165,7 +381,6 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.default",
-          "kind": "text",
           "ratio": 11.185721332145878,
           "minimum": 4.5,
           "passes": true
@@ -1173,23 +388,14 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.raised",
-          "kind": "text",
           "ratio": 9.224901377525578,
           "minimum": 4.5,
           "passes": true
         },
-        {
-          "foreground": "colour.action.onPrimary",
-          "background": "colour.action.primary",
-          "kind": "text",
-          "ratio": 8.663022490027764,
-          "minimum": 4.5,
-          "passes": true
-        },
+        { "foreground": "colour.action.onPrimary", "background": "colour.action.primary", "ratio": 8.663022490027764, "minimum": 4.5, "passes": true },
         {
           "foreground": "colour.action.onPrimary",
           "background": "colour.action.primaryHover",
-          "kind": "text",
           "ratio": 12.418309674123435,
           "minimum": 4.5,
           "passes": true
@@ -1197,204 +403,38 @@
         {
           "foreground": "colour.action.onPrimary",
           "background": "colour.action.primaryPressed",
-          "kind": "text",
           "ratio": 12.724222777038115,
           "minimum": 4.5,
           "passes": true
         },
-        {
-          "foreground": "colour.status.error",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 7.157306392485984,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.error",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 6.291907662887558,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.success",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 11.361667626070167,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.success",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 9.987914402365355,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.warning",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 11.859694149256454,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.warning",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 10.42572392535109,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.info",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 7.787118114308188,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.info",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 6.845568073858612,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.base",
-          "kind": "boundary",
-          "ratio": 7.571048488033809,
-          "minimum": 3,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.default",
-          "kind": "boundary",
-          "ratio": 6.655623692170514,
-          "minimum": 3,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.raised",
-          "kind": "boundary",
-          "ratio": 5.488914871296646,
-          "minimum": 3,
-          "passes": true
-        }
+        { "foreground": "colour.status.error", "background": "colour.surface.base", "ratio": 7.157306392485984, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.error", "background": "colour.surface.default", "ratio": 6.291907662887558, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.success", "background": "colour.surface.base", "ratio": 11.361667626070167, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.success", "background": "colour.surface.default", "ratio": 9.987914402365355, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.warning", "background": "colour.surface.base", "ratio": 11.859694149256454, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.warning", "background": "colour.surface.default", "ratio": 10.42572392535109, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.info", "background": "colour.surface.base", "ratio": 7.787118114308188, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.info", "background": "colour.surface.default", "ratio": 6.845568073858612, "minimum": 4.5, "passes": true }
       ]
     },
     {
       "look": "sage",
       "pairs": [
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 14.755018905628932,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 16.085171514199843,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 13.31563104675356,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 9.979729663512092,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 10.879393942470688,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 9.006182845009699,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 5.196897046629172,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 5.66539296705196,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 4.689927142992546,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 5.219039842449586,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 5.689531917388336,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 4.709909855408844,
-          "minimum": 4.5,
-          "passes": true
-        },
+        { "foreground": "colour.text.primary", "background": "colour.surface.base", "ratio": 14.755018905628932, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.primary", "background": "colour.surface.default", "ratio": 16.085171514199843, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.primary", "background": "colour.surface.raised", "ratio": 13.31563104675356, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.base", "ratio": 9.979729663512092, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.default", "ratio": 10.879393942470688, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.raised", "ratio": 9.006182845009699, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.base", "ratio": 5.196897046629172, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.default", "ratio": 5.66539296705196, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.raised", "ratio": 4.689927142992546, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.base", "ratio": 5.219039842449586, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.default", "ratio": 5.689531917388336, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.raised", "ratio": 4.709909855408844, "minimum": 4.5, "passes": true },
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.base",
-          "kind": "text",
           "ratio": 8.122283325829162,
           "minimum": 4.5,
           "passes": true
@@ -1402,7 +442,6 @@
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.default",
-          "kind": "text",
           "ratio": 8.854500371602114,
           "minimum": 4.5,
           "passes": true
@@ -1410,7 +449,6 @@
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.raised",
-          "kind": "text",
           "ratio": 7.329934899824482,
           "minimum": 4.5,
           "passes": true
@@ -1418,7 +456,6 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.base",
-          "kind": "text",
           "ratio": 9.025174615687892,
           "minimum": 4.5,
           "passes": true
@@ -1426,7 +463,6 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.default",
-          "kind": "text",
           "ratio": 9.838786555777338,
           "minimum": 4.5,
           "passes": true
@@ -1434,23 +470,14 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.raised",
-          "kind": "text",
           "ratio": 8.14474695584291,
           "minimum": 4.5,
           "passes": true
         },
-        {
-          "foreground": "colour.action.onPrimary",
-          "background": "colour.action.primary",
-          "kind": "text",
-          "ratio": 5.689531917388336,
-          "minimum": 4.5,
-          "passes": true
-        },
+        { "foreground": "colour.action.onPrimary", "background": "colour.action.primary", "ratio": 5.689531917388336, "minimum": 4.5, "passes": true },
         {
           "foreground": "colour.action.onPrimary",
           "background": "colour.action.primaryHover",
-          "kind": "text",
           "ratio": 8.854500371602114,
           "minimum": 4.5,
           "passes": true
@@ -1458,204 +485,38 @@
         {
           "foreground": "colour.action.onPrimary",
           "background": "colour.action.primaryPressed",
-          "kind": "text",
           "ratio": 9.838786555777338,
           "minimum": 4.5,
           "passes": true
         },
-        {
-          "foreground": "colour.status.error",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 6.03063217126822,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.error",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 6.57428861557707,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.success",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 4.703359137360785,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.success",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 5.127363028214465,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.warning",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 4.977062896098374,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.warning",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 5.425740951789727,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.info",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 6.426002786195685,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.info",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 7.005301560627028,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.base",
-          "kind": "boundary",
-          "ratio": 5.196897046629172,
-          "minimum": 3,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.default",
-          "kind": "boundary",
-          "ratio": 5.66539296705196,
-          "minimum": 3,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.raised",
-          "kind": "boundary",
-          "ratio": 4.689927142992546,
-          "minimum": 3,
-          "passes": true
-        }
+        { "foreground": "colour.status.error", "background": "colour.surface.base", "ratio": 6.03063217126822, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.error", "background": "colour.surface.default", "ratio": 6.57428861557707, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.success", "background": "colour.surface.base", "ratio": 4.703359137360785, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.success", "background": "colour.surface.default", "ratio": 5.127363028214465, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.warning", "background": "colour.surface.base", "ratio": 4.977062896098374, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.warning", "background": "colour.surface.default", "ratio": 5.425740951789727, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.info", "background": "colour.surface.base", "ratio": 6.426002786195685, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.info", "background": "colour.surface.default", "ratio": 7.005301560627028, "minimum": 4.5, "passes": true }
       ]
     },
     {
       "look": "translucent",
       "pairs": [
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 10.577578997026942,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 10.149885695709537,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.primary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 9.042508112296371,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 10.577578997026942,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 10.149885695709537,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.secondary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 9.042508112296371,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 7.207351308012166,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 7.08077875989693,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 6.415754819603323,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 9.999027622538355,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 9.399302590257124,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.action.primary",
-          "background": "colour.surface.raised",
-          "kind": "text",
-          "ratio": 8.112946723833925,
-          "minimum": 4.5,
-          "passes": true
-        },
+        { "foreground": "colour.text.primary", "background": "colour.surface.base", "ratio": 10.577578997026942, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.primary", "background": "colour.surface.default", "ratio": 10.149885695709537, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.primary", "background": "colour.surface.raised", "ratio": 9.042508112296371, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.base", "ratio": 10.577578997026942, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.default", "ratio": 10.149885695709537, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.secondary", "background": "colour.surface.raised", "ratio": 9.042508112296371, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.base", "ratio": 7.207351308012166, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.default", "ratio": 7.08077875989693, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.text.muted", "background": "colour.surface.raised", "ratio": 6.415754819603323, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.base", "ratio": 9.999027622538355, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.default", "ratio": 9.399302590257124, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.action.primary", "background": "colour.surface.raised", "ratio": 8.112946723833925, "minimum": 4.5, "passes": true },
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.base",
-          "kind": "text",
           "ratio": 12.018393359630306,
           "minimum": 4.5,
           "passes": true
@@ -1663,7 +524,6 @@
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.default",
-          "kind": "text",
           "ratio": 11.297550131902222,
           "minimum": 4.5,
           "passes": true
@@ -1671,7 +531,6 @@
         {
           "foreground": "colour.action.primaryHover",
           "background": "colour.surface.raised",
-          "kind": "text",
           "ratio": 9.751406708086238,
           "minimum": 4.5,
           "passes": true
@@ -1679,7 +538,6 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.base",
-          "kind": "text",
           "ratio": 14.364031101837005,
           "minimum": 4.5,
           "passes": true
@@ -1687,7 +545,6 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.default",
-          "kind": "text",
           "ratio": 13.502500426912142,
           "minimum": 4.5,
           "passes": true
@@ -1695,23 +552,14 @@
         {
           "foreground": "colour.action.primaryPressed",
           "background": "colour.surface.raised",
-          "kind": "text",
           "ratio": 11.654595173436839,
           "minimum": 4.5,
           "passes": true
         },
-        {
-          "foreground": "colour.action.onPrimary",
-          "background": "colour.action.primary",
-          "kind": "text",
-          "ratio": 8.92089652205639,
-          "minimum": 4.5,
-          "passes": true
-        },
+        { "foreground": "colour.action.onPrimary", "background": "colour.action.primary", "ratio": 8.92089652205639, "minimum": 4.5, "passes": true },
         {
           "foreground": "colour.action.onPrimary",
           "background": "colour.action.primaryHover",
-          "kind": "text",
           "ratio": 10.72252698662053,
           "minimum": 4.5,
           "passes": true
@@ -1719,99 +567,18 @@
         {
           "foreground": "colour.action.onPrimary",
           "background": "colour.action.primaryPressed",
-          "kind": "text",
           "ratio": 12.815249635899887,
           "minimum": 4.5,
           "passes": true
         },
-        {
-          "foreground": "colour.status.error",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 4.850486726598465,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.error",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 4.6167765794987154,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.success",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 7.321446866836073,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.success",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 6.882318671144188,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.warning",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 9.08033593380394,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.warning",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 8.535712499746205,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.info",
-          "background": "colour.surface.base",
-          "kind": "text",
-          "ratio": 9.999027622538355,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.status.info",
-          "background": "colour.surface.default",
-          "kind": "text",
-          "ratio": 9.399302590257124,
-          "minimum": 4.5,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.base",
-          "kind": "boundary",
-          "ratio": 7.207351308012166,
-          "minimum": 3,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.default",
-          "kind": "boundary",
-          "ratio": 7.08077875989693,
-          "minimum": 3,
-          "passes": true
-        },
-        {
-          "foreground": "colour.text.muted",
-          "background": "colour.surface.raised",
-          "kind": "boundary",
-          "ratio": 6.415754819603323,
-          "minimum": 3,
-          "passes": true
-        }
+        { "foreground": "colour.status.error", "background": "colour.surface.base", "ratio": 4.850486726598465, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.error", "background": "colour.surface.default", "ratio": 4.6167765794987154, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.success", "background": "colour.surface.base", "ratio": 7.321446866836073, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.success", "background": "colour.surface.default", "ratio": 6.882318671144188, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.warning", "background": "colour.surface.base", "ratio": 9.08033593380394, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.warning", "background": "colour.surface.default", "ratio": 8.535712499746205, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.info", "background": "colour.surface.base", "ratio": 9.999027622538355, "minimum": 4.5, "passes": true },
+        { "foreground": "colour.status.info", "background": "colour.surface.default", "ratio": 9.399302590257124, "minimum": 4.5, "passes": true }
       ]
     }
   ]

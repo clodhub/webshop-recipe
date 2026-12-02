@@ -233,20 +233,20 @@ export function grounds(tokens) {
   return { "surface.base": base, "surface.default": panel, "surface.raised": over(c.surface.raised, panel), "action.primary": parse(c.action.primary),
     "action.primaryHover": over(c.action.primaryHover, base), "action.primaryPressed": over(c.action.primaryPressed, base) };
 }
-// The theme's readable pairs (README 1.6), in readablePairs' order: 29 of text at 4.5, then text.muted as the boundary that
-// identifies a control, at 3, on each surface it sits on.
+// The palette's outline reads at 3:1 or more on every surface (rule 8).
+export const OUTLINE_MINIMUM = 3;
+// The theme's readable pairs: 29.
 export const PAIRS = [
   ...["text.primary", "text.secondary", "text.muted", "action.primary", "action.primaryHover", "action.primaryPressed"]
-    .flatMap((f) => ["surface.base", "surface.default", "surface.raised"].map((g) => [f, g, 4.5, "text"])),
-  ...["action.primary", "action.primaryHover", "action.primaryPressed"].map((g) => ["action.onPrimary", g, 4.5, "text"]),
-  ...["status.error", "status.success", "status.warning", "status.info"].flatMap((f) => ["surface.base", "surface.default"].map((g) => [f, g, 4.5, "text"])),
-  ...["surface.base", "surface.default", "surface.raised"].map((g) => ["text.muted", g, 3, "boundary"]),
+    .flatMap((f) => ["surface.base", "surface.default", "surface.raised"].map((g) => [f, g, 4.5])),
+  ...["action.primary", "action.primaryHover", "action.primaryPressed"].map((g) => ["action.onPrimary", g, 4.5]),
+  ...["status.error", "status.success", "status.warning", "status.info"].flatMap((f) => ["surface.base", "surface.default"].map((g) => [f, g, 4.5])),
 ];
 export function pairsFor(tokens, pairs = PAIRS) {
   const g = grounds(tokens);
-  return pairs.map(([fore, back, minimum, kind]) => {
+  return pairs.map(([fore, back, minimum]) => {
     const ratio = contrast(get(tokens.colour, fore), g[back]);
-    return { foreground: `colour.${fore}`, background: `colour.${back}`, kind, ratio, minimum, passes: ratio >= minimum };
+    return { foreground: `colour.${fore}`, background: `colour.${back}`, ratio, minimum, passes: ratio >= minimum };
   });
 }
 
@@ -372,9 +372,16 @@ export function ruleProblems(file) {
   const [baseLight, textLight] = [luminance(base), luminance(over(tokens.colour.text.primary, base))];
   if (ext.scheme === "dark" ? !(baseLight < textLight) : !(baseLight > textLight)) add(7, `a ${ext.scheme} look needs its base ${ext.scheme === "dark" ? "darker" : "lighter"} than its text`);
 
-  // Rule 8: every readable pair of the resolved tokens passes; a problem with a derived colour marks it derived.
+  // Rule 8: every readable pair of the resolved tokens passes; a problem with a derived colour marks it derived. And the palette's
+  // outline, text.muted drawn over the panel (README 1.11), reads at 3:1 on the base, the panel and the raised colour, each drawn as
+  // the pairs' grounds are.
   const mark = (path) => (tokens.derived.includes(path) ? `${path} (derived)` : path);
   for (const p of pairsFor(tokens)) if (!p.passes) add(8, `${mark(p.foreground)} on ${mark(p.background)}: ${floor2(p.ratio)} below ${p.minimum}`);
+  const g = grounds(tokens), outline = shellPalette(tokens).colours.outline;
+  for (const surface of ["surface.base", "surface.default", "surface.raised"]) {
+    const ratio = contrast(outline, g[surface]);
+    if (ratio < OUTLINE_MINIMUM) add(8, `shellPalette.outline on ${mark(`colour.${surface}`).slice("colour.".length)}: ${floor2(ratio)} below ${OUTLINE_MINIMUM}`);
+  }
   return out;
 }
 

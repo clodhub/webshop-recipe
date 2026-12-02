@@ -100,7 +100,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 1.52,
             "minimum": 4.5,
             "passes": false
@@ -108,7 +107,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 1.33,
             "minimum": 4.5,
             "passes": false
@@ -116,7 +114,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 1.08,
             "minimum": 4.5,
             "passes": false
@@ -124,7 +121,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 2.08,
             "minimum": 4.5,
             "passes": false
@@ -132,7 +128,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 1.82,
             "minimum": 4.5,
             "passes": false
@@ -140,7 +135,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 1.48,
             "minimum": 4.5,
             "passes": false
@@ -148,7 +142,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 2.87,
             "minimum": 4.5,
             "passes": false
@@ -156,7 +149,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 2.51,
             "minimum": 4.5,
             "passes": false
@@ -164,7 +156,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 2.04,
             "minimum": 4.5,
             "passes": false
@@ -172,7 +163,6 @@
           {
             "foreground": "colour.status.info",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 1.52,
             "minimum": 4.5,
             "passes": false
@@ -180,7 +170,6 @@
           {
             "foreground": "colour.status.info",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 1.33,
             "minimum": 4.5,
             "passes": false
@@ -230,7 +219,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 1.07,
             "minimum": 4.5,
             "passes": false
@@ -238,7 +226,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 1.23,
             "minimum": 4.5,
             "passes": false
@@ -246,7 +233,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 1.05,
             "minimum": 4.5,
             "passes": false
@@ -254,7 +240,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 1.28,
             "minimum": 4.5,
             "passes": false
@@ -262,7 +247,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 1.46,
             "minimum": 4.5,
             "passes": false
@@ -270,7 +254,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 1.25,
             "minimum": 4.5,
             "passes": false
@@ -278,7 +261,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 1.52,
             "minimum": 4.5,
             "passes": false
@@ -286,7 +268,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 1.74,
             "minimum": 4.5,
             "passes": false
@@ -294,7 +275,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 1.49,
             "minimum": 4.5,
             "passes": false
@@ -302,7 +282,6 @@
           {
             "foreground": "colour.status.info",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 1.07,
             "minimum": 4.5,
             "passes": false
@@ -310,7 +289,6 @@
           {
             "foreground": "colour.status.info",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 1.23,
             "minimum": 4.5,
             "passes": false
@@ -354,7 +332,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 1.15,
             "minimum": 4.5,
             "passes": false
@@ -362,7 +339,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 1.23,
             "minimum": 4.5,
             "passes": false
@@ -370,7 +346,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 1.04,
             "minimum": 4.5,
             "passes": false
@@ -378,7 +353,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 1.37,
             "minimum": 4.5,
             "passes": false
@@ -386,7 +360,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 1.46,
             "minimum": 4.5,
             "passes": false
@@ -394,7 +367,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 1.23,
             "minimum": 4.5,
             "passes": false
@@ -402,7 +374,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 1.63,
             "minimum": 4.5,
             "passes": false
@@ -410,7 +381,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 1.74,
             "minimum": 4.5,
             "passes": false
@@ -418,7 +388,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 1.47,
             "minimum": 4.5,
             "passes": false
@@ -477,7 +446,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 1.41,
             "minimum": 4.5,
             "passes": false
@@ -485,7 +453,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 1.32,
             "minimum": 4.5,
             "passes": false
@@ -493,7 +460,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 1.1,
             "minimum": 4.5,
             "passes": false
@@ -501,7 +467,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 1.93,
             "minimum": 4.5,
             "passes": false
@@ -509,7 +474,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 1.82,
             "minimum": 4.5,
             "passes": false
@@ -517,7 +481,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 1.51,
             "minimum": 4.5,
             "passes": false
@@ -525,7 +488,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 2.66,
             "minimum": 4.5,
             "passes": false
@@ -533,7 +495,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 2.5,
             "minimum": 4.5,
             "passes": false
@@ -541,7 +502,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 2.08,
             "minimum": 4.5,
             "passes": false
@@ -549,7 +509,6 @@
           {
             "foreground": "colour.status.info",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 1.41,
             "minimum": 4.5,
             "passes": false
@@ -557,7 +516,6 @@
           {
             "foreground": "colour.status.info",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 1.32,
             "minimum": 4.5,
             "passes": false
@@ -601,7 +559,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 1.43,
             "minimum": 4.5,
             "passes": false
@@ -609,7 +566,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 1.26,
             "minimum": 4.5,
             "passes": false
@@ -617,7 +573,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 1.04,
             "minimum": 4.5,
             "passes": false
@@ -625,7 +580,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 1.96,
             "minimum": 4.5,
             "passes": false
@@ -633,7 +587,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 1.72,
             "minimum": 4.5,
             "passes": false
@@ -641,7 +594,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 1.42,
             "minimum": 4.5,
             "passes": false
@@ -649,7 +601,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 2.7,
             "minimum": 4.5,
             "passes": false
@@ -657,7 +608,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 2.37,
             "minimum": 4.5,
             "passes": false
@@ -665,7 +615,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 1.96,
             "minimum": 4.5,
             "passes": false
@@ -709,7 +658,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 1.13,
             "minimum": 4.5,
             "passes": false
@@ -717,7 +665,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 1.23,
             "minimum": 4.5,
             "passes": false
@@ -725,7 +672,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 1.02,
             "minimum": 4.5,
             "passes": false
@@ -733,7 +679,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 1.34,
             "minimum": 4.5,
             "passes": false
@@ -741,7 +686,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 1.46,
             "minimum": 4.5,
             "passes": false
@@ -749,7 +693,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 1.21,
             "minimum": 4.5,
             "passes": false
@@ -757,7 +700,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 1.6,
             "minimum": 4.5,
             "passes": false
@@ -765,7 +707,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 1.74,
             "minimum": 4.5,
             "passes": false
@@ -773,7 +714,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 1.44,
             "minimum": 4.5,
             "passes": false
@@ -798,7 +738,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 4.27,
             "minimum": 4.5,
             "passes": false
@@ -806,7 +745,6 @@
           {
             "foreground": "colour.action.primary",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 3.86,
             "minimum": 4.5,
             "passes": false
@@ -835,6 +773,17 @@
           "Rule 8: colour.action.onPrimary on colour.action.primaryHover (derived): 3.23 below 4.5",
           "Rule 8: colour.action.onPrimary on colour.action.primaryPressed (derived): 2.37 below 4.5"
         ]
+      }
+    },
+    {
+      "look": "outline",
+      "primaryColour": null,
+      "platforms": ["typescript"],
+      "error": {
+        "name": "InvalidTokenFile",
+        "code": 1,
+        "rules": [8],
+        "data": ["Rule 8: shellPalette.outline on surface.raised: 2.99 below 3"]
       }
     },
     {
@@ -910,7 +859,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 3.83,
             "minimum": 4.5,
             "passes": false
@@ -918,7 +866,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 3.83,
             "minimum": 4.5,
             "passes": false
@@ -926,7 +873,6 @@
           {
             "foreground": "colour.action.primaryHover",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 3.83,
             "minimum": 4.5,
             "passes": false
@@ -934,7 +880,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.base",
-            "kind": "text",
             "ratio": 2.78,
             "minimum": 4.5,
             "passes": false
@@ -942,7 +887,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.default",
-            "kind": "text",
             "ratio": 2.78,
             "minimum": 4.5,
             "passes": false
@@ -950,7 +894,6 @@
           {
             "foreground": "colour.action.primaryPressed",
             "background": "colour.surface.raised",
-            "kind": "text",
             "ratio": 2.78,
             "minimum": 4.5,
             "passes": false
