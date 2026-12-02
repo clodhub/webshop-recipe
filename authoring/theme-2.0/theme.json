@@ -622,7 +622,7 @@
     },
     {
       "name": "ThemeFonts.font",
-      "description": "A SwiftUI Font for a type step. Family: the first name of the step's stack when the look packages it, else the system font in the design of the stack's generic family (serif, monospaced, rounded for ui-rounded, default otherwise). Size: compactSize when compact is true, else size, times 16 points, relative to the step's text style (README, Type scale), so Dynamic Type applies. Weight: the step's, set on the wght axis of a variable file, never left at the file's default instance.",
+      "description": "A SwiftUI Font for a type step. Family: the first name of the step's stack when the look packages it, else the system font in the design of the stack's generic family (serif, monospaced, rounded for ui-rounded, default otherwise). Size: compactSize when compact is true, else size, times 16 points, scaled by Dynamic Type relative to the step's text style (README, Type scale). Text styles (UIFont.TextStyle): display .largeTitle (.title1 on Apple TV, where .largeTitle does not exist; the size stays the step's), title .title1, heading .title2, subheading .title3, label .headline, bodyLarge .body, body .body, bodySmall .subheadline, caption .caption1. Weight: the step's, set on the wght axis of a variable file, never left at the file's default instance.",
       "paramStructure": "by-position",
       "params": [
         {

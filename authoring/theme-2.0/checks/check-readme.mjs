@@ -1,7 +1,7 @@
 // The README's statements, read from its text and compared with the drafts and with what the other checks found: the tables of 1.4,
 // 1.8, 1.9 and section 3, the values and ratios quoted, and section 5's results; then no long dashes or abbreviations in any draft.
 import { readFileSync, readdirSync } from "node:fs";
-import { CHECKS, DRAFTS, bare, examples } from "./lib.mjs";
+import { CHECKS, DRAFTS, bare, examples, themeDocument } from "./lib.mjs";
 import * as R from "./reference.mjs";
 import { cardColours, tableColours } from "./consumers.mjs";
 
@@ -46,6 +46,12 @@ export async function check(t, { facts }) {
     }
     check(Object.values(type).every((token) => !token.$extensions), `1.8: ${name} sets a compact size`);
   }
+  // 1.7 and 1.8: the Apple text styles, the same as theme.json's ThemeFonts.font names them, and display's on Apple TV.
+  const styles = Object.fromEntries([...section("### 1.8", "### 1.9").matchAll(/^\| `(\w+)` \| [^|]+ \| ([^|]+?) \| [^|]+ \| [^|]+ \|$/gm)].map((m) => [m[1], m[2]]));
+  const fontDescription = themeDocument.methods.find((m) => m.name === "ThemeFonts.font").description;
+  for (const step of R.STEPS) check(styles[step]?.split(" ")[0] === new RegExp(`\\b${step} \\.(\\w+)`).exec(fontDescription)?.[1], `1.8 and theme.json: ${step}'s text style`);
+  const tvStyle = /\((\w+) on Apple TV\)/.exec(styles.display ?? "")?.[1];
+  check(tvStyle === "title1" && fontDescription.includes(`.${tvStyle} on Apple TV`) && section("### 1.7", "### 1.8").includes(`on Apple TV, display's is ${tvStyle}`), "1.7, 1.8 and theme.json: display's text style on Apple TV");
   // 1.9: spacing, motion and shadows.
   for (const m of section("### 1.9", "### 1.10").matchAll(/^\| `space\.([\w.]+)` \| .+? \| spacing\.\w+ (\d+) \| (\d+) \|$/gm)) {
     for (const [name, file] of Object.entries(examples)) check(R.get(file.space, m[1]).$value.value === Number(["noir", "ivory", "sage"].includes(name) ? m[3] : m[2]), `1.9: ${name}'s space.${m[1]}`);

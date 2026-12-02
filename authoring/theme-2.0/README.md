@@ -154,7 +154,7 @@ That is 29 pairs, all passing in every example, as written and with core colours
 | Colour | sRGB object, `hex` and `alpha` (any number from 0 to 1, 1 when absent) | `#rrggbb` or `#rrggbbaa`, `aa` the alpha byte; byte ÷ 255 where CSS takes an `rgb()` alpha; `-rgb` companions drawn over the base | `ThemeColour` (0 to 1), its alpha byte ÷ 255; `Color(.sRGB, ...)` | `0xAARRGGBB` `Long`, `AA` the alpha byte; `Color(Long)` |
 | Length (`space`, `radius`, shadow lengths) | `px` | px | points, 1 px = 1 pt | dp, 1 px = 1 dp |
 | Letter spacing | `px` | px | points (`tracking`) | sp |
-| Type size | `rem` | rem | 16 pt per rem at the default text size, scaled by Dynamic Type relative to the step's text style (1.8) | 16 sp per rem |
+| Type size | `rem` | rem | 16 pt per rem at the default text size, scaled by Dynamic Type relative to the step's text style (1.8; on Apple TV, display's is title1) | 16 sp per rem |
 | Compact type size | `rem`, optional | below 600px wide (`renderCss`) | the compact horizontal size class | windows narrower than 600dp |
 | Font weight | 1 to 1000 | `font-weight` | the wght axis value; the nearest `Font.Weight` | `FontWeight(n)`, `FontVariation.weight(n)` |
 | Line height | a multiple of the size | unitless `line-height` | `lineSpacing` = size × multiple - the font's own line height | size × multiple, in sp |
@@ -168,18 +168,19 @@ That is 29 pairs, all passing in every example, as written and with core colours
 
 Nine steps, each a `typography` token: family (`{font.heading}` or `{font.body}`), size in rem, weight, letter spacing, line height.
 
-| Step | Meaning | Apple text style | site-theme step | OurPoker step |
+| Step | Meaning | Apple text style (`UIFont.TextStyle`) | site-theme step | OurPoker step |
 |---|---|---|---|---|
-| `display` | The largest text: a hero line | largeTitle | display | display |
-| `title` | A page or screen title | title | h1 | title |
+| `display` | The largest text: a hero line | largeTitle (title1 on Apple TV) | display | display |
+| `title` | A page or screen title | title1 | h1 | title |
 | `heading` | A section heading | title2 | h2 | (none: 1.25rem) |
 | `subheading` | A heading inside a section | title3 | h3 | subtitle |
 | `label` | Bar titles, button text, strong amounts | headline | h4 | (none: body size, 600) |
 | `bodyLarge` | Lead paragraphs | body | body-lg | (none: 1.0625rem) |
 | `body` | Running text | body | body | body |
 | `bodySmall` | Second lines, dense lists | subheadline | body-sm | small |
-| `caption` | Captions and small print | caption | caption | caption |
+| `caption` | Captions and small print | caption1 | caption | caption |
 
+- Apple TV has no largeTitle: there, display scales with title1 and keeps its own size.
 - OurPoker's six sizes become rem (points ÷ 16); the table gives the three steps it lacks. No OurPoker consumer reads the type scale today.
 - **Compact sizes:** a step may carry `$extensions["com.clodhub.theme"].compactFontSize`, its size on a narrow window; without it, the regular size applies there too.
   - On the web, `renderCss` switches `--type-<step>-size` to the compact size below 600px.
@@ -581,7 +582,7 @@ The checks are in `checks/`. From the workspace root, `node recipes/webshop/auth
 | `check-background.mjs` | the background's colours (1.13) for every example; `examples/ourpoker-background.json` against `animated-background.json`, `recipe-selection.json` and today's numbers; no OurPoker screen or look in `animated-background.json` | 6 scenes |
 | `check-hosts.mjs` | every example's font records through the three hosts' own code: web-host's `fontAssets` and `webHostConfig` in web and desktop builds; apple-host's `renderApple`, its `UIAppFonts` and its copy step into a bundle; android-host's `renderFontAssets` with `applicationRoot` `"."` and `".."`, and the Gradle check it writes, compiled with `kotlinc` under clod's gradle lock | 7 font files and 6 licences for each host; the Gradle check passes 6 cases and refuses 1 changed digest |
 | `selection.py` | `examples/recipe-selection.json`'s outcomes through clod's `World`, `select` and `settings`, the fit check left out (the class is a draft) | 5 of 5 outcomes |
-| `check-readme.mjs` | this README's statements, read from its text: the tables of 1.4, 1.8, 1.9, section 3 and this section, and the ratios, counts and values quoted; then no long dashes or abbreviations in any draft | 118 statements |
+| `check-readme.mjs` | this README's statements, read from its text: the tables of 1.4, 1.8, 1.9, section 3 and this section, and the ratios, counts and values quoted; then no long dashes or abbreviations in any draft | 128 statements |
 
 The checks share a reference implementation:
 - `reference.mjs`: resolution, the colour helpers, the readable pairs, the rules of 1.12 and the host views;
