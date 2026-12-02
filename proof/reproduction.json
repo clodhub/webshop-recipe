@@ -318,7 +318,7 @@
     "recipes/webshop/classes/voucher-codes-class/check.mjs": "ddf500638a0f0ae611c7ba8e8abffa35a26904fb1fb97efdfca6dcf58e042fa3",
     "recipes/webshop/classes/voucher-codes-class/runtime.mjs": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0",
     "recipes/webshop/classes/voucher-codes-class/voucher-codes.json": "ee531e3610f99af787429287390a9aaa875c293722bf0b67ba2c074bbacaaa71",
-    "recipes/webshop/component.json": "b548b01f05fe8573ba2efcde6ce13fe14d44606da97f0da71cf4c51a5bfb5501",
+    "recipes/webshop/component.json": "803d733f85635d8f5c3ecd38df29135597ba299bf88d40d5152c3bd4f7c4111c",
     "recipes/webshop/recipe.json": "ebd216a4473352074cd707b7c239bac761a9dda88f16be324b77144106a10daf"
   }
 }
