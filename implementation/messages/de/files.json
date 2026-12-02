@@ -4,7 +4,8 @@
     "intro": "Bilder und Dokumente für die Seiten der Website. Eine Seite zeigt eine Datei über ihre Adresse, zum Beispiel /files/example-a1b2c3.png.",
     "notConfigured": "Der Dateispeicher ist nicht eingerichtet: Geben Sie dem Server {variables} in der Umgebung des Hostings und veröffentlichen Sie erneut.",
     "choose": "Datei zum Hochladen",
-    "accepted": "PNG, JPEG, WebP oder PDF, höchstens 5 MB.",
+    "accepted": "PNG, JPEG, WebP oder PDF, höchstens {megabytes} MB.",
+    "acceptedHosted": "PNG, JPEG, WebP oder PDF, höchstens {megabytes} MB: Netlify und Vercel lehnen größere Anfragen ab.",
     "upload": "Hochladen",
     "working": "Einen Moment…",
     "uploaded": "{name} ist hochgeladen.",
@@ -20,7 +21,7 @@
     "pageOf": "Seite {page} von {pages}",
     "errors": {
       "MISSING_FILE": "Wählen Sie zuerst eine Datei.",
-      "TOO_LARGE": "Die Datei ist größer als 5 MB.",
+      "TOO_LARGE": "Die Datei ist größer als {megabytes} MB.",
       "UNSUPPORTED_TYPE": "Nur PNG-, JPEG-, WebP- und PDF-Dateien können hochgeladen werden.",
       "TOO_MANY_UPLOADS": "Sie haben in der letzten Stunde 30 Dateien hochgeladen. Versuchen Sie es in {minutes, plural, one {# Minute} other {# Minuten}} erneut.",
       "NOT_CONFIGURED": "Der Dateispeicher ist nicht eingerichtet.",

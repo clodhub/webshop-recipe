@@ -1,5 +1,5 @@
 {
-  "description": "An example, not part of com.clodhub/animated-background, which leaves to the application where to show the background, with which scene and glyphs, and whether its figures show. This is OurPoker's use. Screens and scenes are today's, read from recipes/ourpoker/implementation: apple/Sources/RoomLook.swift and the screens that use PokerBackground, android ui/RoomLook.kt and its screens, web/src/rooms.ts and main.ts. Each scene is a Scene of animated-background.json. The settings are the look question's map effects in recipe-selection.json; night's and lounge's draw today's numbers.",
+  "description": "An example, not part of com.clodhub/animated-background, which leaves to the application where to show the background, with which scene and glyphs, and whether its figures show. This is OurPoker's use. Screens and scenes are today's, read from recipes/ourpoker/implementation: apple/Sources/RoomLook.swift and the screens that use PokerBackground, android ui/RoomLook.kt and its screens, web/src/rooms.ts and main.ts. Each scene is a Scene of animated-background.json. OurPoker's recipe sets no background setting (recipe-selection.json, as classes/prepare_ourpoker_theme_recipe.py builds it): the animated-background slot's configuration is empty and no question sets one, so every look runs with the defaults of animated-background.json's BackgroundSettings, given here, which draw today's night numbers in both providers that keep it.",
   "scenes": {
     "casino": {
       "apple": {
@@ -55,9 +55,5 @@
     ],
     "web": "One canvas behind every screen, given the tokens and scene of the room shown (the table's room, else the room being previewed) whenever that room changes. The figures hide while the device takes part in a running game and help is closed."
   },
-  "settings": {
-    "night": { "style": "rising", "density": 100, "speed": 100 },
-    "lounge": { "style": "settling", "density": 50, "speed": 50 },
-    "daylight": { "style": "settling", "density": 50, "speed": 50 }
-  }
+  "settings": { "style": "rising", "density": 100, "speed": 100 }
 }

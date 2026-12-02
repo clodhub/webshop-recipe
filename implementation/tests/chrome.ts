@@ -184,10 +184,52 @@ export class Tab {
     await this.send('Input.dispatchKeyEvent', { type: 'keyUp', ...key });
   }
 
-  // How many requests the page has sent to an address containing `part`.
-  requests(part: string): number {
-    return this.chrome.events.filter((item) => item.method === 'Network.requestWillBeSent' && item.sessionId === this.session &&
-      String((item.params?.request as { url?: string } | undefined)?.url ?? '').includes(part)).length;
+  // How many requests the page has sent to an address containing `part`, with the method when one is given.
+  requests(part: string, method?: string): number {
+    return this.chrome.events.filter((item) => {
+      const request = item.params?.request as { url?: string; method?: string } | undefined;
+      return item.method === 'Network.requestWillBeSent' && item.sessionId === this.session && String(request?.url ?? '').includes(part) &&
+        (method === undefined || request?.method === method);
+    }).length;
+  }
+
+  // Headers sent with every request of the page, such as the client address a proxy writes.
+  async headers(values: Record<string, string>): Promise<void> {
+    await this.send('Network.setExtraHTTPHeaders', { headers: values });
+  }
+
+  // Holds each request to an address matching `pattern` (* stands for any characters) until it is released, failed or
+  // answered here, until stopHolding.
+  async hold(pattern: string): Promise<void> {
+    await this.send('Fetch.enable', { patterns: [{ urlPattern: pattern, requestStage: 'Request' }] });
+  }
+
+  async stopHolding(): Promise<void> {
+    await this.send('Fetch.disable');
+  }
+
+  // The next held request: its id, method and address.
+  async held(timeout = 20_000): Promise<{ id: string; method: string; url: string }> {
+    const params = await this.chrome.event('Fetch.requestPaused', this.session, () => true, timeout);
+    const request = params.request as { method: string; url: string };
+    return { id: String(params.requestId), method: request.method, url: request.url };
+  }
+
+  async release(id: string): Promise<void> {
+    await this.send('Fetch.continueRequest', { requestId: id });
+  }
+
+  // Fails a held request as a lost connection does.
+  async fail(id: string): Promise<void> {
+    await this.send('Fetch.failRequest', { requestId: id, errorReason: 'Failed' });
+  }
+
+  // Answers a held request here with JSON, as the shop would.
+  async answer(id: string, status: number, body: unknown): Promise<void> {
+    await this.send('Fetch.fulfillRequest', {
+      requestId: id, responseCode: status, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }],
+      body: Buffer.from(JSON.stringify(body)).toString('base64'),
+    });
   }
 
   async close(): Promise<void> {

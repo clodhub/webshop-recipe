@@ -10,6 +10,9 @@ export type ObjectExport = { format: 1; key: string; size: number; digest: strin
 export const filesOffered = false;
 
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
+export const MAX_KEPT_BYTES = 5 * 1024 * 1024;
+export const MAX_IMPORT_REQUEST_BYTES = 32 * 1024 * 1024;
+export const filesSimulated = false;
 export const UPLOADS_AN_HOUR = 30;
 export const PAGE_SIZE = 20;
 export const STORAGE_VARIABLES = ['S3_BUCKET', 'S3_ENDPOINT', 'S3_REGION', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY'] as const;
@@ -21,6 +24,7 @@ export function kindOf(_bytes: Uint8Array): Kind | null {
 export function storageProblem(): string | null {
   return 'This shop keeps no files';
 }
+
 
 export async function listFiles(_page: number): Promise<FileListing | null> {
   return null;

@@ -1261,7 +1261,7 @@
       "name": "Web Shop",
       "kind": "application",
       "status": "example",
-      "revision": "0.3.0",
+      "revision": "0.4.0",
       "ports": [
         {
           "id": "records",
@@ -1530,7 +1530,7 @@
           "kind": "interface",
           "type": "com.clodhub/form",
           "version": "1.0.0",
-          "required": false,
+          "required": true,
           "cardinality": "one"
         }
       ],

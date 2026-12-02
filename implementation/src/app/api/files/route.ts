@@ -19,8 +19,8 @@ export async function GET(request: NextRequest) {
   return listed ? NextResponse.json(listed, { headers: noStore }) : refuse('NOT_CONFIGURED', 503);
 }
 
-// One file from the staff page, in the form field `file`: a PNG, JPEG, WebP or PDF of at most 5 MB, told by its first bytes.
-// A session uploads at most 30 files an hour; a refused upload does not count.
+// One file from the staff page, in the form field `file`: a PNG, JPEG, WebP or PDF, told by its first bytes, of at most 5 MB on
+// the owner's machine and 4 MB on Netlify or Vercel. A session uploads at most 30 files an hour; a refused upload does not count.
 export async function POST(request: NextRequest) {
   if (!filesOffered) return refuse('NOT_FOUND', 404);
   const role = await requestRole(request);
@@ -28,7 +28,8 @@ export async function POST(request: NextRequest) {
   if (!role || !session) return refuse('UNAUTHORIZED', 401);
   const length = Number(request.headers.get('content-length') ?? Number.NaN);
   if (!Number.isFinite(length)) return refuse('LENGTH_REQUIRED', 411);
-  if (length > MAX_FILE_BYTES + FORM_ALLOWANCE) return refuse('TOO_LARGE', 413);
+  const tooLarge = () => refuse('TOO_LARGE', 413, { maximumBytes: MAX_FILE_BYTES });
+  if (length > MAX_FILE_BYTES + FORM_ALLOWANCE) return tooLarge();
   const limit = `files uploaded by a session\n${role}\n${session}`;
   const window = await count(limit, 60 * 60);
   if (window.count > UPLOADS_AN_HOUR) {
@@ -41,9 +42,9 @@ export async function POST(request: NextRequest) {
     const form = await request.formData().catch(() => null);
     const file = form?.get('file');
     if (!file || typeof file === 'string') return refuse('MISSING_FILE', 400);
-    if (file.size > MAX_FILE_BYTES) return refuse('TOO_LARGE', 413);
+    if (file.size > MAX_FILE_BYTES) return tooLarge();
     const result = await storeFile(new Uint8Array(await file.arrayBuffer()), file.name);
-    if (!result.ok) return refuse(result.code, STATUS[result.code]);
+    if (!result.ok) return result.code === 'TOO_LARGE' ? tooLarge() : refuse(result.code, STATUS[result.code]);
     kept = true;
     return NextResponse.json({ file: result.file }, { status: 201, headers: noStore });
   } finally {

@@ -10,11 +10,5 @@ export default withNextIntl(
     poweredByHeader: false,
     images: { unoptimized: true },
     serverExternalPackages: ['mongodb'],
-    // A component's `new URL(path, import.meta.url)` names a folder it reads at run time (a file store's own data folder), not a
-    // file for webpack to bundle.
-    webpack(config) {
-      config.module.parser = { ...config.module.parser, javascript: { ...config.module.parser?.javascript, url: false } };
-      return config;
-    },
   }),
 );

@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Container, Notice, SectionHeading } from '@/ui/primitives';
 import { PinGate } from '@/ui/pin-gate';
 import { MAX_FILE_BYTES, STORAGE_VARIABLES, filesOffered, storageProblem } from '@/features/files';
+import { onHostingProvider } from '@/features/host';
 import { shop } from '@/content';
 import { FilesAdmin } from './files-admin';
 
@@ -28,7 +29,7 @@ export default async function AdminFilesPage({ params }: Props) {
             {problem ? (
               <Notice tone="warning">{t('notConfigured', { variables: STORAGE_VARIABLES.join(', ') })}</Notice>
             ) : (
-              <FilesAdmin maximumBytes={MAX_FILE_BYTES} timeZone={shop.timeZone} />
+              <FilesAdmin maximumBytes={MAX_FILE_BYTES} hosted={onHostingProvider} timeZone={shop.timeZone} />
             )}
           </div>
         </Container>

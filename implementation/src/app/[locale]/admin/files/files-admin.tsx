@@ -10,7 +10,8 @@ type Listing = { files: ShopFile[]; page: number; pages: number; total: number }
 const ERRORS = ['MISSING_FILE', 'TOO_LARGE', 'UNSUPPORTED_TYPE', 'TOO_MANY_UPLOADS', 'NOT_CONFIGURED', 'NOT_FOUND', 'UNAUTHORIZED'];
 const ACCEPTED = 'image/png,image/jpeg,image/webp,application/pdf';
 
-export function FilesAdmin({ maximumBytes, timeZone }: { maximumBytes: number; timeZone: string }) {
+// The limit of an upload is the host's: 4 MB on Netlify and Vercel, which refuse larger requests, 5 MB on the owner's machine.
+export function FilesAdmin({ maximumBytes, hosted, timeZone }: { maximumBytes: number; hosted: boolean; timeZone: string }) {
   const t = useTranslations('Files');
   const locale = useLocale();
   const chooser = useRef<HTMLInputElement>(null);
@@ -19,11 +20,12 @@ export function FilesAdmin({ maximumBytes, timeZone }: { maximumBytes: number; t
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
+  const megabytes = Math.round(maximumBytes / (1024 * 1024));
 
   const fail = useCallback((code: unknown, retryAfter?: unknown) => {
     const known = typeof code === 'string' && ERRORS.includes(code);
-    setError(known ? t(`errors.${code}`, { minutes: Math.max(1, Math.ceil(Number(retryAfter ?? 60) / 60)) }) : t('errors.FAILED'));
-  }, [t]);
+    setError(known ? t(`errors.${code}`, { minutes: Math.max(1, Math.ceil(Number(retryAfter ?? 60) / 60)), megabytes }) : t('errors.FAILED'));
+  }, [t, megabytes]);
 
   const load = useCallback(async (wanted: number) => {
     const response = await fetch(`/api/files?page=${wanted}`, { cache: 'no-store' }).catch(() => null);
@@ -82,7 +84,7 @@ export function FilesAdmin({ maximumBytes, timeZone }: { maximumBytes: number; t
             <span className={labelClass}>{t('choose')}</span>
             <input ref={chooser} type="file" name="file" accept={ACCEPTED} className="block w-full text-sm text-text-muted" />
           </label>
-          <p className="text-xs text-text-muted">{t('accepted')}</p>
+          <p className="text-xs text-text-muted">{t(hosted ? 'acceptedHosted' : 'accepted', { megabytes })}</p>
           <Button type="submit" disabled={busy}>{busy ? t('working') : t('upload')}</Button>
         </form>
       </Card>

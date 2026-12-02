@@ -6,10 +6,10 @@ A website for any business that sells services by appointment: a workshop, a pra
 
 - **Catalogue:** services in categories, each with its prices and lengths and the sections the owner writes under headings of their own, in Markdown, one file per language.
 - **Booking:** a basket of services, the shop's opening hours and its own or a Google calendar for free times, a deposit taken by Stripe, confirmation and cancellation emails with refund rules, and optional home visits within a distance with a call-out fee.
-- **Gift cards and promotions:** cards for an amount or a service, bought online after the buyer's email is confirmed, and packs of sessions at a discount; a staff desk to look cards up, with Radix or Base UI form controls, and redeem sessions.
+- **Gift cards and promotions:** cards for an amount or a service, bought online after the buyer's email is confirmed, and packs of sessions at a discount; a staff desk to look cards up and redeem sessions.
 - **Member prices:** plans with a discount or fixed prices; people sign up through a link and staff approve them.
 - **Files:** pictures and documents staff upload for the pages to show, kept in the shop's folder on the owner's machine or in an S3-compatible bucket on Netlify or Vercel.
-- **Site:** a dark or light look with the shop's own accent colour, icons from Lucide or Tabler, search, page titles and structured data for search engines, a sitemap, legal pages and a cookie banner.
+- **Site:** a dark or light look with the shop's own accent colour, icons from Lucide or Tabler, forms with Radix or Base UI controls, search, page titles and structured data for search engines, a sitemap, legal pages and a cookie banner.
 
 ## Where it runs
 

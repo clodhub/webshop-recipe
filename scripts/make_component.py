@@ -48,7 +48,7 @@ TEMPLATES = {"implementation/src/settings.ts"}
 E2E = {"implementation/tests/booking.e2e.test.ts": ["reservations"], "implementation/tests/gift-cards.e2e.test.ts": ["gift-cards"],
        "implementation/tests/promotions.e2e.test.ts": ["promotions"], "implementation/tests/member-pricing.e2e.test.ts": ["member-pricing"],
        "implementation/tests/files.e2e.test.ts": ["files"], "implementation/tests/icons.e2e.test.ts": ["icons"],
-       "implementation/tests/forms.e2e.test.ts": ["gift-cards", "forms"],
+       "implementation/tests/forms.e2e.test.ts": ["forms"],
        "implementation/tests/api.e2e.test.ts": [], "implementation/tests/site.e2e.test.ts": [], "implementation/tests/access.e2e.test.ts": []}
 # The interface type each slot's class provides is com.clodhub/<slot>, except the two classes reused from OurPoker and the
 # slots named apart from their class (make_recipe.CLASS_OF).

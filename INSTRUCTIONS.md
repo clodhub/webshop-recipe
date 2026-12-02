@@ -46,7 +46,7 @@ The accent (`accentColour`) must suit the look (`look`):
 | `look` | default | chooses the candidate in the `look` job | none |
 | `accentColour` | default | none | `theme.primaryColour` to the answer |
 | `icons` | default | chooses the candidate in the `icons` job | none |
-| `forms` | default, when `giftCards || promotions` | chooses the candidate in the `forms` job | none |
+| `forms` | default | chooses the candidate in the `forms` job | none |
 | `businessType` | default | none | `site-metadata.businessType` to the answer |
 | `booking` | unless-settled | `appointment-slots`, `basket`, `booking-policy`, `calendar`, `email-verification`, `fair-shuffle`, `home-visits`, `mail`, `payments`, `reservations`, `voucher-codes` | `application.booking` to the answer |
 | `depositPercent` | default, when `booking` | none | `booking-policy.depositPercent` to the answer |
@@ -55,8 +55,8 @@ The accent (`accentColour`) must suit the look (`look`):
 | `homeVisits` | default, when `booking` | `home-visits` | `application.homeVisits` to the answer |
 | `homeVisitRadiusKm` | default, when `booking && homeVisits` | none | `home-visits.radiusKm` to the answer |
 | `homeVisitFee` | default, when `booking && homeVisits` | none | `home-visits.calloutFee` to the answer |
-| `giftCards` | default | `email-verification`, `fair-shuffle`, `forms`, `gift-cards`, `mail`, `payments`, `voucher-codes` | `application.giftCards` to the answer |
-| `promotions` | default | `email-verification`, `fair-shuffle`, `forms`, `gift-cards`, `mail`, `payments`, `promotions`, `voucher-codes` | `application.promotions` to the answer |
+| `giftCards` | default | `email-verification`, `fair-shuffle`, `gift-cards`, `mail`, `payments`, `voucher-codes` | `application.giftCards` to the answer |
+| `promotions` | default | `email-verification`, `fair-shuffle`, `gift-cards`, `mail`, `payments`, `promotions`, `voucher-codes` | `application.promotions` to the answer |
 | `memberPricing` | default | `email-verification`, `fair-shuffle`, `mail`, `member-pricing`, `voucher-codes` | `application.memberPricing` to the answer |
 | `files` | default | `files` | none |
 | `scale` | unless-settled | chooses the candidate in the `calendar`, `files`, `forms`, `hosting`, `icons`, `look`, `records` jobs | none |
@@ -98,7 +98,6 @@ A slot is in the design only through its `includedWhen`:
 - `promotions`: `promotions`
 - `member-pricing`: `memberPricing`
 - `files`: `files`
-- `forms`: `giftCards || promotions`
 
 ### Scale
 
@@ -314,12 +313,12 @@ Home visits are measured from the shop's map position, which the recipe asks for
 
 #### Shop files
 
-With the files answer yes, staff upload pictures and documents (PNG, JPEG, WebP or PDF, at most 5 MB each) on the staff page `/admin/files`, and the site serves each at `/files/<name>`, the address pages show it by.
+With the files answer yes, staff upload pictures and documents (PNG, JPEG, WebP or PDF) on the staff page `/admin/files`, and the site serves each at `/files/<name>`, the address pages show it by. A file holds at most 5 MB on your own machine and 4 MB on Netlify or Vercel, which the page says.
 
 - **Your own machine:** the files are kept in `data/files/` in the shop's folder, beside the records file. Back the folder up with the machine.
 - **Netlify or Vercel:** their servers keep no files, so the files go to a bucket of an S3-compatible storage service. While the site is simulated, the shop keeps them in the server's memory instead and sends the service no request: they are gone when the server restarts.
 
-Netlify and Vercel refuse a request above about 4.5 MB before it reaches the shop (Netlify counts a file a third larger, as it encodes it), so there a file is at most about 4.5 MB.
+Netlify and Vercel refuse a request above about 4.5 MB before it reaches the shop (Netlify counts a file a third larger, as it encodes it), so there the shop takes an upload of at most 4 MB, the form around it included.
 
 **The bucket**, for a live site on Netlify or Vercel:
 
@@ -327,7 +326,7 @@ Netlify and Vercel refuse a request above about 4.5 MB before it reaches the sho
    - Amazon S3: the endpoint `https://s3.<region>.amazonaws.com`, with the bucket's region, such as `https://s3.eu-west-1.amazonaws.com`;
    - Cloudflare R2: the endpoint `https://<account id>.r2.cloudflarestorage.com`, with the region `auto`.
 2. Create an access key that may list, read, write and delete the objects of that bucket only.
-3. Put the bucket's name in `S3_BUCKET`, the endpoint in `S3_ENDPOINT`, the region in `S3_REGION`, and the key's two parts in `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`, in the host's environment ("Where the variables go"), then deploy again.
+3. Put the bucket's name in `S3_BUCKET`, the endpoint in `S3_ENDPOINT`, the region in `S3_REGION`, and the key's two parts in `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`, in the host's environment ("Where the variables go"), then deploy again. A temporary key comes with a session token, which goes in `S3_SESSION_TOKEN`.
 
 The shop never reads the `AWS_` variables: Netlify keeps those names for its own functions, and Netlify and Vercel can both set values of their own in them. Until the five variables are set, the files page says that file storage is not set up.
 
@@ -337,7 +336,13 @@ The shop never reads the `AWS_` variables: Netlify keeps those names for its own
 2. Install the shop where it goes, with its variables in place, and start it.
 3. With the new shop running: `SHOP_URL=https://... ADMIN_PIN=... npm run files:import -- files.ndjson`.
 
-Each file comes back with the same bytes, name and upload time, at the same `/files/<name>` address. The import sends the files in requests of about 4 MB, a larger file alone; the export holds a file's bytes a third larger, so Netlify and Vercel take a file of up to about 3 MB that way.
+Each file comes back with the same bytes, name and upload time, at the same `/files/<name>` address. The import sends the files in requests of about 4 MB, a larger file alone. On Netlify or Vercel the shop takes an import request of at most 4 MB, and the export holds a file's bytes a third larger, so a file of more than about 3 MB does not fit: the import checks the whole export first, and when a file is too large it imports nothing and names it. Then import into the store directly, from the shop's folder on your machine, with the bucket's `S3_` variables set there as the host has them:
+
+```
+npm run files:import -- --direct files.ndjson
+```
+
+`--direct` sends nothing to the shop: on your own machine it writes into `data/files/`, and for Netlify or Vercel into the bucket. A simulated shop keeps its files in its server's memory, which only the running shop reaches, so `--direct` refuses it.
 
 ### Environment variables
 
@@ -369,6 +374,7 @@ Each file comes back with the same bytes, name and upload time, at the same `/fi
 | `S3_REGION` | the bucket's region, such as `eu-west-1` (`auto` for Cloudflare R2) | files, live, on Netlify or Vercel |
 | `S3_ACCESS_KEY_ID` | the access key's id | files, live, on Netlify or Vercel |
 | `S3_SECRET_ACCESS_KEY` | the access key's secret | files, live, on Netlify or Vercel |
+| `S3_SESSION_TOKEN` | the session token of a temporary access key | files, live, on Netlify or Vercel, with a temporary key |
 
 Where the names come from:
 
@@ -501,7 +507,7 @@ CLOD="$PWD/clod"
 clod() { PYTHONPATH="$CLOD" python3 -B -m clod "$@"; }
 ```
 
-STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder for downloaded packages, POLICY the owner's policy file, APP the application folder `clod install` creates (it must not exist yet). `<version>` is the recipe version the catalogue lists (this file belongs to 0.3.0).
+STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder for downloaded packages, POLICY the owner's policy file, APP the application folder `clod install` creates (it must not exist yet). `<version>` is the recipe version the catalogue lists (this file belongs to 0.4.0).
 
 1. Fetch the recipe and every component it names, with their release and guardian attestations:
    ```
@@ -566,7 +572,9 @@ STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder 
       clod apply APP proposal.json --approval approval.json --policy POLICY
       ```
    4. In APP: `npm ci`, `npm run build`, and start the shop again (part 4).
-   5. When the shop runs well on the new version, keep the report and approval you want from APP's sibling folder `.<APP's name>.clod-transaction/`, which also holds the backup of the old version, then delete that folder. clod refuses the next update (`pending-recovery-or-cleanup`) while it is there.
+   5. The update leaves APP's sibling folder `.<APP's name>.clod-transaction/`, with the old version's backup, the report and the approval; clod refuses the next update (`pending-recovery-or-cleanup`) while it is there.
+      - In a simulated shop (the example), delete the folder yourself once the updated shop runs, without asking: the example is only an example.
+      - In a live shop, the folder holds the old version's backup for recovery: keep the report and approval, and delete it only with the owner's approval.
 
    clod refuses the symbolic links `npm ci` makes, and the approval binds the whole application tree, so nothing may change it between `propose-update` and `apply`.
 
@@ -580,7 +588,7 @@ In the installed application:
 2. `npm run build`: it builds the catalogue from `content/`, then Next.js.
 3. `npm start`, or the deploy steps of part 2 for a hosting provider.
 
-To update the shop with clod (part 3, step 9): stop the server, `rm -rf node_modules .next`, and check that `find APP -type l` prints nothing, before `propose-update`; after `apply`, `npm ci`, `npm run build` and start it again; once it runs well, keep what you need from the sibling `.<APP's name>.clod-transaction/` folder and delete it, or clod refuses the next update. clod refuses the links `npm ci` makes, and the approval binds the whole tree.
+To update the shop with clod (part 3, step 9): stop the server, `rm -rf node_modules .next`, and check that `find APP -type l` prints nothing, before `propose-update`; after `apply`, `npm ci`, `npm run build` and start it again; the next update waits until its sibling `.<APP's name>.clod-transaction/` folder is deleted, which you do once the shop runs in a simulated shop, and only with the owner's approval in a live one (part 3, step 9). clod refuses the links `npm ci` makes, and the approval binds the whole tree.
 
 `npm run dev` serves the site with reloading while the content is written. `npm run typecheck` checks the code.
 
@@ -597,7 +605,7 @@ With the shop built and started on this machine (`npm start` serves `http://loca
    ```
    SHOP_URL=http://localhost:3000 ADMIN_PIN=... STAFF_PIN=... EMAIL_BUSINESS=... CALENDAR_FEED_TOKEN=... node --test tests/*.e2e.test.ts
    ```
-   The gift card desk's test (`forms.e2e.test.ts`) drives its form in Chrome without a window, found in its usual places or named by `CHROME`; without Chrome it skips.
+   The forms test (`forms.e2e.test.ts`) drives the PIN, gift card desk and member sign-up forms in Chrome without a window, found in its usual places or named by `CHROME`; without Chrome it skips.
 2. **A booking by hand**, when customers book online: book a service at `/reserve` and pay the deposit on the simulated payment page. Then open `/admin/outbox`, sign in with the admin PIN, and read the booking's confirmation there.
    - With nothing to pay, the booking page first asks for a code it emails to the customer: read it in the outbox and type it.
    - The outbox lives in the server's memory until it restarts: read it before you stop the server or clear any data.
@@ -606,7 +614,7 @@ With the shop built and started on this machine (`npm start` serves `http://loca
    1. with the server stopped, `rm -rf APP/node_modules APP/.next`;
    2. `find APP -type l` prints nothing;
    3. `clod verify APP --policy POLICY --trusted --allow-network` passes again;
-   4. no `.<APP's name>.clod-transaction/` folder is left beside APP from an earlier update;
+   4. delete any `.<APP's name>.clod-transaction/` folder left beside APP from the trial, without asking;
    5. `npm ci` and `npm run build`, to run the shop again.
 
 ## 5. For maintainers of this repository

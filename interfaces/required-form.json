@@ -20,12 +20,12 @@
     {
       "name": "createForm",
       "summary": "Mount a labelled form in an empty web element",
-      "description": "Takes an empty HTMLElement and options {label, fields, submitLabel, resetLabel?, onSubmit}. Snapshots definitions at creation. Returns {values, validate, submit, reset, destroy}. Labels connect to controls; descriptions and validation errors connect through aria-describedby. Errors mark aria-invalid and use role=alert. Both validate and submit display errors and focus the first invalid enabled control. Native submission is prevented; the application handler runs once only for a valid submit and receives a fresh values object. No automatic retry occurs. The application handles submission errors and asynchronous work. Enter and submit buttons use the same path. Reset restores initial values and clears errors. Destroy empties the container and is idempotent; all other methods throw TypeError after destruction. Tab order follows enabled fields, submit and optional reset. Multiple forms have distinct control identifiers. No stylesheet is applied; the application supplies styling.",
+      "description": "Takes an empty HTMLElement and options {label, fields, submitLabel, resetLabel?, onSubmit}. Snapshots definitions at creation. Returns {values, focus, validate, submit, reset, destroy}. focus(name) focuses a declared enabled field and returns whether it received focus, without validating or submitting. Disabled or unfocusable fields return false without changing focus; unknown names throw TypeError. Labels connect to controls; descriptions and validation errors connect through aria-describedby. Errors mark aria-invalid and use role=alert. Both validate and submit display errors and focus the first invalid enabled control. Native submission is prevented; the application handler runs once only for a valid submit and receives a fresh values object. A promise-returning handler disables the submit button and sets aria-busy until settlement. Repeated submissions while pending return fresh copies of the original validation result without invoking the handler. Synchronous errors propagate to the caller; rejected promises are reported through the browser's error event. Either failure restores submission. No automatic retry occurs. The application handles request errors in its handler. Enter and submit buttons use the same path. Reset restores initial values and clears errors without cancelling pending work. Destroy empties the container and is idempotent; all other methods throw TypeError after destruction. Pending completion after destruction changes no rendered content. Tab order follows enabled fields, submit and optional reset. Multiple forms have distinct control identifiers and submission state. No stylesheet is applied; the application supplies styling.",
       "params": [
         { "name": "container", "required": true, "schema": { "type": "object", "description": "An empty HTMLElement in the current document" } },
         { "name": "options", "required": true, "schema": { "$ref": "#/components/schemas/Options" } }
       ],
-      "result": { "name": "handle", "schema": { "type": "object", "description": "FormHandle: values(), validate(), submit(), reset(), destroy()" } }
+      "result": { "name": "handle", "schema": { "type": "object", "description": "FormHandle: values(), focus(name: string): boolean, validate(), submit(), reset(), destroy()" } }
     }
   ],
   "components": {
@@ -40,6 +40,14 @@
           "label": { "type": "string", "minLength": 1, "maxLength": 256 },
           "type": { "enum": ["text", "email", "password", "textarea"], "default": "text" },
           "description": { "type": "string", "minLength": 1, "maxLength": 2048 },
+          "autocomplete": {
+            "enum": ["on", "off", "name", "honorific-prefix", "given-name", "additional-name", "family-name", "honorific-suffix", "nickname", "email", "username", "new-password", "current-password", "one-time-code", "organization-title", "organization", "street-address", "address-line1", "address-line2", "address-line3", "address-level4", "address-level3", "address-level2", "address-level1", "country", "country-name", "postal-code", "cc-name", "cc-given-name", "cc-additional-name", "cc-family-name", "cc-number", "cc-exp", "cc-exp-month", "cc-exp-year", "cc-csc", "cc-type", "transaction-currency", "transaction-amount", "language", "bday", "bday-day", "bday-month", "bday-year", "sex", "url", "photo", "tel", "tel-country-code", "tel-national", "tel-area-code", "tel-local", "tel-local-prefix", "tel-local-suffix", "tel-extension", "impp"],
+            "description": "One HTML autofill detail token, on or off, forwarded unchanged to autocomplete."
+          },
+          "inputMode": {
+            "enum": ["none", "text", "tel", "url", "email", "numeric", "decimal", "search"],
+            "description": "Forwarded unchanged to inputmode."
+          },
           "required": { "type": "boolean", "default": false },
           "disabled": { "type": "boolean", "default": false },
           "defaultValue": { "type": "string", "maxLength": 16384, "default": "" },
@@ -75,7 +83,7 @@
           "fields": { "$ref": "#/components/schemas/Fields" },
           "submitLabel": { "type": "string", "minLength": 1, "maxLength": 256 },
           "resetLabel": { "type": "string", "minLength": 1, "maxLength": 256 },
-          "onSubmit": { "description": "Application function (values: Record<string,string>) => void. Handles any network operations and their errors." }
+          "onSubmit": { "description": "Application function (values: Record<string,string>) => void | Promise<void>. Handles any network operations and their errors. Validation remains synchronous." }
         }
       }
     }

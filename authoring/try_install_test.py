@@ -69,20 +69,19 @@ class Selections(unittest.TestCase):
         "shop-on-own-machine": ("memory-records", "records-calendar", "lucide-icons", None, "radix-forms"),
         "spanish-on-netlify": ("mongodb-records", "google-calendar", "lucide-icons", None, "radix-forms"),
         "practice-on-vercel-medium": ("mongodb-records", "records-calendar", "lucide-icons", None, "radix-forms"),
-        "brochure-only": ("memory-records", None, "lucide-icons", None, None), "gift-cards-only": ("memory-records", None, "lucide-icons", None, "base-forms"),
+        "brochure-only": ("memory-records", None, "lucide-icons", None, "radix-forms"), "gift-cards-only": ("memory-records", None, "lucide-icons", None, "base-forms"),
         "home-visits": ("memory-records", "records-calendar", "tabler-icons", None, "radix-forms"),
         "members-and-mongodb-on-own-machine": ("mongodb-records", "records-calendar", "lucide-icons", "filesystem-objects", "radix-forms"),
         "large-on-vercel": ("mongodb-records", "records-calendar", "lucide-icons", None, "radix-forms"),
-        "no-deposit": ("memory-records", "records-calendar", "lucide-icons", None, None),
-        "files-on-netlify-trial": ("mongodb-records", None, "lucide-icons", "s3-objects", None),
+        "no-deposit": ("memory-records", "records-calendar", "lucide-icons", None, "radix-forms"),
+        "files-on-netlify-trial": ("mongodb-records", None, "lucide-icons", "s3-objects", "radix-forms"),
     }
 
     def test_every_answer_set_of_the_recipe_expects_its_records_store_calendar_icons_file_store_and_form_controls(self):
         self.assertEqual(set(self.EXPECTED), {item["id"] for item in make_recipe.ANSWER_SETS})
         for answer_set, (records, calendar, icons, files, forms) in self.EXPECTED.items():
-            wanted = {"records": f"pkg:clod/com.clodhub/{records}", "icons": f"pkg:clod/com.clodhub/{icons}",
-                      **({"calendar": f"pkg:clod/com.clodhub/{calendar}"} if calendar else {}), **({"files": f"pkg:clod/com.clodhub/{files}"} if files else {}),
-                      **({"forms": f"pkg:clod/com.clodhub/{forms}"} if forms else {})}
+            wanted = {"records": f"pkg:clod/com.clodhub/{records}", "icons": f"pkg:clod/com.clodhub/{icons}", "forms": f"pkg:clod/com.clodhub/{forms}",
+                      **({"calendar": f"pkg:clod/com.clodhub/{calendar}"} if calendar else {}), **({"files": f"pkg:clod/com.clodhub/{files}"} if files else {})}
             self.assertEqual(T.expected_selections(RECIPE, answers_of(answer_set)), wanted, answer_set)
 
     def design(self, records, calendar, files=None, icons="pkg:clod/com.clodhub/lucide-icons", forms="pkg:clod/com.clodhub/radix-forms"):
@@ -113,16 +112,16 @@ class Selections(unittest.TestCase):
             T.check_selections(self.design("pkg:clod/com.clodhub/mongodb-records", "pkg:clod/com.clodhub/records-calendar"), expected)
         self.assertIn("records: selected pkg:clod/com.clodhub/mongodb-records, expected pkg:clod/com.clodhub/memory-records", str(caught.exception))
         with self.assertRaises(T.Step) as caught:
-            T.check_selections(self.design("pkg:clod/com.clodhub/memory-records", "pkg:clod/com.clodhub/records-calendar", forms=None), T.expected_selections(RECIPE, answers_of("brochure-only")))
+            T.check_selections(self.design("pkg:clod/com.clodhub/memory-records", "pkg:clod/com.clodhub/records-calendar"), T.expected_selections(RECIPE, answers_of("brochure-only")))
         self.assertIn("a design without booking has a calendar", str(caught.exception))
 
-    def test_other_form_controls_or_form_controls_without_the_desk_are_refused(self):
+    def test_other_form_controls_or_none_are_refused(self):
         with self.assertRaises(T.Step) as caught:
             T.check_selections(self.design("pkg:clod/com.clodhub/memory-records", None), T.expected_selections(RECIPE, answers_of("gift-cards-only")))
         self.assertIn("forms: selected pkg:clod/com.clodhub/radix-forms, expected pkg:clod/com.clodhub/base-forms", str(caught.exception))
         with self.assertRaises(T.Step) as caught:
-            T.check_selections(self.design("pkg:clod/com.clodhub/memory-records", None), T.expected_selections(RECIPE, answers_of("brochure-only")))
-        self.assertIn("forms: a design without the gift card desk has form controls", str(caught.exception))
+            T.check_selections(self.design("pkg:clod/com.clodhub/memory-records", None, forms=None), T.expected_selections(RECIPE, answers_of("brochure-only")))
+        self.assertIn("forms: selected None, expected pkg:clod/com.clodhub/radix-forms", str(caught.exception))
 
     def test_another_icon_set_a_file_store_without_files_or_the_other_store_is_refused(self):
         expected = T.expected_selections(RECIPE, answers_of("shop-on-own-machine"))
@@ -369,13 +368,11 @@ def definition_for(answer_set, answered=None):
     siteAddress answer on own hardware and the publicAddress answer on a provider, from the answers file the harness wrote."""
     answers = answered or answers_of(answer_set)
     expected = T.expected_selections(RECIPE, answers)
-    filled = {"records": expected["records"], "icons": expected["icons"]}
+    filled = {"records": expected["records"], "icons": expected["icons"], "forms": expected["forms"]}
     if "calendar" in expected:
         filled.update(calendar=expected["calendar"], reservations="pkg:clod/com.clodhub/reservations")
     if "files" in expected:
         filled["files"] = expected["files"]
-    if "forms" in expected:
-        filled["forms"] = expected["forms"]
     if answers["giftCards"]:
         filled["gift-cards"] = "pkg:clod/com.clodhub/gift-cards"
     if answers["memberPricing"]:

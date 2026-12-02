@@ -9,7 +9,11 @@
   "methods": [
     {
       "name": "createObjectStorage", "paramStructure": "by-position",
-      "params": [{"name": "options", "required": false, "schema": {"type": "object", "properties": {"simulate": {"type": "boolean", "default": false}}, "additionalProperties": true, "description": "Providers document their additional configuration fields. simulate:true creates a fresh network-free in-memory store."}}],
+      "params": [{"name": "options", "required": false, "schema": {"type": "object", "properties": {
+        "simulate": {"type": "boolean", "default": false},
+        "directory": {"type": "string", "minLength": 1, "description": "Local storage context. Filesystem providers use it; remote providers accept and ignore it. No null bytes."},
+        "env": {"type": "object", "additionalProperties": {"type": "string"}, "description": "Environment context. Providers accept string or undefined values and read their documented variables, or ignore this context when unnecessary."}
+      }, "additionalProperties": true, "description": "Every provider accepts simulate, directory and env so one bootstrap call works across local and remote stores. Invalid common fields are refused even in simulation. Providers document additional configuration fields. simulate:true creates a fresh network-free in-memory store."}}],
       "result": {"name": "store", "schema": {"type": "object", "description": "An ObjectStorage handle with mode simulated or live and the methods below. Factory configuration errors throw ObjectStorageError."}}
     },
     {
