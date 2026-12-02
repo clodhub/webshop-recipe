@@ -1,5 +1,5 @@
 """try_install.py's parts on temporary folders: answers, selections, paths, processes, the health wait, the e2e runner, the
-fetch of the published components (clod answered by the test), the content copy, the cleaning and tidying, and the store
+fetch of the published components (clod answered by the test), the content copy, the declared and kept folders, tidying, and the store
 step against the workspace's clod with real components of its components/.
 
 Run: python3.12 -B recipes/webshop/authoring/try_install_test.py
@@ -382,6 +382,10 @@ class EndToEnd(unittest.TestCase):
 
 RECIPE_NAME = "pkg:clod/com.clodhub/webshop-recipe"
 RECIPE_DIGEST = "a" * 64
+FILES_NAME, FILES_DIGEST = "pkg:clod/com.clodhub/filesystem-objects", "f" * 64
+# The folders the recipe declares, as scripts/make_component.py writes them, and filesystem-objects' own.
+DECLARED = json.loads((T.RECIPE / "component.json").read_text())["mutableDirectories"]
+FILES_DECLARED = [{"destination": "components/filesystem-objects/data", "purpose": "runtime"}]
 # The storefront's conditional artefacts, in the forms scripts/make_component.py writes.
 ARTEFACTS = [
     {"source": "implementation/src/app/page.tsx", "destination": "src/app/page.tsx"},
@@ -446,7 +450,7 @@ def fake_install(app, definition, change=None):
     """The installed layout stand_ins reads: what clod records in .clod, with the files clod's own rule installs."""
     from clod.application import installed_artefacts
     present = {item["id"] for item in definition["components"]}
-    manifest = {"artefacts": ARTEFACTS}
+    manifest = {"format": 5, "artefacts": ARTEFACTS, "mutableDirectories": DECLARED}
     placed = installed_artefacts(manifest, present)
     if change:
         placed = change(placed)
@@ -455,8 +459,15 @@ def fake_install(app, definition, change=None):
     (packages / "component.json").write_text(json.dumps(manifest))
     (packages / "recipe.json").write_text(json.dumps({"components": [{"id": slot} for slot in SLOTS]}))
     lock = {"packages": [{"name": RECIPE_NAME, "version": "0.1.0", "digest": RECIPE_DIGEST}]}
+    folders = [{"path": item["destination"], "purpose": item["purpose"], "owner": RECIPE_NAME} for item in DECLARED]
+    if any(item["id"] == "files" and item["name"] == FILES_NAME for item in definition["components"]):
+        lock["packages"].append({"name": FILES_NAME, "version": "0.1.0", "digest": FILES_DIGEST})
+        (app / ".clod" / "packages" / FILES_DIGEST).mkdir()
+        (app / ".clod" / "packages" / FILES_DIGEST / "component.json").write_text(json.dumps({"format": 5, "mutableDirectories": FILES_DECLARED}))
+        folders.append({"path": "components/files/data", "purpose": "runtime", "owner": FILES_NAME})
     files = [{"path": item["destination"], "owner": RECIPE_NAME, "source": item["source"], "digest": "b" * 64, "executable": False} for item in placed]
-    (app / ".clod" / "assembly.json").write_text(json.dumps({"lock": lock, "files": files}))
+    (app / ".clod" / "assembly.json").write_text(json.dumps({"format": 3, "lock": lock, "files": files,
+                                                             "mutableDirectories": sorted(folders, key=lambda item: item["path"])}))
     (app / ".clod" / "definition.json").write_text(json.dumps(definition))
     (app / "package-lock.json").write_text("{}")
     for item in placed:
@@ -778,7 +789,7 @@ class Published(unittest.TestCase):
 
 
 class Cleaning(unittest.TestCase):
-    """The agent's copy of the example content, and the update step's cleaning of a stopped shop."""
+    """The agent's copy of the example content, and the folders a stopped shop keeps after its build and tests."""
 
     def app(self):
         app = temporary(self) / "app"
@@ -817,28 +828,71 @@ class Cleaning(unittest.TestCase):
             T.copy_example_images(app)
         self.assertIn("public/images/ exists before the agent copies", str(caught.exception))
 
-    def test_node_modules_and_next_go_and_no_link_is_left_with_the_content_in_place(self):
+    def built(self):
+        """A shop after npm ci, npm run content and the build, with the records file its tests wrote, and the assembly that
+        declares the recipe's folders."""
         app = self.app()
         T.copy_example_content(app)
         self.npm_ci(app)
         (app / ".next").mkdir()
         (app / ".next" / "BUILD_ID").write_text("build-1\n")
-        self.assertEqual(T.links(app), [str(app / "node_modules" / ".bin" / "next")])
-        self.assertEqual(T.clean_for_update(app), {"linksBefore": 1, "removed": ["node_modules", ".next"], "linksAfter": 0})
-        self.assertEqual(sorted(path.name for path in app.iterdir()), ["content", "examples"])
-        self.assertEqual(T.links(app), [])
-
-    def test_cleaning_needs_the_links_npm_ci_made_and_fails_on_one_it_leaves(self):
-        app = self.app()
-        with self.assertRaises(T.Step) as caught:
-            T.clean_for_update(app)
-        self.assertIn("printed nothing before cleaning", str(caught.exception))
-        self.npm_ci(app)
+        (app / "src" / "generated").mkdir(parents=True)
+        (app / "src" / "generated" / "catalogue.ts").write_text("export {};\n")
         (app / "data").mkdir()
-        (app / "data" / "shop.ndjson").symlink_to("/dev/null")
+        (app / "data" / "shop.ndjson").write_text("{}\n")
+        (app / ".clod").mkdir()
+        (app / ".clod" / "assembly.json").write_text(json.dumps({"format": 3, "mutableDirectories": [
+            {"path": item["destination"], "purpose": item["purpose"], "owner": RECIPE_NAME} for item in DECLARED]}))
+        return app
+
+    def test_a_built_shop_keeps_its_folders_and_its_links_are_inside_them(self):
+        app = self.built()
+        result = T.kept_folders(app)
+        self.assertEqual({name for name, present in result["present"].items() if present}, {"node_modules", ".next", "src/generated", "data"})
+        self.assertEqual((result["linksInside"], result["linksOutside"]), ({"node_modules": 1}, 0))
+        self.assertEqual(sorted(path.name for path in app.iterdir()), [".clod", ".next", "content", "data", "examples", "node_modules", "src"])
+
+    def test_a_link_outside_the_declared_folders_or_a_build_folder_missing_fails(self):
+        app = self.built()
+        (app / "content" / "shop-link.json").symlink_to("/dev/null")
         with self.assertRaises(T.Step) as caught:
-            T.clean_for_update(app)
-        self.assertIn(f"still prints 1 after removing node_modules: {app / 'data' / 'shop.ndjson'}", str(caught.exception))
+            T.kept_folders(app)
+        self.assertEqual(str(caught.exception), "symbolic links outside the declared folders: content/shop-link.json")
+        (app / "content" / "shop-link.json").unlink()
+        shutil.rmtree(app / "src" / "generated")
+        with self.assertRaises(T.Step) as caught:
+            T.kept_folders(app)
+        self.assertEqual(str(caught.exception), "not in place after the build: src/generated")
+
+
+class Declared(unittest.TestCase):
+    """The folders .clod/assembly.json records: the recipe's, and filesystem-objects' own when it fills the files slot."""
+
+    def install(self, answer_set):
+        app = temporary(self) / "app"
+        app.mkdir()
+        fake_install(app, definition_for(answer_set))
+        return app
+
+    def test_the_recipe_s_folders_and_filesystem_objects_own_when_it_keeps_the_files(self):
+        recipe_only = T.declared_folders(self.install("shop-on-own-machine"))
+        self.assertEqual(recipe_only, {item["destination"]: item["purpose"] for item in DECLARED})
+        self.assertEqual(recipe_only["data"], "runtime")
+        self.assertEqual({path for path, purpose in recipe_only.items() if purpose == "runtime"}, {"data"})
+        with_files = T.declared_folders(self.install("members-and-mongodb-on-own-machine"))
+        self.assertEqual(with_files, {**recipe_only, "components/files/data": "runtime"})
+
+    def test_an_assembly_of_format_2_or_other_folders_fails(self):
+        app = self.install("shop-on-own-machine")
+        assembly = json.loads((app / ".clod" / "assembly.json").read_text())
+        (app / ".clod" / "assembly.json").write_text(json.dumps({**assembly, "format": 2}))
+        with self.assertRaises(T.Step) as caught:
+            T.declared_folders(app)
+        self.assertEqual(str(caught.exception), ".clod/assembly.json is format 2, not 3: the recipe declares no folders")
+        (app / ".clod" / "assembly.json").write_text(json.dumps({**assembly, "mutableDirectories": assembly["mutableDirectories"][1:]}))
+        with self.assertRaises(T.Step) as caught:
+            T.declared_folders(app)
+        self.assertIn(".clod/assembly.json records", str(caught.exception))
 
 
 class Steps(unittest.TestCase):
@@ -884,6 +938,9 @@ class Steps(unittest.TestCase):
         if argv[:2] == ["npm", "ci"]:
             (Path(cwd) / "node_modules" / ".bin").mkdir(parents=True)
             (Path(cwd) / "node_modules" / ".bin" / "next").symlink_to("../next/dist/bin/next")
+        if argv[:3] == ["npm", "run", "content"]:
+            (Path(cwd) / "src" / "generated").mkdir(parents=True, exist_ok=True)
+            (Path(cwd) / "src" / "generated" / "catalogue.ts").write_text("export {};\n")
         if argv[:3] == ["npm", "run", "build"]:
             self.build_env = env
             (Path(cwd) / ".next").mkdir(exist_ok=True)
@@ -913,9 +970,9 @@ class Steps(unittest.TestCase):
         summary = self.design("shop-on-own-machine", options)
         self.assertTrue(summary["ok"], summary.get("error"))
         self.assertEqual(self.steps(summary), [("store", True), ("admission", True), ("questions", True), ("design", True), ("selections", True),
-                                               ("install", True), ("stand-ins", True), ("environment", True), ("verify", True), ("npm-ci", True),
-                                               ("content", True), ("database", True), ("build", True), ("start", True), ("listener", True), ("e2e", True),
-                                               ("stop", True), ("clean", True), ("reverify", True)])
+                                               ("install", True), ("stand-ins", True), ("declared", True), ("environment", True), ("verify", True),
+                                               ("npm-ci", True), ("content", True), ("database", True), ("build", True), ("start", True), ("listener", True),
+                                               ("e2e", True), ("stop", True), ("folders", True), ("reverify", True)])
         self.assertEqual(self.calls, ["questions", "design", "resolve", "install", "verify", "verify"])
         self.assertEqual(self.commands, ["npm ci", "npm run content", "npm run build"])
         self.assertEqual(self.answered["siteAddress"], f"http://localhost:{options.port}")
@@ -928,9 +985,13 @@ class Steps(unittest.TestCase):
         self.assertEqual(result["listener"]["addresses"], ["127.0.0.1"])
         self.assertEqual(result["stop"], {f"{sys.executable} -B {self.work / 'server.py'} {options.port}": "stopped"})
         self.assertEqual(result["content"], {"copied": 2, "imagesCopied": 0, "currency": "EUR", "pricesRewritten": None, "shop": {"name": "Example Shop", "email": "hello@example.com", "phone": "", "address": None, "geo": None, "timeZone": "Europe/London"}, "markersRemoved": None, "built": None})
-        self.assertEqual(result["clean"], {"linksBefore": 1, "removed": ["node_modules", ".next"], "linksAfter": 0})
-        self.assertEqual(result["reverify"]["contentFiles"], 2)
-        self.assertEqual(sorted(path.name for path in Path(summary["app"]).iterdir()), [".clod", "components", "content", "examples", "package-lock.json", "src", "tests"])
+        self.assertEqual(result["declared"], {item["destination"]: item["purpose"] for item in DECLARED})
+        self.assertEqual({name for name, present in result["folders"]["present"].items() if present}, {"node_modules", ".next", "src/generated"})
+        self.assertEqual((result["folders"]["linksInside"], result["folders"]["linksOutside"]), ({"node_modules": 1}, 0))
+        self.assertEqual((result["reverify"]["contentFiles"], result["reverify"]["kept"]),
+                         (2, {"node_modules": True, ".next": True, "src/generated": True, "data": False}))
+        self.assertEqual(sorted(path.name for path in Path(summary["app"]).iterdir()),
+                         [".clod", ".next", "components", "content", "examples", "node_modules", "package-lock.json", "src", "tests"])
         self.assertEqual(result["environment"], {"set": ["ADMIN_PIN", "CALENDAR_FEED_TOKEN", "STAFF_PIN", "STAFF_SESSION_SECRET"], "given": []})
         self.assertEqual(self.server_env["CALENDAR_FEED_TOKEN"], self.build_env["CALENDAR_FEED_TOKEN"])
         self.assertRegex(self.server_env["ADMIN_PIN"], r"^[0-9a-f]{16}$")
@@ -959,7 +1020,7 @@ class Steps(unittest.TestCase):
         summary = self.design("spanish-on-netlify", options)
         self.assertTrue(summary["ok"], summary.get("error"))
         self.assertEqual(self.steps(summary)[-8:], [("database", True), ("build", True), ("start", True), ("listener", True), ("e2e", None),
-                                                    ("stop", True), ("clean", True), ("reverify", True)])
+                                                    ("stop", True), ("folders", True), ("reverify", True)])
         result = {step["step"]: step.get("result") for step in summary["steps"]}
         self.assertEqual(result["e2e"], "not run: live answer set")
         self.assertEqual(result["database"], {"records": "pkg:clod/com.clodhub/mongodb-records", "MONGODB_URI": "given"})
@@ -1003,8 +1064,8 @@ class Steps(unittest.TestCase):
         summary = self.design("brochure-only", self.options(build_check=True))
         self.assertTrue(summary["ok"], summary.get("error"))
         self.assertEqual(self.steps(summary), [("store", True), ("admission", True), ("questions", True), ("design", True), ("selections", True),
-                                               ("install", True), ("stand-ins", True), ("environment", True), ("npm-ci", True), ("content", True),
-                                               ("database", True), ("typecheck", True), ("build", True)])
+                                               ("install", True), ("stand-ins", True), ("declared", True), ("environment", True), ("npm-ci", True),
+                                               ("content", True), ("database", True), ("typecheck", True), ("build", True)])
         self.assertEqual(self.calls, ["questions", "design", "resolve", "install"])
         self.assertEqual(self.commands, ["npm ci", "npm run content", "npm run typecheck", "npm run build"])
         self.assertEqual(self.answered["siteAddress"], "http://localhost:3000")

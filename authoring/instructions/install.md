@@ -58,22 +58,35 @@ STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder 
    Then copy `examples/content/` into `content/` and `examples/public/images/` into `public/images/`, and write the shop's content there (part 1), build and run it, and check the trial (part 4).
 9. Update the installed application, to the newest releases (`--channel security` or `--channel features`; `clod outdated APP` lists them) or to a new design (step 4 with changed answers, its `definition.json` in place of `--channel ...`):
    1. Stop the shop's server.
-   2. Remove what `npm ci` and the build wrote; `find` must print nothing:
+   2. Finish an earlier update. An unfinished one leaves a `journal.json` in the folder `.<APP's name>.clod-transaction/` beside APP; a shop never updated has none there (finish-update says `completed-transaction-missing`). If there is one, run `clod finish-update APP --policy POLICY`, after `clod recover APP --policy POLICY` if that update's apply was interrupted (5). finish-update refuses an update whose shop changed outside the declared folders after apply, as every update made with 0.4.0's or earlier steps did by building and running the shop (`special-file`, or `transaction-tree-changed` without `node_modules`; recover says `recovery-ambiguous`). For such an update, keep the folder's `report.json`, `proposal.json` and `approval.dsse.json` if wanted, then delete the folder, which holds the earlier version's backup: without asking in a simulated shop (the example), only with the owner's approval in a live one.
+   3. A shop installed before 0.5.0 (`APP/.clod/assembly.json` says `"format": 2`) keeps no declared folders, and clod refuses the links `npm ci` makes. Before its first update, remove what `npm ci` and the build wrote; `find` must then print nothing:
       ```
       rm -rf APP/node_modules APP/.next
       find APP -type l
       ```
-   3. Propose, approve with the owner's key, and apply:
+      From 0.5.0 on, the recipe declares `node_modules`, `.next`, `src/generated`, `data` and the apps' build folders: clod leaves them out of what it checks and the owner approves, and moves them into the new version, so nothing is removed.
+   4. Trust the new packages' checks. propose-update runs every package's checks, so POLICY's `trustedExecution` must list each new package's digest, as step 6 listed the first ones. The digests are clodhub.com's catalogue entries: `clod fetch` checks each archive against its entry, and clod checks each package's signed release and guardian statements against POLICY's keys before any check runs.
+      - A new design: fetch the version it names (step 1), make its `definition.json` (step 4) and `lock.json` (step 5). `--channel features` installs the recipe's `features` version that `clod outdated APP` lists, with the components it pins: fetch, design and lock that version the same way, with the answers unchanged. Then add the lock's digests:
+        ```
+        python3 - POLICY lock.json <<'TRUST'
+        import json, sys
+        policy, new = json.load(open(sys.argv[1])), json.load(open(sys.argv[2]))
+        digests = {x["digest"] for x in new.get("packages") or new["result"]}
+        policy["trustedExecution"] = sorted(set(policy["trustedExecution"]) | digests)
+        json.dump(policy, open(sys.argv[1], "w"), indent=2)
+        TRUST
+        ```
+      - `--channel security` moves each package to the `security` version `clod outdated APP` lists for it. Fetch those with `clod fetch NAME@VERSION ... --with-dependencies --store STORE > fetched.json`, and add their digests the same way, with `fetched.json` in place of `lock.json`.
+   5. Propose, approve with the owner's key, apply and finish:
       ```
       clod propose-update APP --channel features --store STORE --policy POLICY --trusted --allow-network --out proposal.json
       clod approve proposal.json --key identities/owner.pem --policy POLICY --out approval.json
       clod apply APP proposal.json --approval approval.json --policy POLICY
+      clod finish-update APP --policy POLICY
       ```
-   4. In APP: `npm ci`, `npm run build`, and start the shop again (part 4).
-   5. The update leaves APP's sibling folder `.<APP's name>.clod-transaction/`, with the old version's backup, the report and the approval; clod refuses the next update (`pending-recovery-or-cleanup`) while it is there.
-      - In a simulated shop (the example), delete the folder yourself once the updated shop runs, without asking: the example is only an example.
-      - In a live shop, the folder holds the old version's backup for recovery: keep the report and approval, and delete it only with the owner's approval.
+      finish-update keeps the update's report in `.<APP's name>.clod-reports/` beside APP and removes the earlier version's backup; until it runs, clod refuses the next update (`pending-recovery-or-cleanup`). If apply was interrupted, run `clod recover APP --policy POLICY` first: it confirms an apply that had committed, and finish-update follows; otherwise it puts the earlier version back, finish-update refuses (`transaction-unfinished`), and the folder is deleted as in 2 before this step starts again.
+   6. In APP: `npm ci`, `npm run build`, and start the shop again (part 4).
 
-   clod refuses the symbolic links `npm ci` makes, and the approval binds the whole application tree, so nothing may change it between `propose-update` and `apply`.
+   The approval binds the whole application tree except the declared folders, so nothing else may change between `propose-update` and `apply`.
 
    An update keeps the records file and the shop's files in `data/`. clod refuses one that would take the files from filesystem-objects to another store (`storage-migration-required`): move them with `npm run files:export` and `files:import` into a new installation instead (part 2, "Shop files").

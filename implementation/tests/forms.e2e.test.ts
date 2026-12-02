@@ -13,13 +13,14 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 import { Chrome, chromeProgram, Tab } from './chrome.ts';
-import { languages, prefix, serviceWith } from './e2e-shop.ts';
+import { clientsOf, languages, prefix, serviceWith } from './e2e-shop.ts';
 
 const SHOP = process.env.SHOP_URL?.replace(/\/+$/, '') ?? '';
 const ADMIN_PIN = process.env.ADMIN_PIN ?? '';
 const STAFF_PIN = process.env.STAFF_PIN ?? '';
 const PROGRAM = chromeProgram();
 const RUN = Date.now().toString(36);
+const clients = clientsOf('forms');
 const site = SHOP ? await languages(SHOP, '') : null;
 const main = site?.main ?? 'en';
 const statusOf = async (path: string) => {
@@ -125,8 +126,7 @@ after(async () => {
 // owner's proxy, Netlify, Vercel), so the shop's limits count this browser's PINs apart from every other client's.
 async function open(language: string, path: string): Promise<Tab> {
   const tab = await Tab.open(chrome as Chrome, SHOP, [{ name: 'shop_cookie_consent', value: CONSENT }, { name: 'NEXT_LOCALE', value: language }]);
-  const address = `198.51.100.${Math.floor(Math.random() * 200) + 20}`;
-  await tab.headers({ 'x-forwarded-for': address, 'x-nf-client-connection-ip': address, 'x-real-ip': address });
+  await tab.headers(clients.headers(clients.fresh()));
   assert.equal(await tab.go(`${prefix(language, main)}${path}`), 200, path);
   return tab;
 }

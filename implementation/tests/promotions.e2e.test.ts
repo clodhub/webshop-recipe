@@ -7,7 +7,7 @@
 // live the test that reads it is.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { heading, languages, pageLanguage, priceRows, service, serviceWith, services, unitsShown } from './e2e-shop.ts';
+import { clientsOf, heading, languages, pageLanguage, priceRows, service, serviceWith, services, unitsShown } from './e2e-shop.ts';
 
 const SHOP = process.env.SHOP_URL?.replace(/\/+$/, '');
 const ADMIN_PIN = process.env.ADMIN_PIN;
@@ -27,13 +27,11 @@ const OTHER_CATEGORY = elsewhere?.categorySlug ?? '';
 type Reply = { status: number; json: any; text: string; headers: Headers };
 type Mail = { to: string[]; subject: string; html: string; text: string | null };
 
-let clients = 0;
-// Each request speaks from its own client address (the X-Forwarded-For entry a shop on this machine reads), so the per-client
-// limit on confirmation emails counts this file alone.
-const client = () => `203.0.113.${(++clients % 250) + 1}`;
+// Each request speaks from its own client address, so the per-client limit on confirmation emails counts this file alone.
+const clients = clientsOf('promotions');
 
 async function call(path: string, init: { method?: string; body?: unknown; cookie?: string } = {}): Promise<Reply> {
-  const headers: Record<string, string> = { 'x-forwarded-for': client() };
+  const headers: Record<string, string> = clients.headers(clients.next());
   if (init.body !== undefined) headers['content-type'] = 'application/json';
   if (init.cookie) headers.cookie = init.cookie;
   const response = await fetch(`${SHOP}${path}`, { method: init.method ?? (init.body === undefined ? 'GET' : 'POST'), headers, body: init.body === undefined ? undefined : JSON.stringify(init.body), redirect: 'manual' });

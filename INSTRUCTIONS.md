@@ -561,23 +561,36 @@ STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder 
    Then copy `examples/content/` into `content/` and `examples/public/images/` into `public/images/`, and write the shop's content there (part 1), build and run it, and check the trial (part 4).
 9. Update the installed application, to the newest releases (`--channel security` or `--channel features`; `clod outdated APP` lists them) or to a new design (step 4 with changed answers, its `definition.json` in place of `--channel ...`):
    1. Stop the shop's server.
-   2. Remove what `npm ci` and the build wrote; `find` must print nothing:
+   2. Finish an earlier update. An unfinished one leaves a `journal.json` in the folder `.<APP's name>.clod-transaction/` beside APP; a shop never updated has none there (finish-update says `completed-transaction-missing`). If there is one, run `clod finish-update APP --policy POLICY`, after `clod recover APP --policy POLICY` if that update's apply was interrupted (5). finish-update refuses an update whose shop changed outside the declared folders after apply, as every update made with 0.4.0's or earlier steps did by building and running the shop (`special-file`, or `transaction-tree-changed` without `node_modules`; recover says `recovery-ambiguous`). For such an update, keep the folder's `report.json`, `proposal.json` and `approval.dsse.json` if wanted, then delete the folder, which holds the earlier version's backup: without asking in a simulated shop (the example), only with the owner's approval in a live one.
+   3. A shop installed before 0.5.0 (`APP/.clod/assembly.json` says `"format": 2`) keeps no declared folders, and clod refuses the links `npm ci` makes. Before its first update, remove what `npm ci` and the build wrote; `find` must then print nothing:
       ```
       rm -rf APP/node_modules APP/.next
       find APP -type l
       ```
-   3. Propose, approve with the owner's key, and apply:
+      From 0.5.0 on, the recipe declares `node_modules`, `.next`, `src/generated`, `data` and the apps' build folders: clod leaves them out of what it checks and the owner approves, and moves them into the new version, so nothing is removed.
+   4. Trust the new packages' checks. propose-update runs every package's checks, so POLICY's `trustedExecution` must list each new package's digest, as step 6 listed the first ones. The digests are clodhub.com's catalogue entries: `clod fetch` checks each archive against its entry, and clod checks each package's signed release and guardian statements against POLICY's keys before any check runs.
+      - A new design: fetch the version it names (step 1), make its `definition.json` (step 4) and `lock.json` (step 5). `--channel features` installs the recipe's `features` version that `clod outdated APP` lists, with the components it pins: fetch, design and lock that version the same way, with the answers unchanged. Then add the lock's digests:
+        ```
+        python3 - POLICY lock.json <<'TRUST'
+        import json, sys
+        policy, new = json.load(open(sys.argv[1])), json.load(open(sys.argv[2]))
+        digests = {x["digest"] for x in new.get("packages") or new["result"]}
+        policy["trustedExecution"] = sorted(set(policy["trustedExecution"]) | digests)
+        json.dump(policy, open(sys.argv[1], "w"), indent=2)
+        TRUST
+        ```
+      - `--channel security` moves each package to the `security` version `clod outdated APP` lists for it. Fetch those with `clod fetch NAME@VERSION ... --with-dependencies --store STORE > fetched.json`, and add their digests the same way, with `fetched.json` in place of `lock.json`.
+   5. Propose, approve with the owner's key, apply and finish:
       ```
       clod propose-update APP --channel features --store STORE --policy POLICY --trusted --allow-network --out proposal.json
       clod approve proposal.json --key identities/owner.pem --policy POLICY --out approval.json
       clod apply APP proposal.json --approval approval.json --policy POLICY
+      clod finish-update APP --policy POLICY
       ```
-   4. In APP: `npm ci`, `npm run build`, and start the shop again (part 4).
-   5. The update leaves APP's sibling folder `.<APP's name>.clod-transaction/`, with the old version's backup, the report and the approval; clod refuses the next update (`pending-recovery-or-cleanup`) while it is there.
-      - In a simulated shop (the example), delete the folder yourself once the updated shop runs, without asking: the example is only an example.
-      - In a live shop, the folder holds the old version's backup for recovery: keep the report and approval, and delete it only with the owner's approval.
+      finish-update keeps the update's report in `.<APP's name>.clod-reports/` beside APP and removes the earlier version's backup; until it runs, clod refuses the next update (`pending-recovery-or-cleanup`). If apply was interrupted, run `clod recover APP --policy POLICY` first: it confirms an apply that had committed, and finish-update follows; otherwise it puts the earlier version back, finish-update refuses (`transaction-unfinished`), and the folder is deleted as in 2 before this step starts again.
+   6. In APP: `npm ci`, `npm run build`, and start the shop again (part 4).
 
-   clod refuses the symbolic links `npm ci` makes, and the approval binds the whole application tree, so nothing may change it between `propose-update` and `apply`.
+   The approval binds the whole application tree except the declared folders, so nothing else may change between `propose-update` and `apply`.
 
    An update keeps the records file and the shop's files in `data/`. clod refuses one that would take the files from filesystem-objects to another store (`storage-migration-required`): move them with `npm run files:export` and `files:import` into a new installation instead (part 2, "Shop files").
 <!-- /install -->
@@ -589,7 +602,7 @@ In the installed application:
 2. `npm run build`: it builds the catalogue from `content/`, then Next.js.
 3. `npm start` (`next start --hostname localhost`, port 3000; `npm start -- --port 3001` for another port), or the deploy steps of part 2 for a hosting provider. It listens on this machine only, so visitors reach it only through the owner's proxy (Caddy, part 2), which writes each visitor's address: the shop counts wrong PINs and confirmation emails by it.
 
-To update the shop with clod (part 3, step 9): stop the server, `rm -rf node_modules .next`, and check that `find APP -type l` prints nothing, before `propose-update`; after `apply`, `npm ci`, `npm run build` and start it again; the next update waits until its sibling `.<APP's name>.clod-transaction/` folder is deleted, which you do once the shop runs in a simulated shop, and only with the owner's approval in a live one (part 3, step 9). clod refuses the links `npm ci` makes, and the approval binds the whole tree.
+To update the shop with clod (part 3, step 9): stop the server; finish any earlier update; trust the new packages' checks in POLICY; propose, approve, apply and `clod finish-update APP --policy POLICY`; then `npm ci`, `npm run build` and start it again. `node_modules`, `.next`, `src/generated`, `data` and the apps' build folders stay in place: the recipe declares them, so clod leaves them out of what it checks and approves, and moves them into the new version. Only a shop installed before 0.5.0 removes `node_modules` and `.next` once, before its first update.
 
 `npm run dev` serves the site with reloading while the content is written, on this machine only too. `npm run typecheck` checks the code.
 
@@ -601,9 +614,9 @@ Until `live` is answered yes:
 
 For a trial on this machine, `.env.production` holds the variables of part 2 that the design needs, and invented addresses for email: `EMAIL_FROM=bookings@example.com` and `EMAIL_BUSINESS=owner@example.com`. Without `EMAIL_BUSINESS` the owner's copies are not kept, and one end-to-end test skips.
 
-With the shop built and started on this machine with `npm start`, open `http://localhost:3000`. Node listens on one address for `localhost`, `::1` on macOS, so there `http://127.0.0.1:3000` does not answer.
+With the shop built and started on this machine with `npm start`, open `http://localhost:3000`. Node listens on one address for `localhost`, `::1` on macOS, so there `http://127.0.0.1:3000` does not answer. Serve the shop at its site address, the `siteAddress` answer (`http://localhost:3000` unless answered otherwise; for another port, answer it with that port and start with `npm start -- --port PORT`): the emails' links and the simulated payment page lead there, and the end-to-end tests follow them.
 1. **It listens on this machine only:** `lsof -nP -iTCP:3000 -sTCP:LISTEN` lists only `127.0.0.1` or `[::1]` addresses, for each process it lists. Any other address, or `*`, means the shop was started another way or another program holds the port: stop it, and start the shop with `npm start`.
-2. **The end-to-end tests** drive the flows of the features installed (booking, gift cards, promotions, member prices) on the example catalogue's services, so run them while those are in place. They read five variables: give each the value the server has in `.env.production`, and leave out one the server does not have (the tests then skip what needs it):
+2. **The end-to-end tests** drive the flows of the features installed (booking, gift cards, promotions, member prices) on the example catalogue's services, so run them while those are in place. `SHOP_URL` is the site address; the gift card tests stop at once, with one message, when it is another address. They read four more variables: give each the value the server has in `.env.production`, and leave out one the server does not have (the tests then skip what needs it):
    ```
    SHOP_URL=http://localhost:3000 ADMIN_PIN=... STAFF_PIN=... EMAIL_BUSINESS=... CALENDAR_FEED_TOKEN=... node --test tests/*.e2e.test.ts
    ```
@@ -613,11 +626,9 @@ With the shop built and started on this machine with `npm start`, open `http://l
    - The outbox lives in the server's memory until it restarts: read it before you stop the server or clear any data.
 4. **Stop every server you started** for the trial: the shop's `npm start` or `npm run dev`, and a MongoDB server started for it.
 5. **Ready for updates** (part 3, step 9 says why):
-   1. with the server stopped, `rm -rf APP/node_modules APP/.next`;
-   2. `find APP -type l` prints nothing;
-   3. `clod verify APP --policy POLICY --trusted --allow-network` passes again;
-   4. delete any `.<APP's name>.clod-transaction/` folder left beside APP from the trial, without asking;
-   5. `npm ci`, `npm run build` and `npm start`, to run the shop again, and check that it listens on this machine only, as in step 1.
+   1. with the server stopped, `clod verify APP --policy POLICY --trusted --allow-network` passes again, with `node_modules`, `.next`, `src/generated` and `data` in place: clod leaves the folders the recipe declares out of what it checks;
+   2. if the trial updated the shop, `clod finish-update APP --policy POLICY` has run, so no `.<APP's name>.clod-transaction/` folder beside APP holds a `journal.json`;
+   3. `npm start`, to run the shop again, and check that it listens on this machine only, as in step 1.
 
 ## 5. For maintainers of this repository
 

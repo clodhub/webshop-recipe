@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { test } from "node:test";
 import { fillPage } from "../implementation/scripts/page-fill.ts";
+import { CLIENTS, clientsOf } from "../implementation/tests/e2e-shop.ts";
 import { imageMarked, placeholderFiles, placeholderImages, placeholderRule } from "../implementation/scripts/placeholder-rule.ts";
 import { positionRule } from "../implementation/scripts/position-rule.ts";
 import { priceRule } from "../implementation/scripts/price-rule.ts";
@@ -276,6 +277,50 @@ test("the settings template names only the application's settings, each inside q
 test("no em dash in any text the shop shows", () => {
   for (const path of walk(app).filter((path) => /\.(json|md|tsx?|css)$/.test(path))) {
     assert.ok(!read(path).includes("\u2014"), `${path} contains an em dash`);
+  }
+});
+
+test("each end-to-end file has client addresses of its own: no two rows of CLIENTS overlap, and no file writes one itself", () => {
+  const files = readdirSync(join(app, "tests")).filter((name) => name.endsWith(".e2e.test.ts")).map((name) => name.slice(0, -".e2e.test.ts".length)).sort();
+  assert.deepEqual(Object.keys(CLIENTS).sort(), files, "one row of CLIENTS (implementation/tests/e2e-shop.ts) for each end-to-end file");
+  const ipv4 = (address: string) => address.split(".").reduce((value, octet) => value * 256n + BigInt(octet), 0n);
+  const ipv6 = (address: string) => {
+    const [head, tail] = address.split("::").map((part) => (part ? part.split(":") : []));
+    const groups = tail === undefined ? head : [...head, ...Array<string>(8 - head.length - tail.length).fill("0"), ...tail];
+    return groups.reduce((value, group) => value * 65536n + BigInt(`0x${group}`), 0n);
+  };
+  const block = (cidr: string, bits: number, parse: (address: string) => bigint): [bigint, bigint] => {
+    const [address, length] = cidr.split("/");
+    const size = 1n << BigInt(bits - Number(length));
+    const start = parse(address);
+    assert.equal(start % size, 0n, `${cidr} is not the start of its block`);
+    return [start, start + size - 1n];
+  };
+  const inside = (value: bigint, [low, high]: [bigint, bigint]) => low <= value && value <= high;
+  const rows = Object.entries(CLIENTS).map(([file, row]) => ({ file, row, v4: block(row.ipv4, 32, ipv4), v6: block(row.ipv6, 128, ipv6) }));
+  for (const [index, one] of rows.entries()) {
+    for (const other of rows.slice(index + 1)) {
+      for (const kind of ["v4", "v6"] as const) {
+        assert.ok(one[kind][1] < other[kind][0] || other[kind][1] < one[kind][0], `${one.file} and ${other.file}: their ${kind} ranges overlap`);
+      }
+      assert.ok(!one.row.name.startsWith(other.row.name) && !other.row.name.startsWith(one.row.name), `${one.file} and ${other.file}: their name prefixes overlap`);
+    }
+    const clients = clientsOf(one.file);
+    for (let draw = 0; draw < 300; draw++) assert.ok(inside(ipv4(clients.next()), one.v4), `${one.file}: an ordinary client outside ${one.row.ipv4}`);
+    const fresh = [...Array.from({ length: 100 }, () => clients.fresh()), ...Array.from({ length: 20 }, () => `${clients.network()}::1`)];
+    for (const address of fresh) assert.ok(inside(ipv6(address), one.v6), `${one.file}: ${address} is outside ${one.row.ipv6}`);
+    assert.equal(new Set(fresh.map((address) => address.split("::")[0])).size, fresh.length, `${one.file}: a /64 drawn twice`);
+    assert.ok(clients.named("guessing").startsWith(one.row.name), `${one.file}: a named client without its prefix`);
+  }
+  // A client header in quotes, an IPv4 address other than this machine's or a piece of one, an IPv6 documentation or mapped
+  // address, or a client named by hand.
+  const written = [/['"`](x-forwarded-for|x-real-ip|x-nf-client-connection-ip)['"`]/i, /\b(?!127\.)\d{1,3}(\.\d{1,3}){3}\b/, /\b\d{1,3}(\.\d{1,3}){1,2}\.\$\{/,
+    /2001:db8|::ffff:/i, /guessing-/];
+  for (const file of files) {
+    const text = read(`implementation/tests/${file}.e2e.test.ts`);
+    for (const pattern of written) assert.doesNotMatch(text, pattern, `${file}.e2e.test.ts writes a client address of its own: take it from clientsOf('${file}')`);
+    const taken = [...text.matchAll(/clientsOf\(['"]([^'"]+)['"]\)/g)].map((match) => match[1]);
+    assert.ok(taken.every((name) => name === file), `${file}.e2e.test.ts takes another file's clients: ${taken.join(", ")}`);
   }
 });
 

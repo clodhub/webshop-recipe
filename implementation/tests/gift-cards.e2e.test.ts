@@ -7,12 +7,15 @@
 // languages when it has one; the shop's own copies are in its main language, and their subjects are checked when that is
 // English. Give the test the server's ADMIN_PIN, STAFF_PIN and EMAIL_BUSINESS: with EMAIL_BUSINESS the shop's own copies
 // must go there, without it none may be sent. Emails are read from the simulated outbox (GET /api/admin/outbox, admin
-// only). Without SHOP_URL the file is skipped; without the PINs, the tests that need them are.
+// only). Without SHOP_URL the file is skipped; without the PINs, the tests that need them are. The tests compare the emails'
+// links and the payment page's return address with SHOP_URL, so the file stops at once when SHOP_URL is not the shop's site
+// address (atSiteAddress).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { business, emptyContact, heading, languages, money, pageLanguage, prefix, priceRows, service, serviceWith, unitsShown } from './e2e-shop.ts';
+import { atSiteAddress, business, clientsOf, emptyContact, heading, languages, money, pageLanguage, prefix, priceRows, service, serviceWith, unitsShown } from './e2e-shop.ts';
 
 const SHOP = process.env.SHOP_URL?.replace(/\/+$/, '') ?? '';
+if (SHOP) await atSiteAddress(SHOP);
 const ADMIN_PIN = process.env.ADMIN_PIN;
 const STAFF_PIN = process.env.STAFF_PIN;
 const BUSINESS = process.env.EMAIL_BUSINESS?.trim() || null;
@@ -37,13 +40,12 @@ const SECOND = SHOP ? (await serviceWith(SHOP, 60, (item) => item.slug !== FIRST
 
 type Message = { to: string[]; subject: string; html: string; text: string | null };
 
-let clients = 0;
 // Each request speaks from its own client address unless told otherwise, so the per-client limit on confirmation
 // emails counts only the requests a test means it to.
-const client = () => `198.51.100.${(++clients % 250) + 1}`;
+const clients = clientsOf('gift-cards');
 
 async function call(path: string, init: { method?: string; body?: unknown; cookie?: string; from?: string } = {}) {
-  const headers: Record<string, string> = { 'x-forwarded-for': init.from ?? client() };
+  const headers: Record<string, string> = clients.headers(init.from ?? clients.next());
   if (init.body !== undefined) headers['content-type'] = 'application/json';
   if (init.cookie) headers.cookie = init.cookie;
   const response = await fetch(`${SHOP}${path}`, {
@@ -245,8 +247,8 @@ test('confirmation emails are limited per address and per client', { skip: engli
   assert.equal(refused.status, 429);
   assert.equal(refused.json.error, 'TOO_MANY_REQUESTS');
   assert.ok(Number(refused.headers.get('retry-after')) > 0);
-  // A client of its own, in a range no other file's requests come from, so the limit it reaches refuses no other test.
-  const from = `198.19.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250) + 1}`;
+  // A client of its own, which no other test or run uses, so the limit it reaches refuses no other test.
+  const from = clients.fresh();
   for (let index = 0; index < 10; index++) {
     assert.equal((await call('/api/email-verify/send', { body: { email: `client${index}.${RUN}@example.com` }, from })).status, 200, `client send ${index}`);
   }

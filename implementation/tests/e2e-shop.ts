@@ -3,6 +3,7 @@
 // test names a service or a category of the content: each picks them from the shop's catalogue (the first service with a
 // 60-minute option, the first offered at home, ...), so they run against the example content and against a shop's own.
 import assert from 'node:assert/strict';
+import { randomInt, randomUUID } from 'node:crypto';
 
 // The languages the storefront has texts for; a shop offers one or more of them.
 export const LANGUAGES = ['en', 'es', 'fr', 'de'];
@@ -24,6 +25,78 @@ export async function languages(shop: string, page: string): Promise<Languages> 
   }
   assert.ok(main, `one of ${LANGUAGES.join(', ')} is the main language: its /<language>${page} redirects to ${page || '/'}`);
   return { main, others, offered: [main, ...others], missing };
+}
+
+// Stops a test file with one message unless SHOP_URL's origin is the shop's site address (GET /api/v1/shop), which the emails'
+// links and the simulated payment page's return addresses name.
+export async function atSiteAddress(shop: string): Promise<void> {
+  const answer = await fetch(`${shop}/api/v1/shop`);
+  assert.equal(answer.status, 200, `${shop}/api/v1/shop answers ${answer.status}`);
+  const { siteAddress } = (await answer.json()) as { siteAddress?: unknown };
+  if (typeof siteAddress !== 'string' || new URL(shop).origin !== new URL(siteAddress).origin) {
+    throw new Error(`SHOP_URL is ${shop}, but the shop's site address is ${String(siteAddress)}. These tests follow the links the shop builds `
+      + 'from its site address: serve the shop at its site address and set SHOP_URL to it (INSTRUCTIONS.md, "Check the trial").');
+  }
+}
+
+// Each end-to-end file's own clients. The shop counts wrong PINs, bookings and confirmation emails by client and keeps those
+// counts and its blocks (up to an hour) with its records, so they outlast a file and a run against the same shop. A file sends
+// every client address through clientsOf with its own name: ordinary clients from its IPv4 /24, in turn from a random start;
+// a client it blocks or exhausts from a /64 of its IPv6 /40 drawn at random, which no other run meets; a named client with its
+// prefix. tests/portable.test.ts checks that no two rows overlap and that no file writes a client address of its own.
+export const CLIENTS: Record<string, { ipv4: string; ipv6: string; name: string }> = {
+  access: { ipv4: '198.18.1.0/24', ipv6: '2001:db8:100::/40', name: 'e2e-access-' },
+  api: { ipv4: '198.18.2.0/24', ipv6: '2001:db8:200::/40', name: 'e2e-api-' },
+  booking: { ipv4: '198.18.3.0/24', ipv6: '2001:db8:300::/40', name: 'e2e-booking-' },
+  files: { ipv4: '198.18.4.0/24', ipv6: '2001:db8:400::/40', name: 'e2e-files-' },
+  forms: { ipv4: '198.18.5.0/24', ipv6: '2001:db8:500::/40', name: 'e2e-forms-' },
+  'gift-cards': { ipv4: '198.18.6.0/24', ipv6: '2001:db8:600::/40', name: 'e2e-gift-cards-' },
+  icons: { ipv4: '198.18.7.0/24', ipv6: '2001:db8:700::/40', name: 'e2e-icons-' },
+  'member-pricing': { ipv4: '198.18.8.0/24', ipv6: '2001:db8:800::/40', name: 'e2e-member-pricing-' },
+  promotions: { ipv4: '198.18.9.0/24', ipv6: '2001:db8:900::/40', name: 'e2e-promotions-' },
+  site: { ipv4: '198.18.10.0/24', ipv6: '2001:db8:a00::/40', name: 'e2e-site-' },
+};
+
+export type Clients = {
+  // An ordinary client, never blocked or exhausted: the next address of the file's IPv4 /24.
+  next(): string;
+  // A client to block or exhaust: an address in a /64 of the file's IPv6 /40 not drawn before.
+  fresh(): string;
+  // Such a /64, as its first four groups, for a test of several addresses in one network.
+  network(): string;
+  // A client named by text, as a host may write one.
+  named(label: string): string;
+  // The client under each header a host writes it in (the owner's proxy, Netlify, Vercel); `before` is an entry a client
+  // wrote itself ahead of the proxy's in X-Forwarded-For.
+  headers(address: string, before?: string): Record<string, string>;
+};
+
+export function clientsOf(file: string): Clients {
+  const row = CLIENTS[file];
+  assert.ok(row, `CLIENTS has no row for ${file}`);
+  const ipv4 = row.ipv4.slice(0, row.ipv4.lastIndexOf('.') + 1);
+  const [first, second, third] = row.ipv6.split(':');
+  const high = Number.parseInt(third, 16);
+  const start = randomInt(254);
+  const drawn = new Set<string>();
+  let count = 0;
+  const network = (): string => {
+    for (;;) {
+      const candidate = `${first}:${second}:${(high | randomInt(256)).toString(16)}:${randomInt(65536).toString(16)}`;
+      if (drawn.has(candidate)) continue;
+      drawn.add(candidate);
+      return candidate;
+    }
+  };
+  return {
+    next: () => `${ipv4}${((start + count++) % 254) + 1}`,
+    fresh: () => `${network()}::${(randomInt(65535) + 1).toString(16)}`,
+    network,
+    named: (label) => `${row.name}${label}-${randomUUID()}`,
+    headers: (address, before) => ({
+      'x-forwarded-for': before ? `${before}, ${address}` : address, 'x-nf-client-connection-ip': address, 'x-real-ip': address,
+    }),
+  };
 }
 
 // The path prefix of a language: none for the main one.

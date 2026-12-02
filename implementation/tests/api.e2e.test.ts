@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { money, services } from './e2e-shop.ts';
+import { clientsOf, money, services } from './e2e-shop.ts';
 
 const SHOP = (process.env.SHOP_URL ?? '').replace(/\/+$/, '');
 const API = `${SHOP}/api/v1`;
@@ -50,14 +50,14 @@ const needsAny = (...features: string[]) => ({ skip: ready || (features.some((fe
 const simulated = (needed: { skip: string | false }) => ({ skip: needed.skip || (LIVE ? 'the shop is live: this test pays or reads email as only a simulated shop lets it' : false) });
 
 const recorded = new Map<string, Exchange>();
-let clients = 0;
+const clients = clientsOf('api');
 
 // A request to the API from a new client; `record` names it "<owner>/<operation>.<case>" to keep it as a fixture. A booking
 // (POST /bookings) with nothing to pay carries its customer's verificationToken, as an app sends it, unless `unconfirmed`.
 async function api(path: string, init: { method?: string; body?: unknown; bearer?: string; cookie?: string; headers?: Record<string, string>; record?: string; unconfirmed?: boolean } = {}): Promise<Answer> {
   const method = init.method ?? (init.body === undefined ? 'GET' : 'POST');
   if (path === '/bookings' && method === 'POST' && !init.unconfirmed) init = { ...init, body: await withConfirmation(init.body) };
-  const headers: Record<string, string> = { 'x-forwarded-for': `198.51.100.${(++clients % 250) + 1}`, ...init.headers };
+  const headers: Record<string, string> = { ...clients.headers(clients.next()), ...init.headers };
   if (init.body !== undefined) headers['content-type'] = 'application/json';
   if (init.bearer) headers.authorization = `Bearer ${init.bearer}`;
   if (init.cookie) headers.cookie = init.cookie;
@@ -227,7 +227,7 @@ test('staff sign in with their PIN and use the token as a bearer token', { skip:
   // Five wrong PINs from one device hold that device back for the role, right PIN or not and from any address, with the seconds
   // to wait. Its mark keeps these tries out of the count that sign-ins without a mark share.
   const device = staff.json.device as string;
-  const guessing = { 'x-forwarded-for': `guessing-${RUN}` };
+  const guessing = clients.headers(clients.named('guessing'));
   for (let attempt = 0; attempt < 5; attempt++) refused(await api('/staff/sessions', { body: { role: 'staff', pin: `wrong-${attempt}`, device }, headers: guessing }), 401, 'INVALID_PIN');
   const held = await api('/staff/sessions', { body: { role: 'staff', pin: STAFF_PIN, device }, headers: guessing, record: 'staff-access/staff-session-create.too-many-attempts' });
   refused(held, 429, 'TOO_MANY_ATTEMPTS');
@@ -339,7 +339,7 @@ const ownMachine = needs('booking').skip || (/^http:\/\/(localhost|127\.0\.0\.1|
 
 test('one client makes at most ten bookings an hour, refused requests not counted: the next is refused with the seconds to wait', simulated({ skip: ownMachine }), async () => {
   const { date, time } = await freeTime(2);
-  const client = { 'x-forwarded-for': `198.18.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250) + 1}` };
+  const client = clients.headers(clients.fresh());
   const unknown = { ...customer('limit'), lines: [line('no-such-service')], date, time };
   for (let attempt = 0; attempt < 3; attempt++) refused(await api('/bookings', { body: unknown, headers: client }), 400, 'UNKNOWN_ITEM');
   for (let made = 0; made < 10; made++) {
