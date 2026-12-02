@@ -80,31 +80,31 @@ export function FilesAdmin({ maximumBytes, timeZone }: { maximumBytes: number; t
         <form onSubmit={upload} className="space-y-4">
           <label className="block">
             <span className={labelClass}>{t('choose')}</span>
-            <input ref={chooser} type="file" name="file" accept={ACCEPTED} className="block w-full text-sm text-shop-muted" />
+            <input ref={chooser} type="file" name="file" accept={ACCEPTED} className="block w-full text-sm text-text-muted" />
           </label>
-          <p className="text-xs text-shop-muted">{t('accepted')}</p>
+          <p className="text-xs text-text-muted">{t('accepted')}</p>
           <Button type="submit" disabled={busy}>{busy ? t('working') : t('upload')}</Button>
         </form>
       </Card>
       {error && <Notice tone="error">{error}</Notice>}
       {done && <Notice tone="success">{done}</Notice>}
-      {listing && listing.files.length === 0 && <p className="text-shop-muted">{t('empty')}</p>}
+      {listing && listing.files.length === 0 && <p className="text-text-muted">{t('empty')}</p>}
       {listing && listing.files.length > 0 && (
         <ul className="space-y-3">
           {listing.files.map((file) => (
             <li key={file.name}>
               <Card padding="sm" className="flex flex-wrap items-center gap-4">
                 {file.contentType.startsWith('image/') ? (
-                  <img src={file.path} alt="" loading="lazy" className="h-16 w-16 rounded-md bg-shop-raised object-cover" />
+                  <img src={file.path} alt="" loading="lazy" className="h-16 w-16 rounded-md bg-surface-raised object-cover" />
                 ) : (
-                  <span className="flex h-16 w-16 items-center justify-center rounded-md bg-shop-raised text-xs font-medium text-shop-muted">PDF</span>
+                  <span className="flex h-16 w-16 items-center justify-center rounded-md bg-surface-raised text-xs font-medium text-text-muted">PDF</span>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium text-shop-text-soft">{file.originalName}</p>
-                  <p className="text-xs text-shop-muted">{t('details', { size: size(file.size), when: when(file.uploadedAt) })}</p>
+                  <p className="truncate font-medium text-text-secondary">{file.originalName}</p>
+                  <p className="text-xs text-text-muted">{t('details', { size: size(file.size), when: when(file.uploadedAt) })}</p>
                   <p className="mt-1 text-sm">
-                    <span className="text-shop-muted">{t('address')} </span>
-                    <a href={file.path} target="_blank" rel="noopener noreferrer" className="break-all font-mono text-shop-accent underline">{file.path}</a>
+                    <span className="text-text-muted">{t('address')} </span>
+                    <a href={file.path} target="_blank" rel="noopener noreferrer" className="break-all font-mono text-action-primary underline">{file.path}</a>
                   </p>
                 </div>
                 <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => void remove(file)}>{t('delete')}</Button>
@@ -116,7 +116,7 @@ export function FilesAdmin({ maximumBytes, timeZone }: { maximumBytes: number; t
       {listing && listing.pages > 1 && (
         <nav className="flex items-center justify-between gap-4" aria-label={t('pages')}>
           <Button type="button" variant="secondary" size="sm" disabled={busy || page <= 1} onClick={() => void load(page - 1)}>{t('previous')}</Button>
-          <span className="text-sm text-shop-muted">{t('pageOf', { page, pages: listing.pages })}</span>
+          <span className="text-sm text-text-muted">{t('pageOf', { page, pages: listing.pages })}</span>
           <Button type="button" variant="secondary" size="sm" disabled={busy || page >= listing.pages} onClick={() => void load(page + 1)}>{t('next')}</Button>
         </nav>
       )}

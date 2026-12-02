@@ -56,7 +56,7 @@ export function SuccessStatus({ checkout, booked, confirmedIcon }: { checkout: s
   const tone = state === 'confirmed' ? 'text-lg text-text-secondary' : state === 'slotLost' || state === 'tooLate' ? 'text-status-error' : 'text-text-muted';
   return (
     <>
-      {state === 'confirmed' && <div className="mb-4 flex justify-center text-shop-success">{confirmedIcon}</div>}
+      {state === 'confirmed' && <div className="mb-4 flex justify-center text-status-success">{confirmedIcon}</div>}
       <p role="status" className={tone}>
         {t(state)}
       </p>
