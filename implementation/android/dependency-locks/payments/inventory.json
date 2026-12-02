@@ -9,10 +9,10 @@
   },
   {
     "path": "app/gradle.lockfile",
-    "digest": "d7c08117da3f57d943d26f1bf05e6b7a6347ed3f74766a000f79426687fd2e13"
+    "digest": "d1edd31b9f226bf8c5be44cbd6f9dc7772f71c1f201ac8708f245e356e7148d5"
   },
   {
     "path": "gradle/verification-metadata.xml",
-    "digest": "04ce875f89d1da970b0dcddc08399cf8716a699631f82932c5246ec66cfff04f"
+    "digest": "24d0fa2776d11acdfb47194f5fc26b40d71f03de3ee7425b34378e4d2b9875d7"
   }
 ]

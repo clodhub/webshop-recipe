@@ -2,7 +2,7 @@
 // and manifest, the Gradle wrapper with this folder's dependency locks, the look (site-theme's tokens as Kotlin, the theme's
 // fonts in res/font and a launcher icon in its colours) and the app's texts (strings.xml from messages/<language>/app.json and
 // this folder's messages/<language>/payments.json by the translations generator, and Kotlin accessors). With the payments
-// slot's Android part installed (components/payments/android), the app pays with its payment sheet. Run from this folder:
+// slot installed (components/payments), the app pays with its payment sheet. Run from this folder:
 // `node generate-project.ts`, then `./gradlew assembleDebug`. The app talks to the shop's address; SERVER_ADDRESS replaces it
 // here, and `./gradlew assembleDebug -PserverUrl=<address>` at build time (an emulator reaches this Mac's localhost as
 // http://10.0.2.2:<port>). PYTHON names the Python 3 that runs the translations generator.
@@ -24,12 +24,13 @@ const has = (relative: string) => existsSync(new URL(relative, components));
 const PACKAGE = "com.clodhub.webshop.app";
 const generated = `app/src/main/java/${PACKAGE.replaceAll(".", "/")}/generated`;
 
-// The payments slot's Android part (stripe-payments): its Gradle dependencies (gradle-dependencies.json), the app's sheet code
-// in app/src/payments, and the locks with them; without it, app/src/no-payments stands in and the locks have none.
-const payments = has("payments/android/src/main/java");
-const paymentDependencies: string[] = payments
-  ? JSON.parse(readFileSync(new URL("payments/android/gradle-dependencies.json", components), "utf8")).dependencies
-  : [];
+// With the payments slot (stripe-payments, a server component), the payment sheet: Stripe's, presented by this folder's
+// stripe-payments/ (the component's Android part to come, in its own package) with its Gradle dependencies, the app's sheet
+// code in app/src/payments, and the locks with them; without it, app/src/no-payments stands in and the locks have none.
+const payments = has("payments");
+const paymentDeclarations: { dependencies: string[]; testDependencies: string[] } = payments
+  ? JSON.parse(readFileSync(new URL("stripe-payments/gradle-dependencies.json", here), "utf8"))
+  : { dependencies: [], testDependencies: [] };
 const paymentSources = payments ? "payments" : "no-payments";
 
 // The exact dependencies and their checksums, as android-host's wrapper takes them, each checked against the inventory.
@@ -57,8 +58,8 @@ const componentEntries = manifests.map((text) => /<application>([\s\S]*?)<\/appl
 const files = renderAndroid(androidHostSettings, {
   componentFolders: names.map((name) => `../components/${name}/android`),
   kotlinSerialization: true,
-  dependencies: ["org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0", "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2", ...paymentDependencies],
-  testDependencies: existsSync(path("app/src/test")) ? ["junit:junit:4.13.2"] : [],
+  dependencies: ["org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0", "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2", ...paymentDeclarations.dependencies],
+  testDependencies: existsSync(path("app/src/test")) ? ["junit:junit:4.13.2", ...paymentDeclarations.testDependencies] : [],
   permissions: [...new Set(["android.permission.INTERNET", ...componentPermissions])],
   activityName: `${PACKAGE}.MainActivity`,
   orientation: "unspecified",
@@ -79,6 +80,8 @@ files["app/build.gradle.kts"] += [
   `    namespace = "${PACKAGE}"`,
   '    sourceSets.getByName("main").java.srcDir("../src/main/java")',
   `    sourceSets.getByName("main").java.srcDir("src/${paymentSources}/java")`,
+  ...(payments ? ['    sourceSets.getByName("main").java.srcDir("../stripe-payments/src/main/java")'] : []),
+  ...(payments && existsSync(path("app/src/test")) ? ['    sourceSets.getByName("test").java.srcDir("../stripe-payments/src/test/java")'] : []),
   ...(fixtures && existsSync(path("app/src/test")) ? ['    sourceSets.getByName("test").resources.srcDir("../../tests/fixtures/api/v1")'] : []),
   ...(androidTests ? ['    defaultConfig { testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }'] : []),
   "    testOptions { unitTests.isReturnDefaultValues = true }",

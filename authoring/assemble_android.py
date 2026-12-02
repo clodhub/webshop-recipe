@@ -6,10 +6,10 @@ Usage: python3.12 -B recipes/webshop/authoring/assemble_android.py [--out DIR] [
        python3.12 -B recipes/webshop/authoring/assemble_android.py --save-locks [--out DIR]
 
 DIR (default webshop-apps/android-app) gets what implementation/android/generate-project.ts reads, where an installation puts
-it: components/<name>/ for android-host, the app's components, site-theme and translations (their installed files, templates
-rendered from the component's defaults, then LOCAL below, then --set), components/payments/android/ for the payments slot's
-stripe-payments (its implementation/android/, which an installation puts there; --without payments leaves it out, as for a
-shop without the slot), the storefront's android/ folder, the app's texts (messages/<language>/app.json), the API fixtures
+it: components/<name>/ for android-host, the app's components, site-theme and translations, and components/payments/ for the
+payments slot's stripe-payments (their installed files, templates rendered from the component's defaults, then LOCAL below,
+then --set; --without payments leaves the slot out, as for a shop without it), the storefront's android/ folder, the app's
+texts (messages/<language>/app.json), the API fixtures
 (tests/fixtures/api/v1/) and the application settings (src/config.ts and src/settings.ts, rendered;
 application.siteAddress is the shop the app talks to). Then, in DIR/android: `node generate-project.ts`,
 `./gradlew assembleDebug`.
@@ -36,7 +36,7 @@ from assemble_local import APPLICATION_SETTINGS, APPS, COMPONENTS, RECIPE, read,
 
 # Each component's slot is its name here.
 APP_COMPONENTS = ["android-host", "booking-calendar", "booking-reminders", "customer-wallet", "device-calendar", "site-theme", "translations"]
-# The recipe's slots whose component has an Android part, and that component.
+# The recipe's slots the app is built for, and the component in each.
 SLOT_COMPONENTS = {"payments": "stripe-payments"}
 # The settings an installation takes from the owner's answers, for the local build. The emulator reaches this Mac's
 # localhost as 10.0.2.2.
@@ -65,7 +65,7 @@ def with_host_artifacts(text):
 
 
 def save_locks(out):
-    locks = LOCKS / ("payments" if (out / "components" / "payments" / "android").is_dir() else "no-payments")
+    locks = LOCKS / ("payments" if (out / "components" / "payments").is_dir() else "no-payments")
     inventory = []
     for path in LOCK_PATHS:
         data = (out / "android" / path).read_bytes()
@@ -98,7 +98,8 @@ def main():
 
     if out.exists():
         shutil.rmtree(out)
-    for name in APP_COMPONENTS:
+    slots = [(name, name) for name in APP_COMPONENTS] + [(slot, name) for slot, name in SLOT_COMPONENTS.items() if slot not in arguments.without]
+    for slot, name in slots:
         manifest = read(COMPONENTS / name / "component.json")
         settings = {item["id"]: item["default"] for item in manifest["collect"] if "default" in item}
         settings.update(values.get(name, {}))
@@ -106,7 +107,7 @@ def main():
         for artefact in manifest["artefacts"]:
             if not artefact["destination"].startswith(prefix):
                 raise SystemExit(f"{name}: artefact outside {prefix}: {artefact['destination']}")
-            destination = out / artefact["destination"]
+            destination = out / "components" / slot / artefact["destination"].removeprefix(prefix)
             destination.parent.mkdir(parents=True, exist_ok=True)
             source = COMPONENTS / name / artefact["source"]
             if artefact["template"]:
@@ -115,10 +116,6 @@ def main():
                 shutil.copyfile(source, destination)
             if artefact["executable"]:
                 destination.chmod(0o755)
-
-    for slot, name in SLOT_COMPONENTS.items():
-        if slot not in arguments.without:
-            shutil.copytree(COMPONENTS / name / "implementation" / "android", out / "components" / slot / "android", ignore=shutil.ignore_patterns(".DS_Store"))
 
     implementation = RECIPE / "implementation"
     shutil.copytree(implementation / "android", out / "android", ignore=shutil.ignore_patterns(".DS_Store", "build", ".gradle"))
@@ -131,8 +128,7 @@ def main():
     application = {**APPLICATION_SETTINGS, **values.get("application", {})}
     template = (implementation / "src/settings.ts").read_text(encoding="utf-8")
     (out / "src/settings.ts").write_text(render(template, application, "application:src/settings.ts"), encoding="utf-8")
-    slots = [f"{slot} ({name})" for slot, name in SLOT_COMPONENTS.items() if slot not in arguments.without]
-    print(f"assembled {out}: {', '.join(APP_COMPONENTS + slots)}; the app talks to {application['siteAddress']}")
+    print(f"assembled {out}: {', '.join(name if slot == name else f'{slot} ({name})' for slot, name in slots)}; the app talks to {application['siteAddress']}")
     print(f"next: cd {out / 'android'} && node generate-project.ts && ./gradlew assembleDebug")
 
 

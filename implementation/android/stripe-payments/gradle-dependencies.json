@@ -1,0 +1,9 @@
+{
+  "dependencies": [
+    "com.stripe:stripe-android:22.8.1",
+    "androidx.browser:browser:1.8.0"
+  ],
+  "testDependencies": [
+    "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2"
+  ]
+}
