@@ -70,6 +70,7 @@ STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder 
       clod apply APP proposal.json --approval approval.json --policy POLICY
       ```
    4. In APP: `npm ci`, `npm run build`, and start the shop again (part 4).
+   5. When the shop runs well on the new version, keep the report and approval you want from APP's sibling folder `.<APP's name>.clod-transaction/`, which also holds the backup of the old version, then delete that folder. clod refuses the next update (`pending-recovery-or-cleanup`) while it is there.
 
    clod refuses the symbolic links `npm ci` makes, and the approval binds the whole application tree, so nothing may change it between `propose-update` and `apply`.
 

@@ -559,6 +559,7 @@ STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder 
       clod apply APP proposal.json --approval approval.json --policy POLICY
       ```
    4. In APP: `npm ci`, `npm run build`, and start the shop again (part 4).
+   5. When the shop runs well on the new version, keep the report and approval you want from APP's sibling folder `.<APP's name>.clod-transaction/`, which also holds the backup of the old version, then delete that folder. clod refuses the next update (`pending-recovery-or-cleanup`) while it is there.
 
    clod refuses the symbolic links `npm ci` makes, and the approval binds the whole application tree, so nothing may change it between `propose-update` and `apply`.
 
@@ -572,7 +573,7 @@ In the installed application:
 2. `npm run build`: it builds the catalogue from `content/`, then Next.js.
 3. `npm start`, or the deploy steps of part 2 for a hosting provider.
 
-To update the shop with clod (part 3, step 9): stop the server, `rm -rf node_modules .next`, and check that `find APP -type l` prints nothing, before `propose-update`; after `apply`, `npm ci`, `npm run build` and start it again. clod refuses the links `npm ci` makes, and the approval binds the whole tree.
+To update the shop with clod (part 3, step 9): stop the server, `rm -rf node_modules .next`, and check that `find APP -type l` prints nothing, before `propose-update`; after `apply`, `npm ci`, `npm run build` and start it again; once it runs well, keep what you need from the sibling `.<APP's name>.clod-transaction/` folder and delete it, or clod refuses the next update. clod refuses the links `npm ci` makes, and the approval binds the whole tree.
 
 `npm run dev` serves the site with reloading while the content is written. `npm run typecheck` checks the code.
 
@@ -597,7 +598,8 @@ With the shop built and started on this machine (`npm start` serves `http://loca
    1. with the server stopped, `rm -rf APP/node_modules APP/.next`;
    2. `find APP -type l` prints nothing;
    3. `clod verify APP --policy POLICY --trusted --allow-network` passes again;
-   4. `npm ci` and `npm run build`, to run the shop again.
+   4. no `.<APP's name>.clod-transaction/` folder is left beside APP from an earlier update;
+   5. `npm ci` and `npm run build`, to run the shop again.
 
 ## 5. For maintainers of this repository
 
