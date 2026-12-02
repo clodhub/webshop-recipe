@@ -520,7 +520,18 @@ The recipe must install a generic version of the app that still works: no domain
 - **The theme follows ClodHub's theme class** (proposed to @my:clodhub-dev, 1 December). `com.clodhub/theme` 2.0.0 would hold plain design tokens: core colour roles plus extra named colours, scheme, fonts with their files, type scale, spacing, radii and shadows. OurPoker's animated background would move to a class of its own. The shop's looks would become theme components implementing it, chosen by the look question as the hosting job chooses a component. The hosts would then take the shop's theme directly. Until ClodHub decides, `site-theme` stays as it is. The drafts are in `authoring/theme-2.0/`, under ClodHub's review.
 - **The theme, icons and shop files** follow in "Shared foundations in the shop" below.
 - **Tests and screenshots** read the shop they run against rather than naming example items. The 12 package images are taken again on the placeholder shop.
-- **Versions:** the recipe 0.3.0, shop-catalogue 0.2.0, and the components that require it at their next versions. The apps follow in their next slice.
+- **Versions, committed locally on 2 December, not pushed or published** (recipe e3f90e9):
+  - **The recipe:** 0.3.0. It names translations 0.14.0, which ClodHub has not yet published.
+  - **Components at 0.3.0:** email-verification, reservations, site-host and staff-access.
+  - **Components at 0.2.0:** the other 23 that changed.
+  - **Unchanged:** voucher-codes, still at 0.1.0.
+  - **Classes:**
+    - **At 2.0.0:** shop-catalogue-class and reservations-class, with their types at 2.0.0.
+    - **At 1.1.0:** appointment-slots, basket, calendar, cookie-consent, device-calendar, email-verification, gift-cards, home-visits, mail, member-pricing, payments, promotions, records, site-host, site-metadata and staff-access. Of their types, appointment-slots, calendar, home-visits, mail, site-host and site-metadata are at 1.1.0; the others are unchanged.
+    - **Unchanged at 1.0.0:** booking-calendar, booking-policy, booking-reminders, customer-wallet, money, opening-hours, site-theme and voucher-codes.
+
+    The 18 changed class folders reach clodhub/classes in one pull request.
+  - **The apps:** they show the sections. Their next slice gives them their own design, makes their interface tests read the shop, and retakes their screenshots. They must ship with `shop-catalogue-http` 2.0.0.
 
 ## Shared foundations in the shop (ClodHub's round, 1 and 2 December)
 
