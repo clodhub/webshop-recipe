@@ -23,7 +23,7 @@ from clod.diagram import generate as diagram  # noqa: E402
 from clod.model import short_name  # noqa: E402
 
 GROUPS = [
-    ("Site", ["site-host", "theme", "icons", "site-metadata", "translations", "cookie-consent", "staff-access"]),
+    ("Site", ["site-host", "theme", "icons", "forms", "site-metadata", "translations", "cookie-consent", "staff-access"]),
     ("Catalogue", ["shop-catalogue", "money", "basket"]),
     ("Booking", ["opening-hours", "appointment-slots", "booking-policy", "reservations", "home-visits", "calendar"]),
     ("Selling", ["payments", "mail", "gift-cards", "voucher-codes", "fair-shuffle", "email-verification", "promotions", "member-pricing"]),

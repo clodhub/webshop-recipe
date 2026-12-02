@@ -264,6 +264,16 @@
       "version": "1.0.0",
       "required": false,
       "cardinality": "one"
+    },
+    {
+      "id": "form",
+      "name": "Form",
+      "direction": "input",
+      "kind": "interface",
+      "type": "com.clodhub/form",
+      "version": "1.0.0",
+      "required": false,
+      "cardinality": "one"
     }
   ],
   "settings": [

@@ -1237,6 +1237,25 @@
       "settings": []
     },
     {
+      "id": "com.clodhub.radix-forms",
+      "name": "Radix forms",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/radix-forms",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "form",
+          "name": "Form",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/form",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": []
+    },
+    {
       "id": "com.clodhub.webshop-recipe",
       "name": "Web Shop",
       "kind": "application",
@@ -1499,6 +1518,16 @@
           "direction": "input",
           "kind": "interface",
           "type": "com.clodhub/object-storage",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "form",
+          "name": "Form",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/form",
           "version": "1.0.0",
           "required": false,
           "cardinality": "one"
@@ -1786,6 +1815,12 @@
       "id": "icons",
       "name": "icons: Lucide icons",
       "definition": "com.clodhub.lucide-icons",
+      "configuration": {}
+    },
+    {
+      "id": "forms",
+      "name": "forms: Radix forms",
+      "definition": "com.clodhub.radix-forms",
       "configuration": {}
     },
     {
@@ -2253,6 +2288,16 @@
       "target": {
         "instance": "application",
         "port": "icon-collection"
+      }
+    },
+    {
+      "source": {
+        "instance": "forms",
+        "port": "form"
+      },
+      "target": {
+        "instance": "application",
+        "port": "form"
       }
     }
   ]

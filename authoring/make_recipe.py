@@ -31,13 +31,13 @@ SLOTS = {
     "calendar": "records-calendar", "basket": "basket", "appointment-slots": "appointment-slots", "booking-policy": "booking-policy",
     "reservations": "reservations", "home-visits": "home-visits", "fair-shuffle": "fair-shuffle", "voucher-codes": "voucher-codes",
     "gift-cards": "gift-cards", "email-verification": "email-verification", "promotions": "promotions", "member-pricing": "member-pricing",
-    "icons": "lucide-icons", "files": "filesystem-objects",
+    "icons": "lucide-icons", "files": "filesystem-objects", "forms": "radix-forms",
 }
 # The slots whose id is not their class's short name: slot id -> class short name.
-CLASS_OF = {"icons": "icon-collection", "files": "object-storage"}
+CLASS_OF = {"icons": "icon-collection", "files": "object-storage", "forms": "form"}
 # Components that can fill a slot besides its preferred one (job candidates).
 ALTERNATIVES = {"records": ["memory-records"], "calendar": ["google-calendar"], "icons": ["tabler-icons"], "files": ["s3-objects"],
-                "theme": ["theme-ivory", "theme-sage"]}
+                "forms": ["base-forms"], "theme": ["theme-ivory", "theme-sage"]}
 # The looks: each is a component of theme-class, and the look answer selects one through the look job.
 LOOKS = ["noir", "ivory", "sage"]
 
@@ -56,6 +56,8 @@ INCLUDED_WHEN = {
     "promotions": "promotions",
     "member-pricing": "memberPricing",
     "files": "files",
+    # The staff desk's gift card lookup is the one form.
+    "forms": "giftCards || promotions",
 }
 
 # Settings fixed by the recipe's author; anything a question sets is in QUESTIONS, and no secret reference is written here.
@@ -112,6 +114,10 @@ QUESTIONS = [
      "askAgent": "Two open-source sets of outline icons; the site uses the same few from either (menu, close, back, booking, basket, "
                  "confirmation). Take lucide unless the owner prefers tabler's drawing.",
      "type": "choice", "options": ["lucide", "tabler"], "default": "lucide", "effects": []},
+    {"id": "forms", "ask": "default", "question": "Which form controls should the staff desk use: radix or base?",
+     "askAgent": "Two open-source sets of accessible form controls, Radix and Base UI; the gift card desk's lookup is drawn with either, "
+                 "in the shop's look. Take radix unless the owner prefers base.",
+     "askWhen": "giftCards || promotions", "type": "choice", "options": ["radix", "base"], "default": "radix", "effects": []},
     {"id": "businessType", "ask": "default", "question": "What kind of business is it, for search engines?",
      "askAgent": "The closest schema.org type below LocalBusiness for the shop's trade, such as AutoRepair, Dentist, ProfessionalService or Store; LocalBusiness when none fits.",
      "type": "choice", "options": BUSINESS_TYPES, "default": "LocalBusiness", "effects": [{"sets": {"site-metadata.businessType": "$answer"}}]},
@@ -237,7 +243,8 @@ JOBS = [
     ]},
     {"id": "calendar", "slot": "calendar", "overrideQuestion": "calendar",
      "candidates": [{"component": f"{PREFIX}/records-calendar", "profile": "shop"}, {"component": f"{PREFIX}/google-calendar", "profile": "google"}]},
-    # Both icon sets and both stores have one profile, `any`, which an answer cannot name: each candidate says when it applies.
+    # The icon sets, the stores and the form controls each have one profile, `any`, which an answer cannot name: each candidate
+    # says when it applies.
     {"id": "icons", "slot": "icons", "candidates": [
         {"component": f"{PREFIX}/lucide-icons", "profile": "any", "includedWhen": "icons == 'lucide'"},
         {"component": f"{PREFIX}/tabler-icons", "profile": "any", "includedWhen": "icons == 'tabler'"},
@@ -246,12 +253,16 @@ JOBS = [
         {"component": f"{PREFIX}/filesystem-objects", "profile": "any", "includedWhen": "hosting == 'own-hardware'"},
         {"component": f"{PREFIX}/s3-objects", "profile": "any", "includedWhen": PROVIDER},
     ]},
+    {"id": "forms", "slot": "forms", "candidates": [
+        {"component": f"{PREFIX}/radix-forms", "profile": "any", "includedWhen": "forms == 'radix'"},
+        {"component": f"{PREFIX}/base-forms", "profile": "any", "includedWhen": "forms == 'base'"},
+    ]},
     {"id": "look", "slot": "theme",
      "candidates": [{"component": f"{PREFIX}/theme-{look}", "profile": "any", "includedWhen": f"look == '{look}'"} for look in LOOKS]},
 ]
 
 DEFAULT_ANSWERS = {
-    "shopName": "Example Shop", "languages": ["en"], "defaultLanguage": "en", "currency": "EUR", "look": "noir", "accentColour": "", "icons": "lucide",
+    "shopName": "Example Shop", "languages": ["en"], "defaultLanguage": "en", "currency": "EUR", "look": "noir", "accentColour": "", "icons": "lucide", "forms": "radix",
     "businessType": "LocalBusiness", "booking": True, "depositPercent": 50, "freeCancellationHours": 24, "leadDays": 1, "homeVisits": False,
     "giftCards": True, "promotions": True, "memberPricing": False, "files": False, "scale": "small", "hosting": "own-hardware", "siteAddress": "http://localhost:3000",
     "database": "memory", "calendar": "shop", "live": False, "contactEmail": "hello@example.com", "phone": "", "address": "", "timeZone": "Europe/London",
@@ -285,7 +296,7 @@ ANSWER_SETS = [
     {"id": "practice-on-vercel-medium", "answers": answers(hosting="vercel", scale="medium", live=True, look="ivory", currency="GBP",
                                                            businessType="MedicalBusiness", memberPricing=True, siteAddress="https://practice.example.org")},
     {"id": "brochure-only", "answers": answers(booking=False, giftCards=False, promotions=False, look="sage")},
-    {"id": "gift-cards-only", "answers": answers(booking=False, promotions=False, languages=["en", "fr"])},
+    {"id": "gift-cards-only", "answers": answers(booking=False, promotions=False, languages=["en", "fr"], forms="base")},
     {"id": "home-visits", "answers": answers(homeVisits=True, homeVisitRadiusKm=15, homeVisitFee=3000, position="47.3769, 8.5417", languages=["en", "de"],
                                              currency="CHF", icons="tabler")},
     {"id": "members-and-mongodb-on-own-machine", "answers": answers(memberPricing=True, database="mongodb", accentColour="hex D4A843", files=True)},

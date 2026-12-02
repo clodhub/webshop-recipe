@@ -68,6 +68,10 @@ export async function issueFreeGift(_body: Record<string, unknown>): Promise<{ o
   return { ok: false, code: 'NOT_OFFERED' };
 }
 
+export function cardCodeForm(): { example: string; pattern: string } {
+  throw new Error('This shop sells no gift cards');
+}
+
 export async function lookupGiftCard(_code: unknown, _language?: string | null): Promise<{ ok: true; card: DeskCard } | GiftFailure> {
   return { ok: false, code: 'NOT_FOUND' };
 }

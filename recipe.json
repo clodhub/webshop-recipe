@@ -82,15 +82,15 @@
       "includedWhen": null
     },
     {
-      "id": "theme",
+      "id": "site-theme",
       "class": {
-        "name": "pkg:clod/com.clodhub/theme-class",
-        "version": "2.0.0",
-        "digest": "6a31a779204755d6aa4af690eb958dd437c934b704520d46a967218d98af2cc1"
+        "name": "pkg:clod/com.clodhub/site-theme-class",
+        "version": "1.0.0",
+        "digest": "22420819447dd8b884dd21eb040150698d8c62ec090c52d229fa934e677adb71"
       },
       "preferred": {
-        "name": "pkg:clod/com.clodhub/theme-noir",
-        "version": "0.1.0"
+        "name": "pkg:clod/com.clodhub/site-theme",
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": null
@@ -390,6 +390,20 @@
       },
       "configuration": {},
       "includedWhen": "files"
+    },
+    {
+      "id": "forms",
+      "class": {
+        "name": "pkg:clod/com.clodhub/form-class",
+        "version": "1.0.0",
+        "digest": "d1019313b2ea42d5e2debede92cc9e2dfbeed23a848bbb8c8fdf1d69b946c566"
+      },
+      "preferred": {
+        "name": "pkg:clod/com.clodhub/radix-forms",
+        "version": "0.1.0"
+      },
+      "configuration": {},
+      "includedWhen": "giftCards || promotions"
     }
   ],
   "jobs": [
@@ -499,24 +513,18 @@
       ]
     },
     {
-      "id": "look",
-      "slot": "theme",
+      "id": "forms",
+      "slot": "forms",
       "candidates": [
         {
-          "component": "pkg:clod/com.clodhub/theme-noir",
+          "component": "pkg:clod/com.clodhub/radix-forms",
           "profile": "any",
-          "includedWhen": "look == 'noir'"
+          "includedWhen": "forms == 'radix'"
         },
         {
-          "component": "pkg:clod/com.clodhub/theme-ivory",
+          "component": "pkg:clod/com.clodhub/base-forms",
           "profile": "any",
-          "includedWhen": "look == 'ivory'",
-          "version": "0.1.0"
-        },
-        {
-          "component": "pkg:clod/com.clodhub/theme-sage",
-          "profile": "any",
-          "includedWhen": "look == 'sage'",
+          "includedWhen": "forms == 'base'",
           "version": "0.1.0"
         }
       ]
@@ -664,19 +672,25 @@
         "sage"
       ],
       "default": "noir",
-      "effects": []
+      "effects": [
+        {
+          "sets": {
+            "site-theme.themeName": "$answer"
+          }
+        }
+      ]
     },
     {
       "id": "accentColour",
       "ask": "default",
       "question": "Which accent colour, written hex and six hexadecimal digits (for example hex C9A84C)? Leave empty for the look's own.",
-      "askAgent": "The brand colour, written as `hex RRGGBB` (for example `hex C9A84C`); empty keeps the look's accent. It must read at 4.5:1 on the look's surfaces, and so must the hover and pressed colours derived from it, or the build stops on every platform.",
+      "askAgent": "The brand colour, written as `hex RRGGBB` (for example `hex C9A84C`); empty keeps the look's accent.",
       "type": "text",
       "default": "",
       "effects": [
         {
           "sets": {
-            "theme.primaryColour": "$answer"
+            "site-theme.accentColour": "$answer"
           }
         }
       ]
@@ -692,6 +706,20 @@
         "tabler"
       ],
       "default": "lucide",
+      "effects": []
+    },
+    {
+      "id": "forms",
+      "ask": "default",
+      "question": "Which form controls should the staff desk use: radix or base?",
+      "askAgent": "Two open-source sets of accessible form controls, Radix and Base UI; the gift card desk's lookup is drawn with either, in the shop's look. Take radix unless the owner prefers base.",
+      "askWhen": "giftCards || promotions",
+      "type": "choice",
+      "options": [
+        "radix",
+        "base"
+      ],
+      "default": "radix",
       "effects": []
     },
     {
@@ -1587,12 +1615,12 @@
     },
     {
       "source": {
-        "instance": "theme",
-        "port": "theme"
+        "instance": "site-theme",
+        "port": "site-theme"
       },
       "target": {
         "instance": "application",
-        "port": "theme"
+        "port": "site-theme"
       }
     },
     {
@@ -1804,6 +1832,16 @@
         "instance": "application",
         "port": "object-storage"
       }
+    },
+    {
+      "source": {
+        "instance": "forms",
+        "port": "form"
+      },
+      "target": {
+        "instance": "application",
+        "port": "form"
+      }
     }
   ],
   "tests": {
@@ -1817,6 +1855,7 @@
       "look": "noir",
       "accentColour": "",
       "icons": "lucide",
+      "forms": "radix",
       "businessType": "LocalBusiness",
       "booking": true,
       "depositPercent": 50,
@@ -1851,6 +1890,7 @@
           "look": "noir",
           "accentColour": "",
           "icons": "lucide",
+          "forms": "radix",
           "businessType": "LocalBusiness",
           "booking": true,
           "depositPercent": 50,
@@ -1886,6 +1926,7 @@
           "look": "noir",
           "accentColour": "",
           "icons": "lucide",
+          "forms": "radix",
           "businessType": "ProfessionalService",
           "booking": true,
           "depositPercent": 50,
@@ -1928,6 +1969,7 @@
           "look": "ivory",
           "accentColour": "",
           "icons": "lucide",
+          "forms": "radix",
           "businessType": "MedicalBusiness",
           "booking": true,
           "depositPercent": 50,
@@ -1969,6 +2011,7 @@
           "look": "sage",
           "accentColour": "",
           "icons": "lucide",
+          "forms": "radix",
           "businessType": "LocalBusiness",
           "booking": false,
           "depositPercent": 50,
@@ -2004,6 +2047,7 @@
           "look": "noir",
           "accentColour": "",
           "icons": "lucide",
+          "forms": "base",
           "businessType": "LocalBusiness",
           "booking": false,
           "depositPercent": 50,
@@ -2039,6 +2083,7 @@
           "look": "noir",
           "accentColour": "",
           "icons": "tabler",
+          "forms": "radix",
           "businessType": "LocalBusiness",
           "booking": true,
           "depositPercent": 50,
@@ -2074,8 +2119,9 @@
           "defaultLanguage": "en",
           "currency": "EUR",
           "look": "noir",
-          "accentColour": "hex D4A843",
+          "accentColour": "hex 2F6B4F",
           "icons": "lucide",
+          "forms": "radix",
           "businessType": "LocalBusiness",
           "booking": true,
           "depositPercent": 50,
@@ -2114,6 +2160,7 @@
           "look": "noir",
           "accentColour": "",
           "icons": "lucide",
+          "forms": "radix",
           "businessType": "LocalBusiness",
           "booking": true,
           "depositPercent": 50,
@@ -2155,6 +2202,7 @@
           "look": "noir",
           "accentColour": "",
           "icons": "lucide",
+          "forms": "radix",
           "businessType": "LocalBusiness",
           "booking": true,
           "depositPercent": 0,
@@ -2189,6 +2237,7 @@
           "look": "noir",
           "accentColour": "",
           "icons": "lucide",
+          "forms": "radix",
           "businessType": "LocalBusiness",
           "booking": false,
           "depositPercent": 50,
