@@ -25,6 +25,17 @@ export async function check(t, { facts }) {
   const collect = /collect=\[\{"id": "primaryColour"[^}]*\}\]/.exec(candidates)?.[0] ?? "";
   const [, stateDefault] = claim(/Each provider declares its default, `(\w+)`, in its manifest/);
   check(collect.includes('"required": False') && collect.includes(`"default": "${stateDefault}"`), "1.1: primaryColour's default");
+  // 1.13 and section 3: OurPoker's background defaults, its look and cardBack questions, as recipe-selection.json has them.
+  const ourPoker = read(`${DRAFTS}/examples/recipe-selection.json`).ourPoker;
+  const backgroundDefaults = read(`${DRAFTS}/animated-background.json`).components.schemas.BackgroundSettings.properties;
+  const [, defaultStyle, defaultDensity, defaultSpeed] = claim(/OurPoker's sets none, so every look runs with the defaults, `(\w+)`, (\d+) and (\d+)/);
+  const runsWith = read(`${DRAFTS}/examples/ourpoker-background.json`).settings;
+  check([defaultStyle, Number(defaultDensity), Number(defaultSpeed)].join() === ["style", "density", "speed"].map((k) => backgroundDefaults[k].default).join()
+    && [defaultStyle, Number(defaultDensity), Number(defaultSpeed)].join() === [runsWith.style, runsWith.density, runsWith.speed].join(), "1.13: OurPoker's background defaults");
+  const [, cardBackOptions, cardBackSets] = claim(/a separate `cardBack` question, (\w+ or \w+), setting (`[\w.-]+` and `[\w.-]+`)/);
+  const lookQuestion = ourPoker.questions.find((q) => q.id === "look"), cardBack = ourPoker.questions.find((q) => q.id === "cardBack");
+  check(JSON.stringify(lookQuestion?.options) === JSON.stringify(Object.values(stated)) && !lookQuestion.effects.length
+    && cardBack?.options.join(" or ") === cardBackOptions && Object.keys(cardBack.effects[0].sets).map((k) => `\`${k}\``).join(" and ") === cardBackSets, "section 3: OurPoker's look and cardBack questions");
   // 1.3: the extras kept, the names the consumers read and the OurPoker looks carry.
   const kept = [...section("### 1.3", "### 1.4").matchAll(/^\| (`\w+`(?:, `\w+`)*) \| [\w-]+ \| [^|]+ \|$/gm)].flatMap((m) => [...m[1].matchAll(/`(\w+)`/g)].map((x) => x[1])).sort();
   const consumerNames = [...new Set([...readFileSync(`${CHECKS}/consumers.mjs`, "utf8").matchAll(/(?:extraColour\(tokens, |pick\()"(\w+)"/g)].map((m) => m[1]))].sort();

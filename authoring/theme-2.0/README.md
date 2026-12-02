@@ -10,8 +10,8 @@ Drafts for ClodHub's review of the shared theme class (root `.opencode/knowledge
 | `examples/noir.tokens.json`, `ivory.tokens.json`, `sage.tokens.json` | The web shop's three looks, from site-theme's `themes.ts`, with their fonts and compact type sizes |
 | `examples/night.tokens.json`, `contrast-night.tokens.json` | OurPoker's `night` from `theme` and from `theme-high-contrast`, today's game and background colours carried as extras |
 | `examples/daylight.tokens.json` | A light OurPoker look with the ten core colours only: the theme derives its optional roles, the consumers their own defaults |
-| `examples/recipe-selection.json` | Both recipes' look slot, job and questions under the current job rules, with checked outcomes |
-| `examples/ourpoker-background.json` | An example, not the contract: where OurPoker shows the animated background, the scenes and glyphs it passes, and its settings per look |
+| `examples/recipe-selection.json` | Both recipes' look question, `theme` slot and `theme` job under the current job rules, OurPoker's as its real recipe has them (`classes/prepare_ourpoker_theme_recipe.py`), with checked outcomes |
+| `examples/ourpoker-background.json` | An example, not the contract: where OurPoker shows the animated background, the scenes and glyphs it passes, and the settings it runs with |
 
 ## 1. Decisions
 
@@ -19,7 +19,7 @@ Drafts for ClodHub's review of the shared theme class (root `.opencode/knowledge
 
 - Each look is its own provider of `com.clodhub/theme` 2.0.0, filling the slot `theme` in both recipes; there is no separate `theme-look` port. A provider ships one look: `theme.tokens.json` and its fonts under `fonts/`, both below the component's folder (`components/<slot>/`). The providers' shared renderer copies are generated from a common source and checked by the class.
 - The providers, as `classes/prepare_theme_candidates.py` names them: `theme` (night), `theme-high-contrast` (contrast-night), `theme-daylight`, `theme-noir`, `theme-ivory` and `theme-sage`.
-- The `look` answer selects the provider through a job whose candidates carry `includedWhen` conditions (`examples/recipe-selection.json`); the question sets nothing in the theme.
+- The `look` answer selects the provider through the `theme` job, whose candidates carry `includedWhen` conditions (`examples/recipe-selection.json`); the question has no effects.
 - The class has one setting, `primaryColour` (label grammar, not required), a brand colour written `hex C9A84C`. Each provider declares its default, `none`, in its manifest (`component.json`) and its visual definition (`visual/definition.json`). The web shop's `accentColour` question sets it.
 - Proposed `theme-class` 2.0.0: provides `com.clodhub/theme` 2.0.0 with today's module map (web and windows `web/index.ts`, server `server/index.ts`, android `android/src/main/java`, ios, macos and tvos `apple/Sources`); requires nothing; settings `primaryColour` only.
 - Proposed `animated-background-class` 1.0.0: provides `com.clodhub/animated-background` 1.0.0 (web, windows, android, ios, macos, tvos); requires `com.clodhub/theme` 2.0.0; settings `style` (slug), `density` and `speed` (integers).
@@ -321,7 +321,7 @@ Its seven pairs read at 4.5:1 or more in every example, as written and with core
   | `density` | 0 to 150: round(0.8 × d) specks (at most 120), glyph opacity 0.2 + 0.003 × d | `specks`, `suitAlpha` |
   | `speed` | 1 to 200 percent | `speed` |
 
-  A recipe sets them, for instance from its look question.
+  A recipe may set them. OurPoker's sets none, so every look runs with the defaults, `rising`, 100 and 100, which draw today's night (`examples/ourpoker-background.json`).
 - **Scene** (from the application): the picture behind, the figure picture, the anchor, the front figures and the glyphs (up to eight characters).
 - **Placement:** the application chooses where to show the background, with which scene, and whether its figures show. OurPoker's choices are an example, in `examples/ourpoker-background.json`.
 - **Stopping:** it pauses while a rule holds and runs again when none does; its clock counts running time only, so the drift goes on from where it stopped.
@@ -489,10 +489,10 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
   - `vite.config.ts` passes the theme's values to `webHostConfig`, as above; `apple/generate-project.ts` passes `fonts: fontFiles(tokens(), "apple")` to `renderApple`, and `android/generate-project.ts` passes `fonts: fontFiles(tokens(), "android")` and `applicationRoot: ".."` to `renderAndroid`, its Gradle project being `android/`. OurPoker's looks package no fonts, so the lists are empty until a look with fonts fills the slot;
   - `Background` and `PokerBackground` become `AnimatedBackground` and `AnimatedBackgroundView`, on the screens and with the scenes and glyphs of `examples/ourpoker-background.json`;
   - places that draw a fixed white on the base read `colour.text.primary`, so a light look works.
-- `recipe.json`: the `theme` slot of class 2.0.0, the look job, a `background` slot, the look question without `theme.themeName` and `application.look`, and web-host's colour names. `INSTRUCTIONS.md`'s `--substitute theme=theme-high-contrast@0.7.0` names the version of `theme-high-contrast` that provides theme 2.0.0.
+- `recipe.json`: the `theme` slot of class 2.0.0 and its `theme` job; an `animated-background` slot that no question sets; the look question offering the six looks of 1.1, with no effects; a separate `cardBack` question, stripes or plain, setting `card-graphics.backStyle` and `application.cardBack`; and web-host's colour names. `examples/recipe-selection.json` gives the questions and the job as `classes/prepare_ourpoker_theme_recipe.py` builds them. `INSTRUCTIONS.md`'s `--substitute theme=theme-high-contrast@0.7.0` names the version of `theme-high-contrast` that provides theme 2.0.0.
 
 **The web shop**
-- site-theme becomes theme-noir, theme-ivory and theme-sage; each ships its token file (the examples), its two families' files under `fonts/` and their notices. The slot `site-theme` becomes `theme`, filled by the look job; `accentColour` sets `theme.primaryColour`.
+- site-theme becomes theme-noir, theme-ivory and theme-sage; each ships its token file (the examples), its two families' files under `fonts/` and their notices. The slot `site-theme` becomes `theme`, filled by the `theme` job; `accentColour` sets `theme.primaryColour`.
 - Storefront:
   - `features/theme.ts` uses `tokens()` and `renderCss`, whose narrow-window block gives phones the compact sizes.
   - Fonts are the shop's decision: `features/fonts.ts` (next/font with every look's file paths written out) goes. In its place, the storefront's build copies each `fontFiles(tokens(), "web")` entry and its licence from the source to `public/` and the destination, checking the digest as web-host does, and the layout puts `fontFaceRules(tokens(), "/")` in the head. No line names a look.
@@ -607,13 +607,13 @@ The checks are in `checks/`. From the workspace root, `node recipes/webshop/auth
 | `check-refusals.mjs` | the primary colour fixtures of `fixtures/refusals.json`, over the examples and the test looks of `fixtures/looks/`, against the reference: each outcome's colours, or its error's name, code and data (for `InvalidTokenFile`, the rules its sentences name) | 17 settings and 25 resolutions: 9 accepted, 16 refused |
 | `check-alpha.mjs` | the byte fixtures of `fixtures/alpha-bytes.json` (1.7); every alpha in the examples, resolved to its byte and drawn over the base with byte ÷ 255 | 4 fixtures; 21 alphas |
 | `check-font-files.mjs` | the font files and licences against site-theme's: sha256, header, family, PostScript name, weights and axes (read by `fontinfo.py`), copyright line and notice | 7 font files, 6 licences |
-| `check-sources.mjs` | the examples' values against today's sources: site-theme's `themes.ts` and the two OurPoker providers' `themes.json`, apart from the changes the README states | 33 values in each shop look, 33 in each OurPoker look |
-| `check-background.mjs` | the background's colours (1.13) for every example; `examples/ourpoker-background.json` against `animated-background.json`, `recipe-selection.json` and today's numbers; no OurPoker screen or look in `animated-background.json` | 6 scenes |
+| `check-sources.mjs` | the examples' values against today's sources: site-theme's `themes.ts` and the two OurPoker providers' `themes.json`, apart from the changes the README states; `examples/recipe-selection.json` against ClodHub's: OurPoker's questions and `theme` job as `classes/prepare_ourpoker_theme_recipe.py` builds them, every provider's version as `classes/proof/theme-package-candidates.json` gives it, and the suitability of `components/theme` | 33 values in each shop look, 33 in each OurPoker look |
+| `check-background.mjs` | the background's colours (1.13) for every example; `examples/ourpoker-background.json` against `animated-background.json`, its settings the defaults OurPoker's recipe in `recipe-selection.json` leaves, drawing today's night; no OurPoker screen or look in `animated-background.json` | 6 scenes |
 | `check-colours.mjs` | `fixtures/linear.json` against its formula and its 17 significant digits; `adjustLightness` and `withLightness` against `fixtures/hsl.json`; `readablePairs` against `fixtures/readable-pairs.json`, exact ratios; `shellPalette` against `fixtures/palette.json`, the translucent test look's `error`, `outline` and `onSurface` drawn over the panel | 256 values; 1024 grey results and 33 half cases, 17 halves rounded down; 203 ratios; 9 palettes |
 | `check-web.mjs` | 1.14 against `fixtures/web.json`: the font stacks, also as `cssVariables` gives them; the Tailwind font sizes; durations in `s` and in fractions of `ms` as whole milliseconds; `applyTokens` after another look; `fontFiles` with a slot | 7 font stacks; 16 variables removed |
 | `check-hosts.mjs` | every example's font records through the three hosts' own code: web-host's `fontAssets` and `webHostConfig` in web and desktop builds; apple-host's `renderApple`, its `UIAppFonts` and its copy step into a bundle; android-host's `renderFontAssets` with `applicationRoot` `"."` and `".."`, and the Gradle check it writes, compiled with `kotlinc` under clod's gradle lock | 7 font files and 6 licences for each host; the Gradle check passes 6 cases and refuses 1 changed digest |
 | `selection.py` | `examples/recipe-selection.json`'s outcomes through clod's `World`, `select` and `settings`, the fit check left out (the class is a draft) | 5 of 5 outcomes |
-| `check-readme.mjs` | this README's statements, read from its text: the providers and the default of 1.1 against `classes/prepare_theme_candidates.py`, the tables of 1.3, 1.4, 1.8, 1.9, 1.11, section 3 and this section, and the rules, ratios, counts and values quoted; then no long dashes or abbreviations in any draft | 154 statements |
+| `check-readme.mjs` | this README's statements, read from its text: the providers and the default of 1.1 against `classes/prepare_theme_candidates.py`, the tables of 1.3, 1.4, 1.8, 1.9, 1.11, section 3 and this section, and the rules, ratios, counts and values quoted; then no long dashes or abbreviations in any draft | 156 statements |
 
 The checks share a reference implementation:
 - `reference.mjs`: resolution, the colour helpers, the readable pairs, the rules of 1.12 and the host views;

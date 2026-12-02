@@ -41,7 +41,7 @@ def world(fragment, substitutes=None):
     extra_questions = []
     for slot in fragment["components"]:
         recipe["components"].append(slot)
-        collect = BACKGROUND_COLLECT if slot["id"] == "background" else THEME_COLLECT
+        collect = BACKGROUND_COLLECT if slot["class"]["name"].endswith("/animated-background-class") else THEME_COLLECT
         packages[(slot["preferred"]["name"], slot["preferred"]["version"])] = Package(slot["preferred"]["name"], slot["preferred"]["version"], collect)
     for job in fragment["jobs"]:
         for candidate in job["candidates"]:

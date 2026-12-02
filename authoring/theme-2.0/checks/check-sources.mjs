@@ -1,7 +1,10 @@
 // The examples against today's sources: noir, ivory and sage against site-theme's themes.ts (colours, type scale, radii, shadows,
 // fonts, scheme), apart from the three readability changes and the compact sizes the README states; night and contrast-night against
-// the theme and theme-high-contrast providers' themes.json, the background drawing today's colours from the extras.
-import { examples } from "./lib.mjs";
+// the theme and theme-high-contrast providers' themes.json, the background drawing today's colours from the extras; and
+// recipe-selection.json against ClodHub's: OurPoker's questions and theme job as classes/prepare_ourpoker_theme_recipe.py builds them,
+// every look provider's version and suitability as ClodHub's candidates carry them.
+import { readFileSync } from "node:fs";
+import { DRAFTS, ROOT, examples, read } from "./lib.mjs";
 import * as R from "./reference.mjs";
 import { backgroundColours } from "./consumers.mjs";
 import { SHOP_CHANGES, SHOP_COMPACT, contrastThemes, pokerThemes, shop } from "./sources.mjs";
@@ -62,6 +65,20 @@ export async function check(t) {
     values[name] = checked;
     t.detail(`${name}: ${checked} values equal ${provider}'s night; the background draws today's ${b.tint}, ${b.glow}, ${b.speckColour}`);
   }
-  t.facts = { values };
-  t.summary = `noir, ivory and sage hold ${[...new Set(["noir", "ivory", "sage"].map((k) => values[k]))].join(" or ")} values each equal to site-theme's, apart from the three readability changes; night and contrast-night ${[...new Set(["night", "contrast-night"].map((k) => values[k]))].join(" or ")} each equal to their providers'`;
+
+  const selection = read(`${DRAFTS}/examples/recipe-selection.json`);
+  const prepared = readFileSync(`${ROOT}/classes/prepare_ourpoker_theme_recipe.py`, "utf8");
+  const block = /text\[:start\] \+ '''([\s\S]*?)''' \+ text\[end:\]/.exec(prepared)?.[1] ?? "";
+  const questions = JSON.parse(`[${block.trim().replace(/,$/, "")}]`);
+  t.ok(questions.length === 2 && JSON.stringify(selection.ourPoker.questions) === JSON.stringify(questions), "recipe-selection.json: OurPoker's questions differ from prepare_ourpoker_theme_recipe.py's");
+  const looks = [...(/^LOOKS = \{([^}]+)\}/m.exec(prepared)?.[1] ?? "").matchAll(/"([\w-]+)": "([\w-]+)"/g)].map((m) => [m[1], m[2]]);
+  const versions = Object.fromEntries(read(`${ROOT}/classes/proof/theme-package-candidates.json`).packages.map((p) => [p.identity.name, p.identity.version]));
+  const job = selection.ourPoker.jobs.find((j) => j.slot === "theme");
+  const built = looks.map(([lookName, slug]) => ({ component: `pkg:clod/com.clodhub/${slug}`, version: versions[`pkg:clod/com.clodhub/${slug}`], profile: "any", includedWhen: `look == '${lookName}'` }));
+  t.ok(looks.length === 6 && job?.id === "theme" && JSON.stringify(job.candidates) === JSON.stringify(built), "recipe-selection.json: OurPoker's theme job differs from prepare_ourpoker_theme_recipe.py's");
+  const pinned = [selection.webShop, selection.ourPoker].flatMap((r) => [...r.components.map((c) => c.preferred), ...r.jobs.flatMap((j) => j.candidates.map((c) => ({ name: c.component, version: c.version })))]);
+  t.ok(pinned.every((p) => versions[p.name] === p.version), "recipe-selection.json: a version differs from ClodHub's candidates");
+  t.ok(JSON.stringify(selection.suitability) === JSON.stringify(read(`${ROOT}/components/theme/authoring/spec.json`).suitability), "recipe-selection.json: the suitability differs from the theme providers'");
+  t.facts = { values, looks: looks.length };
+  t.summary = `noir, ivory and sage hold ${[...new Set(["noir", "ivory", "sage"].map((k) => values[k]))].join(" or ")} values each equal to site-theme's, apart from the three readability changes; night and contrast-night ${[...new Set(["night", "contrast-night"].map((k) => values[k]))].join(" or ")} each equal to their providers'; recipe-selection.json's OurPoker questions and ${looks.length} theme candidates equal ClodHub's, with its candidates' versions and suitability`;
 }
