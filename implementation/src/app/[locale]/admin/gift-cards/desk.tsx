@@ -93,7 +93,7 @@ export function GiftCardDesk({ initialCode, codeForm, language, timeZone }: { in
             onSubmit: (values) => void lookup(values.code.toUpperCase()),
           }}
         />
-        <p role="status" className="text-sm text-shop-muted [&:not(:empty)]:mt-4">{searching ? t('lookingUp') : ''}</p>
+        <p role="status" className="text-sm text-text-muted [&:not(:empty)]:mt-4">{searching ? t('lookingUp') : ''}</p>
       </Card>
       {error && <div className="mt-6"><Notice tone="error">{error}</Notice></div>}
       {card && (

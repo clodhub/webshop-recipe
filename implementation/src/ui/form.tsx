@@ -7,15 +7,15 @@ import { mountForm, type FormHandle, type FormOptions } from '@/features/forms';
 // a description and an error (role alert), then the submit button.
 const LOOK = [
   '[&_form]:space-y-4',
-  '[&_label]:mb-1 [&_label]:block [&_label]:text-sm [&_label]:font-medium [&_label]:text-shop-text-soft',
-  '[&_:is(input,textarea)]:w-full [&_:is(input,textarea)]:rounded-md [&_:is(input,textarea)]:border [&_:is(input,textarea)]:border-shop-border',
-  '[&_:is(input,textarea)]:bg-shop-raised [&_:is(input,textarea)]:px-4 [&_:is(input,textarea)]:py-3 [&_:is(input,textarea)]:text-shop-text-soft',
-  '[&_:is(input,textarea):focus]:border-shop-accent [&_:is(input,textarea):focus]:outline-none [&_[aria-invalid=true]]:border-shop-error',
-  '[&_p]:mt-1 [&_p]:text-sm [&_p]:text-shop-muted [&_p[role=alert]]:text-shop-error',
-  '[&_button]:inline-flex [&_button]:w-full [&_button]:items-center [&_button]:justify-center [&_button]:rounded-md [&_button]:bg-shop-accent',
-  '[&_button]:px-5 [&_button]:py-2.5 [&_button]:font-body [&_button]:font-medium [&_button]:text-shop-on-accent [&_button]:transition-colors',
-  '[&_button]:duration-200 [&_button:hover]:bg-shop-accent-light [&_button:active]:bg-shop-accent-dark',
-  '[&_button:focus-visible]:outline [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-shop-accent',
+  '[&_label]:mb-1 [&_label]:block [&_label]:text-sm [&_label]:font-medium [&_label]:text-text-secondary',
+  '[&_:is(input,textarea)]:w-full [&_:is(input,textarea)]:rounded-md [&_:is(input,textarea)]:border [&_:is(input,textarea)]:border-border-default',
+  '[&_:is(input,textarea)]:bg-surface-raised [&_:is(input,textarea)]:px-4 [&_:is(input,textarea)]:py-3 [&_:is(input,textarea)]:text-text-secondary',
+  '[&_:is(input,textarea):focus]:border-action-primary [&_:is(input,textarea):focus]:outline-none [&_[aria-invalid=true]]:border-status-error',
+  '[&_p]:mt-1 [&_p]:text-sm [&_p]:text-text-muted [&_p[role=alert]]:text-status-error',
+  '[&_button]:inline-flex [&_button]:w-full [&_button]:items-center [&_button]:justify-center [&_button]:rounded-md [&_button]:bg-action-primary',
+  '[&_button]:px-5 [&_button]:py-2.5 [&_button]:font-body [&_button]:font-medium [&_button]:text-action-on-primary [&_button]:transition-colors',
+  '[&_button]:duration-200 [&_button:hover]:bg-action-primary-hover [&_button:active]:bg-action-primary-pressed',
+  '[&_button:focus-visible]:outline [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-action-primary',
 ].join(' ');
 
 // A form of the forms slot in an element of its own, destroyed with the component. The class takes the options when the form
