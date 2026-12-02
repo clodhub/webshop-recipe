@@ -618,7 +618,12 @@ New, each with web, Apple and Android modules and shared fixtures:
 - **wallet-passes** (optional): gift cards and bookings as Apple Wallet and Google Wallet passes, signed on the server (needs a pass certificate and a Google Wallet issuer account).
 
 Shared hosts and delivery: apple-host, android-host, windows-desktop, store-update, and the workflows and ourapps.app delivery components ClodHub plans to split out of ourapps-release (root `backlog.md`; name the slot with that split in mind).
-- **Theme (@my:clodhub-dev, 26 November):** apple-host's and android-host's `theme` requirement becomes optional in the next library round; their code takes a `ShellPalette` (Android) and a tint and colour scheme (Apple) from the application, which the apps fill from the shop's theme. The poker `theme` stays out.
+- **Theme (@my:clodhub-dev, 26 November; superseded 2 December):** the hosts require the shared `com.clodhub/theme` 2.0.0, which the shop's look components provide (`authoring/theme-2.0/`). Since 2 December, the host candidates implement host classes 1.2.0 and shell interfaces 1.1.0. These declare the options an application passes:
+  - font records and the application root;
+  - web font rules;
+  - Android's scheme and palette.
+
+  With the theme migration, the apps move onto apple-host and android-host. `generate-project.ts` passes the look's values through those options, never patching host files, and the apps' own `ShopTheme` files go.
 - **Windows:** windows-desktop's normal packed-build mode (the React screens inside the program, talking only to the shop's server); no remote-page mode, which ClodHub keeps out for security.
 - **ourapps-release targets:** `ios`, `android`, `macos`, `tvos` (the display) and `windows` (the packed screens, through its platform packages workflow), each only when the shop's answers include that app; never `web`, since the website is the live site, listed by its address (@my:clodhub-dev, 26 November).
 - **The website's listing on ourapps.app waits for the split:** ourapps-release sets `install.pwa` only from its own web build, so the shop's address needs the new web-address setting of the delivery component (next round). Until then the recipe answers `targets` with the apps only (never `web`), `storeCredentials` and `androidSigning` with the owner's secret names, `webDeploy` and `hostingAccount` with `none`, and keeps the site address ready for that setting. Workflows and `release/app.json` are shipped by the recipe or made with `renderRelease` at build time (ourapps-release's CONTRACT.md). Never patch a file ourapps-release installs: clod records each installed file's owner and digest, so a patched file fails `verify` and blocks every later update.
