@@ -2331,7 +2331,7 @@
       "reference": {
         "name": "pkg:clod/com.clodhub/theme-class",
         "version": "2.0.0",
-        "digest": "6a31a779204755d6aa4af690eb958dd437c934b704520d46a967218d98af2cc1"
+        "digest": "44a4daee6774f30b2b4687acfab6b8da41cdd1f2ad7b901e3259ea7af54daf46"
       },
       "descriptor": {
         "format": 3,
@@ -2386,7 +2386,7 @@
         "inventory": [
           {
             "path": "classes/theme-class/apple.mjs",
-            "digest": "5c39266935dc10be52eb25d5e8c9d115c8fce1a3499904f6c0f07b928415e3b3"
+            "digest": "9eb601b5059a6ca709a052d8cf6c433c79e3b992b221fada278db6f1955f7b9e"
           },
           {
             "path": "classes/theme-class/check.mjs",
@@ -2402,7 +2402,7 @@
           },
           {
             "path": "classes/theme-class/kotlin.mjs",
-            "digest": "6beb6d29e8b2a41ec568a566a718f65422f9822fa254118f89f0dbc18d3dd237"
+            "digest": "0deda6ccb072b277459b6b426ea61563269e7a0052e479c7369bd80c554e3379"
           },
           {
             "path": "classes/theme-class/reference.mjs",

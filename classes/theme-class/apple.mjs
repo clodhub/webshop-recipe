@@ -53,6 +53,12 @@ function values(expression, expected, key = "") {
 }
 emit("let current = ThemeTokens.current");
 values("current", current);
+for (const delta of [-1, 1]) {
+  const expected = reference.hexOf(reference.adjustLightness("#282828", delta));
+  emit(`checkColour(adjustLightness(ThemeColour(hex: "#282828")!, ${delta}.0), ${swiftString(expected)})`);
+}
+emit('checkColour(withLightness(ThemeColour(hex: "#282828")!, 0), "#000000")');
+emit('checkColour(withLightness(ThemeColour(hex: "#282828")!, 1), "#ffffff")');
 for (const primaryColour of [null, "", "none", "{{primaryColour}}", "hex C9A84C", "#000000", "#ffffff", "#2f7f86", "bad"]) {
   let expected, failure;
   try { expected = reference.resolveChecked(file, { primaryColour }); }
@@ -124,6 +130,10 @@ for (const [step, value] of Object.entries(current.type)) {
 const main = `
 import Foundation
 import CoreText
+if CommandLine.arguments.count == 3 && CommandLine.arguments[1] == "--invalid-delta" {
+    _ = adjustLightness(ThemeColour(hex: "#282828")!, Double(CommandLine.arguments[2])!)
+    exit(0)
+}
 var checks = 0
 func checkColour(_ actual: ThemeColour, _ text: String) {
     let expected = ThemeColour(hex: text)!
@@ -161,6 +171,14 @@ try {
   const checked = spawnSync(executable, [data], { encoding: "utf8", timeout: 30000 });
   assert.equal(checked.status, 0, checked.stdout + checked.stderr);
   process.stdout.write(checked.stdout);
+  for (const delta of ["-1.0000000000000002", "1.0000000000000002", "-inf", "inf", "nan"]) {
+    const refused = spawnSync(executable, ["--invalid-delta", delta], {
+      encoding: "utf8", timeout: 30000, env: { ...process.env, SWIFT_BACKTRACE: "enable=no" },
+    });
+    assert.equal(refused.error, undefined);
+    assert.ok(["SIGILL", "SIGTRAP", "SIGABRT"].includes(refused.signal), "Accepted invalid delta " + delta);
+  }
+  process.stdout.write("5 native adjustment range refusals passed\n");
 } finally {
   rmSync(directory, { recursive: true, force: true });
 }

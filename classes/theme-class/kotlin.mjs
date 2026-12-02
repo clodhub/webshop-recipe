@@ -120,6 +120,22 @@ for (const asset of candidate.fontFiles(current, "android")) {
     fontChecks++;
   }
 }
+group(() => {
+  for (const delta of [-1, 1]) {
+    const expected = reference.hexOf(reference.adjustLightness("#282828", delta));
+    emit(`checkColour(adjustLightness(parseColour("#282828")!!, ${delta}.0), ${string(expected)})`);
+  }
+  emit('checkColour(withLightness(parseColour("#282828")!!, 0.0), "#000000")');
+  emit('checkColour(withLightness(parseColour("#282828")!!, 1.0), "#ffffff")');
+  for (const delta of ["-1.0000000000000002", "1.0000000000000002", "Double.NEGATIVE_INFINITY", "Double.POSITIVE_INFINITY", "Double.NaN"]) {
+    emit("run {");
+    emit("var refused = false");
+    emit(`try { adjustLightness(parseColour("#282828")!!, ${delta}) }`);
+    emit("catch (exception: IllegalArgumentException) { refused = true }");
+    emit(`expect(refused, ${string("Accepted invalid delta " + delta)})`);
+    emit("}");
+  }
+});
 const main = `
 import com.clodhub.theme.*
 import java.io.File
