@@ -1,7 +1,8 @@
 // The primary colour fixtures of fixtures/refusals.json against the reference: each setting's colour or InvalidColour, and each
-// resolution's resolved colours or error, its name, code and data; UnreadableTheme's pairs against theme.json's ReadablePair; with each
-// accepted setting, the palette's 7 pairs reach 4.5 and every derived colour but text.secondary is opaque.
-import { CHECKS, componentValidator, look, read, themeDocument, validateShape } from "./lib.mjs";
+// resolution's resolved colours or error, its name, code and data (for InvalidTokenFile, the rules its sentences name);
+// UnreadableTheme's pairs against theme.json's ReadablePair; with each accepted setting, the palette's 7 pairs reach 4.5 and every
+// derived colour but text.secondary is opaque.
+import { CHECKS, applyPatch, componentValidator, look, read, themeDocument, validateShape } from "./lib.mjs";
 import * as R from "./reference.mjs";
 
 const outcome = (run) => {
@@ -24,9 +25,18 @@ export async function check(t) {
   let accepted = 0, refused = 0;
   const refusedPairs = {};
   for (const item of fixtures.resolutions) {
-    const file = look(item.look);
+    const file = item.patch ? applyPatch(look(item.look), item.patch) : look(item.look);
     const { result, error } = outcome(() => R.resolveTokens(file, { primaryColour: item.primaryColour }, validateShape));
-    const label = `${item.look} with ${item.primaryColour ?? "no setting"}`;
+    const label = `${item.look}${item.patch ? " changed" : ""} with ${item.primaryColour ?? "no setting"}`;
+    if (error?.name === "InvalidTokenFile") {
+      refused++;
+      const rules = [...new Set(error.data.map((sentence) => Number(/^Rule (\d+): /.exec(sentence)?.[1])))].sort();
+      t.ok(item.error?.name === error.name && item.error.code === error.code && JSON.stringify(rules) === JSON.stringify(item.error.rules)
+        && (!item.error.data || same(error.data, item.error.data)), `${label}: InvalidTokenFile ${JSON.stringify(error.data)}`);
+      t.ok(same(error.data, R.validateTokenFile(file, validateShape)) && error.data.every((s) => /^Rule \d+: /.test(s)), `${label}: InvalidTokenFile's data is not validateTokenFile's sentences`);
+      t.detail(`${label}: InvalidTokenFile, rule ${rules.join(" and ")}`);
+      continue;
+    }
     if (error) {
       refused++;
       t.ok(same(error, item.error), `${label}: ${error.name} ${JSON.stringify(error.data)}`);

@@ -27,7 +27,8 @@ export async function check(t) {
     }
   }
   t.facts = { pairs: R.PAIRS.length, lowest, lowestConsumer, paletteRoles: 19, tableEntries: 15 };
+  const shown = (p) => R.floor2(p.ratio).toFixed(2);
   const ground = (path) => ({ "colour.surface.base": "the base", "colour.surface.default": "the panel", "colour.surface.raised": "raised areas" })[path] ?? path.slice(7);
-  t.summary = `${R.PAIRS.length} pairs pass in every example, as written and with core colours only, lowest ${lowest.ratio.toFixed(2)} (${lowest.look}'s ${lowest.foreground.slice(7)} on ${ground(lowest.background)}); `
-    + `the consumers' 3 pass, lowest ${lowestConsumer.ratio.toFixed(2)} (${lowestConsumer.look} ${lowestConsumer.variant === "as written" ? "as written" : "without extras"}, ${lowestConsumer.foreground}); the palette's 7 pairs reach 4.5`;
+  t.summary = `${R.PAIRS.length} pairs pass in every example, as written and with core colours only, lowest ${shown(lowest)} (${lowest.look}'s ${lowest.foreground.slice(7)} on ${ground(lowest.background)}); `
+    + `the consumers' 3 pass, lowest ${shown(lowestConsumer)} (${lowestConsumer.look} ${lowestConsumer.variant === "as written" ? "as written" : "without extras"}, ${lowestConsumer.foreground}); the palette's 7 pairs reach 4.5`;
 }

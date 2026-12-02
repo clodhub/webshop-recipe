@@ -21,7 +21,7 @@
     },
     {
       "name": "validateTokenFile",
-      "description": "The problems with a token file, one sentence each; an empty list means a usable 2.0.0 file. It checks the shape against theme.tokens.schema.json, then the rules a schema cannot state (README, Validation), among them the readable pairs of the resolved tokens, derived colours included: a problem with a derived colour marks it (derived), and the look can state that colour itself.",
+      "description": "The problems with a token file, one sentence each, starting Rule N:, N the number of the rule it breaks (README, Validation); an empty list means a usable 2.0.0 file. Rule 1 is the shape (theme.tokens.schema.json), rules 2 to 8 the rules a schema cannot state, among them the readable pairs of the resolved tokens, derived colours included. Rule 8's sentences read Rule 8: <foreground> on <ground>: <ratio rounded down to two decimals> below 4.5, a derived colour followed by (derived), and the look can state that colour itself.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -44,7 +44,7 @@
     },
     {
       "name": "resolveTokens",
-      "description": "The tokens consumers read: the file's values as plain numbers and strings, the primary colour setting applied, and every optional general role the file leaves out (raised, secondary, hover, pressed, info) derived from the core colours (README, Derived roles and colour helpers). The extras are passed on as the file gives them; the theme derives none. A primary colour setting replaces colour.action.primary and drops the file's hover and pressed colours, which are then derived from it. colour.action.onPrimary then stays when it reads at 4.5:1 on the primary, hover and pressed colours; else it becomes black or white, whichever has the higher lowest ratio on the three (white on a tie); when neither reaches 4.5:1 on all three, the setting is refused. Throws ThemeError: InvalidTokenFile when the file does not validate, derived colours that do not read included; InvalidColour when the setting is not a colour; UnreadableTheme when a readable pair falls short with the setting applied, the hover and pressed derived from it included. Swift and Kotlin: ThemeTokens.resolved, which refuses the same settings with the same errors and data.",
+      "description": "The tokens consumers read: the file's values as plain numbers and strings, the primary colour setting applied, and every optional general role the file leaves out (raised, secondary, hover, pressed, info) derived from the core colours (README, Derived roles and colour helpers). The extras are passed on as the file gives them; the theme derives none. A primary colour setting replaces colour.action.primary and drops the file's hover and pressed colours, which are then derived from it. colour.action.onPrimary then stays when it reads at 4.5:1 on the primary, hover and pressed colours; else it becomes black or white, whichever has the higher lowest ratio on the three (white on a tie); when neither reaches 4.5:1 on all three, the setting is refused. Durations become whole milliseconds (README, Units and platforms). Throws ThemeError: InvalidTokenFile, its data validateTokenFile's sentences, when the file does not validate, derived colours that do not read included; InvalidColour when the setting is not a colour; UnreadableTheme when a readable pair falls short with the setting applied, the hover and pressed derived from it included. Swift and Kotlin: ThemeTokens.resolved, which refuses the same settings with the same errors and data.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -73,7 +73,7 @@
     },
     {
       "name": "installedSettings",
-      "description": "The settings clod rendered at install (web/settings.ts): primaryColour as written, or null for an empty value, none, or a value still in its {{primaryColour}} form.",
+      "description": "The settings clod rendered at install (web/settings.ts): primaryColour as written, or null for exactly none, the empty value or {{primaryColour}} (a value clod has not rendered). Case and spaces count: None or ' none' is not none and is refused with InvalidColour.",
       "paramStructure": "by-position",
       "params": [],
       "result": {
@@ -106,7 +106,7 @@
     },
     {
       "name": "parseColourSetting",
-      "description": "A colour setting as #rrggbb in lower case, or null for none (none, empty, or a value still in its {{primaryColour}} form). A clod setting cannot hold # and starts with a letter, so a colour is written hex and six hexadecimal digits (hex C9A84C); #rrggbb and rrggbb are accepted too. Anything else is refused with InvalidColour, its data the value: TypeScript throws ThemeError, Kotlin throws ThemeException. Swift: ThemeColour.setting.",
+      "description": "A colour setting as #rrggbb in lower case, or null for none: exactly none, the empty value or {{primaryColour}}, case and spaces counting. A clod setting cannot hold # and starts with a letter, so a colour is written hex and six hexadecimal digits (hex C9A84C, the hex in any case); #rrggbb and rrggbb are accepted too, with spaces around. Anything else, None and ' none' among them, is refused with InvalidColour, its data the value: TypeScript throws ThemeError, Kotlin throws ThemeException. Swift: ThemeColour.setting.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -165,7 +165,7 @@
     },
     {
       "name": "colourOver",
-      "description": "A colour drawn over an opaque ground in sRGB, per channel round(colour times a plus ground times (1 minus a)), a the colour's alpha byte, floor(alpha times 255 plus 0.5), divided by 255. The result is opaque.",
+      "description": "A colour drawn over an opaque ground in sRGB, per channel floor(colour times a plus ground times (1 minus a) plus 0.5) in 64-bit floating point, a the colour's alpha byte, floor(alpha times 255 plus 0.5), divided by 255. The result is opaque.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -191,7 +191,7 @@
     },
     {
       "name": "colourMix",
-      "description": "Two opaque colours mixed, per channel round(from plus (to minus from) times amount), amount from 0 (from) to 1 (to).",
+      "description": "Two opaque colours mixed, per channel floor(from plus (to minus from) times amount plus 0.5), in that order in 64-bit floating point, amount from 0 (from) to 1 (to).",
       "paramStructure": "by-position",
       "params": [
         {
@@ -222,7 +222,7 @@
     },
     {
       "name": "adjustLightness",
-      "description": "An opaque colour with its lightness (HSL, as CSS Color 4 defines it, from 0 to 1) changed by delta and kept within 0.05 to 0.95; hue and saturation unchanged.",
+      "description": "An opaque colour with its HSL lightness changed by delta, hue and saturation unchanged, by CSS Color 4's published sample code (README, Derived roles and colour helpers): rgbToHsl of the bytes divided by 255, a hue of NaN read as 0; its lightness divided by 100, plus delta, kept within 0.05 to 0.95; that times 100 into hslToRgb; each channel floor(v times 255 plus 0.5); all in 64-bit floating point. Greys take the same path.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -248,7 +248,7 @@
     },
     {
       "name": "withLightness",
-      "description": "An opaque colour at the given lightness (HSL, from 0 to 1); hue and saturation unchanged.",
+      "description": "An opaque colour at the given HSL lightness, from 0 to 1, hue and saturation unchanged, by the same path as adjustLightness, the lightness times 100 into hslToRgb.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -274,7 +274,7 @@
     },
     {
       "name": "contrastRatio",
-      "description": "The contrast ratio of a foreground on a ground, from 1 to 21, as the Web Content Accessibility Guidelines 2 define it. A foreground with alpha below 1 is first drawn over the ground with colourOver, so its alpha byte counts.",
+      "description": "The contrast ratio of a foreground on a ground, from 1 to 21, exact: (lighter plus 0.05) divided by (darker plus 0.05), each luminance 0.2126 times R plus 0.7152 times G plus 0.0722 times B added left to right, R, G and B the linear values of the bytes from the table checks/fixtures/linear.json, never a power function at run time (README, Readable text). A foreground with alpha below 1 is first drawn over the ground with colourOver, so its alpha byte counts.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -331,7 +331,7 @@
     },
     {
       "name": "readablePairs",
-      "description": "The 29 readable pairs of the tokens (README, Readable text): the foreground, the ground it is drawn on, the ratio, the minimum (4.5) and whether it passes. The grounds are opaque: the panel drawn over the base, the raised colour over the panel. Extras are not among them: the consumers that document extras check their own pairs.",
+      "description": "The 29 readable pairs of the tokens (README, Readable text): the foreground, the ground it is drawn on, the exact ratio, the minimum (4.5) and whether it passes, the exact ratio compared with the minimum. Only messages and UnreadableTheme's data show ratios rounded down to two decimals, floor(r times 100) / 100. The grounds are opaque: the panel drawn over the base, the raised colour over the panel. Extras are not among them: the consumers that document extras check their own pairs.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -353,7 +353,7 @@
     },
     {
       "name": "cssVariables",
-      "description": "The tokens as CSS custom properties. A token's property is its path in kebab case, joined by hyphens: --colour-surface-base, --colour-action-on-primary, --colour-extra-paper-accent, --space-control-gap, --radius-panel, --shadow-raised, --motion-duration-short, --motion-easing-standard. Each colour also has --colour-<path>-rgb, the three channels of the colour drawn over the base with colourOver, for opacity modifiers. --font-heading and --font-body are CSS font stacks. Each type step has --type-<step>-family (var(--font-heading) or var(--font-body)), -weight, -line-height, -letter-spacing, -size-regular, -size-compact (the regular size when the look gives none) and -size, which is var(--type-<step>-size-regular); renderCss's stylesheet switches -size to the compact one on narrow windows. --scheme is dark or light.",
+      "description": "The tokens as CSS custom properties. A token's property is its path in kebab case, joined by hyphens: --colour-surface-base, --colour-action-on-primary, --colour-extra-paper-accent, --space-control-gap, --radius-panel, --shadow-raised, --motion-duration-short, --motion-easing-standard. Each colour also has --colour-<path>-rgb, the three channels of the colour drawn over the base with colourOver, for opacity modifiers. --font-heading and --font-body are CSS font stacks: every name in double quotes except generic families and keywords that start with a hyphen, such as -apple-system. Durations are whole milliseconds (README, Units and platforms). Each type step has --type-<step>-family (var(--font-heading) or var(--font-body)), -weight, -line-height, -letter-spacing, -size-regular, -size-compact (the regular size when the look gives none) and -size, which is var(--type-<step>-size-regular); renderCss's stylesheet switches -size to the compact one on narrow windows. --scheme is dark or light.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -396,7 +396,7 @@
     },
     {
       "name": "applyTokens",
-      "description": "Sets color-scheme and every variable of cssVariables on an element, normally document.documentElement, for example again when the look of a screen changes. The page also carries a renderCss stylesheet, whose media blocks switch the sizes on narrow windows and stop motion when asked.",
+      "description": "Sets color-scheme and every variable of cssVariables on an element, normally document.documentElement, for example again when the look of a screen changes, and removes the variables it set earlier on that element that these tokens do not set, so a look's extras never outlive it. The page also carries a renderCss stylesheet, whose media blocks switch the sizes on narrow windows and stop motion when asked.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -421,7 +421,7 @@
     },
     {
       "name": "fontFiles",
-      "description": "The font records a host takes as fonts, unchanged: web-host's webHostConfig, apple-host's renderApple and android-host's renderAndroid all take this shape. One entry per file whose platforms include the platform, in the order of tokens.fonts; an empty list when the look packages none. web: any format, destination theme- and the installed path (theme-fonts/<folder>/<file>). apple and android: TrueType or OpenType files, destination the installed path (fonts/<folder>/<file>). source: components/<slot>/ and the installed path, relative to the application root, the same for every platform; <slot> is the folder the component is installed in, which the module reads from its own location (import.meta.url). android-host takes the application root as applicationRoot, relative to its Gradle project: \".\" when the Gradle project is the application root, \"..\" when it sits in the application's android/ folder, as OurPoker's does. digest: the sha256, 64 lowercase hexadecimal characters. licence: the family's licence text in the same form; the files of one family name the same licence. Each host checks every digest before it copies (README, Fonts).",
+      "description": "The font records a host takes as fonts, unchanged: web-host's webHostConfig, apple-host's renderApple and android-host's renderAndroid all take this shape. One entry per file whose platforms include the platform, in the order of tokens.fonts; an empty list when the look packages none. web: any format, destination theme- and the installed path (theme-fonts/<folder>/<file>). apple and android: TrueType or OpenType files, destination the installed path (fonts/<folder>/<file>). source: components/<slot>/ and the installed path, relative to the application root, the same for every platform; slot is the folder below components/ the component is installed in, which the installed component binds from its own folder, so an application calls fontFiles(tokens, platform). android-host takes the application root as applicationRoot, relative to its Gradle project: \".\" when the Gradle project is the application root, \"..\" when it sits in the application's android/ folder, as OurPoker's does. digest: the sha256, 64 lowercase hexadecimal characters. licence: the family's licence text in the same form; the files of one family name the same licence. Each host checks every digest before it copies (README, Fonts).",
       "paramStructure": "by-position",
       "params": [
         {
@@ -433,6 +433,12 @@
           "name": "platform",
           "required": true,
           "schema": { "enum": ["web", "apple", "android"] }
+        },
+        {
+          "name": "slot",
+          "description": "Bound by the installed component to its own folder below components/.",
+          "required": false,
+          "schema": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
         }
       ],
       "result": {
@@ -472,7 +478,7 @@
     },
     {
       "name": "tailwindPreset",
-      "description": "A Tailwind CSS 3 preset that reads the variables, so one build serves any look: the general colour roles by their path below colour (bg-surface-default, text-text-muted, bg-action-primary, text-action-on-primary, border-border-default, text-status-error), each with opacity modifiers; font families heading and body; a font size per type step (text-display to text-caption) reading --type-<step>-size, with its line height, weight and letter spacing; spacing inline-gap, control-gap, control-padding, panel-padding and section-gap; radii tag, control, panel and pill, also as Tailwind's sm, md, lg and full; shadows raised, floating and overlay, also as sm, md and lg; durations short, medium and long; easings standard, enter and exit. Extras are not in it; a consumer reads var(--colour-extra-<name>) itself.",
+      "description": "A Tailwind CSS 3 preset that reads the variables, so one build serves any look: the general colour roles by their path below colour (bg-surface-default, text-text-muted, bg-action-primary, text-action-on-primary, border-border-default, text-status-error), each with opacity modifiers; font families heading and body; a font size per type step, named by the step in kebab case (text-display, text-title, text-heading, text-subheading, text-label, text-body-large, text-body, text-body-small, text-caption), reading --type-<step>-size, with its line height, weight and letter spacing; spacing inline-gap, control-gap, control-padding, panel-padding and section-gap; radii tag, control, panel and pill, also as Tailwind's sm, md, lg and full; shadows raised, floating and overlay, also as sm, md and lg; durations short, medium and long; easings standard, enter and exit. Extras are not in it; a consumer reads var(--colour-extra-<name>) itself.",
       "paramStructure": "by-position",
       "params": [],
       "result": {
@@ -523,7 +529,7 @@
     },
     {
       "name": "shellPalette",
-      "description": "android-host's palette: dark, and the Material 3 colour scheme roles as 0xAARRGGBB numbers, each colour with alpha drawn over its ground with colourOver (README, Scheme and hosts). Kotlin: ThemeTokens.shellPalette.",
+      "description": "android-host's palette: dark, and the Material 3 colour scheme roles as 0xAARRGGBB numbers (README, Scheme and hosts). background and surface are drawn over the base; every other role over the panel (surface.default drawn over the base), error and outline included; each on-colour over its role's drawn colour; all with colourOver. Kotlin: ThemeTokens.shellPalette.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -542,7 +548,7 @@
     },
     {
       "name": "ThemeTokens.current",
-      "description": "The installed look resolved with the installed settings: the values tokens() gives. Swift: a static property of the struct ThemeTokens, computed once as try! ThemeTokens.resolved(primaryColour:) with the installed setting. Kotlin: a lazy property of ThemeTokens' companion object, computed by ThemeTokens.resolved. A refused setting never falls back to the look's own primary colour: the build refuses it first (each host's render step calls tokens()), and should code meet one anyway, Swift stops the program and Kotlin throws ThemeException, with the error ThemeTokens.resolved gives. Both hold Tokens path for path: colours as ThemeColour (Swift: red, green, blue and alpha from 0 to 1, the alpha its byte divided by 255; Kotlin: a 0xAARRGGBB Long, AA the alpha byte, which Compose's Color(Long) takes), the extras as a map by name, lengths in points (CGFloat) or dp (Float), type sizes in rem, durations in milliseconds and easings as four numbers.",
+      "description": "The installed look resolved with the installed settings: the values tokens() gives. Swift: a static property of the struct ThemeTokens, computed once as try! ThemeTokens.resolved(primaryColour:) with the installed setting. Kotlin: a lazy property of ThemeTokens' companion object, computed by ThemeTokens.resolved. A refused setting never falls back to the look's own primary colour: the build refuses it first (each host's render step calls tokens()), and should code meet one anyway, Swift stops the program and Kotlin throws ThemeException, with the error ThemeTokens.resolved gives. Both hold Tokens path for path: colours as ThemeColour (Swift: red, green, blue and alpha from 0 to 1, the alpha its byte divided by 255; Kotlin: a 0xAARRGGBB Long, AA the alpha byte, which Compose's Color(Long) takes), the extras as a map by name, lengths in points (CGFloat) or dp (Float), type sizes in rem, durations in whole milliseconds and easings as four numbers.",
       "paramStructure": "by-position",
       "params": [],
       "result": {
@@ -737,7 +743,7 @@
     },
     {
       "name": "ThemeColour.setting",
-      "description": "parseColourSetting in Swift: static func setting(_:) throws(ThemeError) -> ThemeColour?, nil for none, and ThemeError.invalidColour(value:) for anything that is not a colour.",
+      "description": "parseColourSetting in Swift: static func setting(_:) throws(ThemeError) -> ThemeColour?, nil for exactly none, the empty value or {{primaryColour}}, and ThemeError.invalidColour(value:) for anything that is not a colour, None and ' none' among them.",
       "paramStructure": "by-position",
       "params": [
         {
@@ -810,7 +816,7 @@
     "schemas": {
       "ColourValue": {
         "type": "object",
-        "description": "A colour in the form of the Design Tokens Color Module 2025.10, limited to sRGB. components: red, green and blue from 0 to 1. alpha: any number from 0 (clear) to 1 (opaque, also its meaning when absent); every platform uses it as one byte, floor(alpha times 255 plus 0.5) (README, Units and platforms). hex: the same colour as #rrggbb in lower case; components and hex agree to within half of 1/255.",
+        "description": "A colour in the form of the Design Tokens Color Module 2025.10, limited to sRGB. components: red, green and blue from 0 to 1. alpha: any number from 0 (clear) to 1 (opaque, also its meaning when absent); every platform uses it as one byte, floor(alpha times 255 plus 0.5) (README, Units and platforms). hex: the same colour as #rrggbb in lower case; components and hex agree: |component times 255 minus byte| <= 0.5 for each channel, in 64-bit floating point.",
         "properties": {
           "colorSpace": { "const": "srgb" },
           "components": {
@@ -1110,7 +1116,7 @@
                 "allOf": [
                   { "$ref": "#/components/schemas/OpaqueColourToken" }
                 ],
-                "description": "Optional. The primary colour under a pointer: a fill under onPrimary, or text and borders. Opaque. Default: the primary colour with its lightness raised by 0.1 on a dark look or lowered by 0.1 on a light one, limited to 0.05 to 0.95, hue and saturation unchanged. A derived colour must pass the readable pairs like a written one; when it fails, the look or the primary colour setting is refused."
+                "description": "Optional. The primary colour under a pointer: a fill under onPrimary, or text and borders. Opaque. Default: the primary colour with its lightness raised by 0.1 on a dark look or lowered by 0.1 on a light one, limited to 0.05 to 0.95, hue and saturation unchanged, by CSS Color 4's published sample code (README, Derived roles and colour helpers). A derived colour must pass the readable pairs like a written one; when it fails, the look or the primary colour setting is refused."
               },
               "primaryPressed": {
                 "allOf": [
@@ -1657,7 +1663,7 @@
       },
       "Tokens": {
         "type": "object",
-        "description": "A look resolved for use, path for path like the token file: every general colour role present (derived when the file leaves it out), the extras as given, lengths as numbers in px, type sizes in rem, durations in milliseconds, easings as four numbers. Swift and Kotlin hold the same paths (README, Units and platforms).",
+        "description": "A look resolved for use, path for path like the token file: every general colour role present (derived when the file leaves it out), the extras as given, lengths as numbers in px, type sizes in rem, durations in whole milliseconds, easings as four numbers. Swift and Kotlin hold the same paths (README, Units and platforms).",
         "properties": {
           "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$" },
           "scheme": { "enum": ["dark", "light"] },
@@ -1857,11 +1863,11 @@
             "properties": {
               "duration": {
                 "type": "object",
-                "description": "Milliseconds.",
+                "description": "Whole milliseconds: floor(value + 0.5) of a duration in ms, floor(value × 1000 + 0.5) of one in s.",
                 "properties": {
-                  "short": { "type": "number", "minimum": 0 },
-                  "medium": { "type": "number", "minimum": 0 },
-                  "long": { "type": "number", "minimum": 0 }
+                  "short": { "type": "integer", "minimum": 0 },
+                  "medium": { "type": "integer", "minimum": 0 },
+                  "long": { "type": "integer", "minimum": 0 }
                 },
                 "required": ["short", "medium", "long"],
                 "additionalProperties": false
@@ -1927,10 +1933,10 @@
           "primaryColour": {
             "anyOf": [
               { "$ref": "#/components/schemas/ColourSetting" },
-              { "enum": ["none", ""] },
+              { "enum": ["none", "", "{{primaryColour}}"] },
               { "type": "null" }
             ],
-            "description": "Replaces colour.action.primary; none, empty or null keeps the look's own."
+            "description": "Replaces colour.action.primary; exactly none, the empty value, {{primaryColour}} or null keeps the look's own."
           }
         },
         "additionalProperties": false
@@ -1940,9 +1946,14 @@
         "properties": {
           "foreground": { "type": "string", "pattern": "^colour\\." },
           "background": { "type": "string", "pattern": "^colour\\." },
-          "ratio": { "type": "number", "minimum": 1, "maximum": 21 },
+          "ratio": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 21,
+            "description": "Exact from readablePairs; rounded down to two decimals in UnreadableTheme's data."
+          },
           "minimum": { "type": "number" },
-          "passes": { "type": "boolean" }
+          "passes": { "type": "boolean", "description": "The exact ratio is at least the minimum." }
         },
         "required": ["foreground", "background", "ratio", "minimum", "passes"],
         "additionalProperties": false
@@ -1955,7 +1966,7 @@
       },
       "StyleTarget": {
         "type": "object",
-        "description": "An object with style.setProperty(name, value), such as document.documentElement."
+        "description": "An object whose style offers setProperty(name, value) and removeProperty(name), such as document.documentElement."
       },
       "FontAsset": {
         "type": "object",
@@ -2119,7 +2130,7 @@
     "errors": {
       "InvalidTokenFile": {
         "code": 1,
-        "message": "the token file does not validate; data: validateTokenFile's problems"
+        "message": "the token file does not validate; data: validateTokenFile's sentences, each starting Rule N:"
       },
       "InvalidColour": {
         "code": 2,

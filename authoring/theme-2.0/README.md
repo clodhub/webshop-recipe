@@ -67,7 +67,16 @@ Game colours are not theme roles: a new trade needs no new theme version, and a 
 
 `resolveTokens` (and Swift and Kotlin `ThemeTokens.resolved`) fills every optional general role the file leaves out, in this order. `Tokens.derived` lists the derived paths; it never holds an extra.
 
-Terms: B is `colour.surface.base`. "Over" draws a colour with alpha on an opaque ground, per channel `round(colour × a + ground × (1 - a))` with `a` the alpha byte (1.7) divided by 255. S is `colour.surface.default` over B. mix(x, y, t) is per channel `round(x + (y - x) × t)`. Lightness is that of CSS Color 4's HSL; channels round half up.
+Terms, each computed with 64-bit floating-point numbers in the order written, with no tolerance added:
+- B is `colour.surface.base`; S is `colour.surface.default` over B.
+- "Over" draws a colour with alpha on an opaque ground, per channel `floor(colour × a + ground × (1 - a) + 0.5)`, `a` the alpha byte (1.7) ÷ 255.
+- mix(x, y, t) is per channel `floor(x + (y - x) × t + 0.5)`.
+- Lightness is HSL's, by CSS Color 4's sample code as published, `rgbToHsl` and `hslToRgb` (sections 7.1 and 7.2):
+  - `adjustLightness(colour, delta)` takes `rgbToHsl` of the channel bytes ÷ 255, a hue of NaN (which the code gives a grey) read as 0; its lightness ÷ 100, plus delta, kept within 0.05 to 0.95, goes × 100 into `hslToRgb` with the same hue and saturation;
+  - `withLightness(colour, lightness)` passes lightness × 100 the same way;
+  - each channel becomes the byte `floor(v × 255 + 0.5)`.
+
+  Greys take the same path as every other colour: `#282828` lowered by 0.1 gives `#0e0e0e`, its channel 14.5 in exact arithmetic but just below in 64-bit floating point. `checks/fixtures/hsl.json` holds every grey at ±0.1 and ±0.2, and coloured cases whose exact channel is a half.
 
 | Role | Default |
 |---|---|
@@ -95,7 +104,7 @@ The colour helpers consumers use for their own defaults, the same on the web, in
 | `colourMix(from, to, amount)` | mix(from, to, amount) |
 | `adjustLightness(colour, delta)` | lightness plus delta, kept within 0.05 to 0.95 |
 | `withLightness(colour, lightness)` | the colour at that lightness |
-| `contrastRatio(foreground, ground)` | the contrast ratio, the foreground drawn over the ground first |
+| `contrastRatio(foreground, ground)` | the exact contrast ratio (1.6), the foreground drawn over the ground first |
 | `moreReadable(first, second, ground)` | whichever reads better on the ground, the first on a tie |
 
 Derived roles in the examples (validation run):
@@ -113,8 +122,8 @@ Where derived, secondary is the primary text colour and info the primary colour.
 
 ### 1.5 The primary colour setting
 
-- `none`, empty, or a value still in its `{{primaryColour}}` form: no change.
-- `hex rrggbb` (also `#rrggbb`, `rrggbb`): it replaces `colour.action.primary`. The file's hover and pressed colours are dropped and derived from the new colour (1.4), and so is info when the file leaves it out. Then `colour.action.onPrimary`:
+- Exactly `none`, the empty value or `{{primaryColour}}` (a value clod has not rendered): no change. Case and spaces count, so `None`, ` none` and `{{ primaryColour }}` are refused like any other value that is not a colour.
+- `hex rrggbb` (also `#rrggbb`, `rrggbb`; any case, spaces around allowed): it replaces `colour.action.primary`. The file's hover and pressed colours are dropped and derived from the new colour (1.4), and so is info when the file leaves it out. Then `colour.action.onPrimary`:
   - the look's own stays when it reads at 4.5:1 on the primary, hover and pressed colours;
   - else it becomes black or white, whichever has the higher lowest ratio on the three (white on a tie);
   - when neither reaches 4.5:1 on all three, the setting is refused, the error's pairs being those of that higher one.
@@ -132,12 +141,17 @@ Where derived, secondary is the primary text colour and info the primary colour.
   | Swift | `ThemeTokens.resolved(primaryColour:) throws(ThemeError)`, `ThemeColour.setting(_:)` | `ThemeError.invalidColour(value:)` or `.unreadableTheme(pairs:)` |
   | Kotlin | `ThemeTokens.resolved(primaryColour)`, `parseColourSetting` | throws `ThemeException`, whose `error` is the sealed class `ThemeError`: `InvalidColour(value)` or `UnreadableTheme(pairs)` |
 
-  `resolveTokens` also throws `InvalidTokenFile` for a file that does not validate. Swift and Kotlin carry the installed look, which its build has validated, so they meet only the two refusals above.
+  `resolveTokens` also throws `InvalidTokenFile`, code 1, for a file that does not validate, its data `validateTokenFile`'s sentences, each starting `Rule N: ` (1.12). Swift and Kotlin carry the installed look, which its build has validated, so they meet only the two refusals above.
 - The build refuses first: every platform's build calls `tokens()` for its host (section 3), so a refused setting stops it. `ThemeTokens.current` resolves the installed setting with `ThemeTokens.resolved`; should it still meet a refused one, Swift stops the program (`try!`) and Kotlin throws `ThemeException`.
 
 ### 1.6 Readable text
 
-Contrast ratio as the Web Content Accessibility Guidelines 2 define it, given in this document rounded down to two decimals. A foreground with alpha is drawn over its ground first; the grounds are opaque: the panel over the base, the raised colour over the panel.
+Contrast ratio as the Web Content Accessibility Guidelines 2 define it, computed with 64-bit floating-point numbers:
+- a channel byte's linear value, with `v = byte / 255`: `v / 12.92` when `v ≤ 0.04045`, else `((v + 0.055) / 1.055)` to the power 2.4. The 256 values are in `checks/fixtures/linear.json`, computed once and written with 17 significant digits; the reference and every check take luminance from them, never from a power function;
+- luminance: `0.2126 × R + 0.7152 × G + 0.0722 × B`, added left to right, R, G and B the linear values;
+- the ratio: `(lighter + 0.05) / (darker + 0.05)`.
+
+`readablePairs` gives the exact ratio, and a pair passes when it is at least the minimum. Only messages and `UnreadableTheme`'s data show it rounded down to two decimals, `floor(r × 100) / 100`, as this document does. A foreground with alpha is drawn over its ground first; the grounds are opaque: the panel over the base, the raised colour over the panel.
 
 | Foreground | Drawn on | Minimum |
 |---|---|---|
@@ -158,7 +172,7 @@ That is 29 pairs, all passing in every example, as written and with core colours
 | Compact type size | `rem`, optional | below 600px wide (`renderCss`) | the compact horizontal size class | windows narrower than 600dp |
 | Font weight | 1 to 1000 | `font-weight` | the wght axis value; the nearest `Font.Weight` | `FontWeight(n)`, `FontVariation.weight(n)` |
 | Line height | a multiple of the size | unitless `line-height` | `lineSpacing` = size × multiple - the font's own line height | size × multiple, in sp |
-| Duration | `ms` or `s` | ms | seconds | milliseconds |
+| Duration | `ms` or `s`, taken as whole milliseconds on every platform: `floor(value + 0.5)` from `ms`, `floor(value × 1000 + 0.5)` from `s`, with 64-bit floating-point numbers | ms | seconds, the milliseconds ÷ 1000 | milliseconds |
 | Easing | `cubicBezier` | `cubic-bezier()` | `Animation.timingCurve(...)` | `CubicBezierEasing(...)` |
 | Shadow | shadow objects | `box-shadow` | `.shadow(color:radius:x:y:)`, radius = blur ÷ 2, spread not drawn | `Modifier.dropShadow` with `Shadow(radius = blur, spread, offset, color)` |
 
@@ -209,7 +223,7 @@ Nine steps, each a `typography` token: family (`{font.heading}` or `{font.body}`
 
 A font record (`FontRecord`) per packaged family:
 
-- `family`, and `fallbacks`: the names after it in its stack, ending with a generic family.
+- `family`, and `fallbacks`: the names after it in every stack that names it, ending with a generic family.
 - `files`, each with:
   - `packaged`: its path in the package;
   - `installed`: below `components/<slot>/`, always `fonts/<folder>/<file>`;
@@ -230,7 +244,7 @@ Rules 3 to 5 of 1.12 tie the records to the stacks and the type steps. A package
 | Apple | the application passes `fontFiles(tokens(), "apple")` to apple-host's `renderApple` as `fonts`; on every build apple-host's copy step checks each digest and copies the files and licences into the bundle's `clod-theme-assets/` folder, and Info.plist lists each font file in `UIAppFonts` | the system registers the fonts at launch; the theme registers nothing. `ThemeFonts.font(step)` uses the file's PostScript name and sets the wght axis; `ThemeFonts.missing()` lists any name the system cannot load | the generic family's system design: serif, monospaced, rounded, else default |
 | Android | the application passes `fontFiles(tokens(), "android")` to android-host's `renderAndroid` as `fonts`, with `applicationRoot: ".."` when its Gradle project sits in the application's `android/` folder (the default `"."` is a Gradle project at the application root); a Gradle task checks each digest and copies the files and licences into the app's assets, each at its destination | `ThemeFonts.fontFamily(role, assets)`: `Font("fonts/<folder>/<file>", assets, weight, FontVariation.Settings(weight))` | `FontFamily.Serif`, `SansSerif`, `Monospace` or `Cursive` |
 
-`fontFiles(tokens, platform)` gives each host its records, which all three hosts take in the same shape, `{source, destination, digest, licence: {source, destination, digest}}`: an entry per file whose platforms include the platform, in the order of the records, with the family's licence. The sources are the same for every platform: `components/<slot>/` and the installed path, relative to the application root (`components/theme/fonts/inter/Inter-Variable.ttf`); the module reads `<slot>` from its own location.
+`fontFiles(tokens, platform, slot)` gives each host its records, which all three hosts take in the same shape, `{source, destination, digest, licence: {source, destination, digest}}`: an entry per file whose platforms include the platform, in the order of the records, with the family's licence. The sources are the same for every platform: `components/<slot>/` and the installed path, relative to the application root (`components/theme/fonts/inter/Inter-Variable.ttf`). `slot` is the folder below `components/` the component is installed in; the installed component binds it from its own folder, so an application calls `fontFiles(tokens(), platform)`.
 
 | Platform | Files | `destination` |
 |---|---|---|
@@ -254,34 +268,35 @@ Named system families inside a stack (Georgia, Segoe UI, Roboto) are web fallbac
 | android-host | `shellAppearance(tokens())`, and `fontFiles(tokens(), "android")` as `fonts` with `applicationRoot`, at build time; Kotlin `ThemeTokens.current.shellPalette()` at run time | a window theme with parent `Theme.Material.NoActionBar` or `Theme.Material.Light.NoActionBar`, `windowBackground` the base, light status icons on dark looks and dark icons on light ones; the font files and licences, after checking their digests, in the assets at their destinations; `toColorScheme()` gives `darkColorScheme` or `lightColorScheme` from all 19 roles |
 | web-host 0.13.0 | what the application's `vite.config.ts` passes to `webHostConfig`, the theme's values: `colours` (`colourTable(tokens())`), `scheme` (`shellAppearance(tokens()).scheme`), `fontCss` (`fontFaceRules(tokens())`) and `fonts` (`fontFiles(tokens(), "web")`) | in web builds, the manifest's `theme_color` and `background_color` from the colour names its settings give; in web and desktop builds, `<meta name="color-scheme">`, the font files and licences after checking their digests, and `theme-fonts.css`, linked from the head |
 
-android-host's palette (`shellPalette`, Kotlin `ThemeTokens.shellPalette`), each colour drawn over its ground:
+android-host's palette (`shellPalette`, Kotlin `ThemeTokens.shellPalette`). Each colour is drawn with "over" (1.4) on the ground the table gives: the base for `background`, `surface` and `surfaceContainer`; the panel (`surface` as drawn) for every other role; and for each on-colour, its role as drawn.
 
-| Role | From |
-|---|---|
-| `primary`, `onPrimary` | `action.primary`, `action.onPrimary` |
-| `primaryContainer`, `onPrimaryContainer` | `surface.raised`; `text.primary` |
-| `secondary`, `onSecondary` | `action.primaryHover`; `action.onPrimary` |
-| `background`, `onBackground` | `surface.base`; `text.primary` |
-| `surface`, `onSurface` | `surface.default`; `text.primary` |
-| `surfaceVariant`, `onSurfaceVariant` | `surface.raised`; `text.secondary` |
-| `surfaceContainer`, `surfaceContainerHigh`, `surfaceContainerHighest` | `surface.default`, `surface.raised`, `surface.raised` |
-| `outline`, `outlineVariant` | `border.default` |
-| `error`, `onError` | `status.error`; black or white, whichever reads better |
+| Role | From | Drawn over |
+|---|---|---|
+| `background`, `onBackground` | `surface.base`; `text.primary` | the base; `background` |
+| `surface`, `onSurface` | `surface.default`; `text.primary` | the base; `surface` |
+| `surfaceContainer` | `surface.default` | the base |
+| `primary`, `onPrimary` | `action.primary`; `action.onPrimary` | the panel; `primary` |
+| `secondary`, `onSecondary` | `action.primaryHover`; `action.onPrimary` | the panel; `secondary` |
+| `primaryContainer`, `onPrimaryContainer` | `surface.raised`; `text.primary` | the panel; `primaryContainer` |
+| `surfaceVariant`, `onSurfaceVariant` | `surface.raised`; `text.secondary` | the panel; `surfaceVariant` |
+| `surfaceContainerHigh`, `surfaceContainerHighest` | `surface.raised` | the panel |
+| `outline`, `outlineVariant` | `border.default` | the panel |
+| `error`, `onError` | `status.error`; black or white, whichever reads better on `error` | the panel; `error` |
 
 Its seven pairs read at 4.5:1 or more in every example, as written and with core colours only. Under a primary colour setting, `onSecondary` reads on `secondary` because onPrimary is chosen on the hover colour too (1.5). web-host's colour names are the general role paths in camel case (`surfaceBase`, `actionPrimary`), since a setting cannot hold dots; extras are not in its table.
 
 ### 1.12 Validation
 
-`validateTokenFile` returns a sentence per problem:
+`validateTokenFile` returns a sentence per problem, starting `Rule N: ` with the number of the rule it breaks:
 
 1. The shape (`theme.tokens.schema.json`), including camel case extra names.
-2. Each colour's components, shadow colours included, agree with its hex to within half of 1/255. Alpha may be any number from 0 to 1; the platforms use its byte (1.7).
+2. Each colour's components, shadow colours included, agree with its hex: `|component × 255 - byte| ≤ 0.5` for each channel, computed with 64-bit floating-point numbers. Alpha may be any number from 0 to 1; the platforms use its byte (1.7).
 3. Each stack ends with a generic family; a packaged family is the first name of its stack.
-4. Each font record's family is in a stack, and its fallbacks are the names after it there. It has a TrueType or OpenType file for Apple and Android and a file for the web. Its files sit in the licence's folder, packaged and installed. A file's weight range is its wght axis's range when it has one, else a single weight.
+4. Each font record's family is in a stack, and its fallbacks are the names after it in every stack that names it. It has a TrueType or OpenType file for Apple and Android and a file for the web. Its files sit in the licence's folder, packaged and installed. A file's weight range is its wght axis's range when it has one, else a single weight.
 5. Each type step's weight lies in a file of its family, when that family is packaged.
 6. Sizes do not grow from `display` to `subheading`, nor from `bodyLarge` to `caption`, regular or compact; no compact size exceeds its regular size.
 7. A dark look's base has a lower luminance than its primary text drawn over it; a light look's has a higher one.
-8. Every readable pair of the resolved tokens passes (1.6). A problem with a derived colour marks it derived, and the look can state that colour itself (1.4).
+8. Every readable pair of the resolved tokens passes (1.6). Its sentences read `Rule 8: <foreground> on <ground>: <ratio> below 4.5`, the ratio rounded down to two decimals and a derived colour marked `(derived)`; the look can state that colour itself (1.4).
 
 ### 1.13 Animated background
 
@@ -319,6 +334,16 @@ Its seven pairs read at 4.5:1 or more in every example, as written and with core
 - **Still frame, never a blank one:** while not running it shows the fill, picture, glyphs, specks, glow, vignette and figures at the clock's current time (0 before its first run). It redraws at once after a resize, a theme, scene or figures change, or a picture that finishes loading.
 - **Reduced motion:** the still frame; theme and scene changes swap at once.
 - **Fades:** otherwise a theme or scene change fades over `motion.duration.long` with `motion.easing.standard`.
+
+### 1.14 Web
+
+The web module's views of the tokens; `theme.json` gives each in full, and `checks/fixtures/web.json` holds the cases.
+
+- `cssVariables(tokens)`: a variable per token, named by its path in kebab case (`--colour-action-on-primary`, `--type-body-large-size`), and for each colour `--colour-<path>-rgb`, its channels drawn over the base.
+  - `--font-heading` and `--font-body` are CSS font stacks: every name in double quotes except generic families and keywords that start with a hyphen, such as `-apple-system`. night's body: `-apple-system, system-ui, "Segoe UI", "Roboto", sans-serif`.
+  - Durations are whole milliseconds (1.7): `--motion-duration-short: 150ms`.
+- `applyTokens(tokens, element)` sets `color-scheme` and every variable of `cssVariables` on the element, and removes the variables it set there before that these tokens do not set, so a look's extras never outlive it. The element's `style` offers `setProperty` and `removeProperty` (`StyleTarget`).
+- `tailwindPreset()` has a font size per type step, named by the step in kebab case: `text-display`, `text-title`, `text-heading`, `text-subheading`, `text-label`, `text-body-large`, `text-body`, `text-body-small`, `text-caption`.
 
 ## 2. Mapping from today's classes
 
@@ -497,19 +522,22 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
    - the primary colour fixtures: dark looks accept `hex D4A843`, light looks accept `hex 1D4ED8`.
 
    `colour.extra` holds exactly the file's extras, and `derived` never names one. The refusal fixtures give the reference's error, code and data:
-   - `hex C9A84`, which is not a colour: `InvalidColour`;
+   - `hex C9A84`, which is not a colour, and `none` written otherwise (`None`, ` none`, `{{ primaryColour }}`): `InvalidColour`;
    - `hex 1D2B53` on dark looks and `hex F5E6C8` on light ones: `UnreadableTheme`;
+   - a file without `colour.text.primary`: `InvalidTokenFile`, its sentences starting `Rule 1: `;
    - derived colours, on two dark fixture looks:
-     - black: surfaces `#000000`, primary `#757575`, onPrimary `#ffffff`. Refused for its derived hover and pressed (`InvalidTokenFile`), valid once it states both as `#757575`. On it, the setting `hex 767676` is accepted with onPrimary `#000000`: the look's white does not read on the derived hover and pressed, and black reads on all three;
+     - black: surfaces `#000000`, primary `#757575`, onPrimary `#ffffff`. Refused for its derived hover and pressed (`InvalidTokenFile`, two `Rule 8: ` sentences), valid once it states both as `#757575`. On it, the setting `hex 767676` is accepted with onPrimary `#000000`: the look's white does not read on the derived hover and pressed, and black reads on all three;
      - grey: surfaces `#767676`, white text, primary, hover and pressed `#000000`. Valid, but the setting `hex 000000` is refused (`UnreadableTheme`): the hover and pressed derived from it fail as text on the surfaces.
-4. Readable text: the 29 pairs of 1.6 pass for each of those resolutions, and the palette's seven pairs reach 4.5.
-5. Colour helpers: `extraColour`, `colourOver`, `colourMix`, `adjustLightness`, `withLightness`, `contrastRatio` and `moreReadable` equal the reference for fixtures in TypeScript, Swift and Kotlin. So does the alpha byte (1.7), the same on all three: alpha 0.349 gives 89, 0.5 gives 128, 0 gives 0 and 1 gives 255, as the web's `aa`, Swift's alpha (byte ÷ 255) and Kotlin's `AA`.
+4. Readable text: `readablePairs` gives the exact ratios of `fixtures/readable-pairs.json`; the 29 pairs of 1.6 pass for each of those resolutions, and the palette's seven pairs reach 4.5.
+5. Colour helpers: `extraColour`, `colourOver`, `colourMix`, `adjustLightness`, `withLightness`, `contrastRatio` and `moreReadable` equal the reference for fixtures in TypeScript, Swift and Kotlin, `adjustLightness` and `withLightness` for every case of `fixtures/hsl.json`, and luminance reads `fixtures/linear.json` on all three. So does the alpha byte (1.7), the same on all three: alpha 0.349 gives 89, 0.5 gives 128, 0 gives 0 and 1 gives 255, as the web's `aa`, Swift's alpha (byte ÷ 255) and Kotlin's `AA`.
 6. Host views:
    - `colourTable` has 15 opaque entries;
    - `shellAppearance.scheme` and `shellPalette.dark` follow the scheme;
+   - `shellPalette` equals `fixtures/palette.json`, whose translucent look shows each ground of 1.11;
    - every value equals the reference.
 7. Web:
-   - `applyTokens` sets exactly `cssVariables`;
+   - `applyTokens` sets exactly `cssVariables`, and removes the variables an earlier look set that these tokens do not;
+   - the font stacks, the Tailwind font sizes and the durations equal `fixtures/web.json` (1.14);
    - `renderCss` holds them, the narrow-window block with each compact size and the reduced-motion block;
    - with each setting refused in check 3 as the installed setting, `tokens()` throws its error, so the web build stops;
    - `webHostConfig` given the theme's `scheme`, `fontCss` and `fonts` emits every web file, its licence and `theme-fonts.css` in web and desktop builds;
@@ -572,30 +600,34 @@ The checks are in `checks/`. From the workspace root, `node recipes/webshop/auth
 
 | Script | What it checks | Result |
 |---|---|---|
-| `check-schema.mjs` | the examples and test looks against `theme.tokens.schema.json` (Ajv 2020, strict); the malformed files of `fixtures/malformed.json`; the three documents with `tools/standards/validate-interface.mjs`; every `$ref` and method name of `theme.json` and `animated-background.json`; `theme.json`'s `TokenFile` against the schema; every resolved example, with and without its optional colours, against `theme.json`'s `Tokens` | 6 examples valid; 21 of 21 malformed files refused; 3 documents valid; `TokenFile` and its 27 parts equal the schema |
-| `check-rules.mjs` | rules 2 to 8 of 1.12, block by block: no problems in the examples, and each case of `fixtures/rule-cases.json` breaks exactly the rules it names | 21 of 21 rule cases |
+| `check-schema.mjs` | the examples and test looks against `theme.tokens.schema.json` (Ajv 2020, strict); the malformed files of `fixtures/malformed.json`, each with `Rule 1: ` sentences; the three documents with `tools/standards/validate-interface.mjs`; every `$ref` and method name of `theme.json` and `animated-background.json`; `theme.json`'s `TokenFile` against the schema; every resolved example, with and without its optional colours, against `theme.json`'s `Tokens` | 6 examples valid; 21 of 21 malformed files refused; 3 documents valid; `TokenFile` and its 27 parts equal the schema |
+| `check-rules.mjs` | rules 2 to 8 of 1.12, block by block: no problems in the examples, and each case of `fixtures/rule-cases.json` breaks exactly the rules it names, each sentence starting `Rule N: ` | 22 of 22 rule cases |
 | `check-contrast.mjs` | the theme's 29 readable pairs (1.6) and the consumers' 3 (section 3), every example as written and with core colours only; the palette's 7 pairs; the colour table; the derived roles | lowest 4.60 (ivory's `status.warning` on the base) and 4.63 (contrast-night without extras, `paperAccent`) |
-| `check-refusals.mjs` | the primary colour fixtures of `fixtures/refusals.json`, over the examples and the test looks of `fixtures/looks/`, against the reference: each outcome's colours, or its error's name, code and data | 10 settings and 24 resolutions: 9 accepted, 15 refused |
+| `check-refusals.mjs` | the primary colour fixtures of `fixtures/refusals.json`, over the examples and the test looks of `fixtures/looks/`, against the reference: each outcome's colours, or its error's name, code and data (for `InvalidTokenFile`, the rules its sentences name) | 17 settings and 25 resolutions: 9 accepted, 16 refused |
 | `check-alpha.mjs` | the byte fixtures of `fixtures/alpha-bytes.json` (1.7); every alpha in the examples, resolved to its byte and drawn over the base with byte ÷ 255 | 4 fixtures; 21 alphas |
 | `check-font-files.mjs` | the font files and licences against site-theme's: sha256, header, family, PostScript name, weights and axes (read by `fontinfo.py`), copyright line and notice | 7 font files, 6 licences |
 | `check-sources.mjs` | the examples' values against today's sources: site-theme's `themes.ts` and the two OurPoker providers' `themes.json`, apart from the changes the README states | 33 values in each shop look, 33 in each OurPoker look |
 | `check-background.mjs` | the background's colours (1.13) for every example; `examples/ourpoker-background.json` against `animated-background.json`, `recipe-selection.json` and today's numbers; no OurPoker screen or look in `animated-background.json` | 6 scenes |
+| `check-colours.mjs` | `fixtures/linear.json` against its formula and its 17 significant digits; `adjustLightness` and `withLightness` against `fixtures/hsl.json`; `readablePairs` against `fixtures/readable-pairs.json`, exact ratios; `shellPalette` against `fixtures/palette.json`, the translucent test look's `error`, `outline` and `onSurface` drawn over the panel | 256 values; 1024 grey results and 33 half cases, 17 halves rounded down; 203 ratios; 9 palettes |
+| `check-web.mjs` | 1.14 against `fixtures/web.json`: the font stacks, also as `cssVariables` gives them; the Tailwind font sizes; durations in `s` and in fractions of `ms` as whole milliseconds; `applyTokens` after another look; `fontFiles` with a slot | 7 font stacks; 16 variables removed |
 | `check-hosts.mjs` | every example's font records through the three hosts' own code: web-host's `fontAssets` and `webHostConfig` in web and desktop builds; apple-host's `renderApple`, its `UIAppFonts` and its copy step into a bundle; android-host's `renderFontAssets` with `applicationRoot` `"."` and `".."`, and the Gradle check it writes, compiled with `kotlinc` under clod's gradle lock | 7 font files and 6 licences for each host; the Gradle check passes 6 cases and refuses 1 changed digest |
 | `selection.py` | `examples/recipe-selection.json`'s outcomes through clod's `World`, `select` and `settings`, the fit check left out (the class is a draft) | 5 of 5 outcomes |
-| `check-readme.mjs` | this README's statements, read from its text: the tables of 1.4, 1.8, 1.9, section 3 and this section, and the ratios, counts and values quoted; then no long dashes or abbreviations in any draft | 128 statements |
+| `check-readme.mjs` | this README's statements, read from its text: the tables of 1.4, 1.8, 1.9, 1.11, section 3 and this section, and the rules, ratios, counts and values quoted; then no long dashes or abbreviations in any draft | 151 statements |
 
 The checks share a reference implementation:
 - `reference.mjs`: resolution, the colour helpers, the readable pairs, the rules of 1.12 and the host views;
+- `web.mjs`: `cssVariables`, `applyTokens`, the font stacks and the Tailwind font sizes;
 - `consumers.mjs`: the consumers' defaults and pairs;
 - `font-records.mjs`: `fontFiles` and `fontFaceRules`;
 - `sources.mjs`: today's sources, read only.
 
-`make-fixtures.mjs` writes the fixtures and the outcomes the reference gives them; the run only reads them.
+`make-fixtures.mjs` writes the fixtures and the outcomes the reference gives them, `linear.json` first, since the reference reads it; the run only reads them.
 
 Details the checks confirm:
 - The schemes' refused colours fail 9 pairs on the shop looks and 11 on the others.
 - The black test look is refused for its derived hover (3.23:1 under onPrimary) and pressed (2.37:1), and accepted with both stated. On it, `hex 767676` is accepted with onPrimary `#000000`: the look's white reads at 4.54, 3.19 and 2.35 on the primary, hover and pressed colours, black at 4.62, 6.57 and 8.93.
 - The grey test look is valid. On it, `hex 000000` keeps the look's white onPrimary (12.63:1 or more) and is refused for its derived hover (3.83:1 as text on the surfaces) and pressed (2.78:1).
+- The translucent test look, night with `text.primary` and `status.error` at alpha 0.8, shows the palette's grounds: its `error` is `#d1595a` drawn over the panel, where the base would give `#d05859`.
 
 ## 6. Open questions for ClodHub
 

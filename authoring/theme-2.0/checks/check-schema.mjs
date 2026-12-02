@@ -3,7 +3,7 @@
 // OpenRPC documents; theme.json's TokenFile against the schema; every resolved example against theme.json's Tokens.
 import { spawnSync } from "node:child_process";
 import { CHECKS, DRAFTS, ROOT, ajv, applyPatch, backgroundDocument, bare, examples, look, read, schema, testLooks, themeDocument, validateShape } from "./lib.mjs";
-import { resolve } from "./reference.mjs";
+import { resolve, validateTokenFile } from "./reference.mjs";
 
 export async function check(t) {
   for (const [name, file] of Object.entries({ ...examples, ...testLooks })) t.ok(validateShape(file), `${name} against the schema: ${JSON.stringify(validateShape.errors)}`);
@@ -11,8 +11,11 @@ export async function check(t) {
   const { files } = read(`${CHECKS}/fixtures/malformed.json`);
   let refused = 0;
   for (const item of files) {
-    const valid = validateShape(applyPatch(look(item.look), item.patch));
+    const file = applyPatch(look(item.look), item.patch);
+    const valid = validateShape(file);
     if (t.ok(!valid, `the schema accepts ${item.name}`)) refused++;
+    const sentences = validateTokenFile(file, validateShape);
+    t.ok(sentences.length > 0 && sentences.every((s) => s.startsWith("Rule 1: ")), `${item.name}: a sentence does not start Rule 1:`);
     t.detail(`refused: ${item.name}`);
   }
 

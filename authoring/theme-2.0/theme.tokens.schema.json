@@ -27,7 +27,7 @@
   "$defs": {
     "ColourValue": {
       "type": "object",
-      "description": "A colour in the form of the Design Tokens Color Module 2025.10, limited to sRGB. components: red, green and blue from 0 to 1. alpha: any number from 0 (clear) to 1 (opaque, also its meaning when absent); every platform uses it as one byte, floor(alpha times 255 plus 0.5) (README, Units and platforms). hex: the same colour as #rrggbb in lower case; components and hex agree to within half of 1/255.",
+      "description": "A colour in the form of the Design Tokens Color Module 2025.10, limited to sRGB. components: red, green and blue from 0 to 1. alpha: any number from 0 (clear) to 1 (opaque, also its meaning when absent); every platform uses it as one byte, floor(alpha times 255 plus 0.5) (README, Units and platforms). hex: the same colour as #rrggbb in lower case; components and hex agree: |component times 255 minus byte| <= 0.5 for each channel, in 64-bit floating point.",
       "properties": {
         "colorSpace": { "const": "srgb" },
         "components": {
@@ -327,7 +327,7 @@
               "allOf": [
                 { "$ref": "#/$defs/OpaqueColourToken" }
               ],
-              "description": "Optional. The primary colour under a pointer: a fill under onPrimary, or text and borders. Opaque. Default: the primary colour with its lightness raised by 0.1 on a dark look or lowered by 0.1 on a light one, limited to 0.05 to 0.95, hue and saturation unchanged. A derived colour must pass the readable pairs like a written one; when it fails, the look or the primary colour setting is refused."
+              "description": "Optional. The primary colour under a pointer: a fill under onPrimary, or text and borders. Opaque. Default: the primary colour with its lightness raised by 0.1 on a dark look or lowered by 0.1 on a light one, limited to 0.05 to 0.95, hue and saturation unchanged, by CSS Color 4's published sample code (README, Derived roles and colour helpers). A derived colour must pass the readable pairs like a written one; when it fails, the look or the primary colour setting is refused."
             },
             "primaryPressed": {
               "allOf": [

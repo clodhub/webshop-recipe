@@ -1,8 +1,10 @@
 // The README's statements, read from its text and compared with the drafts and with what the other checks found: the tables of 1.4,
-// 1.8, 1.9 and section 3, the values and ratios quoted, and section 5's results; then no long dashes or abbreviations in any draft.
-import { readFileSync, readdirSync } from "node:fs";
-import { CHECKS, DRAFTS, bare, examples, themeDocument } from "./lib.mjs";
+// 1.8, 1.9, 1.11 and section 3, the values, rules and ratios quoted, and section 5's results; then no long dashes or abbreviations in
+// any draft.
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { CHECKS, DRAFTS, applyPatch, bare, examples, look, read, themeDocument, validateShape } from "./lib.mjs";
 import * as R from "./reference.mjs";
+import * as W from "./web.mjs";
 import { cardColours, tableColours } from "./consumers.mjs";
 
 const floor2 = (x) => (Math.floor(x * 100) / 100).toFixed(2);
@@ -29,12 +31,37 @@ export async function check(t, { facts }) {
       if (tokens.derived.includes("colour.status.info")) check(tokens.colour.status.info === tokens.colour.action.primary, `1.4: ${name}'s info`);
     }
   }
+  // 1.4: the grey of the lightness terms.
+  const [, greyFrom, greyDelta, greyTo] = claim(/Greys take the same path as every other colour: `(#[0-9a-f]{6})` lowered by (0\.\d) gives `(#[0-9a-f]{6})`/);
+  const hsl = read(`${CHECKS}/fixtures/hsl.json`);
+  check(R.hexOf(R.adjustLightness(greyFrom, -Number(greyDelta))) === greyTo && hsl.greys.find((g) => g.colour === greyFrom)?.[`-${greyDelta}`] === greyTo, "1.4: the grey lowered");
+  // 1.5: the values that are none, and none written otherwise.
+  const settingsFixture = read(`${CHECKS}/fixtures/refusals.json`).settings;
+  const outcomeOf = (value) => settingsFixture.find((x) => x.value === value);
+  const [noneLine, noneValues, refusedLine] = claim(/^- Exactly (`none`, the empty value or `\{\{primaryColour\}\}`).+?, so (.+?) are refused/m);
+  const nones = [...(noneValues ?? "").matchAll(/`([^`]*)`/g)].map((m) => m[1]).concat(noneValues?.includes("the empty value") ? [""] : []);
+  const refusedNones = [...(refusedLine ?? "").matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+  check(noneLine && nones.length === 3 && nones.every((v) => outcomeOf(v)?.colour === null), "1.5: the values that are none");
+  check(refusedNones.length === 3 && refusedNones.every((v) => outcomeOf(v)?.error?.name === "InvalidColour"), "1.5: none written otherwise");
+  // 1.6: the luminance table.
+  const [, threshold] = claim(/`v ≤ (0\.\d+)`/);
+  const [, tablePath, digits] = claim(/The 256 values are in `([^`]+)`, computed once and written with (\d+) significant digits/);
+  const table = existsSync(`${DRAFTS}/${tablePath}`) ? read(`${DRAFTS}/${tablePath}`) : {};
+  check(Number(threshold) === table.threshold && table.values?.length === 256 && facts.colours.linear === 256 && digits === "17", "1.6: the luminance table");
+  // 1.7: durations as whole milliseconds, against the web fixture's cases.
+  const [durationCell] = claim(/^\| Duration \| .+$/m);
+  const web = read(`${CHECKS}/fixtures/web.json`);
+  check(durationCell?.includes("`floor(value + 0.5)` from `ms`, `floor(value × 1000 + 0.5)` from `s`") && web.durations.patch.every((p) => {
+    const v = p.value.value;
+    return web.durations.milliseconds[p.path.split("/")[3]] === Math.floor((p.value.unit === "s" ? v * 1000 : v) + 0.5);
+  }), "1.7: durations as whole milliseconds");
   // 1.5 and 1.6: sage's accent today, the lowest pair.
   const [, sageRatio] = claim(/`hex 2F7F86` on sage, accepted today, now reads at (\d\.\d\d):1/);
   check(facts.refusals.sageRatio?.toFixed(2) === sageRatio, "1.5: sage's hex 2F7F86");
   const [, lowLook, lowRole, lowRatio] = claim(/lowest: ([a-z-]+)'s `([\w.]+)` on the base, (\d\.\d\d)\)/);
   const { lowest, lowestConsumer } = facts.contrast;
-  check(lowest.look === lowLook && lowest.foreground === `colour.${lowRole}` && lowest.background === "colour.surface.base" && lowest.ratio.toFixed(2) === lowRatio, "1.6: the lowest pair");
+  const shown = (p) => R.floor2(p.ratio).toFixed(2);
+  check(lowest.look === lowLook && lowest.foreground === `colour.${lowRole}` && lowest.background === "colour.surface.base" && shown(lowest) === lowRatio, "1.6: the lowest pair");
   // 1.8: the steps OurPoker lacks, and no compact sizes in its looks.
   const lacking = Object.fromEntries([...section("### 1.8", "### 1.9").matchAll(/^\| `(\w+)` \|.*\(none: ([^)]+)\) \|$/gm)].map((m) => [m[1], m[2]]));
   check(Object.keys(lacking).join() === "heading,label,bodyLarge", "1.8: the steps OurPoker lacks");
@@ -58,9 +85,8 @@ export async function check(t, { facts }) {
   }
   const durations = [...(claim(/^  - durations .+$/m)[0] ?? "").matchAll(/(\d+)ms\)/g)].map((m) => Number(m[1]));
   const easings = [...(claim(/^  - easings .+$/m)[0] ?? "").matchAll(/\(([\d., ]+)\)/g)].map((m) => m[1].split(", ").map(Number));
-  const ms = (d) => d.value * (d.unit === "s" ? 1000 : 1);
   for (const [name, file] of Object.entries(examples)) {
-    check(JSON.stringify(["short", "medium", "long"].map((k) => ms(file.motion.duration[k].$value))) === JSON.stringify(durations), `1.9: ${name}'s durations`);
+    check(JSON.stringify(["short", "medium", "long"].map((k) => R.resolve(file).motion.duration[k])) === JSON.stringify(durations), `1.9: ${name}'s durations`);
     check(JSON.stringify(["standard", "enter", "exit"].map((k) => file.motion.easing[k].$value)) === JSON.stringify(easings), `1.9: ${name}'s easings`);
   }
   claim(/The night and contrast-night looks get noir's dark shadows, since OurPoker's looks had none; daylight gets the light looks' shadows in its own text colour/);
@@ -74,6 +100,48 @@ export async function check(t, { facts }) {
   const [, w1, w2, w3] = claim(/default instances of Cormorant Garamond, Fraunces and Nunito Sans are weights (\d+), (\d+) and (\d+)/);
   const wghtDefault = (family) => Object.values(examples).flatMap((f) => f.$extensions["com.clodhub.theme"].fonts).find((r) => r.family === family).files[0].axes.find((a) => a.tag === "wght").default;
   check([wghtDefault("Cormorant Garamond"), wghtDefault("Fraunces"), wghtDefault("Nunito Sans")].join() === [w1, w2, w3].join(), "1.10: the default instances");
+  const fontFilesParams = themeDocument.methods.find((m) => m.name === "fontFiles").params.map((q) => q.name).join(", ");
+  check(readme.includes(`\`fontFiles(${fontFilesParams})\` gives each host its records`) && fontFilesParams === "tokens, platform, slot", "1.10 and theme.json: fontFiles' parameters");
+  // 1.11: each palette role from the table's colour and ground, against the reference for every look of palette.json.
+  const paletteRows = [...section("### 1.11", "### 1.12").matchAll(/^\| (`\w+`(?:, `\w+`)*) \| (.+?) \| (.+?) \|$/gm)];
+  const cells = (cell, n) => { const parts = cell.split("; "); return parts.length === n ? parts : Array(n).fill(parts[0]); };
+  const argb = (c) => ((255 << 24) | (c.r << 16) | (c.g << 8) | c.b) >>> 0;
+  for (const item of read(`${CHECKS}/fixtures/palette.json`).looks) {
+    const tokens = R.resolve(look(item.look));
+    const base = R.parse(tokens.colour.surface.base), panel = R.over(tokens.colour.surface.default, base);
+    const drawn = {};
+    for (const [, rolesCell, fromCell, groundCell] of paletteRows) {
+      const roles = [...rolesCell.matchAll(/`(\w+)`/g)].map((m) => m[1]);
+      const froms = cells(fromCell, roles.length), grounds = cells(groundCell, roles.length);
+      roles.forEach((role, i) => {
+        const ground = grounds[i].startsWith("the base") ? base : grounds[i].startsWith("the panel") ? panel : drawn[/^`(\w+)`$/.exec(grounds[i])?.[1]];
+        const path = /^`([\w.]+)`$/.exec(froms[i])?.[1], on = /^black or white, whichever reads better on `(\w+)`$/.exec(froms[i])?.[1];
+        const colour = path ? R.get(tokens.colour, path) : on && drawn[on] ? R.moreReadable("#ffffff", "#000000", drawn[on]) : undefined;
+        drawn[role] = colour !== undefined && ground ? R.over(colour, ground) : undefined;
+      });
+    }
+    const roles = Object.keys(item.numbers);
+    check(Object.keys(drawn).length === roles.length && roles.every((role) => drawn[role] && argb(drawn[role]) === item.numbers[role]), `1.11: ${item.look}'s palette from the table`);
+  }
+  // 1.12: rule 2's bound, rule 8's sentences.
+  const [, bound] = claim(/agree with its hex: `\|component × 255 - byte\| ≤ (0\.5)` for each channel/);
+  const breaksRule2 = (component) => R.ruleProblems(applyPatch(examples.noir, [{ op: "replace", path: "/colour/text/primary/$value/components", value: [component, 1, 1] }])).some((p) => p.rule === 2);
+  check(examples.noir.colour.text.primary.$value.hex === "#ffffff" && [254.4, 254.49, 254.5, 254.51, 255].every((x) => breaksRule2(x / 255) === Math.abs((x / 255) * 255 - 255) > Number(bound)), "1.12: rule 2's bound");
+  const [, rule8Form] = claim(/Its sentences read `(Rule 8: [^`]+)`/);
+  const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const colourName = "colour\\.[\\w.]+(?: \\(derived\\))?";
+  const rule8 = new RegExp(`^${escape(rule8Form ?? "").replace("<foreground>", colourName).replace("<ground>", colourName).replace("<ratio>", "\\d+(?:\\.\\d{1,2})?")}$`);
+  const blackSentences = R.validateTokenFile(look("black"), validateShape);
+  check(blackSentences.length === 2 && blackSentences.every((sentence) => rule8.test(sentence) && sentence.includes("(derived)")), "1.12: rule 8's sentences");
+  // 1.14: a font stack, the duration variable and the Tailwind font sizes.
+  const [, stackLook, stackRole, stackCss] = claim(/ ([a-z-]+)'s (body|heading): `([^`]+)`\.$/m);
+  check(examples[stackLook] && W.fontStack(examples[stackLook].font[stackRole].$value) === stackCss
+    && W.cssVariables(R.resolve(examples[stackLook]))[`--font-${stackRole}`] === stackCss, "1.14: the font stack");
+  const [, shortMs] = claim(/`--motion-duration-short: (\d+)ms`/);
+  check(Object.values(examples).every((file) => W.cssVariables(R.resolve(file))["--motion-duration-short"] === `${shortMs}ms`), "1.14: the duration variable");
+  const [tailwindLine] = claim(/^- `tailwindPreset\(\)` has a font size per type step.+$/m);
+  const tailwindNames = [...(tailwindLine ?? "").matchAll(/`(text-[a-z-]+)`/g)].map((m) => m[1]);
+  check(JSON.stringify(tailwindNames) === JSON.stringify(Object.keys(W.tailwindFontSizes()).map((name) => `text-${name}`)), "1.14: the Tailwind font sizes");
   const [, paletteRoles] = claim(/from all (\d+) roles/);
   const [, tableEntries] = claim(/`colourTable` has (\d+) opaque entries/);
   check(Number(paletteRoles) === facts.contrast.paletteRoles && Number(tableEntries) === facts.contrast.tableEntries, "1.11: the palette's roles or the colour table's entries");
@@ -86,7 +154,7 @@ export async function check(t, { facts }) {
     check([table.table, table.tableEdge, cards.paper, cards.paperText, cards.paperAccent].map((c) => `\`${c}\``).join(", ") === cell, `section 3: ${name}'s defaults`);
   }
   const [, consumerLook, consumerColour, consumerRatio] = claim(/lowest: ([a-z-]+) without extras, `(\w+)` at (\d\.\d\d)\)/);
-  check(lowestConsumer.look === consumerLook && lowestConsumer.variant === "with core colours only" && lowestConsumer.foreground === consumerColour && lowestConsumer.ratio.toFixed(2) === consumerRatio, "section 3: the consumers' lowest pair");
+  check(lowestConsumer.look === consumerLook && lowestConsumer.variant === "with core colours only" && lowestConsumer.foreground === consumerColour && shown(lowestConsumer) === consumerRatio, "section 3: the consumers' lowest pair");
   const on = (colour, name, ground) => floor2(R.contrast(colour, R.grounds(R.resolve(examples[name]))[ground]));
   const [, ivOld, ivOldR, ivNew, ivNewR] = claim(/ivory's hover `(#\w{6})` \((\d\.\d\d):1 as link text\) becomes `(#\w{6})` \((\d\.\d\d):1\)/);
   check(on(ivOld, "ivory", "surface.base") === ivOldR && on(ivNew, "ivory", "surface.base") === ivNewR && R.resolve(examples.ivory).colour.action.primaryHover === ivNew, "section 3: ivory's hover");
@@ -108,7 +176,7 @@ export async function check(t, { facts }) {
   const [exact, cases] = numbers(row("check-rules.mjs"), /(\d+) of (\d+) rule cases/);
   check(Number(exact) === f.rules.exact && Number(cases) === f.rules.cases, "section 5: check-rules.mjs");
   const [low1, low1Look, low1Role, low2, low2Look, low2Colour] = numbers(row("check-contrast.mjs"), /lowest (\d\.\d\d) \(([a-z-]+)'s `([\w.]+)` on the base\) and (\d\.\d\d) \(([a-z-]+) without extras, `(\w+)`\)/);
-  check(low1 === lowest.ratio.toFixed(2) && low1Look === lowest.look && `colour.${low1Role}` === lowest.foreground && low2 === lowestConsumer.ratio.toFixed(2) && low2Look === lowestConsumer.look && low2Colour === lowestConsumer.foreground, "section 5: check-contrast.mjs");
+  check(low1 === shown(lowest) && low1Look === lowest.look && `colour.${low1Role}` === lowest.foreground && low2 === shown(lowestConsumer) && low2Look === lowestConsumer.look && low2Colour === lowestConsumer.foreground, "section 5: check-contrast.mjs");
   const [settings, resolutions, accepted, refusedResolutions] = numbers(row("check-refusals.mjs"), /(\d+) settings and (\d+) resolutions: (\d+) accepted, (\d+) refused/);
   check(Number(settings) === f.refusals.settings && Number(resolutions) === f.refusals.resolutions && Number(accepted) === f.refusals.accepted && Number(refusedResolutions) === f.refusals.refused, "section 5: check-refusals.mjs");
   const [byteFixtures, alphas] = numbers(row("check-alpha.mjs"), /(\d+) fixtures; (\d+) alphas/);
@@ -117,6 +185,10 @@ export async function check(t, { facts }) {
   check(Number(fontCount) === f.fontFiles.files && Number(licenceCount) === f.fontFiles.licences, "section 5: check-font-files.mjs");
   const [shopValues, pokerValues] = numbers(row("check-sources.mjs"), /(\d+) values in each shop look, (\d+) in each OurPoker look/);
   check(["noir", "ivory", "sage"].every((k) => f.sources.values[k] === Number(shopValues)) && ["night", "contrast-night"].every((k) => f.sources.values[k] === Number(pokerValues)), "section 5: check-sources.mjs");
+  const [linearValues, greyResults, halfCases, roundedDown, ratios, palettes] = numbers(row("check-colours.mjs"), /(\d+) values; (\d+) grey results and (\d+) half cases, (\d+) halves rounded down; (\d+) ratios; (\d+) palettes/);
+  check([linearValues, greyResults, halfCases, roundedDown, ratios, palettes].map(Number).join() === [f.colours.linear, f.colours.greys, f.colours.halves, f.colours.roundedDown, f.colours.ratios, f.colours.palettes].join(), "section 5: check-colours.mjs");
+  const [stacks, removed] = numbers(row("check-web.mjs"), /(\d+) font stacks; (\d+) variables removed/);
+  check(Number(stacks) === f.web.stacks && Number(removed) === f.web.removed, "section 5: check-web.mjs");
   const [scenes] = numbers(row("check-background.mjs"), /(\d+) scenes/);
   check(Number(scenes) === f.background.scenes, "section 5: check-background.mjs");
   const [hostFonts, hostLicences, gradlePassed, gradleRefused] = numbers(row("check-hosts.mjs"), /(\d+) font files and (\d+) licences for each host; the Gradle check passes (\d+) cases and refuses (\d+) changed digest/);
@@ -131,6 +203,10 @@ export async function check(t, { facts }) {
   check(blackHover === f.refusals.blackHover.toFixed(2) && blackPressed === f.refusals.blackPressed.toFixed(2), "section 5: the black test look");
   const statedNumbers = numbers(results, /accepted with onPrimary `(#[0-9a-f]{6})`: the look's white reads at (\d\.\d\d), (\d\.\d\d) and (\d\.\d\d) on the primary, hover and pressed colours, black at (\d\.\d\d), (\d\.\d\d) and (\d\.\d\d)/);
   check(JSON.stringify(statedNumbers) === JSON.stringify([f.refusals.statedOnPrimary, ...f.refusals.statedWhite.map((x) => x.toFixed(2)), ...f.refusals.statedBlack.map((x) => x.toFixed(2))]), "section 5: hex 767676 on the black test look");
+  const [translucentAlpha, panelError, baseError] = numbers(results, /night with `text\.primary` and `status\.error` at alpha (0\.\d+), shows the palette's grounds: its `error` is `(#[0-9a-f]{6})` drawn over the panel, where the base would give `(#[0-9a-f]{6})`/);
+  const translucent = R.resolve(look("translucent")), translucentFile = look("translucent");
+  check([translucentFile.colour.text.primary.$value.alpha, translucentFile.colour.status.error.$value.alpha].every((a) => a === Number(translucentAlpha))
+    && R.hexOf(R.shellPalette(translucent).colours.error) === panelError && R.hexOf(R.over(translucent.colour.status.error, R.parse(translucent.colour.surface.base))) === baseError, "section 5: the translucent test look");
   const [greyOnPrimary, greyHover, greyPressed] = numbers(results, /keeps the look's white onPrimary \((\d+\.\d\d):1 or more\) and is refused for its derived hover \((\d\.\d\d):1 as text on the surfaces\) and pressed \((\d\.\d\d):1\)/);
   check(greyOnPrimary === f.refusals.greyOnPrimary.toFixed(2) && greyHover === f.refusals.greyHover.toFixed(2) && greyPressed === f.refusals.greyPressed.toFixed(2), "section 5: hex 000000 on the grey test look");
 

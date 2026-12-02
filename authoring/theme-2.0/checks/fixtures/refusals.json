@@ -1,5 +1,5 @@
 {
-  "description": "The primary colour fixtures every platform runs (README 1.5 and section 4, checks 3, 7, 8 and 9), with the outcome each must give: the colour or the resolved colours, or the error's name, code and data. A look is an example (examples/<look>.tokens.json) or a test look (looks/<look>.tokens.json). The outcomes are the reference's (reference.mjs), written by make-fixtures.mjs.",
+  "description": "The primary colour fixtures every platform runs (README 1.5 and section 4, checks 3, 7, 8 and 9), with the outcome each must give: the colour or the resolved colours, or the error's name, code and data. A look is an example (examples/<look>.tokens.json) or a test look (looks/<look>.tokens.json), changed by patch when one is given (JSON Patch, RFC 6902). InvalidTokenFile's data is validateTokenFile's sentences, each starting Rule N:; the fixture gives the rules they name, and the sentences themselves when rule 8, whose sentences have a fixed form (README 1.12), is the only rule broken. The outcomes are the reference's (reference.mjs), written by make-fixtures.mjs.",
   "calls": {
     "typescript": "parseColourSetting(value) and resolveTokens(file, { primaryColour }), throwing ThemeError",
     "swift": "ThemeColour.setting(_:) and ThemeTokens.resolved(primaryColour:), throwing ThemeError",
@@ -12,6 +12,31 @@
     { "value": "HEX c9a84c", "colour": "#c9a84c" },
     { "value": "#C9A84C", "colour": "#c9a84c" },
     { "value": "c9a84c", "colour": "#c9a84c" },
+    { "value": " hex c9a84c ", "colour": "#c9a84c" },
+    {
+      "value": "None",
+      "error": { "name": "InvalidColour", "code": 2, "data": "None" }
+    },
+    {
+      "value": "NONE",
+      "error": { "name": "InvalidColour", "code": 2, "data": "NONE" }
+    },
+    {
+      "value": " none",
+      "error": { "name": "InvalidColour", "code": 2, "data": " none" }
+    },
+    {
+      "value": "none ",
+      "error": { "name": "InvalidColour", "code": 2, "data": "none " }
+    },
+    {
+      "value": "{{ primaryColour }}",
+      "error": { "name": "InvalidColour", "code": 2, "data": "{{ primaryColour }}" }
+    },
+    {
+      "value": "{{accentColour}}",
+      "error": { "name": "InvalidColour", "code": 2, "data": "{{accentColour}}" }
+    },
     {
       "value": "gold",
       "error": { "name": "InvalidColour", "code": 2, "data": "gold" }
@@ -728,15 +753,25 @@
       }
     },
     {
+      "look": "noir",
+      "patch": [
+        { "op": "remove", "path": "/colour/text/primary" }
+      ],
+      "primaryColour": null,
+      "platforms": ["typescript"],
+      "error": { "name": "InvalidTokenFile", "code": 1, "rules": [1] }
+    },
+    {
       "look": "black",
       "primaryColour": null,
       "platforms": ["typescript"],
       "error": {
         "name": "InvalidTokenFile",
         "code": 1,
+        "rules": [8],
         "data": [
-          "colour.action.onPrimary on colour.action.primaryHover (derived): 3.23 below 4.5",
-          "colour.action.onPrimary on colour.action.primaryPressed (derived): 2.37 below 4.5"
+          "Rule 8: colour.action.onPrimary on colour.action.primaryHover (derived): 3.23 below 4.5",
+          "Rule 8: colour.action.onPrimary on colour.action.primaryPressed (derived): 2.37 below 4.5"
         ]
       }
     },

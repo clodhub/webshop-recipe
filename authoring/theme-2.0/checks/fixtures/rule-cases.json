@@ -1,5 +1,5 @@
 {
-  "description": "Token files that pass the schema but break rules of README 1.12: each is a look (an example, or a test look of looks/) changed by a JSON Patch (RFC 6902), and must break exactly the rules named.",
+  "description": "Token files that pass the schema but break rules of README 1.12: each is a look (an example, or a test look of looks/) changed by a JSON Patch (RFC 6902), and must break exactly the rules named. validateTokenFile's sentences for it each start Rule N: with one of them.",
   "cases": [
     {
       "name": "components that disagree with hex",
@@ -47,6 +47,14 @@
       "look": "noir",
       "patch": [
         { "op": "replace", "path": "/$extensions/com.clodhub.theme/fonts/0/fallbacks", "value": ["serif"] }
+      ],
+      "rules": [4]
+    },
+    {
+      "name": "fallbacks that differ in a second stack naming the family",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/font/body/$value", "value": ["Playfair Display", "serif"] }
       ],
       "rules": [4]
     },

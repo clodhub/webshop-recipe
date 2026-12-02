@@ -11,7 +11,7 @@ const verbose = process.argv.includes("--verbose");
 const CHECK_MODULES = [
   ["schema", "check-schema.mjs"], ["rules", "check-rules.mjs"], ["contrast", "check-contrast.mjs"], ["refusals", "check-refusals.mjs"],
   ["alpha", "check-alpha.mjs"], ["fontFiles", "check-font-files.mjs"], ["sources", "check-sources.mjs"], ["background", "check-background.mjs"],
-  ["hosts", "check-hosts.mjs"],
+  ["colours", "check-colours.mjs"], ["web", "check-web.mjs"], ["hosts", "check-hosts.mjs"],
 ];
 
 function selection() {

@@ -1,5 +1,7 @@
 // The reference implementation of com.clodhub/theme 2.0.0 as the drafts state it: the colour helpers, the alpha byte, resolution
 // of a token file into Tokens with the primary colour setting, the readable pairs, validateTokenFile's rules and the host views.
+// Every rounding is floor(x + 0.5) in binary64, with no allowance; luminance reads fixtures/linear.json, never a power function.
+import { readFileSync } from "node:fs";
 
 export const CORE = ["surface.base", "surface.default", "text.primary", "text.muted", "action.primary", "action.onPrimary", "border.default",
   "status.error", "status.success", "status.warning"];
@@ -34,51 +36,94 @@ const byte = (v) => v.toString(16).padStart(2, "0");
 export const hexOf = ({ r, g, b, a = 255 }) => "#" + [r, g, b].map(byte).join("") + (a === 255 ? "" : byte(a));
 const rgb = (c) => (typeof c === "string" ? parse(c) : c);
 
+// The linear value of each channel byte (README 1.6), read from fixtures/linear.json.
+export const LINEAR = JSON.parse(readFileSync(new URL("./fixtures/linear.json", import.meta.url), "utf8")).values;
+const half = (x) => Math.floor(x + 0.5);
+
 // The colour helpers the theme offers consumers. Each takes and gives #rrggbb or #rrggbbaa here; Swift and Kotlin take their own colours.
-// over: source-over in sRGB, per channel round(fg * a + ground * (1 - a)), a the alpha byte / 255; the result is opaque.
+// over: source-over in sRGB, per channel floor(fg × a + ground × (1 - a) + 0.5), a the alpha byte ÷ 255; the result is opaque.
 export function over(fg, ground) {
   const f = rgb(fg), b = rgb(ground), alpha = f.a / 255;
-  const ch = (x, y) => Math.round(x * alpha + y * (1 - alpha));
+  const ch = (x, y) => half(x * alpha + y * (1 - alpha));
   return { r: ch(f.r, b.r), g: ch(f.g, b.g), b: ch(f.b, b.b), a: 255 };
 }
-// mix: per channel round(x + (y - x) * t), both opaque.
+// mix: per channel floor(x + (y - x) × t + 0.5), in that order; both opaque.
 export function mix(x, y, t) {
   const p = rgb(x), q = rgb(y);
-  const ch = (a, b) => Math.round(a + (b - a) * t);
+  const ch = (a, b) => half(a + (b - a) * t);
   return { r: ch(p.r, q.r), g: ch(p.g, q.g), b: ch(p.b, q.b), a: 255 };
 }
+// Luminance: 0.2126 × R + 0.7152 × G + 0.0722 × B, added left to right, R, G and B the linear values of the table.
 export function luminance(c) {
   const x = rgb(c);
-  const lin = (v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
-  return 0.2126 * lin(x.r) + 0.7152 * lin(x.g) + 0.0722 * lin(x.b);
+  return 0.2126 * LINEAR[x.r] + 0.7152 * LINEAR[x.g] + 0.0722 * LINEAR[x.b];
 }
-// contrastRatio: the Web Content Accessibility Guidelines 2 ratio; a translucent foreground is drawn over the opaque ground first.
+// contrastRatio: (lighter + 0.05) / (darker + 0.05), exact; a translucent foreground is drawn over the opaque ground first.
 export function contrast(fg, ground) {
-  const f = over(fg, ground);
-  const [hi, lo] = [luminance(f), luminance(ground)].sort((p, q) => q - p);
-  return (hi + 0.05) / (lo + 0.05);
+  const a = luminance(over(fg, ground)), b = luminance(ground);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
+// A ratio shown to two decimals: floor(r × 100) / 100.
+export const floor2 = (ratio) => Math.floor(ratio * 100) / 100;
+
+// CSS Color 4's sample code, sections 7.1 and 7.2, as published: rgbToHsl takes channels from 0 to 1 and gives the hue in degrees,
+// saturation and lightness from 0 to 100; hslToRgb takes them back to channels from 0 to 1. Evaluated in binary64 in this order.
+export function hslToRgb(hue, sat, light) {
+  sat /= 100;
+  light /= 100;
+  function f(n) {
+    let k = (n + hue / 30) % 12;
+    let a = sat * Math.min(light, 1 - light);
+    return light - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+  }
+  return [f(0), f(8), f(4)];
+}
+export function rgbToHsl(red, green, blue) {
+  let max = Math.max(red, green, blue);
+  let min = Math.min(red, green, blue);
+  let [hue, sat, light] = [NaN, 0, (min + max) / 2];
+  let d = max - min;
+  let epsilon = 1 / 100000;
+  if (d !== 0) {
+    sat = (Math.abs(light) <= epsilon || Math.abs(1 - light) < epsilon) ? 0 : (max - light) / Math.min(light, 1 - light);
+    switch (max) {
+      case red: hue = (green - blue) / d + (green < blue ? 6 : 0); break;
+      case green: hue = (blue - red) / d + 2; break;
+      case blue: hue = (red - green) / d + 4;
+    }
+    hue = hue * 60;
+  }
+  if (sat < 0) {
+    hue += 180;
+    sat = Math.abs(sat);
+  }
+  if (hue >= 360) {
+    hue -= 360;
+  }
+  if (sat <= epsilon) {
+    hue = NaN;
+    sat = 0;
+  }
+  return [hue, sat * 100, light * 100];
+}
+// A colour's HSL: rgbToHsl of its bytes ÷ 255, a NaN hue read as 0.
 export function toHsl(c) {
   const x = rgb(c);
-  const [r, g, b] = [x.r / 255, x.g / 255, x.b / 255];
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
-  if (max === min) return [0, 0, l];
-  const d = max - min;
-  const s = d / (1 - Math.abs(2 * l - 1));
-  const h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return [h * 60, s, l];
+  const [hue, sat, light] = rgbToHsl(x.r / 255, x.g / 255, x.b / 255);
+  return [Number.isNaN(hue) ? 0 : hue, sat, light];
 }
-export function fromHsl(h, s, l) {
-  const chroma = (1 - Math.abs(2 * l - 1)) * s;
-  const x = chroma * (1 - Math.abs(((h / 60) % 2) - 1));
-  const m = l - chroma / 2;
-  const [r, g, b] = [[chroma, x, 0], [x, chroma, 0], [0, chroma, x], [0, x, chroma], [x, 0, chroma], [chroma, 0, x]][Math.floor(h / 60) % 6];
-  return { r: Math.round((r + m) * 255), g: Math.round((g + m) * 255), b: Math.round((b + m) * 255), a: 255 };
+// Back to bytes: each channel floor(v × 255 + 0.5) of hslToRgb's result.
+export function fromHsl(hue, sat, light) {
+  const [r, g, b] = hslToRgb(hue, sat, light);
+  return { r: half(r * 255), g: half(g * 255), b: half(b * 255), a: 255 };
 }
-// adjustLightness: the same hue and saturation, lightness plus delta, kept within 0.05 to 0.95.
-export const adjustLightness = (c, delta) => { const [h, s, l] = toHsl(c); return fromHsl(h, s, Math.min(0.95, Math.max(0.05, l + delta))); };
-// withLightness: the same hue and saturation at the given lightness.
-export const withLightness = (c, l) => { const [h, s] = toHsl(c); return fromHsl(h, s, l); };
+// adjustLightness: rgbToHsl's lightness ÷ 100, plus delta, kept within 0.05 to 0.95, passed × 100 to hslToRgb. Greys too.
+export const adjustLightness = (c, delta) => {
+  const [hue, sat, light] = toHsl(c);
+  return fromHsl(hue, sat, Math.min(0.95, Math.max(0.05, light / 100 + delta)) * 100);
+};
+// withLightness: the same hue and saturation, the lightness passed × 100 to hslToRgb.
+export const withLightness = (c, lightness) => { const [hue, sat] = toHsl(c); return fromHsl(hue, sat, lightness * 100); };
 // moreReadable: whichever of two colours has the higher contrast on the ground; the first on a tie.
 export const moreReadable = (first, second, ground) => (contrast(second, ground) > contrast(first, ground) ? rgb(second) : rgb(first));
 const WHITE = "#ffffff", BLACK = "#000000";
@@ -94,13 +139,14 @@ export class ThemeError extends Error {
 }
 const invalidColour = (value) => new ThemeError("InvalidColour", 2, value, `${JSON.stringify(value)} is not a colour: write hex and six hexadecimal digits, such as hex C9A84C`);
 
-// "hex rrggbb", "#rrggbb" or "rrggbb" to "#rrggbb"; "none", "" and the unrendered "{{primaryColour}}" to null; anything else is refused.
+// Exactly "none", "" or the unrendered "{{primaryColour}}" (case and spaces count) to null; "hex rrggbb", "#rrggbb" or "rrggbb", spaces
+// around it allowed, to "#rrggbb"; anything else is refused. No setting at all (undefined or null) is none too.
 export function parseColourSetting(text) {
   if (text === undefined || text === null) return null;
-  const value = String(text).trim();
-  if (value === "" || value.toLowerCase() === "none" || /^\{\{[A-Za-z][A-Za-z0-9_.-]*\}\}$/.test(value)) return null;
-  const m = /^(?:hex\s+|#)?([0-9a-fA-F]{6})$/i.exec(value);
-  if (!m) throw invalidColour(String(text));
+  const value = String(text);
+  if (value === "none" || value === "" || value === "{{primaryColour}}") return null;
+  const m = /^\s*(?:[hH][eE][xX]\s+|#)?([0-9a-fA-F]{6})\s*$/.exec(value);
+  if (!m) throw invalidColour(value);
   return "#" + m[1].toLowerCase();
 }
 
@@ -111,7 +157,8 @@ const colourHex = (token) => {
   return hexOf({ ...parse(v.hex), a: v.alpha === undefined ? 255 : alphaByte(v.alpha) });
 };
 const px = (d) => d.value * (d.unit === "rem" ? 16 : 1);
-const ms = (d) => d.value * (d.unit === "s" ? 1000 : 1);
+// Durations become whole milliseconds: floor(value + 0.5) in ms, floor(value × 1000 + 0.5) in s.
+const ms = (d) => Math.floor((d.unit === "s" ? d.value * 1000 : d.value) + 0.5);
 
 export function resolve(file, settings = {}) {
   const ext = file.$extensions["com.clodhub.theme"];
@@ -197,35 +244,42 @@ export function pairsFor(tokens, pairs = PAIRS) {
   const g = grounds(tokens);
   return pairs.map(([fore, back, minimum]) => {
     const ratio = contrast(get(tokens.colour, fore), g[back]);
-    return { foreground: `colour.${fore}`, background: `colour.${back}`, ratio: Math.floor(ratio * 100) / 100, minimum, passes: ratio >= minimum };
+    return { foreground: `colour.${fore}`, background: `colour.${back}`, ratio, minimum, passes: ratio >= minimum };
   });
 }
 
 // resolveTokens as the contract states it: a setting that is not a colour is refused with InvalidColour, a resolution with a failing
-// readable pair with UnreadableTheme and the failing pairs. Swift and Kotlin refuse the same values with the same data.
+// readable pair with UnreadableTheme and the failing pairs, their ratios shown to two decimals. Swift and Kotlin refuse the same
+// values with the same data.
 export function resolveChecked(file, settings = {}) {
   const tokens = resolve(file, settings);
-  const failing = pairsFor(tokens).filter((p) => !p.passes);
+  const failing = pairsFor(tokens).filter((p) => !p.passes).map((p) => ({ ...p, ratio: floor2(p.ratio) }));
   if (failing.length) {
-    throw new ThemeError("UnreadableTheme", 3, failing, failing.map((p) => `${p.foreground} on ${p.background}: ${p.ratio.toFixed(2)} below ${p.minimum}`).join("; "));
+    throw new ThemeError("UnreadableTheme", 3, failing, failing.map((p) => `${p.foreground} on ${p.background}: ${p.ratio} below ${p.minimum}`).join("; "));
   }
   return tokens;
 }
 
 const argb = (c) => ((255 << 24) | (c.r << 16) | (c.g << 8) | c.b) >>> 0;
+// android-host's palette (README 1.11): background and surface drawn over the base; every other role over the panel (surface.default
+// drawn over the base), error and outline included; each on-colour over its role's drawn colour.
 export function shellPalette(tokens) {
   const c = tokens.colour;
-  const g = grounds(tokens);
-  const error = over(c.status.error, g["surface.base"]);
-  const outline = over(c.border.default, g["surface.default"]);
+  const base = parse(c.surface.base);
+  const panel = over(c.surface.default, base);
+  const raised = over(c.surface.raised, panel);
+  const primary = over(c.action.primary, panel);
+  const secondary = over(c.action.primaryHover, panel);
+  const outline = over(c.border.default, panel);
+  const error = over(c.status.error, panel);
   const p = {
-    primary: g["action.primary"], onPrimary: over(c.action.onPrimary, g["action.primary"]),
-    primaryContainer: g["surface.raised"], onPrimaryContainer: over(c.text.primary, g["surface.raised"]),
-    secondary: g["action.primaryHover"], onSecondary: over(c.action.onPrimary, g["action.primaryHover"]),
-    background: g["surface.base"], onBackground: over(c.text.primary, g["surface.base"]),
-    surface: g["surface.default"], onSurface: over(c.text.primary, g["surface.default"]),
-    surfaceVariant: g["surface.raised"], onSurfaceVariant: over(c.text.secondary, g["surface.raised"]),
-    surfaceContainer: g["surface.default"], surfaceContainerHigh: g["surface.raised"], surfaceContainerHighest: g["surface.raised"],
+    primary, onPrimary: over(c.action.onPrimary, primary),
+    primaryContainer: raised, onPrimaryContainer: over(c.text.primary, raised),
+    secondary, onSecondary: over(c.action.onPrimary, secondary),
+    background: base, onBackground: over(c.text.primary, base),
+    surface: panel, onSurface: over(c.text.primary, panel),
+    surfaceVariant: raised, onSurfaceVariant: over(c.text.secondary, raised),
+    surfaceContainer: panel, surfaceContainerHigh: raised, surfaceContainerHighest: raised,
     outline, outlineVariant: outline, error, onError: moreReadable(WHITE, BLACK, error),
   };
   return { dark: tokens.scheme === "dark", colours: p, numbers: Object.fromEntries(Object.entries(p).map(([k, v]) => [k, argb(v)])) };
@@ -253,7 +307,7 @@ export function ruleProblems(file) {
   const add = (rule, text) => out.push({ rule, text });
   const ext = file.$extensions["com.clodhub.theme"];
 
-  // Rule 2: each colour's components, shadow colours included, agree with its hex to within half of 1/255.
+  // Rule 2: each colour's components, shadow colours included, agree with its hex: |component × 255 - byte| <= 0.5 for each channel.
   const colours = [];
   const visit = (node, path) => {
     if (node && typeof node === "object" && node.$type === "color") return void colours.push([path, node.$value]);
@@ -317,14 +371,15 @@ export function ruleProblems(file) {
 
   // Rule 8: every readable pair of the resolved tokens passes; a problem with a derived colour marks it derived.
   const mark = (path) => (tokens.derived.includes(path) ? `${path} (derived)` : path);
-  for (const p of pairsFor(tokens)) if (!p.passes) add(8, `${mark(p.foreground)} on ${mark(p.background)}: ${p.ratio} below ${p.minimum}`);
+  for (const p of pairsFor(tokens)) if (!p.passes) add(8, `${mark(p.foreground)} on ${mark(p.background)}: ${floor2(p.ratio)} below ${p.minimum}`);
   return out;
 }
 
-// validateTokenFile: rule 1 is the shape, checked by validateShape (theme.tokens.schema.json compiled by the caller), then rules 2 to 8.
+// validateTokenFile: one sentence per problem, each starting "Rule N: ". Rule 1 is the shape, checked by validateShape
+// (theme.tokens.schema.json compiled by the caller), then rules 2 to 8.
 export function validateTokenFile(file, validateShape) {
-  if (!validateShape(file)) return validateShape.errors.map((e) => `the shape: ${e.instancePath || "/"} ${e.message}`);
-  return ruleProblems(file).map((p) => p.text);
+  if (!validateShape(file)) return validateShape.errors.map((e) => `Rule 1: ${e.instancePath || "/"} ${e.message}`);
+  return ruleProblems(file).map((p) => `Rule ${p.rule}: ${p.text}`);
 }
 
 // resolveTokens as theme.json states it: InvalidTokenFile with validateTokenFile's problems, then InvalidColour for a setting that is

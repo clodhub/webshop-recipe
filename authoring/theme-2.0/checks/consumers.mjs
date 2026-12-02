@@ -47,7 +47,7 @@ export function consumerPairs(tokens) {
   const cards = cardColours(tokens), table = tableColours(tokens);
   const pair = (foreground, fg, background, bg, minimum) => {
     const ratio = contrast(fg, parse(bg));
-    return { foreground, background, ratio: Math.floor(ratio * 100) / 100, minimum, passes: ratio >= minimum };
+    return { foreground, background, ratio, minimum, passes: ratio >= minimum };
   };
   return [
     pair("paperText", cards.paperText, "paper", cards.paper, 4.5),
