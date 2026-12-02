@@ -1,0 +1,9 @@
+{
+  "description": "The alpha byte every platform uses, floor(alpha × 255 + 0.5) (README 1.7): the web's aa, Swift's alpha × 255, Kotlin's AA.",
+  "cases": [
+    { "alpha": 0.349, "byte": 89 },
+    { "alpha": 0.5, "byte": 128 },
+    { "alpha": 0, "byte": 0 },
+    { "alpha": 1, "byte": 255 }
+  ]
+}

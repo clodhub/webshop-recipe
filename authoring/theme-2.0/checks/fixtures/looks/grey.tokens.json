@@ -1,0 +1,370 @@
+{
+  "colour": {
+    "surface": {
+      "base": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.4627, 0.4627, 0.4627], "hex": "#767676" }
+      },
+      "default": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.4627, 0.4627, 0.4627], "hex": "#767676" }
+      },
+      "raised": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.4627, 0.4627, 0.4627], "hex": "#767676" }
+      }
+    },
+    "text": {
+      "primary": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" }
+      },
+      "muted": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" }
+      }
+    },
+    "action": {
+      "primary": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" }
+      },
+      "onPrimary": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" }
+      },
+      "primaryHover": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" }
+      },
+      "primaryPressed": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" }
+      }
+    },
+    "border": {
+      "default": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0.2, 0.2, 0.2], "hex": "#333333" }
+      }
+    },
+    "status": {
+      "error": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" }
+      },
+      "success": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" }
+      },
+      "warning": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" }
+      },
+      "info": {
+        "$type": "color",
+        "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" }
+      }
+    }
+  },
+  "font": {
+    "heading": { "$type": "fontFamily", "$value": ["Playfair Display", "Georgia", "serif"] },
+    "body": { "$type": "fontFamily", "$value": ["Inter", "system-ui", "sans-serif"] }
+  },
+  "type": {
+    "display": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.heading}",
+        "fontSize": { "value": 3.5, "unit": "rem" },
+        "fontWeight": 700,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.1
+      },
+      "$extensions": {
+        "com.clodhub.theme": {
+          "compactFontSize": { "value": 2.125, "unit": "rem" }
+        }
+      }
+    },
+    "title": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.heading}",
+        "fontSize": { "value": 2.5, "unit": "rem" },
+        "fontWeight": 700,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.2
+      },
+      "$extensions": {
+        "com.clodhub.theme": {
+          "compactFontSize": { "value": 1.75, "unit": "rem" }
+        }
+      }
+    },
+    "heading": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.heading}",
+        "fontSize": { "value": 2, "unit": "rem" },
+        "fontWeight": 600,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.25
+      },
+      "$extensions": {
+        "com.clodhub.theme": {
+          "compactFontSize": { "value": 1.375, "unit": "rem" }
+        }
+      }
+    },
+    "subheading": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.heading}",
+        "fontSize": { "value": 1.5, "unit": "rem" },
+        "fontWeight": 600,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.3
+      },
+      "$extensions": {
+        "com.clodhub.theme": {
+          "compactFontSize": { "value": 1.25, "unit": "rem" }
+        }
+      }
+    },
+    "label": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.heading}",
+        "fontSize": { "value": 1.25, "unit": "rem" },
+        "fontWeight": 600,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.4
+      }
+    },
+    "bodyLarge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontSize": { "value": 1.125, "unit": "rem" },
+        "fontWeight": 400,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.6
+      }
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontSize": { "value": 1, "unit": "rem" },
+        "fontWeight": 400,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.6
+      }
+    },
+    "bodySmall": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontSize": { "value": 0.875, "unit": "rem" },
+        "fontWeight": 400,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.5
+      }
+    },
+    "caption": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.body}",
+        "fontSize": { "value": 0.75, "unit": "rem" },
+        "fontWeight": 400,
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": 1.5
+      }
+    }
+  },
+  "space": {
+    "inline": {
+      "gap": {
+        "$type": "dimension",
+        "$value": { "value": 4, "unit": "px" }
+      }
+    },
+    "control": {
+      "gap": {
+        "$type": "dimension",
+        "$value": { "value": 8, "unit": "px" }
+      },
+      "padding": {
+        "$type": "dimension",
+        "$value": { "value": 12, "unit": "px" }
+      }
+    },
+    "panel": {
+      "padding": {
+        "$type": "dimension",
+        "$value": { "value": 16, "unit": "px" }
+      }
+    },
+    "section": {
+      "gap": {
+        "$type": "dimension",
+        "$value": { "value": 24, "unit": "px" }
+      }
+    }
+  },
+  "radius": {
+    "tag": {
+      "$type": "dimension",
+      "$value": { "value": 4, "unit": "px" }
+    },
+    "control": {
+      "$type": "dimension",
+      "$value": { "value": 8, "unit": "px" }
+    },
+    "panel": {
+      "$type": "dimension",
+      "$value": { "value": 16, "unit": "px" }
+    },
+    "pill": {
+      "$type": "dimension",
+      "$value": { "value": 9999, "unit": "px" }
+    }
+  },
+  "shadow": {
+    "raised": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.4, "hex": "#000000" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 1, "unit": "px" },
+          "blur": { "value": 2, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ]
+    },
+    "floating": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.502, "hex": "#000000" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 4, "unit": "px" },
+          "blur": { "value": 8, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ]
+    },
+    "overlay": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.6, "hex": "#000000" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 8, "unit": "px" },
+          "blur": { "value": 24, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ]
+    }
+  },
+  "motion": {
+    "duration": {
+      "short": {
+        "$type": "duration",
+        "$value": { "value": 150, "unit": "ms" }
+      },
+      "medium": {
+        "$type": "duration",
+        "$value": { "value": 250, "unit": "ms" }
+      },
+      "long": {
+        "$type": "duration",
+        "$value": { "value": 400, "unit": "ms" }
+      }
+    },
+    "easing": {
+      "standard": { "$type": "cubicBezier", "$value": [0.2, 0, 0, 1] },
+      "enter": { "$type": "cubicBezier", "$value": [0, 0, 0, 1] },
+      "exit": { "$type": "cubicBezier", "$value": [0.3, 0, 1, 1] }
+    }
+  },
+  "$extensions": {
+    "com.clodhub.theme": {
+      "name": "grey",
+      "scheme": "dark",
+      "fonts": [
+        {
+          "family": "Playfair Display",
+          "files": [
+            {
+              "packaged": "implementation/fonts/playfairdisplay/PlayfairDisplay-Variable.ttf",
+              "installed": "fonts/playfairdisplay/PlayfairDisplay-Variable.ttf",
+              "format": "truetype",
+              "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6",
+              "postScriptName": "PlayfairDisplay-Regular",
+              "style": "normal",
+              "weight": { "min": 400, "max": 900 },
+              "axes": [
+                { "tag": "wght", "min": 400, "max": 900, "default": 400 }
+              ],
+              "platforms": ["web", "apple", "android"]
+            }
+          ],
+          "fallbacks": ["Georgia", "serif"],
+          "licence": {
+            "spdx": "OFL-1.1",
+            "packaged": "implementation/fonts/playfairdisplay/OFL.txt",
+            "installed": "fonts/playfairdisplay/OFL.txt",
+            "notice": "notices/fonts/playfairdisplay/OFL.txt",
+            "sha256": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e",
+            "copyright": "Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name \"Playfair Display\"",
+            "reservedNames": ["Playfair Display"]
+          },
+          "source": {
+            "repository": "https://github.com/google/fonts",
+            "revision": "5026800714d07231937d92eb4cceabf06e05d74e",
+            "path": "ofl/playfairdisplay",
+            "purl": "pkg:github/google/fonts@5026800714d07231937d92eb4cceabf06e05d74e#ofl/playfairdisplay"
+          }
+        },
+        {
+          "family": "Inter",
+          "files": [
+            {
+              "packaged": "implementation/fonts/inter/Inter-Variable.ttf",
+              "installed": "fonts/inter/Inter-Variable.ttf",
+              "format": "truetype",
+              "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+              "postScriptName": "Inter-Regular",
+              "style": "normal",
+              "weight": { "min": 100, "max": 900 },
+              "axes": [
+                { "tag": "opsz", "min": 14, "max": 32, "default": 14 },
+                { "tag": "wght", "min": 100, "max": 900, "default": 400 }
+              ],
+              "platforms": ["web", "apple", "android"]
+            }
+          ],
+          "fallbacks": ["system-ui", "sans-serif"],
+          "licence": {
+            "spdx": "OFL-1.1",
+            "packaged": "implementation/fonts/inter/OFL.txt",
+            "installed": "fonts/inter/OFL.txt",
+            "notice": "notices/fonts/inter/OFL.txt",
+            "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+            "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)",
+            "reservedNames": []
+          },
+          "source": {
+            "repository": "https://github.com/google/fonts",
+            "revision": "5026800714d07231937d92eb4cceabf06e05d74e",
+            "path": "ofl/inter",
+            "purl": "pkg:github/google/fonts@5026800714d07231937d92eb4cceabf06e05d74e#ofl/inter"
+          }
+        }
+      ]
+    }
+  }
+}

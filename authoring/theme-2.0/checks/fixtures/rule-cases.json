@@ -1,0 +1,197 @@
+{
+  "description": "Token files that pass the schema but break rules of README 1.12: each is a look (an example, or a test look of looks/) changed by a JSON Patch (RFC 6902), and must break exactly the rules named.",
+  "cases": [
+    {
+      "name": "components that disagree with hex",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/colour/text/primary/$value/components", "value": [0.5, 0.5, 0.5] }
+      ],
+      "rules": [2]
+    },
+    {
+      "name": "a shadow colour whose components disagree with its hex",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/shadow/raised/$value/0/color/components", "value": [0.5, 0.5, 0.5] }
+      ],
+      "rules": [2]
+    },
+    {
+      "name": "a stack without a generic family",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/font/body/$value", "value": ["Inter", "system-ui", "Arial"] },
+        { "op": "replace", "path": "/$extensions/com.clodhub.theme/fonts/1/fallbacks", "value": ["system-ui", "Arial"] }
+      ],
+      "rules": [3]
+    },
+    {
+      "name": "a packaged family that is not first",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/font/heading/$value", "value": ["Georgia", "Playfair Display", "serif"] }
+      ],
+      "rules": [3, 4]
+    },
+    {
+      "name": "a font record in no stack",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/$extensions/com.clodhub.theme/fonts/0/family", "value": "Lora" }
+      ],
+      "rules": [4]
+    },
+    {
+      "name": "fallbacks that differ from the stack",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/$extensions/com.clodhub.theme/fonts/0/fallbacks", "value": ["serif"] }
+      ],
+      "rules": [4]
+    },
+    {
+      "name": "no TrueType or OpenType file for Android",
+      "look": "noir",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/$extensions/com.clodhub.theme/fonts/0/files/0/platforms",
+          "value": ["web", "apple"]
+        }
+      ],
+      "rules": [4]
+    },
+    {
+      "name": "no file for the web",
+      "look": "noir",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/$extensions/com.clodhub.theme/fonts/0/files/0/platforms",
+          "value": ["apple", "android"]
+        }
+      ],
+      "rules": [4]
+    },
+    {
+      "name": "a file outside its licence's folder",
+      "look": "noir",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/$extensions/com.clodhub.theme/fonts/0/files/0/installed",
+          "value": "fonts/elsewhere/PlayfairDisplay-Variable.ttf"
+        }
+      ],
+      "rules": [4]
+    },
+    {
+      "name": "a weight range other than the wght axis",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/$extensions/com.clodhub.theme/fonts/1/files/0/weight/min", "value": 200 }
+      ],
+      "rules": [4]
+    },
+    {
+      "name": "a static file covering several weights",
+      "look": "ivory",
+      "patch": [
+        { "op": "replace", "path": "/$extensions/com.clodhub.theme/fonts/1/files/0/weight/max", "value": 700 }
+      ],
+      "rules": [4]
+    },
+    {
+      "name": "a weight no file covers",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/type/body/$value/fontWeight", "value": 950 }
+      ],
+      "rules": [5]
+    },
+    {
+      "name": "sizes that grow towards the caption",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/type/caption/$value/fontSize/value", "value": 2 }
+      ],
+      "rules": [6]
+    },
+    {
+      "name": "a compact size above its size",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/type/display/$extensions/com.clodhub.theme/compactFontSize/value", "value": 4 }
+      ],
+      "rules": [6]
+    },
+    {
+      "name": "compact sizes out of order",
+      "look": "noir",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/type/subheading/$extensions/com.clodhub.theme/compactFontSize/value",
+          "value": 1.5
+        }
+      ],
+      "rules": [6]
+    },
+    {
+      "name": "a light scheme on a dark base",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/$extensions/com.clodhub.theme/scheme", "value": "light" }
+      ],
+      "rules": [7]
+    },
+    {
+      "name": "a dark scheme on a light base",
+      "look": "ivory",
+      "patch": [
+        { "op": "replace", "path": "/$extensions/com.clodhub.theme/scheme", "value": "dark" }
+      ],
+      "rules": [7]
+    },
+    {
+      "name": "a light look whose base is its text colour",
+      "look": "ivory",
+      "patch": [
+        { "op": "copy", "from": "/colour/surface/base", "path": "/colour/text/primary" }
+      ],
+      "rules": [7, 8]
+    },
+    {
+      "name": "unreadable muted text",
+      "look": "noir",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/colour/text/muted",
+          "value": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [0.2, 0.2, 0.2], "hex": "#333333" }
+          }
+        }
+      ],
+      "rules": [8]
+    },
+    {
+      "name": "a hover colour that does not read",
+      "look": "noir",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/colour/action/primaryHover",
+          "value": {
+            "$type": "color",
+            "$value": { "colorSpace": "srgb", "components": [0.302, 0.302, 0.302], "hex": "#4d4d4d" }
+          }
+        }
+      ],
+      "rules": [8]
+    },
+    { "name": "derived hover and pressed colours that do not read", "look": "black", "patch": [], "rules": [8] }
+  ]
+}

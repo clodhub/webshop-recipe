@@ -484,7 +484,7 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
 
 ## 4. Class checks for 2.0.0
 
-**theme-class 2.0.0** (the class ships the reference resolver, helpers and fixtures):
+**theme-class 2.0.0** (the class ships the reference resolver, helpers and fixtures; these drafts' fixtures are in `checks/fixtures/`, section 5):
 1. `tokenFile()` validates against `theme.tokens.schema.json` (Ajv 2020, strict) and `validateTokenFile(tokenFile())` is empty.
 2. Fonts, at byte level:
    - each file is in the package with its sha256 and has a TrueType, OpenType or WOFF2 header;
@@ -564,40 +564,40 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
 
 ## 5. How these drafts were checked
 
-- `node tools/standards/validate-interface.mjs` on `theme.json`, `animated-background.json` and `theme.tokens.schema.json`: all three valid.
-- Every example against `theme.tokens.schema.json` (Ajv 2020, strict) and the eight rules of 1.12: all valid, no problems. The schema refuses 21 malformed files, among them a game colour outside `colour.extra`, badly named extras, a licence that is not a text file and alpha above 1. The rules refuse 21 more, at least one for each clause of rules 2 to 8, each breaking exactly the rules it targets.
-- Alpha: the byte fixtures hold. The examples' 21 alphas (night's three colours, 0.349 among them, and every shadow) resolve to their bytes and are drawn over the base with byte ÷ 255; where a look comes from today's sources, the bytes equal theirs.
-- As 1.4 and 1.11 state: every derived colour but `text.secondary` is opaque, and with each accepted primary colour setting the palette's seven pairs reach 4.5.
-- Values against today's sources:
-  - noir, ivory and sage hold 33 values each equal to site-theme's, plus the three readability changes of section 3;
-  - night and contrast-night hold 33 each equal to their providers', the background drawing today's colours from the extras;
-  - every font file's sha256, header, PostScript name, weights and axes match the files in `components/site-theme`, as do the licences and notices.
-- Readable pairs, for every example as written and with core colours only: the theme's 29 all pass (lowest 4.60), the consumers' 3 all pass (lowest 4.63), and every palette pair reaches 4.5.
-- Refusals, through a reference `resolveTokens` that validates the file and throws the errors of 1.5:
-  - every example accepts its scheme's accepted primary colour fixture; it refuses its scheme's refused one with `UnreadableTheme` (9 failing pairs on the shop looks, 11 on the others, each a valid `ReadablePair`) and `hex C9A84` with `InvalidColour`, the value as data;
-  - the black fixture look is refused for its derived hover (3.23:1 under onPrimary) and pressed (2.37:1), and accepted with both stated. On it, `hex 767676` is accepted with onPrimary `#000000`: the look's white reads at 4.54, 3.19 and 2.35 on the primary, hover and pressed colours, black at 4.62, 6.58 and 8.94;
-  - the grey fixture look is valid. On it, `hex 000000` keeps the look's white onPrimary (12.63:1 or more) and is refused for its derived hover (3.83:1 as text on the surfaces) and pressed (2.78:1).
-- Fonts through the three hosts' own code, copied below the temporary folder (web-host's `fonts.ts`, `render.ts` and `vite.ts`; apple-host's `render.ts`, `fonts.ts` and templates; android-host's `fonts.ts`), the font files installed below `components/theme/` of a test application:
-  - every example's web, Apple and Android records match `theme.json`'s `FontAsset`; each host takes 7 font files and 6 licences, ivory's two Lato files sharing one; OurPoker's looks give empty lists;
-  - web-host: `fontAssets` and `webHostConfig` emit every file, its licence, `theme-fonts.css` and the `color-scheme` meta tag in web and desktop builds; every `fontFaceRules` address resolves from `theme-fonts.css` to its file's destination, and with base `/` to the same path from the site's root;
-  - apple-host: `renderApple` accepts the Apple records, both Info.plist files list exactly the fonts in `UIAppFonts` as `clod-theme-assets/fonts/<folder>/<file>`, and its copy step puts every file and licence in a bundle with its digest;
-  - android-host: `renderFontAssets` accepts the Android records with `applicationRoot` `"."` and `".."`; the Gradle check it writes, run with `kotlinc` under clod's gradle lock, finds every source with its digest from a Gradle project at the application root and in `android/`;
-  - a changed digest is refused by web-host, by apple-host's copy step and by android-host's Gradle check; apple-host and android-host refuse the web records;
-  - every platform's records name the same sources.
-- `examples/ourpoker-background.json`: its six scenes and its settings validate against `animated-background.json`; the settings equal `recipe-selection.json`'s and draw today's night and lounge numbers in both providers. `animated-background.json` names no OurPoker screen or look.
-- `theme.json`'s `TokenFile` and its 27 parts equal `theme.tokens.schema.json`; every resolved example, with and without its optional colours, matches `theme.json`'s `Tokens`; every reference resolves.
-- `examples/recipe-selection.json`'s five outcomes, through clod's `World`, `select` and `settings` with the fit check left out (the class is a draft): all match.
+The checks are in `checks/`. From the workspace root, `node recipes/webshop/authoring/theme-2.0/checks/run.mjs` runs them all and prints a line per script with the results below; `--verbose` adds the details. It exits with 1 when a check fails.
+
+- **Needs:** Node 26, Python 3.12 and the Ajv in `tools/standards/node_modules`; `kotlinc` for the Gradle check, which is skipped with a message when `kotlinc` is missing. Nothing to install.
+- **State:** each run works in a temporary folder of its own, removed at the end. The hosts' code is copied there from `components/`; the run writes nothing in the workspace.
+
+| Script | What it checks | Result |
+|---|---|---|
+| `check-schema.mjs` | the examples and test looks against `theme.tokens.schema.json` (Ajv 2020, strict); the malformed files of `fixtures/malformed.json`; the three documents with `tools/standards/validate-interface.mjs`; every `$ref` and method name of `theme.json` and `animated-background.json`; `theme.json`'s `TokenFile` against the schema; every resolved example, with and without its optional colours, against `theme.json`'s `Tokens` | 6 examples valid; 21 of 21 malformed files refused; 3 documents valid; `TokenFile` and its 27 parts equal the schema |
+| `check-rules.mjs` | rules 2 to 8 of 1.12, block by block: no problems in the examples, and each case of `fixtures/rule-cases.json` breaks exactly the rules it names | 21 of 21 rule cases |
+| `check-contrast.mjs` | the theme's 29 readable pairs (1.6) and the consumers' 3 (section 3), every example as written and with core colours only; the palette's 7 pairs; the colour table; the derived roles | lowest 4.60 (ivory's `status.warning` on the base) and 4.63 (contrast-night without extras, `paperAccent`) |
+| `check-refusals.mjs` | the primary colour fixtures of `fixtures/refusals.json`, over the examples and the test looks of `fixtures/looks/`, against the reference: each outcome's colours, or its error's name, code and data | 10 settings and 24 resolutions: 9 accepted, 15 refused |
+| `check-alpha.mjs` | the byte fixtures of `fixtures/alpha-bytes.json` (1.7); every alpha in the examples, resolved to its byte and drawn over the base with byte ÷ 255 | 4 fixtures; 21 alphas |
+| `check-font-files.mjs` | the font files and licences against site-theme's: sha256, header, family, PostScript name, weights and axes (read by `fontinfo.py`), copyright line and notice | 7 font files, 6 licences |
+| `check-sources.mjs` | the examples' values against today's sources: site-theme's `themes.ts` and the two OurPoker providers' `themes.json`, apart from the changes the README states | 33 values in each shop look, 33 in each OurPoker look |
+| `check-background.mjs` | the background's colours (1.13) for every example; `examples/ourpoker-background.json` against `animated-background.json`, `recipe-selection.json` and today's numbers; no OurPoker screen or look in `animated-background.json` | 6 scenes |
+| `check-hosts.mjs` | every example's font records through the three hosts' own code: web-host's `fontAssets` and `webHostConfig` in web and desktop builds; apple-host's `renderApple`, its `UIAppFonts` and its copy step into a bundle; android-host's `renderFontAssets` with `applicationRoot` `"."` and `".."`, and the Gradle check it writes, compiled with `kotlinc` under clod's gradle lock | 7 font files and 6 licences for each host; the Gradle check passes 6 cases and refuses 1 changed digest |
+| `selection.py` | `examples/recipe-selection.json`'s outcomes through clod's `World`, `select` and `settings`, the fit check left out (the class is a draft) | 5 of 5 outcomes |
+| `check-readme.mjs` | this README's statements, read from its text: the tables of 1.4, 1.8, 1.9, section 3 and this section, and the ratios, counts and values quoted; then no long dashes or abbreviations in any draft | 118 statements |
+
+The checks share a reference implementation:
+- `reference.mjs`: resolution, the colour helpers, the readable pairs, the rules of 1.12 and the host views;
+- `consumers.mjs`: the consumers' defaults and pairs;
+- `font-records.mjs`: `fontFiles` and `fontFaceRules`;
+- `sources.mjs`: today's sources, read only.
+
+`make-fixtures.mjs` writes the fixtures and the outcomes the reference gives them; the run only reads them.
+
+Details the checks confirm:
+- The schemes' refused colours fail 9 pairs on the shop looks and 11 on the others.
+- The black test look is refused for its derived hover (3.23:1 under onPrimary) and pressed (2.37:1), and accepted with both stated. On it, `hex 767676` is accepted with onPrimary `#000000`: the look's white reads at 4.54, 3.19 and 2.35 on the primary, hover and pressed colours, black at 4.62, 6.57 and 8.93.
+- The grey test look is valid. On it, `hex 000000` keeps the look's white onPrimary (12.63:1 or more) and is refused for its derived hover (3.83:1 as text on the surfaces) and pressed (2.78:1).
 
 ## 6. Open questions for ClodHub
 
-1. **Shared code.** Every look component carries the same resolver, colour helpers, font loading and host views on three platforms. Ship them once, or keep copies that the class checks hold equal? These drafts keep copies.
-   - **The web shop's recommendation:**
-     - look components hold data only (the token file, fonts and licences) and provide a data port such as `com.clodhub/theme-look`;
-     - one component implements `com.clodhub/theme` on every platform, once, and requires that port;
-     - a recipe has a fixed `theme` slot and a `look` slot, which the answer chooses;
-     - in the swap test, files change only below the look slot's folder.
-
-     Importing a design system's themes, as the population plan intends, is then data only.
-   - **The cost:** a second slot in each recipe, and a port whose interface is a data file with no methods. clod may not accept such a port today: does it?
+1. **Shared code: decided.** One look per component, as these drafts have it. The shared renderer copies are generated from a common source and checked by the class.
 2. **Extra names.** Names are free camel case, so two consumers that both document `paper` would share one colour. Keep a list of documented names in the class, or prefix each by its consumer?
 3. **Naming.** Look components named `theme-<look>`; the slot `theme` in both recipes; OurPoker's four looks, and `daylight`, as components?

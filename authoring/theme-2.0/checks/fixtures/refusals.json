@@ -1,0 +1,859 @@
+{
+  "description": "The primary colour fixtures every platform runs (README 1.5 and section 4, checks 3, 7, 8 and 9), with the outcome each must give: the colour or the resolved colours, or the error's name, code and data. A look is an example (examples/<look>.tokens.json) or a test look (looks/<look>.tokens.json). The outcomes are the reference's (reference.mjs), written by make-fixtures.mjs.",
+  "calls": {
+    "typescript": "parseColourSetting(value) and resolveTokens(file, { primaryColour }), throwing ThemeError",
+    "swift": "ThemeColour.setting(_:) and ThemeTokens.resolved(primaryColour:), throwing ThemeError",
+    "kotlin": "parseColourSetting(value) and ThemeTokens.resolved(primaryColour), throwing ThemeException"
+  },
+  "settings": [
+    { "value": "none", "colour": null },
+    { "value": "", "colour": null },
+    { "value": "{{primaryColour}}", "colour": null },
+    { "value": "HEX c9a84c", "colour": "#c9a84c" },
+    { "value": "#C9A84C", "colour": "#c9a84c" },
+    { "value": "c9a84c", "colour": "#c9a84c" },
+    {
+      "value": "gold",
+      "error": { "name": "InvalidColour", "code": 2, "data": "gold" }
+    },
+    {
+      "value": "hex 12",
+      "error": { "name": "InvalidColour", "code": 2, "data": "hex 12" }
+    },
+    {
+      "value": "#c9a",
+      "error": { "name": "InvalidColour", "code": 2, "data": "#c9a" }
+    },
+    {
+      "value": "hex C9A84",
+      "error": { "name": "InvalidColour", "code": 2, "data": "hex C9A84" }
+    }
+  ],
+  "resolutions": [
+    {
+      "look": "contrast-night",
+      "primaryColour": "hex D4A843",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "colour": {
+        "surface": { "base": "#000000", "default": "#141414", "raised": "#272727" },
+        "text": { "primary": "#ffffff", "secondary": "#ffffff", "muted": "#e0e0e0" },
+        "action": {
+          "primary": "#d4a843",
+          "onPrimary": "#000000",
+          "primaryHover": "#ddbb6d",
+          "primaryPressed": "#e7ce96"
+        },
+        "border": { "default": "#ffffff" },
+        "status": { "error": "#ff8080", "success": "#5cff7a", "warning": "#ffbf33", "info": "#d4a843" },
+        "extra": {
+          "table": "#00331f",
+          "tableEdge": "#ffffff",
+          "paper": "#ffffff",
+          "paperText": "#000000",
+          "paperAccent": "#b3000c",
+          "backgroundGlyph": "#ffd60a",
+          "backgroundGlow": "#ffffff",
+          "backgroundSpeck": "#ffffff"
+        }
+      },
+      "derived": [
+        "colour.surface.raised",
+        "colour.text.secondary",
+        "colour.action.primaryHover",
+        "colour.action.primaryPressed",
+        "colour.status.info"
+      ]
+    },
+    {
+      "look": "contrast-night",
+      "primaryColour": "hex 1D2B53",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "error": {
+        "name": "UnreadableTheme",
+        "code": 3,
+        "data": [
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.base",
+            "ratio": 1.52,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.default",
+            "ratio": 1.33,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.raised",
+            "ratio": 1.08,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.base",
+            "ratio": 2.08,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.default",
+            "ratio": 1.82,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.raised",
+            "ratio": 1.48,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.base",
+            "ratio": 2.87,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.default",
+            "ratio": 2.51,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.raised",
+            "ratio": 2.04,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.status.info",
+            "background": "colour.surface.base",
+            "ratio": 1.52,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.status.info",
+            "background": "colour.surface.default",
+            "ratio": 1.33,
+            "minimum": 4.5,
+            "passes": false
+          }
+        ]
+      }
+    },
+    {
+      "look": "contrast-night",
+      "primaryColour": "hex C9A84",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "error": { "name": "InvalidColour", "code": 2, "data": "hex C9A84" }
+    },
+    {
+      "look": "daylight",
+      "primaryColour": "hex 1D4ED8",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "colour": {
+        "surface": { "base": "#f4efe6", "default": "#ffffff", "raised": "#ededec" },
+        "text": { "primary": "#1f1a14", "secondary": "#1f1a14", "muted": "#5c5348" },
+        "action": {
+          "primary": "#1d4ed8",
+          "onPrimary": "#ffffff",
+          "primaryHover": "#173eab",
+          "primaryPressed": "#112e7e"
+        },
+        "border": { "default": "#d8cdbb" },
+        "status": { "error": "#b3261e", "success": "#2a7a3b", "warning": "#8a5200", "info": "#1d4ed8" },
+        "extra": {}
+      },
+      "derived": [
+        "colour.surface.raised",
+        "colour.text.secondary",
+        "colour.action.primaryHover",
+        "colour.action.primaryPressed",
+        "colour.status.info"
+      ]
+    },
+    {
+      "look": "daylight",
+      "primaryColour": "hex F5E6C8",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "error": {
+        "name": "UnreadableTheme",
+        "code": 3,
+        "data": [
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.base",
+            "ratio": 1.07,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.default",
+            "ratio": 1.23,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.raised",
+            "ratio": 1.05,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.base",
+            "ratio": 1.28,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.default",
+            "ratio": 1.46,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.raised",
+            "ratio": 1.25,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.base",
+            "ratio": 1.52,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.default",
+            "ratio": 1.74,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.raised",
+            "ratio": 1.49,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.status.info",
+            "background": "colour.surface.base",
+            "ratio": 1.07,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.status.info",
+            "background": "colour.surface.default",
+            "ratio": 1.23,
+            "minimum": 4.5,
+            "passes": false
+          }
+        ]
+      }
+    },
+    {
+      "look": "daylight",
+      "primaryColour": "hex C9A84",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "error": { "name": "InvalidColour", "code": 2, "data": "hex C9A84" }
+    },
+    {
+      "look": "ivory",
+      "primaryColour": "hex 1D4ED8",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "colour": {
+        "surface": { "base": "#faf7f2", "default": "#ffffff", "raised": "#f1ebe2" },
+        "text": { "primary": "#1c1917", "secondary": "#3b342e", "muted": "#6b6259" },
+        "action": {
+          "primary": "#1d4ed8",
+          "onPrimary": "#ffffff",
+          "primaryHover": "#173eab",
+          "primaryPressed": "#112e7e"
+        },
+        "border": { "default": "#e3dace" },
+        "status": { "error": "#b91c1c", "success": "#15803d", "warning": "#a16207", "info": "#1d4ed8" },
+        "extra": {}
+      },
+      "derived": ["colour.action.primaryHover", "colour.action.primaryPressed"]
+    },
+    {
+      "look": "ivory",
+      "primaryColour": "hex F5E6C8",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "error": {
+        "name": "UnreadableTheme",
+        "code": 3,
+        "data": [
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.base",
+            "ratio": 1.15,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.default",
+            "ratio": 1.23,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.raised",
+            "ratio": 1.04,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.base",
+            "ratio": 1.37,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.default",
+            "ratio": 1.46,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.raised",
+            "ratio": 1.23,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.base",
+            "ratio": 1.63,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.default",
+            "ratio": 1.74,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.raised",
+            "ratio": 1.47,
+            "minimum": 4.5,
+            "passes": false
+          }
+        ]
+      }
+    },
+    {
+      "look": "ivory",
+      "primaryColour": "hex C9A84",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "error": { "name": "InvalidColour", "code": 2, "data": "hex C9A84" }
+    },
+    {
+      "look": "night",
+      "primaryColour": "hex D4A843",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "colour": {
+        "surface": { "base": "#120a10", "default": "#26241f59", "raised": "#2a2425" },
+        "text": { "primary": "#f1ebe0", "secondary": "#f1ebe0", "muted": "#f1ebe0a6" },
+        "action": {
+          "primary": "#d4a843",
+          "onPrimary": "#1b1a17",
+          "primaryHover": "#ddbb6d",
+          "primaryPressed": "#e7ce96"
+        },
+        "border": { "default": "#e0b35a4d" },
+        "status": { "error": "#ff6b6b", "success": "#39b54a", "warning": "#f0a030", "info": "#d4a843" },
+        "extra": {
+          "table": "#1d4d3a",
+          "tableEdge": "#4a2d1c",
+          "paper": "#f6f1e4",
+          "paperText": "#1b1a17",
+          "paperAccent": "#c0262d",
+          "backgroundGlyph": "#e0b35a",
+          "backgroundGlow": "#ffa03c",
+          "backgroundSpeck": "#ffdc96"
+        }
+      },
+      "derived": [
+        "colour.surface.raised",
+        "colour.text.secondary",
+        "colour.action.primaryHover",
+        "colour.action.primaryPressed",
+        "colour.status.info"
+      ]
+    },
+    {
+      "look": "night",
+      "primaryColour": "hex 1D2B53",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "error": {
+        "name": "UnreadableTheme",
+        "code": 3,
+        "data": [
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.base",
+            "ratio": 1.41,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.default",
+            "ratio": 1.32,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.raised",
+            "ratio": 1.1,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.base",
+            "ratio": 1.93,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.default",
+            "ratio": 1.82,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.raised",
+            "ratio": 1.51,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.base",
+            "ratio": 2.66,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.default",
+            "ratio": 2.5,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.raised",
+            "ratio": 2.08,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.status.info",
+            "background": "colour.surface.base",
+            "ratio": 1.41,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.status.info",
+            "background": "colour.surface.default",
+            "ratio": 1.32,
+            "minimum": 4.5,
+            "passes": false
+          }
+        ]
+      }
+    },
+    {
+      "look": "night",
+      "primaryColour": "hex C9A84",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "error": { "name": "InvalidColour", "code": 2, "data": "hex C9A84" }
+    },
+    {
+      "look": "noir",
+      "primaryColour": "hex D4A843",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "colour": {
+        "surface": { "base": "#0a0a0a", "default": "#1a1a1a", "raised": "#2a2a2a" },
+        "text": { "primary": "#ffffff", "secondary": "#f5f5f0", "muted": "#a0a0a0" },
+        "action": {
+          "primary": "#d4a843",
+          "onPrimary": "#0a0a0a",
+          "primaryHover": "#ddbb6d",
+          "primaryPressed": "#e7ce96"
+        },
+        "border": { "default": "#333333" },
+        "status": { "error": "#f87171", "success": "#4ade80", "warning": "#fbbf24", "info": "#60a5fa" },
+        "extra": {}
+      },
+      "derived": ["colour.action.primaryHover", "colour.action.primaryPressed"]
+    },
+    {
+      "look": "noir",
+      "primaryColour": "hex 1D2B53",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "error": {
+        "name": "UnreadableTheme",
+        "code": 3,
+        "data": [
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.base",
+            "ratio": 1.43,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.default",
+            "ratio": 1.26,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.raised",
+            "ratio": 1.04,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.base",
+            "ratio": 1.96,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.default",
+            "ratio": 1.72,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.raised",
+            "ratio": 1.42,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.base",
+            "ratio": 2.7,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.default",
+            "ratio": 2.37,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.raised",
+            "ratio": 1.96,
+            "minimum": 4.5,
+            "passes": false
+          }
+        ]
+      }
+    },
+    {
+      "look": "noir",
+      "primaryColour": "hex C9A84",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "error": { "name": "InvalidColour", "code": 2, "data": "hex C9A84" }
+    },
+    {
+      "look": "sage",
+      "primaryColour": "hex 1D4ED8",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "colour": {
+        "surface": { "base": "#f3f6f1", "default": "#ffffff", "raised": "#e4ece1" },
+        "text": { "primary": "#17241c", "secondary": "#2f4136", "muted": "#5a6b60" },
+        "action": {
+          "primary": "#1d4ed8",
+          "onPrimary": "#ffffff",
+          "primaryHover": "#173eab",
+          "primaryPressed": "#112e7e"
+        },
+        "border": { "default": "#d2ddd0" },
+        "status": { "error": "#b42318", "success": "#2e7d32", "warning": "#9a5b00", "info": "#1e5a9c" },
+        "extra": {}
+      },
+      "derived": ["colour.action.primaryHover", "colour.action.primaryPressed"]
+    },
+    {
+      "look": "sage",
+      "primaryColour": "hex F5E6C8",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "error": {
+        "name": "UnreadableTheme",
+        "code": 3,
+        "data": [
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.base",
+            "ratio": 1.13,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.default",
+            "ratio": 1.23,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.raised",
+            "ratio": 1.02,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.base",
+            "ratio": 1.34,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.default",
+            "ratio": 1.46,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.raised",
+            "ratio": 1.21,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.base",
+            "ratio": 1.6,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.default",
+            "ratio": 1.74,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.raised",
+            "ratio": 1.44,
+            "minimum": 4.5,
+            "passes": false
+          }
+        ]
+      }
+    },
+    {
+      "look": "sage",
+      "primaryColour": "hex C9A84",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "error": { "name": "InvalidColour", "code": 2, "data": "hex C9A84" }
+    },
+    {
+      "look": "sage",
+      "primaryColour": "hex 2F7F86",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "error": {
+        "name": "UnreadableTheme",
+        "code": 3,
+        "data": [
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.base",
+            "ratio": 4.27,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primary",
+            "background": "colour.surface.raised",
+            "ratio": 3.86,
+            "minimum": 4.5,
+            "passes": false
+          }
+        ]
+      }
+    },
+    {
+      "look": "black",
+      "primaryColour": null,
+      "platforms": ["typescript"],
+      "error": {
+        "name": "InvalidTokenFile",
+        "code": 1,
+        "data": [
+          "colour.action.onPrimary on colour.action.primaryHover (derived): 3.23 below 4.5",
+          "colour.action.onPrimary on colour.action.primaryPressed (derived): 2.37 below 4.5"
+        ]
+      }
+    },
+    {
+      "look": "black-stated",
+      "primaryColour": null,
+      "platforms": ["typescript", "swift", "kotlin"],
+      "colour": {
+        "surface": { "base": "#000000", "default": "#000000", "raised": "#000000" },
+        "text": { "primary": "#ffffff", "secondary": "#ffffff", "muted": "#a0a0a0" },
+        "action": {
+          "primary": "#757575",
+          "onPrimary": "#ffffff",
+          "primaryHover": "#757575",
+          "primaryPressed": "#757575"
+        },
+        "border": { "default": "#333333" },
+        "status": { "error": "#f87171", "success": "#4ade80", "warning": "#fbbf24", "info": "#60a5fa" },
+        "extra": {}
+      },
+      "derived": ["colour.text.secondary"]
+    },
+    {
+      "look": "black-stated",
+      "primaryColour": "hex 767676",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "colour": {
+        "surface": { "base": "#000000", "default": "#000000", "raised": "#000000" },
+        "text": { "primary": "#ffffff", "secondary": "#ffffff", "muted": "#a0a0a0" },
+        "action": {
+          "primary": "#767676",
+          "onPrimary": "#000000",
+          "primaryHover": "#909090",
+          "primaryPressed": "#a9a9a9"
+        },
+        "border": { "default": "#333333" },
+        "status": { "error": "#f87171", "success": "#4ade80", "warning": "#fbbf24", "info": "#60a5fa" },
+        "extra": {}
+      },
+      "derived": [
+        "colour.text.secondary",
+        "colour.action.onPrimary",
+        "colour.action.primaryHover",
+        "colour.action.primaryPressed"
+      ]
+    },
+    {
+      "look": "grey",
+      "primaryColour": null,
+      "platforms": ["typescript", "swift", "kotlin"],
+      "colour": {
+        "surface": { "base": "#767676", "default": "#767676", "raised": "#767676" },
+        "text": { "primary": "#ffffff", "secondary": "#ffffff", "muted": "#ffffff" },
+        "action": {
+          "primary": "#000000",
+          "onPrimary": "#ffffff",
+          "primaryHover": "#000000",
+          "primaryPressed": "#000000"
+        },
+        "border": { "default": "#333333" },
+        "status": { "error": "#000000", "success": "#000000", "warning": "#000000", "info": "#000000" },
+        "extra": {}
+      },
+      "derived": ["colour.text.secondary"]
+    },
+    {
+      "look": "grey",
+      "primaryColour": "hex 000000",
+      "platforms": ["typescript", "swift", "kotlin"],
+      "error": {
+        "name": "UnreadableTheme",
+        "code": 3,
+        "data": [
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.base",
+            "ratio": 3.83,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.default",
+            "ratio": 3.83,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryHover",
+            "background": "colour.surface.raised",
+            "ratio": 3.83,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.base",
+            "ratio": 2.78,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.default",
+            "ratio": 2.78,
+            "minimum": 4.5,
+            "passes": false
+          },
+          {
+            "foreground": "colour.action.primaryPressed",
+            "background": "colour.surface.raised",
+            "ratio": 2.78,
+            "minimum": 4.5,
+            "passes": false
+          }
+        ]
+      }
+    }
+  ]
+}

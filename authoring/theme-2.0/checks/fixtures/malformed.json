@@ -1,0 +1,173 @@
+{
+  "description": "Token files theme.tokens.schema.json must refuse: each is an example (examples/<look>.tokens.json) changed by a JSON Patch (RFC 6902).",
+  "files": [
+    {
+      "name": "a core colour missing",
+      "look": "noir",
+      "patch": [
+        { "op": "remove", "path": "/colour/text/primary" }
+      ]
+    },
+    {
+      "name": "an unknown general role",
+      "look": "noir",
+      "patch": [
+        { "op": "copy", "from": "/colour/surface/base", "path": "/colour/surface/sunken" }
+      ]
+    },
+    {
+      "name": "a game colour outside the extras",
+      "look": "night",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/colour/table",
+          "value": {}
+        },
+        { "op": "copy", "from": "/colour/extra/table", "path": "/colour/table/default" }
+      ]
+    },
+    {
+      "name": "an extra named with a hyphen",
+      "look": "night",
+      "patch": [
+        { "op": "copy", "from": "/colour/extra/tableEdge", "path": "/colour/extra/table-edge" }
+      ]
+    },
+    {
+      "name": "an extra named with a capital first",
+      "look": "night",
+      "patch": [
+        { "op": "copy", "from": "/colour/extra/table", "path": "/colour/extra/Table" }
+      ]
+    },
+    {
+      "name": "an extra that is not a colour",
+      "look": "night",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/colour/extra/table",
+          "value": {
+            "$type": "dimension",
+            "$value": { "value": 4, "unit": "px" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "alpha on the base",
+      "look": "noir",
+      "patch": [
+        { "op": "add", "path": "/colour/surface/base/$value/alpha", "value": 0.5 }
+      ]
+    },
+    {
+      "name": "alpha on the hover colour",
+      "look": "noir",
+      "patch": [
+        { "op": "add", "path": "/colour/action/primaryHover/$value/alpha", "value": 0.5 }
+      ]
+    },
+    {
+      "name": "another colour space",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/colour/text/primary/$value/colorSpace", "value": "display-p3" }
+      ]
+    },
+    {
+      "name": "a woff2 file for Apple",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/$extensions/com.clodhub.theme/fonts/0/files/0/format", "value": "woff2" },
+        {
+          "op": "replace",
+          "path": "/$extensions/com.clodhub.theme/fonts/0/files/0/installed",
+          "value": "fonts/playfairdisplay/PlayfairDisplay-Variable.woff2"
+        }
+      ]
+    },
+    {
+      "name": "a type size in px",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/type/body/$value/fontSize/unit", "value": "px" }
+      ]
+    },
+    {
+      "name": "a compact size in px",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/type/display/$extensions/com.clodhub.theme/compactFontSize/unit", "value": "px" }
+      ]
+    },
+    {
+      "name": "no theme extension",
+      "look": "noir",
+      "patch": [
+        { "op": "remove", "path": "/$extensions/com.clodhub.theme" }
+      ]
+    },
+    {
+      "name": "an easing x above 1",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/motion/easing/standard/$value/0", "value": 1.5 }
+      ]
+    },
+    {
+      "name": "a token without $type",
+      "look": "noir",
+      "patch": [
+        { "op": "remove", "path": "/radius/panel/$type" }
+      ]
+    },
+    {
+      "name": "a font weight as text",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/type/body/$value/fontWeight", "value": "bold" }
+      ]
+    },
+    {
+      "name": "a scheme other than dark or light",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/$extensions/com.clodhub.theme/scheme", "value": "dim" }
+      ]
+    },
+    {
+      "name": "a licence that is not a .txt or .md file",
+      "look": "noir",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/$extensions/com.clodhub.theme/fonts/0/licence/installed",
+          "value": "fonts/playfairdisplay/OFL.html"
+        }
+      ]
+    },
+    {
+      "name": "a group with $type",
+      "look": "noir",
+      "patch": [
+        { "op": "add", "path": "/colour/surface/$type", "value": "color" }
+      ]
+    },
+    {
+      "name": "an alias outside the type steps",
+      "look": "noir",
+      "patch": [
+        { "op": "replace", "path": "/colour/text/muted/$value", "value": "{colour.text.primary}" }
+      ]
+    },
+    {
+      "name": "alpha above 1",
+      "look": "night",
+      "patch": [
+        { "op": "add", "path": "/shadow/raised/$value/0/color/alpha", "value": 1.2 }
+      ]
+    }
+  ]
+}

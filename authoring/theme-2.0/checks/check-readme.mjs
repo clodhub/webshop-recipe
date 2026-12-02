@@ -1,0 +1,146 @@
+// The README's statements, read from its text and compared with the drafts and with what the other checks found: the tables of 1.4,
+// 1.8, 1.9 and section 3, the values and ratios quoted, and section 5's results; then no long dashes or abbreviations in any draft.
+import { readFileSync, readdirSync } from "node:fs";
+import { CHECKS, DRAFTS, bare, examples } from "./lib.mjs";
+import * as R from "./reference.mjs";
+import { cardColours, tableColours } from "./consumers.mjs";
+
+const floor2 = (x) => (Math.floor(x * 100) / 100).toFixed(2);
+
+export async function check(t, { facts }) {
+  const readme = readFileSync(`${DRAFTS}/README.md`, "utf8");
+  const section = (from, to) => readme.slice(readme.indexOf(from), to ? readme.indexOf(to) : undefined);
+  const claim = (pattern, text = readme) => { const m = pattern.exec(text); t.ok(m, `the README no longer states ${pattern}`); return m ?? []; };
+  let statements = 0, notChecked = 0;
+  const check = (condition, message) => { statements++; return t.ok(condition, `README: ${message}`); };
+
+  // 1.4: the derived roles of each example, and secondary and info where derived.
+  const ROLE_NAMES = { raised: "surface.raised", hover: "action.primaryHover", pressed: "action.primaryPressed" };
+  const listed = (cell) => (cell === "none" ? {} : Object.fromEntries([...cell.matchAll(/(raised|hover|pressed) `(#[0-9a-f]{6})`/g)].map((m) => [ROLE_NAMES[m[1]], m[2]])));
+  const derivedOf = (tokens) => Object.fromEntries(tokens.derived.map((p) => p.slice(7)).filter((p) => Object.values(ROLE_NAMES).includes(p)).map((p) => [p, R.get(tokens.colour, p)]));
+  const derivedRows = [...section("### 1.4", "### 1.5").matchAll(/^\| ([a-z-]+) \| (.+?) \| (.+?) \|$/gm)].filter((m) => examples[m[1]]);
+  check(derivedRows.length === Object.keys(examples).length, "1.4's table does not list every example");
+  for (const [, name, written, core] of derivedRows) {
+    const asWritten = listed(written);
+    check(JSON.stringify(derivedOf(R.resolve(examples[name]))) === JSON.stringify(asWritten), `1.4: ${name} as written`);
+    check(JSON.stringify(derivedOf(R.resolve(bare(examples[name])))) === JSON.stringify(core === "the same" ? asWritten : listed(core)), `1.4: ${name} with core colours only`);
+    for (const tokens of [R.resolve(examples[name]), R.resolve(bare(examples[name]))]) {
+      if (tokens.derived.includes("colour.text.secondary")) check(tokens.colour.text.secondary === tokens.colour.text.primary, `1.4: ${name}'s secondary`);
+      if (tokens.derived.includes("colour.status.info")) check(tokens.colour.status.info === tokens.colour.action.primary, `1.4: ${name}'s info`);
+    }
+  }
+  // 1.5 and 1.6: sage's accent today, the lowest pair.
+  const [, sageRatio] = claim(/`hex 2F7F86` on sage, accepted today, now reads at (\d\.\d\d):1/);
+  check(facts.refusals.sageRatio?.toFixed(2) === sageRatio, "1.5: sage's hex 2F7F86");
+  const [, lowLook, lowRole, lowRatio] = claim(/lowest: ([a-z-]+)'s `([\w.]+)` on the base, (\d\.\d\d)\)/);
+  const { lowest, lowestConsumer } = facts.contrast;
+  check(lowest.look === lowLook && lowest.foreground === `colour.${lowRole}` && lowest.background === "colour.surface.base" && lowest.ratio.toFixed(2) === lowRatio, "1.6: the lowest pair");
+  // 1.8: the steps OurPoker lacks, and no compact sizes in its looks.
+  const lacking = Object.fromEntries([...section("### 1.8", "### 1.9").matchAll(/^\| `(\w+)` \|.*\(none: ([^)]+)\) \|$/gm)].map((m) => [m[1], m[2]]));
+  check(Object.keys(lacking).join() === "heading,label,bodyLarge", "1.8: the steps OurPoker lacks");
+  for (const name of ["night", "contrast-night", "daylight"]) {
+    const type = examples[name].type;
+    for (const [step, cell] of Object.entries(lacking)) {
+      const v = type[step].$value, rem = /^([\d.]+)rem$/.exec(cell);
+      check(rem ? v.fontSize.value === Number(rem[1]) : cell === "body size, 600" && v.fontSize.value === type.body.$value.fontSize.value && v.fontWeight === 600, `1.8: ${name}'s ${step}`);
+    }
+    check(Object.values(type).every((token) => !token.$extensions), `1.8: ${name} sets a compact size`);
+  }
+  // 1.9: spacing, motion and shadows.
+  for (const m of section("### 1.9", "### 1.10").matchAll(/^\| `space\.([\w.]+)` \| .+? \| spacing\.\w+ (\d+) \| (\d+) \|$/gm)) {
+    for (const [name, file] of Object.entries(examples)) check(R.get(file.space, m[1]).$value.value === Number(["noir", "ivory", "sage"].includes(name) ? m[3] : m[2]), `1.9: ${name}'s space.${m[1]}`);
+  }
+  const durations = [...(claim(/^  - durations .+$/m)[0] ?? "").matchAll(/(\d+)ms\)/g)].map((m) => Number(m[1]));
+  const easings = [...(claim(/^  - easings .+$/m)[0] ?? "").matchAll(/\(([\d., ]+)\)/g)].map((m) => m[1].split(", ").map(Number));
+  const ms = (d) => d.value * (d.unit === "s" ? 1000 : 1);
+  for (const [name, file] of Object.entries(examples)) {
+    check(JSON.stringify(["short", "medium", "long"].map((k) => ms(file.motion.duration[k].$value))) === JSON.stringify(durations), `1.9: ${name}'s durations`);
+    check(JSON.stringify(["standard", "enter", "exit"].map((k) => file.motion.easing[k].$value)) === JSON.stringify(easings), `1.9: ${name}'s easings`);
+  }
+  claim(/The night and contrast-night looks get noir's dark shadows, since OurPoker's looks had none; daylight gets the light looks' shadows in its own text colour/);
+  for (const name of ["night", "contrast-night"]) check(JSON.stringify(examples[name].shadow) === JSON.stringify(examples.noir.shadow), `1.9: ${name}'s shadows`);
+  check(Object.entries(examples.daylight.shadow).every(([k, token]) => token.$value.every((shadow, i) => {
+    const light = examples.ivory.shadow[k].$value[i];
+    return shadow.color.hex === examples.daylight.colour.text.primary.$value.hex && shadow.color.alpha === light.color.alpha
+      && JSON.stringify([shadow.offsetX, shadow.offsetY, shadow.blur, shadow.spread]) === JSON.stringify([light.offsetX, light.offsetY, light.blur, light.spread]);
+  })), "1.9: daylight's shadows");
+  // 1.10 and 1.11: the default instances, the palette's roles and the colour table's entries.
+  const [, w1, w2, w3] = claim(/default instances of Cormorant Garamond, Fraunces and Nunito Sans are weights (\d+), (\d+) and (\d+)/);
+  const wghtDefault = (family) => Object.values(examples).flatMap((f) => f.$extensions["com.clodhub.theme"].fonts).find((r) => r.family === family).files[0].axes.find((a) => a.tag === "wght").default;
+  check([wghtDefault("Cormorant Garamond"), wghtDefault("Fraunces"), wghtDefault("Nunito Sans")].join() === [w1, w2, w3].join(), "1.10: the default instances");
+  const [, paletteRoles] = claim(/from all (\d+) roles/);
+  const [, tableEntries] = claim(/`colourTable` has (\d+) opaque entries/);
+  check(Number(paletteRoles) === facts.contrast.paletteRoles && Number(tableEntries) === facts.contrast.tableEntries, "1.11: the palette's roles or the colour table's entries");
+  // Section 3: the consumers' defaults, their lowest pair, and the shop's readability numbers.
+  const consumerRows = [...section("## 3.", "## 4.").matchAll(/^  \| (noir|ivory|sage|daylight) \| (`#[0-9a-f]{6}`(?:, `#[0-9a-f]{6}`){4}) \|$/gm)];
+  check(consumerRows.length === 4, "section 3's table does not list four looks");
+  for (const [, name, cell] of consumerRows) {
+    const tokens = R.resolve(bare(examples[name]));
+    const table = tableColours(tokens), cards = cardColours(tokens);
+    check([table.table, table.tableEdge, cards.paper, cards.paperText, cards.paperAccent].map((c) => `\`${c}\``).join(", ") === cell, `section 3: ${name}'s defaults`);
+  }
+  const [, consumerLook, consumerColour, consumerRatio] = claim(/lowest: ([a-z-]+) without extras, `(\w+)` at (\d\.\d\d)\)/);
+  check(lowestConsumer.look === consumerLook && lowestConsumer.variant === "with core colours only" && lowestConsumer.foreground === consumerColour && lowestConsumer.ratio.toFixed(2) === consumerRatio, "section 3: the consumers' lowest pair");
+  const on = (colour, name, ground) => floor2(R.contrast(colour, R.grounds(R.resolve(examples[name]))[ground]));
+  const [, ivOld, ivOldR, ivNew, ivNewR] = claim(/ivory's hover `(#\w{6})` \((\d\.\d\d):1 as link text\) becomes `(#\w{6})` \((\d\.\d\d):1\)/);
+  check(on(ivOld, "ivory", "surface.base") === ivOldR && on(ivNew, "ivory", "surface.base") === ivNewR && R.resolve(examples.ivory).colour.action.primaryHover === ivNew, "section 3: ivory's hover");
+  const [, sgOld, sgOldR, sgNew, sgNewR] = claim(/sage's hover `(#\w{6})` \((\d\.\d\d):1\) becomes `(#\w{6})` \((\d\.\d\d):1\)/);
+  check(on(sgOld, "sage", "surface.base") === sgOldR && on(sgNew, "sage", "surface.base") === sgNewR && R.resolve(examples.sage).colour.action.primaryHover === sgNew, "section 3: sage's hover");
+  const [, nrOld, nrPanel, nrRaised, nrNew, nrNewPanel, nrNewRaised] = claim(/noir's pressed `(#\w{6})` \((\d\.\d\d):1 on panels, (\d\.\d\d):1 on raised areas\) becomes `(#\w{6})` \((\d+\.\d\d):1 and (\d\.\d\d):1\)/);
+  check(on(nrOld, "noir", "surface.default") === nrPanel && on(nrOld, "noir", "surface.raised") === nrRaised && on(nrNew, "noir", "surface.default") === nrNewPanel
+    && on(nrNew, "noir", "surface.raised") === nrNewRaised && R.resolve(examples.noir).colour.action.primaryPressed === nrNew, "section 3: noir's pressed");
+  const [, badgeIvory, badgeSage] = claim(/reads at (\d\.\d\d):1 on ivory and (\d\.\d\d):1 on sage/);
+  check(on(R.resolve(examples.ivory).colour.status.success, "ivory", "surface.raised") === badgeIvory && on(R.resolve(examples.sage).colour.status.success, "sage", "surface.raised") === badgeSage, "section 3: the badge");
+
+  // Section 5: each script's results, and the details the checks confirm.
+  const results = section("## 5.", "## 6.");
+  const row = (script) => claim(new RegExp(`^\\| \`${script.replace(".", "\\.")}\` \\| .+ \\| (.+) \\|$`, "m"), results)[1] ?? "";
+  const numbers = (cell, pattern) => (pattern.exec(cell) ?? []).slice(1);
+  const f = facts;
+  const [ex, refused, malformed, documents, parts] = numbers(row("check-schema.mjs"), /(\d+) examples valid; (\d+) of (\d+) malformed files refused; (\d+) documents valid; `TokenFile` and its (\d+) parts/);
+  check(Number(ex) === f.schema.examples && Number(refused) === f.schema.refused && Number(malformed) === f.schema.malformed && Number(documents) === f.schema.documents && Number(parts) === f.schema.parts, "section 5: check-schema.mjs");
+  const [exact, cases] = numbers(row("check-rules.mjs"), /(\d+) of (\d+) rule cases/);
+  check(Number(exact) === f.rules.exact && Number(cases) === f.rules.cases, "section 5: check-rules.mjs");
+  const [low1, low1Look, low1Role, low2, low2Look, low2Colour] = numbers(row("check-contrast.mjs"), /lowest (\d\.\d\d) \(([a-z-]+)'s `([\w.]+)` on the base\) and (\d\.\d\d) \(([a-z-]+) without extras, `(\w+)`\)/);
+  check(low1 === lowest.ratio.toFixed(2) && low1Look === lowest.look && `colour.${low1Role}` === lowest.foreground && low2 === lowestConsumer.ratio.toFixed(2) && low2Look === lowestConsumer.look && low2Colour === lowestConsumer.foreground, "section 5: check-contrast.mjs");
+  const [settings, resolutions, accepted, refusedResolutions] = numbers(row("check-refusals.mjs"), /(\d+) settings and (\d+) resolutions: (\d+) accepted, (\d+) refused/);
+  check(Number(settings) === f.refusals.settings && Number(resolutions) === f.refusals.resolutions && Number(accepted) === f.refusals.accepted && Number(refusedResolutions) === f.refusals.refused, "section 5: check-refusals.mjs");
+  const [byteFixtures, alphas] = numbers(row("check-alpha.mjs"), /(\d+) fixtures; (\d+) alphas/);
+  check(Number(byteFixtures) === f.alpha.fixtures && Number(alphas) === f.alpha.alphas, "section 5: check-alpha.mjs");
+  const [fontCount, licenceCount] = numbers(row("check-font-files.mjs"), /(\d+) font files, (\d+) licences/);
+  check(Number(fontCount) === f.fontFiles.files && Number(licenceCount) === f.fontFiles.licences, "section 5: check-font-files.mjs");
+  const [shopValues, pokerValues] = numbers(row("check-sources.mjs"), /(\d+) values in each shop look, (\d+) in each OurPoker look/);
+  check(["noir", "ivory", "sage"].every((k) => f.sources.values[k] === Number(shopValues)) && ["night", "contrast-night"].every((k) => f.sources.values[k] === Number(pokerValues)), "section 5: check-sources.mjs");
+  const [scenes] = numbers(row("check-background.mjs"), /(\d+) scenes/);
+  check(Number(scenes) === f.background.scenes, "section 5: check-background.mjs");
+  const [hostFonts, hostLicences, gradlePassed, gradleRefused] = numbers(row("check-hosts.mjs"), /(\d+) font files and (\d+) licences for each host; the Gradle check passes (\d+) cases and refuses (\d+) changed digest/);
+  check(Object.values(f.hosts.counts).every(([files, licences]) => files === Number(hostFonts) && licences === Number(hostLicences)), "section 5: check-hosts.mjs, the records");
+  if (f.hosts.gradle.ran) check(Number(gradlePassed) === f.hosts.gradle.passed && Number(gradleRefused) === f.hosts.gradle.refused, "section 5: check-hosts.mjs, the Gradle check");
+  else { notChecked++; t.skip("section 5's Gradle numbers: the Gradle check did not run"); }
+  const [matched, outcomes] = numbers(row("selection.py"), /(\d+) of (\d+) outcomes/);
+  check(Number(matched) === f.selection.matched && Number(outcomes) === f.selection.outcomes, "section 5: selection.py");
+  const [shopPairs, otherPairs] = numbers(results, /fail (\d+) pairs on the shop looks and (\d+) on the others/);
+  check(f.refusals.shopRefusedPairs.join() === shopPairs && f.refusals.otherRefusedPairs.join() === otherPairs, "section 5: the refused colours' pairs");
+  const [blackHover, blackPressed] = numbers(results, /derived hover \((\d\.\d\d):1 under onPrimary\) and pressed \((\d\.\d\d):1\)/);
+  check(blackHover === f.refusals.blackHover.toFixed(2) && blackPressed === f.refusals.blackPressed.toFixed(2), "section 5: the black test look");
+  const statedNumbers = numbers(results, /accepted with onPrimary `(#[0-9a-f]{6})`: the look's white reads at (\d\.\d\d), (\d\.\d\d) and (\d\.\d\d) on the primary, hover and pressed colours, black at (\d\.\d\d), (\d\.\d\d) and (\d\.\d\d)/);
+  check(JSON.stringify(statedNumbers) === JSON.stringify([f.refusals.statedOnPrimary, ...f.refusals.statedWhite.map((x) => x.toFixed(2)), ...f.refusals.statedBlack.map((x) => x.toFixed(2))]), "section 5: hex 767676 on the black test look");
+  const [greyOnPrimary, greyHover, greyPressed] = numbers(results, /keeps the look's white onPrimary \((\d+\.\d\d):1 or more\) and is refused for its derived hover \((\d\.\d\d):1 as text on the surfaces\) and pressed \((\d\.\d\d):1\)/);
+  check(greyOnPrimary === f.refusals.greyOnPrimary.toFixed(2) && greyHover === f.refusals.greyHover.toFixed(2) && greyPressed === f.refusals.greyPressed.toFixed(2), "section 5: hex 000000 on the grey test look");
+
+  // Text: no long dashes and no abbreviations in any draft, the checks included.
+  const files = [...["theme.json", "animated-background.json", "theme.tokens.schema.json", "README.md"].map((f) => `${DRAFTS}/${f}`),
+    ...readdirSync(`${DRAFTS}/examples`).map((f) => `${DRAFTS}/examples/${f}`),
+    ...readdirSync(CHECKS, { recursive: true }).filter((f) => /\.(mjs|py|json)$/.test(f)).map((f) => `${CHECKS}/${f}`)];
+  for (const path of files) {
+    const text = readFileSync(path, "utf8");
+    t.ok(!/[\u2014\u2013]/.test(text), `${path} has a long dash`);
+    t.ok(!/\b(e\.g\.|i\.e\.)/.test(text), `${path} has an abbreviation`);
+  }
+
+  // Last: the count of statements this table gives, against the count checked and the count that could not be.
+  const [statementClaim] = numbers(row("check-readme.mjs"), /(\d+) statements/);
+  t.ok(Number(statementClaim) === statements + notChecked, `README: section 5 gives ${statementClaim} statements; ${statements} were checked and ${notChecked} could not be`);
+  t.facts = { statements, notChecked, files: files.length };
+  t.summary = `${statements} statements of the README checked as written${notChecked ? ` and ${notChecked} not checked` : ""}, section 5's results among them; ${files.length} files without long dashes or abbreviations`;
+}
