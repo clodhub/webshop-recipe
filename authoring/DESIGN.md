@@ -562,9 +562,20 @@ George authorised ClodHub's foundation round: themes, icon collections, forms, t
     - `src/app/files/[name]/route.ts`;
     - `scripts/files-export.ts` and `scripts/files-import.ts`;
     - `tests/files.e2e.test.ts`.
+- **Forms** (slot `forms`, `form-class`, web only): radix-forms 0.1.0 is preferred, and base-forms 0.1.0 is chosen by an answer.
+  - **First uses:**
+    - the member sign-up's details (`src/app/[locale]/inscribe/[sessionId]/sign-up.tsx`: name and email);
+    - the staff PIN (`src/ui/pin-gate.tsx`: a password field).
+
+    Labels and messages come from the shop's texts in each language. The booking and gift card forms keep their own controls, because they need dates, choices, amounts and a terms box, which the class does not offer.
+  - **Waits for the class to offer three things:**
+    - `autocomplete` on a field. Without it, the name and email fields fail WCAG 2.1 success criterion 1.3.5, "Identify Input Purpose".
+    - `inputMode`, so the PIN keeps its number pad.
+    - A submission the form waits for, with its button disabled meanwhile, so a request is not sent twice.
+  - **Storefront files:** `src/features/forms.ts` with its stand-in, and `src/ui/form.tsx`, which mounts the form in a client component.
 - **Proofs:**
   - **Answer sets:** one installs files with filesystem-objects on the owner's machine, and one installs them with s3-objects on Netlify, simulated.
-  - **Each provider swap must keep the shop working with no file changed outside the slot:** lucide-icons and tabler-icons, filesystem-objects and s3-objects (through export and import), and the dark and light looks.
+  - **Each provider swap must keep the shop working with no file changed outside the slot:** lucide-icons and tabler-icons, radix-forms and base-forms, filesystem-objects and s3-objects (through export and import), and the dark and light looks.
   - **The e2e tests check:**
     - the icons render with their labels;
     - every refusal on the files page;
