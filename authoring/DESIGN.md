@@ -532,7 +532,8 @@ The recipe must install a generic version of the app that still works: no domain
 
     The 18 changed class folders reach clodhub/classes in one pull request.
   - **The apps:** they show the sections. Their next slice gives them their own design, makes their interface tests read the shop, and retakes their screenshots. They must ship with `shop-catalogue-http` 2.0.0.
-- **0.4.0, the recipe on `main`, not published:** it carries the icons, the shop files, the forms and the hosts' upload limit, and the theme on its branch (`theme-2.0`) joins it at 0.4.0. `npm start` and `npm run dev` listen on `localhost` only, and the trial and `try_install.py` check it (FINDINGS 57).
+- **0.4.0 (George, 2 December):** 0.3.0 with the payments fix only: stripe-payments 0.3.0, whose Checkout sends `managed_payments[enabled]=false`, since Stripe refuses every website payment of an account that has Managed Payments on by default. Another builder makes it on its own branch from tag v0.3.0.
+- **0.5.0, the recipe on `main`, not published:** it carries the icons, the shop files, the forms, the hosts' upload limit and the payments fix (stripe-payments 0.3.0, commit 3fe71f1, archive `f1676c43…`), and the theme on its branch (`theme-2.0`) joins it at 0.5.0. `npm start` and `npm run dev` listen on `localhost` only, and the trial and `try_install.py` check it (FINDINGS 57).
 
 ## Shared foundations in the shop (ClodHub's round, 1 and 2 December)
 

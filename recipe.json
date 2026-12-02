@@ -1,7 +1,7 @@
 {
   "format": 3,
   "name": "pkg:clod/com.clodhub/webshop-recipe",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "title": "Web Shop",
   "summary": "A website in one or more languages for any business that sells services by appointment: a catalogue with prices, online booking with deposits and refunds, gift cards, promotion packs, member prices, staff pages and uploads, legal pages and cookie consent, on the owner's machine, Netlify or Vercel.",
   "category": "commerce",
@@ -188,7 +188,7 @@
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/stripe-payments",
-        "version": "0.2.0"
+        "version": "0.3.0"
       },
       "configuration": {},
       "includedWhen": "booking || giftCards || promotions"
