@@ -547,6 +547,12 @@ George authorised ClodHub's foundation round: themes, icon collections, forms, t
     - the header's menu button: `menu` and `x`, each labelled from `Header.openMenu` and `Header.closeMenu` in the shop's language, and the button named by them alone;
     - beside their text, hidden from assistive technology: booking (`calendar`) on the home page's booking button and a service's book button; basket (`shopping-cart`) on the booking page's basket; back (`arrow-left`) on the back buttons of the booking and gift card forms and the success pages' links home; confirmation (`check`) on a confirmed booking and a bought gift card.
   - **What stays as it is:** a catalogue item's `icon` stays an image, and the apps keep their platform icons.
+  - **With the first app** (ClodHub, 2 December), when the recipe gains its `targets` question:
+    - the slot gets `includedWhen: "'web' in targets"`;
+    - the application's `icon-collection` requirement becomes optional;
+    - the native adapters keep native icons.
+
+    Not before: a condition naming `targets` needs that question to exist. The evaluator checks only the selected platforms, so a web-only icon provider still fits a design that also builds apps.
 - **Shop files** (slot `files`, `object-storage-class` 1.0.0, server only, optional): staff upload pictures and documents that pages and promotions can show.
   - **When it is installed:** only when the answer `files` is `yes`; the default is `no`. The slot is named apart from its class, and the storefront's port is `object-storage`.
   - **Which component**, by the job `files`:
