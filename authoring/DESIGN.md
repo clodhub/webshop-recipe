@@ -595,6 +595,13 @@ George authorised ClodHub's foundation round: themes, icon collections, forms, t
     - the member sign-up's name and email (`src/app/[locale]/inscribe/[sessionId]/sign-up.tsx`) need `autocomplete` on a field, without which they fail WCAG 2.1 success criterion 1.3.5, "Identify Input Purpose";
     - the staff PIN (`src/ui/pin-gate.tsx`) needs `inputMode`, to keep its number pad;
     - both need a submission the form waits for, with its button disabled meanwhile, so a request is not sent twice.
+  - **ClodHub has confirmed all three** (2 December): optional `autocomplete` and `inputMode`, passed through unchanged by both providers, and an `onSubmit` returning a promise that disables repeated submissions. The shop still handles request errors itself.
+  - **When the refreshed class and its browser checks are ready,** the slot moves to them. Then:
+    - the desk gets its disabled button back;
+    - the sign-up and the PIN move onto the slot;
+    - the swap proof is run again.
+
+    Until then the form work stays where it is.
 
     The booking and gift card forms keep their own controls, because they need dates, choices, amounts and a terms box, which the class does not offer.
   - **Storefront files:**
