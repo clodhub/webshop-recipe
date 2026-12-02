@@ -17,9 +17,10 @@ Drafts for ClodHub's review of the shared theme class (root `.opencode/knowledge
 
 ### 1.1 One look per component
 
-- A theme component ships one look: `theme.tokens.json` and its fonts under `fonts/`, both below the component's folder (`components/<slot>/`).
-- Both recipes name the slot `theme`. The `look` answer selects the component through a job whose candidates carry `includedWhen` conditions (`examples/recipe-selection.json`); the question sets nothing in the theme.
-- The class has one setting, `primaryColour` (label grammar, default `none`), a brand colour written `hex C9A84C`. The web shop's `accentColour` question sets it.
+- Each look is its own provider of `com.clodhub/theme` 2.0.0, filling the slot `theme` in both recipes; there is no separate `theme-look` port. A provider ships one look: `theme.tokens.json` and its fonts under `fonts/`, both below the component's folder (`components/<slot>/`). The providers' shared renderer copies are generated from a common source and checked by the class.
+- The providers, as `classes/prepare_theme_candidates.py` names them: `theme` (night), `theme-high-contrast` (contrast-night), `theme-daylight`, `theme-noir`, `theme-ivory` and `theme-sage`.
+- The `look` answer selects the provider through a job whose candidates carry `includedWhen` conditions (`examples/recipe-selection.json`); the question sets nothing in the theme.
+- The class has one setting, `primaryColour` (label grammar, not required), a brand colour written `hex C9A84C`. Each provider declares its default, `none`, in its manifest (`component.json`) and its visual definition (`visual/definition.json`). The web shop's `accentColour` question sets it.
 - Proposed `theme-class` 2.0.0: provides `com.clodhub/theme` 2.0.0 with today's module map (web and windows `web/index.ts`, server `server/index.ts`, android `android/src/main/java`, ios, macos and tvos `apple/Sources`); requires nothing; settings `primaryColour` only.
 - Proposed `animated-background-class` 1.0.0: provides `com.clodhub/animated-background` 1.0.0 (web, windows, android, ios, macos, tvos); requires `com.clodhub/theme` 2.0.0; settings `style` (slug), `density` and `speed` (integers).
 
@@ -53,7 +54,7 @@ General roles. Core roles are required; optional ones get the default in 1.4 whe
 | `colour.status.error`, `.success`, `.warning` | core | Errors and refusals; done and confirmed; needs attention |
 | `colour.status.info` | optional | Neutral notices |
 
-Extras: `colour.extra.<name>` holds optional named colours for particular consumers, any camel case name a consumer documents. The theme passes them on and derives none; a consumer reads one with `extraColour` and derives its own default from the core roles when the look leaves it out. Names documented in these drafts:
+Extras: `colour.extra.<name>` holds optional named colours for particular consumers. The class keeps no closed list of names: each consumer documents the camel case names it reads. The theme passes extras on and derives none; the defaults belong to the consumers, each reading an extra with `extraColour` and deriving its own default from the core roles when the look leaves it out. The names already tested are kept:
 
 | Extra | Documented by | Default when absent |
 |---|---|---|
@@ -454,8 +455,8 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
 - The 0.13.0 candidate's `webHostConfig` already takes `scheme`, `fontCss` and `fonts`. The application passes the theme's values, and web-host checks the font files and licences against their digests, copies them, and writes `theme-fonts.css` and the `color-scheme` meta tag, in web and desktop builds. Every application's `vite.config.ts` reads the same, whatever the look: `webHostConfig({ mode, root, settings, colours: colourTable(tokens()), scheme: shellAppearance(tokens()).scheme, fontCss: fontFaceRules(tokens()), fonts: fontFiles(tokens(), "web") })`.
 
 **OurPoker's theme providers**
-- `theme` becomes `theme-night` and `theme-lounge`; `theme-high-contrast` becomes `theme-contrast-night` and `theme-contrast-lounge`; `daylight` would be a fifth.
-- Each ships its `theme.tokens.json`, with today's game and background colours as extras (lounge's background extras: `#e2cdaa`, `#ffc878`, `#f0e1c8`). It also ships the web and server modules, and public Swift and Kotlin (package `com.clodhub.theme`): the derivation, the `primaryColour` override and the colour helpers.
+- `theme` keeps one look, night, and `theme-high-contrast` one, contrast-night; `theme-daylight` is new (1.1). Today's lounge looks have no provider.
+- Each ships its `theme.tokens.json`, with today's game and background colours as extras. It also ships the web and server modules, and public Swift and Kotlin (package `com.clodhub.theme`): the derivation, the `primaryColour` override and the colour helpers.
 - `themes.json`, `ThemeSet`, `build-tokens.ts` and the background code leave them.
 - A new `animated-background` component takes `background.ts`, `BackgroundMath`, `ThemeBackgroundView` and `ThemeBackground`, and adds the extras, the stopping and the reduced-motion behaviour of 1.13.
 
@@ -488,7 +489,7 @@ So `bg-shop-accent` becomes `bg-action-primary` and `text-shop-text-soft` become
   - `vite.config.ts` passes the theme's values to `webHostConfig`, as above; `apple/generate-project.ts` passes `fonts: fontFiles(tokens(), "apple")` to `renderApple`, and `android/generate-project.ts` passes `fonts: fontFiles(tokens(), "android")` and `applicationRoot: ".."` to `renderAndroid`, its Gradle project being `android/`. OurPoker's looks package no fonts, so the lists are empty until a look with fonts fills the slot;
   - `Background` and `PokerBackground` become `AnimatedBackground` and `AnimatedBackgroundView`, on the screens and with the scenes and glyphs of `examples/ourpoker-background.json`;
   - places that draw a fixed white on the base read `colour.text.primary`, so a light look works.
-- `recipe.json`: the `theme` slot of class 2.0.0, the look job, a `background` slot, the look question without `theme.themeName` and `application.look`, and web-host's colour names. `INSTRUCTIONS.md`'s `--substitute theme=theme-high-contrast@0.7.0` names a look component instead.
+- `recipe.json`: the `theme` slot of class 2.0.0, the look job, a `background` slot, the look question without `theme.themeName` and `application.look`, and web-host's colour names. `INSTRUCTIONS.md`'s `--substitute theme=theme-high-contrast@0.7.0` names the version of `theme-high-contrast` that provides theme 2.0.0.
 
 **The web shop**
 - site-theme becomes theme-noir, theme-ivory and theme-sage; each ships its token file (the examples), its two families' files under `fonts/` and their notices. The slot `site-theme` becomes `theme`, filled by the look job; `accentColour` sets `theme.primaryColour`.
@@ -612,7 +613,7 @@ The checks are in `checks/`. From the workspace root, `node recipes/webshop/auth
 | `check-web.mjs` | 1.14 against `fixtures/web.json`: the font stacks, also as `cssVariables` gives them; the Tailwind font sizes; durations in `s` and in fractions of `ms` as whole milliseconds; `applyTokens` after another look; `fontFiles` with a slot | 7 font stacks; 16 variables removed |
 | `check-hosts.mjs` | every example's font records through the three hosts' own code: web-host's `fontAssets` and `webHostConfig` in web and desktop builds; apple-host's `renderApple`, its `UIAppFonts` and its copy step into a bundle; android-host's `renderFontAssets` with `applicationRoot` `"."` and `".."`, and the Gradle check it writes, compiled with `kotlinc` under clod's gradle lock | 7 font files and 6 licences for each host; the Gradle check passes 6 cases and refuses 1 changed digest |
 | `selection.py` | `examples/recipe-selection.json`'s outcomes through clod's `World`, `select` and `settings`, the fit check left out (the class is a draft) | 5 of 5 outcomes |
-| `check-readme.mjs` | this README's statements, read from its text: the tables of 1.4, 1.8, 1.9, 1.11, section 3 and this section, and the rules, ratios, counts and values quoted; then no long dashes or abbreviations in any draft | 151 statements |
+| `check-readme.mjs` | this README's statements, read from its text: the providers and the default of 1.1 against `classes/prepare_theme_candidates.py`, the tables of 1.3, 1.4, 1.8, 1.9, 1.11, section 3 and this section, and the rules, ratios, counts and values quoted; then no long dashes or abbreviations in any draft | 154 statements |
 
 The checks share a reference implementation:
 - `reference.mjs`: resolution, the colour helpers, the readable pairs, the rules of 1.12 and the host views;
@@ -628,9 +629,3 @@ Details the checks confirm:
 - The black test look is refused for its derived hover (3.23:1 under onPrimary) and pressed (2.37:1), and accepted with both stated. On it, `hex 767676` is accepted with onPrimary `#000000`: the look's white reads at 4.54, 3.19 and 2.35 on the primary, hover and pressed colours, black at 4.62, 6.57 and 8.93.
 - The grey test look is valid. On it, `hex 000000` keeps the look's white onPrimary (12.63:1 or more) and is refused for its derived hover (3.83:1 as text on the surfaces) and pressed (2.78:1).
 - The translucent test look, night with `text.primary` and `status.error` at alpha 0.8, shows the palette's grounds: its `error` is `#d1595a` drawn over the panel, where the base would give `#d05859`.
-
-## 6. Open questions for ClodHub
-
-1. **Shared code: decided.** One look per component, as these drafts have it. The shared renderer copies are generated from a common source and checked by the class.
-2. **Extra names.** Names are free camel case, so two consumers that both document `paper` would share one colour. Keep a list of documented names in the class, or prefix each by its consumer?
-3. **Naming.** Look components named `theme-<look>`; the slot `theme` in both recipes; OurPoker's four looks, and `daylight`, as components?

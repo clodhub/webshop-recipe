@@ -90,28 +90,28 @@
       {
         "id": "look",
         "ask": "default",
-        "question": "Which look should the game have: night (dark green felt, gold, striped card backs), lounge (warm brown, plain card backs) or daylight (light, with a deep green table)?",
+        "question": "Which look should the game have: night (dark green felt, gold, striped card backs) or daylight (light, with a deep green table)?",
         "askAgent": "The look of the whole application on every device. Pick from any style the request gives; otherwise keep night.",
         "type": "choice",
-        "options": ["night", "lounge", "daylight"],
+        "options": ["night", "daylight"],
         "default": "night",
         "effects": [
           {
             "sets": {
               "background.style": {
-                "map": { "night": "rising", "lounge": "settling", "daylight": "settling" }
+                "map": { "night": "rising", "daylight": "settling" }
               },
               "background.density": {
-                "map": { "night": 100, "lounge": 50, "daylight": 50 }
+                "map": { "night": 100, "daylight": 50 }
               },
               "background.speed": {
-                "map": { "night": 100, "lounge": 50, "daylight": 50 }
+                "map": { "night": 100, "daylight": 50 }
               },
               "card-graphics.backStyle": {
-                "map": { "night": "stripes", "lounge": "plain", "daylight": "plain" }
+                "map": { "night": "stripes", "daylight": "plain" }
               },
               "application.cardBack": {
-                "map": { "night": "stripes", "lounge": "plain", "daylight": "plain" }
+                "map": { "night": "stripes", "daylight": "plain" }
               }
             }
           }
@@ -126,7 +126,7 @@
           "version": "2.0.0",
           "digest": "0000000000000000000000000000000000000000000000000000000000000000"
         },
-        "preferred": { "name": "pkg:clod/com.clodhub/theme-night", "version": "1.0.0" },
+        "preferred": { "name": "pkg:clod/com.clodhub/theme", "version": "1.0.0" },
         "configuration": {},
         "includedWhen": null
       },
@@ -148,16 +148,10 @@
         "slot": "theme",
         "candidates": [
           {
-            "component": "pkg:clod/com.clodhub/theme-night",
+            "component": "pkg:clod/com.clodhub/theme",
             "profile": "any",
             "version": "1.0.0",
             "includedWhen": "look == 'night'"
-          },
-          {
-            "component": "pkg:clod/com.clodhub/theme-lounge",
-            "profile": "any",
-            "version": "1.0.0",
-            "includedWhen": "look == 'lounge'"
           },
           {
             "component": "pkg:clod/com.clodhub/theme-daylight",
@@ -244,9 +238,9 @@
     },
     {
       "recipe": "ourPoker",
-      "answers": { "look": "lounge" },
+      "answers": { "look": "daylight" },
       "selections": {
-        "look": { "component": "pkg:clod/com.clodhub/theme-lounge", "version": "1.0.0", "profile": "any" }
+        "look": { "component": "pkg:clod/com.clodhub/theme-daylight", "version": "1.0.0", "profile": "any" }
       },
       "settings": {
         "background": { "style": "settling", "density": 50, "speed": 50 }

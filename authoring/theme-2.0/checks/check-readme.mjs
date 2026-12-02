@@ -1,8 +1,8 @@
-// The README's statements, read from its text and compared with the drafts and with what the other checks found: the tables of 1.4,
-// 1.8, 1.9, 1.11 and section 3, the values, rules and ratios quoted, and section 5's results; then no long dashes or abbreviations in
-// any draft.
+// The README's statements, read from its text and compared with the drafts and with what the other checks found: the providers and
+// the default of 1.1 against ClodHub's classes/prepare_theme_candidates.py, the tables of 1.3, 1.4, 1.8, 1.9, 1.11 and section 3, the
+// values, rules and ratios quoted, and section 5's results; then no long dashes or abbreviations in any draft.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { CHECKS, DRAFTS, applyPatch, bare, examples, look, read, themeDocument, validateShape } from "./lib.mjs";
+import { CHECKS, DRAFTS, ROOT, applyPatch, bare, examples, look, read, themeDocument, validateShape } from "./lib.mjs";
 import * as R from "./reference.mjs";
 import * as W from "./web.mjs";
 import { cardColours, tableColours } from "./consumers.mjs";
@@ -16,6 +16,19 @@ export async function check(t, { facts }) {
   let statements = 0, notChecked = 0;
   const check = (condition, message) => { statements++; return t.ok(condition, `README: ${message}`); };
 
+  // 1.1: the providers and the setting's default, as ClodHub's candidate preparation fixes them.
+  const candidates = readFileSync(`${ROOT}/classes/prepare_theme_candidates.py`, "utf8");
+  const fixed = Object.fromEntries([...(/^LOOKS = \{([^}]+)\}/m.exec(candidates)?.[1] ?? "").matchAll(/"([\w-]+)": "([\w-]+)"/g)].map((m) => [m[1], m[2]]));
+  const [providersLine] = claim(/^- The providers, as `classes\/prepare_theme_candidates\.py` names them: .+$/m);
+  const stated = Object.fromEntries([...(providersLine ?? "").matchAll(/`(theme[\w-]*)`(?: \(([\w-]+)\))?/g)].map((m) => [m[1], m[2] ?? m[1].replace(/^theme-/, "")]));
+  check(Object.keys(stated).length === 6 && JSON.stringify(stated) === JSON.stringify(fixed) && Object.values(stated).every((name) => examples[name]), "1.1: the providers");
+  const collect = /collect=\[\{"id": "primaryColour"[^}]*\}\]/.exec(candidates)?.[0] ?? "";
+  const [, stateDefault] = claim(/Each provider declares its default, `(\w+)`, in its manifest/);
+  check(collect.includes('"required": False') && collect.includes(`"default": "${stateDefault}"`), "1.1: primaryColour's default");
+  // 1.3: the extras kept, the names the consumers read and the OurPoker looks carry.
+  const kept = [...section("### 1.3", "### 1.4").matchAll(/^\| (`\w+`(?:, `\w+`)*) \| [\w-]+ \| [^|]+ \|$/gm)].flatMap((m) => [...m[1].matchAll(/`(\w+)`/g)].map((x) => x[1])).sort();
+  const consumerNames = [...new Set([...readFileSync(`${CHECKS}/consumers.mjs`, "utf8").matchAll(/(?:extraColour\(tokens, |pick\()"(\w+)"/g)].map((m) => m[1]))].sort();
+  check(kept.length === 8 && kept.join() === consumerNames.join() && ["night", "contrast-night"].every((name) => Object.keys(examples[name].colour.extra).filter((k) => !k.startsWith("$")).sort().join() === kept.join()), "1.3: the extras kept");
   // 1.4: the derived roles of each example, and secondary and info where derived.
   const ROLE_NAMES = { raised: "surface.raised", hover: "action.primaryHover", pressed: "action.primaryPressed" };
   const listed = (cell) => (cell === "none" ? {} : Object.fromEntries([...cell.matchAll(/(raised|hover|pressed) `(#[0-9a-f]{6})`/g)].map((m) => [ROLE_NAMES[m[1]], m[2]])));
@@ -167,7 +180,7 @@ export async function check(t, { facts }) {
   check(on(R.resolve(examples.ivory).colour.status.success, "ivory", "surface.raised") === badgeIvory && on(R.resolve(examples.sage).colour.status.success, "sage", "surface.raised") === badgeSage, "section 3: the badge");
 
   // Section 5: each script's results, and the details the checks confirm.
-  const results = section("## 5.", "## 6.");
+  const results = section("## 5.");
   const row = (script) => claim(new RegExp(`^\\| \`${script.replace(".", "\\.")}\` \\| .+ \\| (.+) \\|$`, "m"), results)[1] ?? "";
   const numbers = (cell, pattern) => (pattern.exec(cell) ?? []).slice(1);
   const f = facts;

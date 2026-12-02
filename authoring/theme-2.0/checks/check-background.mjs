@@ -35,14 +35,13 @@ export async function check(t) {
     const map = findKey(selection, `background.${setting}`)?.map;
     t.ok(map && Object.entries(usage.settings).every(([lookName, settings]) => map[lookName] === settings[setting]), `${setting} differs from recipe-selection.json`);
   }
+  // Today's night look in both providers, which keep it (README 1.1).
   for (const [provider, source] of [["theme", pokerThemes], ["theme-high-contrast", contrastThemes]]) {
-    for (const lookName of ["night", "lounge"]) {
-      const today = source.themes.find((x) => x.name === lookName).background;
-      const settings = usage.settings[lookName];
-      t.ok(today.glowFromTop === (settings.style === "settling") && today.speckUp === (settings.style === "rising") && today.specks === Math.min(120, Math.round(0.8 * settings.density))
-        && Math.abs(today.suitAlpha - (0.2 + 0.003 * settings.density)) < 1e-9 && today.speed === settings.speed / 100, `${provider} ${lookName}: the settings do not draw today's numbers`);
-      t.ok(scenes.every((scene) => scene.glyphs === today.glyphs), `${provider} ${lookName}: glyphs`);
-    }
+    const today = source.themes.find((x) => x.name === "night").background;
+    const settings = usage.settings.night;
+    t.ok(today.glowFromTop === (settings.style === "settling") && today.speckUp === (settings.style === "rising") && today.specks === Math.min(120, Math.round(0.8 * settings.density))
+      && Math.abs(today.suitAlpha - (0.2 + 0.003 * settings.density)) < 1e-9 && today.speed === settings.speed / 100, `${provider} night: the settings do not draw today's numbers`);
+    t.ok(scenes.every((scene) => scene.glyphs === today.glyphs), `${provider} night: glyphs`);
   }
   const named = JSON.stringify(backgroundDocument).match(/OurPoker|lobby|\bhome\b|\bend screen|\btable\b|\bnight\b|\blounge\b/gi);
   t.ok(!named, `animated-background.json names OurPoker's screens or looks: ${named}`);
