@@ -2,7 +2,7 @@
 
 Reference revision: `219d7dc979278f850fe0efd83c5e11eee26c3217` of `george-mcintyre/totalsculpt`. Paths are relative to that repository; `app/` and `lib/` mean `web/apps/beauty-center/src/app/` and `web/apps/beauty-center/src/lib/`.
 
-Everything that names Total Sculpt (brand, wording, prices, contact details, opening hours, images, logos, legal text) stayed behind. The shop's own details come from `implementation/content/` and its text from `implementation/messages/`; the example shop is the invented Example Studio.
+Everything that names Total Sculpt (brand, wording, prices, contact details, opening hours, images, logos, legal text) stayed behind. The shop's own details come from `implementation/content/` and its text from `implementation/messages/`; the example shop is the placeholder Example Shop.
 
 ## Site frame
 
@@ -22,7 +22,7 @@ Everything that names Total Sculpt (brand, wording, prices, contact details, ope
 ## Pages
 
 - `implementation/src/app/[locale]/page.tsx` <- `app/[locale]/page.tsx`: categories, favourites, featured promotions, about, testimonials, contact and opening hours, all from the shop's content and the components.
-- `implementation/src/app/[locale]/services/**` <- `app/[locale]/services/{page,[category]/page,[category]/[treatment]/page}.tsx`: "treatments" are the catalogue's items; the item page offers booking, a gift card and the promotion banner.
+- `implementation/src/app/[locale]/services/**` <- `app/[locale]/services/{page,[category]/page,[category]/[treatment]/page}.tsx`: the catalogue's pages; the item page offers booking, a gift card and the promotion banner.
 - `implementation/src/ui/promotion-banner.tsx` <- `app/[locale]/services/[category]/[treatment]/promotion-banner.tsx`: the pack prices come from the server, priced by promotions.
 - `implementation/src/app/[locale]/about/page.tsx` <- `app/[locale]/about/page.tsx`: the text is the shop's `content/pages/about.<language>.md`.
 - `implementation/src/app/[locale]/legal/[page]/page.tsx` <- `app/[locale]/{privacy,terms,cookies,legal-notice}/page.tsx`: one page for every `content/legal/<name>.<language>.md`; the example texts are new and say they must be replaced.
@@ -38,5 +38,5 @@ Everything that names Total Sculpt (brand, wording, prices, contact details, ope
 ## Content and build
 
 - `implementation/scripts/build-content.ts`, `implementation/src/content/index.ts` <- `web/packages/content/src/{build-catalog,query}.ts`: the catalogue is built with shop-catalogue; pages and legal texts are rendered by `implementation/src/lib/markdown.ts` (new) with the shop's details filled in.
-- `implementation/content/` and `implementation/public/images/shop/`: new example content for Example Studio.
+- `implementation/content/`, `implementation/public/images/example/` and `implementation/public/images/catalogue/`: placeholder example content for Example Shop, written by `authoring/make_example_content.py`.
 - `implementation/src/emails/frame.ts` <- the shared parts of the email bodies in `lib/email.ts` and `lib/email-reservation.ts`, coloured from the theme.

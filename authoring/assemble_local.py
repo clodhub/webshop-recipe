@@ -6,8 +6,9 @@ Usage: python3.12 -B recipes/webshop/authoring/assemble_local.py [--out DIR] [--
 
 It does what an install does with the files, without packing, signing or review: every artefact of the component in each
 slot goes to components/<slot>/, templates are rendered from the settings (component defaults, then --set), the
-storefront's files go to the application root, the example content to examples/content/, and the stand-in of each
-left-out feature replaces its adapter. Then it copies examples/content/ into content/, as the installing agent does. Our
+storefront's files go to the application root, the example content to examples/content/ and its images to
+examples/public/images/, and the stand-in of each left-out feature replaces its adapter. Then it copies examples/content/
+into content/ and examples/public/images/ into public/images/, as the installing agent does. Our
 components are the folders of the workspace's components/ that library.json lists; a slot's component the list does not
 name (fair-shuffle, translations) is ClodHub's folder there, read only. A slot whose component is not built yet is left out.
 The test shops live in /private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/webshop-apps/: the shared app/
@@ -55,8 +56,10 @@ ONLY_WITH = {
     "src/app/api/payments/simulate/route.ts": ["payments"],
     "src/app/api/payments/webhook/route.ts": ["payments"],
 }
-# The recipe owns the example content and installs it under examples/content/; content/ is the shop's own copy.
+# The recipe owns the example content and its images and installs them under examples/; content/ and public/images/ are the
+# shop's own copies.
 CONTENT, EXAMPLE_CONTENT = "content/", "examples/content/"
+IMAGES, EXAMPLE_IMAGES = "public/images/", "examples/public/images/"
 SKIPPED = {"node_modules", ".next", ".DS_Store", "generated", "tsconfig.tsbuildinfo", "next-env.d.ts"}
 APPLICATION_SETTINGS = {"siteAddress": "http://localhost:3000", "defaultLanguage": "en", "booking": True, "homeVisits": False,
                         "giftCards": True, "promotions": True, "memberPricing": False, "live": False}
@@ -64,7 +67,10 @@ APPLICATION_SETTINGS = {"siteAddress": "http://localhost:3000", "defaultLanguage
 
 def installed_path(relative):
     """Where a storefront file (its path under implementation/) is installed in the application."""
-    return EXAMPLE_CONTENT + relative[len(CONTENT):] if relative.startswith(CONTENT) else relative
+    for own, example in ((CONTENT, EXAMPLE_CONTENT), (IMAGES, EXAMPLE_IMAGES)):
+        if relative.startswith(own):
+            return example + relative[len(own):]
+    return relative
 
 
 def read(path):
@@ -159,6 +165,7 @@ def main():
 
     copy_tree(RECIPE / "implementation", out)
     shutil.copytree(out / EXAMPLE_CONTENT, out / CONTENT)
+    shutil.copytree(out / EXAMPLE_IMAGES, out / IMAGES)
     stood_in = []
     for path, needs in STAND_INS.items():
         if all(slot in included for slot in needs):

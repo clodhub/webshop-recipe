@@ -1,11 +1,20 @@
+<!-- placeholder: example content. Replace this file with the shop's own, or remove it, then delete this line. -->
 # Cookie-Richtlinie
 
-Beispieltext: Ersetzen Sie ihn vor der Veröffentlichung der Website durch Ihren eigenen, für Ihr Land geprüften Text.
+Beispieltext: Ersetzen Sie diese Seite vor dem Start der Website durch Ihre eigene, für Ihr Land geprüfte Fassung.
+
+## Was Cookies sind
+
+Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur.
 
 ## Notwendige Cookies
 
-Sie halten die Website am Laufen und lassen sich nicht abschalten: Ihre Cookie-Auswahl, Ihre Sprache und die Anmeldung für das Personal.
+At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis.
 
-## Statistik- und Marketing-Cookies
+## Analyse- und Marketing-Cookies
 
-Sie werden nur verwendet, wenn Sie sie im Cookie-Banner erlauben. Sie können Ihre Wahl jederzeit ändern, indem Sie die Cookies der Website in Ihrem Browser löschen.
+Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit.
+
+## Cookies verwalten
+
+Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus.

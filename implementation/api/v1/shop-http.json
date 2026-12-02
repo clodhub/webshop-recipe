@@ -46,23 +46,23 @@
                 "examples": {
                   "en": {
                     "value": {
-                      "name": "Example Studio",
-                      "legalName": "Example Studio Ltd",
-                      "tagline": "Massage, facials and body care in the heart of town",
-                      "description": "A small studio of experienced therapists. Every treatment is planned around you, in a quiet room, with time to talk before and after.",
+                      "name": "Example Shop",
+                      "legalName": "Example Shop Ltd",
+                      "tagline": "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
+                      "description": "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
                       "siteAddress": "https://www.example.com",
                       "contact": {
                         "email": "hello@example.com",
-                        "phone": "+34 600 000 000",
+                        "phone": "+1 202 555 0123",
                         "whatsapp": null
                       },
                       "address": {
-                        "street": "Calle Ejemplo 1",
-                        "city": "Madrid",
-                        "postalCode": "28001",
+                        "street": "1 Example Street",
+                        "city": "Example Town",
+                        "postalCode": "00000",
                         "region": null,
                         "country": "ES",
-                        "text": "Calle Ejemplo 1, 28001 Madrid"
+                        "text": "1 Example Street, 00000 Example Town"
                       },
                       "position": {
                         "lat": 40.4168,
@@ -205,8 +205,8 @@
                           "minimumMinutes": 60,
                           "travelMinutes": 30,
                           "items": [
-                            "relaxing-massage",
-                            "aromatherapy-massage"
+                            "example-service-1",
+                            "example-service-3"
                           ],
                           "geocoding": false
                         }
@@ -243,8 +243,8 @@
                         "googlePay": false
                       },
                       "images": {
-                        "logo": "https://www.example.com/images/shop/logo.svg",
-                        "hero": "https://www.example.com/images/shop/hero.svg"
+                        "logo": "https://www.example.com/images/example/logo.png",
+                        "hero": "https://www.example.com/images/example/hero.png"
                       },
                       "contract": 1,
                       "language": "en"
@@ -324,7 +324,7 @@
                         {
                           "id": "6a1f00000000000000000010",
                           "secret": "00000000-0000-4000-8000-000000000008",
-                          "snapshot": "{\"id\":\"6a1f00000000000000000010\",\"status\":\"pending\",\"language\":\"en\",\"date\":\"2027-03-06\",\"time\":\"10:00\",\"timeZone\":\"Europe/Madrid\",\"startsAt\":\"2027-03-06T09:00:00.000Z\",\"endsAt\":\"2027-03-06T10:00:00.000Z\",\"minutes\":60,\"services\":[{\"itemSlug\":\"relaxing-massage\",\"itemName\":\"Relaxing Massage\",\"minutes\":60,\"price\":{\"amount\":7000,\"currency\":\"EUR\",\"text\":\"€70\"}}],\"place\":{\"kind\":\"shop\",\"name\":\"Example Studio\",\"address\":\"Calle Ejemplo 1, 28001 Madrid\",\"position\":{\"lat\":40.4168,\"lng\":-3.7038}},\"total\":{\"amount\":7000,\"currency\":\"EUR\",\"text\":\"€70\"},\"calloutFee\":{\"amount\":0,\"currency\":\"EUR\",\"text\":\"€0\"},\"deposit\":{\"amount\":3500,\"currency\":\"EUR\",\"text\":\"€35\"},\"depositPaid\":false,\"balance\":{\"amount\":3500,\"currency\":\"EUR\",\"text\":\"€35\"},\"giftCard\":null,\"memberCode\":null,\"freeCancellationUntil\":\"2027-03-05T09:00:00.000Z\",\"refundOnCancel\":false,\"cancellation\":null,\"cancelUrl\":\"https://www.example.com/reservations/cancel?token=00000000-0000-4000-8000-000000000008\",\"calendarUrl\":\"https://www.example.com/api/v1/bookings/6a1f00000000000000000010/calendar.ics?token=00000000-0000-4000-8000-000000000008\"}",
+                          "snapshot": "{\"id\":\"6a1f00000000000000000010\",\"status\":\"pending\",\"language\":\"en\",\"date\":\"2027-03-06\",\"time\":\"10:00\",\"timeZone\":\"Europe/Madrid\",\"startsAt\":\"2027-03-06T09:00:00.000Z\",\"endsAt\":\"2027-03-06T10:00:00.000Z\",\"minutes\":60,\"services\":[{\"itemSlug\":\"example-service-1\",\"itemName\":\"Example service 1\",\"minutes\":60,\"price\":{\"amount\":5000,\"currency\":\"EUR\",\"text\":\"€50\"}}],\"place\":{\"kind\":\"shop\",\"name\":\"Example Shop\",\"address\":\"1 Example Street, 00000 Example Town\",\"position\":{\"lat\":40.4168,\"lng\":-3.7038}},\"total\":{\"amount\":5000,\"currency\":\"EUR\",\"text\":\"€50\"},\"calloutFee\":{\"amount\":0,\"currency\":\"EUR\",\"text\":\"€0\"},\"deposit\":{\"amount\":2500,\"currency\":\"EUR\",\"text\":\"€25\"},\"depositPaid\":false,\"balance\":{\"amount\":2500,\"currency\":\"EUR\",\"text\":\"€25\"},\"giftCard\":null,\"memberCode\":null,\"freeCancellationUntil\":\"2027-03-05T09:00:00.000Z\",\"refundOnCancel\":false,\"cancellation\":null,\"cancelUrl\":\"https://www.example.com/reservations/cancel?token=00000000-0000-4000-8000-000000000008\",\"calendarUrl\":\"https://www.example.com/api/v1/bookings/6a1f00000000000000000010/calendar.ics?token=00000000-0000-4000-8000-000000000008\"}",
                           "expiresAt": "2027-03-06T10:00:00.000Z"
                         }
                       ],

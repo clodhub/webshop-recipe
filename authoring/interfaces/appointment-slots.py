@@ -30,7 +30,7 @@ schemas = {
                                                           "functions use its zonedInstant and wallTime."},
     "SlotRequest": {"type": "object", "properties": {
         "date": WALL_DATE, "windows": {"type": "array", "items": ref("Window"), "description": "The day's windows in order; none gives no slots."},
-        "timeZone": ZONE, "durationMinutes": {"type": "integer", "minimum": 1, "description": "The whole booking, gaps between treatments included."},
+        "timeZone": ZONE, "durationMinutes": {"type": "integer", "minimum": 1, "description": "The whole booking, gaps between services included."},
         "bufferMinutes": {**MINUTES, "description": "Free time a slot needs before the next busy block and that a busy block keeps after "
                                                     "it; the bufferMinutes setting by default (10; the source used 30 for home visits)."},
         "stepMinutes": {"type": "integer", "minimum": 1, "description": "Minutes between candidate starts; the stepMinutes setting by default (30)."},
@@ -88,6 +88,6 @@ doc = document("com.clodhub/appointment-slots", "The free start times of a day f
                "busy blocks of the shop's calendars, with a buffer after each booking and a fixed step between starts; the instants a "
                "booking occupies, its re-check against busy blocks, and the range to ask calendars for. Takes the com.clodhub/opening-hours module "
                "as an argument for the wall-clock arithmetic.",
-               {"web": "web/index.ts", "server": "server/index.ts"}, methods, schemas, errors)
+               {"web": "web/index.ts", "server": "server/index.ts"}, methods, schemas, errors, version="1.1.0")
 write(doc, CLASS / "appointment-slots.json")
 print("wrote", CLASS / "appointment-slots.json")

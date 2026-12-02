@@ -1,8 +1,9 @@
 // Turns the shop's content folder into src/generated/content.json before each build: the catalogue in every language the
 // site offers (with the shop-catalogue component) and the text pages (about, legal) as HTML. It stops, with a non-zero
-// exit, at an item or a price table row without a price in the shop's currency (scripts/price-rule.ts), and at a shop that
-// offers home visits without its map position, or has one that does not read (scripts/position-rule.ts). A page's line
-// whose shop detail is empty is left out (scripts/page-fill.ts).
+// exit, at an item or a price table row without a price in the shop's currency (scripts/price-rule.ts), at a shop that
+// offers home visits without its map position, or has one that does not read (scripts/position-rule.ts), and at a live
+// shop that still shows the recipe's example content or images (scripts/placeholder-rule.ts). A page's line whose shop
+// detail is empty is left out (scripts/page-fill.ts).
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +14,7 @@ import { settings } from '../src/config.ts';
 import { defaultLocale, locales } from '../src/features/language.ts';
 import { renderMarkdown } from '../src/lib/markdown.ts';
 import { fillPage } from './page-fill.ts';
+import { placeholderFiles, placeholderImages, placeholderRule } from './placeholder-rule.ts';
 import { positionRule } from './position-rule.ts';
 import { priceRule } from './price-rule.ts';
 
@@ -37,16 +39,25 @@ const built = await buildCatalogues({
 });
 const shop = JSON.parse(readFileSync(join(content, 'shop.json'), 'utf8')) as {
   name: string; legalName?: string; email: string; phone?: string;
-  address?: { street?: string; city?: string; postalCode?: string; region?: string }; geo?: unknown;
+  address?: { street?: string; city?: string; postalCode?: string; region?: string }; geo?: unknown; images?: { logo?: string; hero?: string };
 };
 const prices = priceRule(built, currency);
 // The shop offers home visits when the design has their slot (the adapter, not its stand-in) and the setting is on.
 const position = positionRule(shop, settings.homeVisits && existsSync(join(root, 'components', 'home-visits')));
+// The example files and images the shop would show: a live shop refuses them, a simulated one builds with them.
+const examples = placeholderFiles(root, { languages: locales, fileLanguage: catalogueSettings().fileLanguage, defaultLanguage: defaultLocale });
+const exampleImages = placeholderImages(root, [shop.images?.logo, shop.images?.hero, ...Object.values(built.catalogues).flatMap((catalogue) =>
+  catalogue.categories.flatMap((category) => [category.image, ...category.items.flatMap((item) => [item.image, item.icon])]))]);
+const placeholders = settings.live ? placeholderRule(examples, exampleImages) : [];
 for (const warning of prices.warnings) console.warn(`catalogue: ${warning}`);
-if (built.errors.length || prices.refusal.length || position.length) {
+if (!settings.live && examples.length + exampleImages.length > 0) {
+  console.warn(`content: ${examples.length} files and ${exampleImages.length} images are the recipe's examples; a live shop refuses to build with them`);
+}
+if (built.errors.length || prices.refusal.length || position.length || placeholders.length) {
   for (const error of built.errors) console.error(`catalogue: ${error}`);
   for (const line of prices.refusal) console.error(line);
   for (const line of position) console.error(line);
+  for (const line of placeholders) console.error(line);
   process.exit(1);
 }
 

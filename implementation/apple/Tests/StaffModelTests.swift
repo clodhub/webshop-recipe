@@ -153,7 +153,7 @@ final class StaffModelTests: ShopTestCase {
         let path = "/staff/gift-cards/TEST-CODE-PACK"
         transport.queue(try FixtureTransport.answer("gift-cards/staff-gift-card-get.desk", path: path, changing: [
             "code": "TEST-CODE-PACK", "kind": "item", "pack": true, "balance": NSNull(), "sessionsTotal": 5, "sessionsLeft": 5,
-            "item": ["itemSlug": "relaxing-massage", "name": "Relaxing Massage", "minutes": 60],
+            "item": ["itemSlug": "example-service-1", "name": "Example service 1", "minutes": 60],
         ]))
         transport.queue(try FixtureTransport.answer("gift-cards/staff-gift-card-redeem.used-up", path: "\(path)/redemptions", changing: [
             "code": "TEST-CODE-PACK", "sessionsUsed": 1, "sessionsTotal": 5, "sessionsLeft": 4, "fullyRedeemed": false, "taken": NSNull(), "balance": NSNull(),

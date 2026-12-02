@@ -1,5 +1,5 @@
 // The part of Markdown the shop's pages use, turned into HTML: headings, paragraphs, lists, tables, rules, links, bold,
-// italic and code. Everything else is shown as text: no raw HTML passes through.
+// italic and code. HTML comments are left out, and everything else is shown as text: no raw HTML passes through.
 
 const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -47,6 +47,12 @@ export function renderMarkdown(source: string): Rendered {
   while (index < lines.length) {
     const line = lines[index];
     if (!line.trim()) {
+      index++;
+      continue;
+    }
+    // A comment, such as the example content's placeholder marker, is not shown.
+    if (line.trim().startsWith('<!--')) {
+      while (index < lines.length && !lines[index].includes('-->')) index++;
       index++;
       continue;
     }

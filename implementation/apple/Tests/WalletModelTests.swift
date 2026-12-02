@@ -34,7 +34,7 @@ final class WalletModelTests: ShopTestCase {
 
         try transport.queue("reservations/booking-cancel.refunded", "reservations/booking-get.cancelled")
         let answer = await wallet.cancel(entry)
-        XCTAssertEqual(answer?.refund.amount.text, "€35")
+        XCTAssertEqual(answer?.refund.amount.text, "€25")
         XCTAssertEqual(transport.body(of: 1)["token"] as? String, "00000000-0000-4000-8000-000000000004")
         XCTAssertEqual(wallet.bookings.first?.booking.status, .cancelled)
         XCTAssertTrue(center.removed.contains("booking-6a1f00000000000000000006-1440"))

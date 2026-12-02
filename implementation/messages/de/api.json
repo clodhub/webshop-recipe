@@ -5,7 +5,7 @@
     "scheduleMissing": "Bitte wählen Sie die Öffnungszeiten, die gelten sollen.",
     "unknownSchedule": "Diese Öffnungszeiten gibt es nicht. Bitte wählen Sie andere.",
     "invalidDate": "Bitte wählen Sie einen Tag.",
-    "noServices": "Bitte wählen Sie mindestens eine Behandlung.",
+    "noServices": "Bitte wählen Sie mindestens eine Leistung.",
     "missingToken": "Der geheime Code fehlt. Bitte verwenden Sie den Link aus Ihrer E-Mail.",
     "notConfirmed": "Diese Buchung ist noch nicht bestätigt. Sie verfällt von selbst, wenn die Anzahlung nicht bezahlt wird.",
     "purchaseNotFound": "Wir konnten diesen Kauf nicht finden.",

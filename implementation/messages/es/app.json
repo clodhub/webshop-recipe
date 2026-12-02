@@ -35,10 +35,6 @@
     "catalogue": {
       "from": "Desde {price}",
       "prices": "Duraciones y precios",
-      "benefits": "Beneficios",
-      "whatToExpect": "Qué esperar",
-      "recommendedFor": "Recomendado para",
-      "aftercare": "Cuidados después",
       "bookOption": "Reservar {label}",
       "atHome": "También a domicilio",
       "asGift": "Se puede regalar",

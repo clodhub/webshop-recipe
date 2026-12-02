@@ -1,11 +1,20 @@
+<!-- placeholder: example content. Replace this file with the shop's own, or remove it, then delete this line. -->
 # Cookie policy
 
-Example text: replace it with your own, checked for your country, before the site goes live.
+Example text: replace this page with your own, checked for your country, before the site goes live.
+
+## What cookies are
+
+Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur.
 
 ## Essential cookies
 
-These keep the site working and cannot be switched off: your cookie choices, your language, and sign-in for staff.
+At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis.
 
 ## Analytics and marketing cookies
 
-Used only if you allow them in the cookie banner. You can change your choice at any time by deleting the site's cookies in your browser.
+Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit.
+
+## Managing cookies
+
+Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus.

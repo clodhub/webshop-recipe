@@ -14,8 +14,8 @@ CLASS = HERE.parents[3] / "classes" / "site-metadata-class"
 TYPES_FILE = HERE.parents[3] / "components" / "site-metadata" / "implementation" / "server" / "business-types.ts"
 BUSINESS_TYPES = re.findall(r'"([A-Za-z]+)"', TYPES_FILE.read_text(encoding="utf-8").split("=", 1)[1])
 LANGUAGE = {"type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$", "description": "A language code such as en, es or pt-BR."}
-PATH = {"type": "string", "pattern": "^/[^?#\\s]*$", "description": "A page path without the language prefix, such as / or /services/massages."}
-ADDRESS = {"type": "string", "description": "An http or https address such as https://studio.example.com (a site may live under a path)."}
+PATH = {"type": "string", "pattern": "^/[^?#\\s]*$", "description": "A page path without the language prefix, such as / or /services/example-category-1."}
+ADDRESS = {"type": "string", "description": "An http or https address such as https://shop.example.com (a site may live under a path)."}
 
 schemas = {
     "BusinessType": {"enum": BUSINESS_TYPES, "description": "LocalBusiness or a schema.org type below it, as of schema.org 30.1."},
@@ -101,6 +101,6 @@ methods = [
 doc = document("com.clodhub/site-metadata", "What search engines and link previews read about a shop's site: schema.org structured data for the "
                "business, page metadata in the shape Next.js generateMetadata returns with an address for each language, sitemap.xml and "
                "robots.txt. Server only.",
-               {"server": "server/index.ts"}, methods, schemas, errors)
+               {"server": "server/index.ts"}, methods, schemas, errors, version="1.1.0")
 write(doc, CLASS / "site-metadata.json")
 print("wrote", CLASS / "site-metadata.json", f"({len(BUSINESS_TYPES)} business types)")

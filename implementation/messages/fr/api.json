@@ -5,7 +5,7 @@
     "scheduleMissing": "Choisissez les horaires à appliquer, s'il vous plaît.",
     "unknownSchedule": "Ces horaires n'existent pas. Choisissez-en d'autres, s'il vous plaît.",
     "invalidDate": "Choisissez un jour, s'il vous plaît.",
-    "noServices": "Choisissez au moins un soin, s'il vous plaît.",
+    "noServices": "Choisissez au moins une prestation, s'il vous plaît.",
     "missingToken": "Le code secret manque. Utilisez le lien de votre e-mail, s'il vous plaît.",
     "notConfirmed": "Cette réservation n'est pas encore confirmée. Elle prend fin d'elle-même si l'acompte n'est pas payé.",
     "purchaseNotFound": "Nous n'avons pas trouvé cet achat.",

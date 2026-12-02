@@ -152,8 +152,7 @@ schemas = {
         "memberCode": {"type": "string", "description": "A member voucher code as typed."},
         "giftCardCode": {"type": "string", "description": "A gift card code as typed."}},
         "required": ["date", "time", "name", "phone", "email", "items"],
-        "description": "The body of the booking form, as the source's POST /api/reserve took it (itemSlug for treatmentSlug, language for locale, "
-                       "memberCode for specialPricingCode)."},
+        "description": "The body of a booking request."},
     "ReserveResult": {"oneOf": [
         {"type": "object", "properties": {"ok": {"const": True}, "kind": {"const": "ignored"}, "path": {"type": "string", "description": "The home page path to answer with."}},
          "required": ["ok", "kind", "path"], "description": "The honeypot was filled: nothing was stored."},
@@ -288,7 +287,7 @@ schemas = {
         "description": "What the application emails about. Every event carries the stored reservation (with both tokens) and its language."},
     "EventLabels": {"type": "object", "additionalProperties": {"type": "string"},
                     "description": "The words of the calendar event text, English by default (DEFAULT_LABELS): client, phone, email, notes, items, gap, "
-                                   "totalDuration, minutes, more, homeVisitMark, homeVisit, address, instructions, calloutFee, travel, treatmentTime, "
+                                   "totalDuration, minutes, more, homeVisitMark, homeVisit, address, instructions, calloutFee, travel, serviceTime, "
                                    "memberCode, giftCard, deposit, balance, and language (for amounts). {minutes} and {count} are replaced."},
     "EventText": {"type": "object", "properties": {"summary": TEXT, "description": TEXT}, "required": ["summary", "description"], "additionalProperties": False},
     "Reservations": {"type": "object", "description": "The booking service over one store and its collaborators."},
@@ -351,7 +350,7 @@ doc = document("com.clodhub/reservations", "The shop's bookings: availability fr
                "checked and priced (member prices, gift cards, home visits, deposits), the deposit paid through a checkout or an app's payment sheet, "
                "the booking read by its id and the customer's token or by the customer's address, and cancellation by the customer or the owner. "
                "Server only; every collaborator is passed in, and emails are the application's (notify).",
-               {"server": "server/index.ts"}, methods, schemas, errors)
+               {"server": "server/index.ts"}, methods, schemas, errors, version="2.0.0")
 write(doc, CLASS / "reservations.json")
 
 DATE_VALUE = {"type": "object", "properties": {"$date": {"type": "string", "format": "date-time"}}, "required": ["$date"],

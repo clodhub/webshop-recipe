@@ -2,10 +2,10 @@
   "app": {
     "tabs": {
       "home": "Start",
-      "services": "Behandlungen",
+      "services": "Leistungen",
       "giftCards": "Gutscheine",
       "wallet": "Wallet",
-      "shop": "Das Studio"
+      "shop": "Das Geschäft"
     },
     "common": {
       "loading": "Wird geladen",
@@ -17,7 +17,7 @@
       "offline": "Keine Verbindung: Sie sehen den zuletzt geladenen Stand.",
       "failed": "Das hat nicht geklappt. Bitte versuchen Sie es erneut.",
       "noConnection": "Keine Verbindung. Bitte versuchen Sie es erneut, sobald Sie online sind.",
-      "noAddress": "Diese App kennt die Adresse des Studios noch nicht.",
+      "noAddress": "Diese App kennt die Adresse des Geschäfts noch nicht.",
       "minutes": "{count} Min.",
       "dateAtTime": "{date} um {time}",
       "fillIn": "Bitte füllen Sie alle Felder aus, die nicht als optional markiert sind."
@@ -26,7 +26,7 @@
       "welcome": "Willkommen bei {shop}",
       "nextBooking": "Ihr nächster Termin",
       "noBooking": "Sie haben keinen anstehenden Termin.",
-      "book": "Behandlung buchen",
+      "book": "Leistung buchen",
       "promotions": "Angebote",
       "packOf": "Paket mit {count}",
       "percentOff": "{percent} % Rabatt",
@@ -35,14 +35,10 @@
     "catalogue": {
       "from": "Ab {price}",
       "prices": "Dauer und Preise",
-      "benefits": "Wirkung",
-      "whatToExpect": "Ablauf",
-      "recommendedFor": "Empfohlen für",
-      "aftercare": "Danach",
       "bookOption": "{label} buchen",
       "atHome": "Auch bei Ihnen zu Hause",
       "asGift": "Als Gutschein erhältlich",
-      "empty": "Noch keine Behandlungen."
+      "empty": "Noch keine Leistungen."
     },
     "booking": {
       "title": "{service} buchen",
@@ -54,7 +50,7 @@
       "name": "Name",
       "phone": "Telefon",
       "email": "E-Mail",
-      "message": "Nachricht an das Studio (optional)",
+      "message": "Nachricht an das Geschäft (optional)",
       "memberCode": "Mitgliedscode (optional)",
       "giftCardCode": "Gutscheincode (optional)",
       "summary": "Ihre Buchung",
@@ -95,7 +91,7 @@
     },
     "verification": {
       "title": "E-Mail-Adresse bestätigen",
-      "explain": "Das Studio schickt Ihnen einen Code per E-Mail. Geben Sie ihn hier ein, um zu zeigen, dass die Adresse Ihnen gehört.",
+      "explain": "Das Geschäft schickt Ihnen einen Code per E-Mail. Geben Sie ihn hier ein, um zu zeigen, dass die Adresse Ihnen gehört.",
       "send": "Code senden",
       "sent": "Ein Code ist unterwegs an {email}.",
       "code": "Code",
@@ -136,9 +132,9 @@
       "statusMemberExpired": "Abgelaufen"
     },
     "gifts": {
-      "intro": "Verschenken Sie einen Betrag oder eine Behandlung. Ein Gutschein ist {days} Tage gültig.",
+      "intro": "Verschenken Sie einen Betrag oder eine Leistung. Ein Gutschein ist {days} Tage gültig.",
       "amount": "Einen Betrag",
-      "service": "Eine Behandlung",
+      "service": "Eine Leistung",
       "from": "Von",
       "for": "Für",
       "yourName": "Ihr Name",
@@ -148,7 +144,7 @@
       "message": "Eine Nachricht für die beschenkte Person (optional)",
       "buy": "Für {amount} kaufen",
       "doneTitle": "Vielen Dank",
-      "doneText": "Der Gutschein ist in Ihrer Wallet, und das Studio schickt ihn per E-Mail an {email}."
+      "doneText": "Der Gutschein ist in Ihrer Wallet, und das Geschäft schickt ihn per E-Mail an {email}."
     },
     "shop": {
       "hours": "Öffnungszeiten",
@@ -189,7 +185,7 @@
       "recipient": "Für {name}",
       "sender": "Von {name}",
       "bought": "Gekauft am {date}",
-      "given": "Vom Studio geschenkt am {date}",
+      "given": "Vom Geschäft geschenkt am {date}",
       "usedUpOn": "Eingelöst am {date}",
       "useSession": "Eine Sitzung einlösen",
       "amountToTake": "Abzubuchender Betrag",
@@ -197,7 +193,7 @@
       "sessionUsed": "Sitzung eingelöst. Verbleibende Sitzungen: {left} von {total}.",
       "amountTaken": "Abgebucht: {taken}. Restguthaben: {balance}.",
       "usedUp": "Der Gutschein ist jetzt vollständig eingelöst.",
-      "discountAll": "{percent} % Rabatt auf alle Behandlungen",
+      "discountAll": "{percent} % Rabatt auf alle Leistungen",
       "discountSome": "{percent} % Rabatt auf: {services}",
       "hours": "Geltende Öffnungszeiten",
       "hoursText": "Wählen Sie die geltenden Öffnungszeiten. Neue Buchungen richten sich sofort danach.",

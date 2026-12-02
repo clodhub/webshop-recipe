@@ -3,9 +3,10 @@ import type { Catalogue, CatalogueItem, ErrorCode } from '../shop-catalogue.ts';
 import { guarded, refuser, requestedLanguage, tagged, type Messages, type MoneyOf } from './http.ts';
 
 type Option = { label: string; minutes: number | null; price: number };
+type Section = { heading: string; paragraphs: readonly string[]; bullets: readonly string[] };
 type Item = {
-  slug: string; categorySlug: string; title: string; description: string; options: readonly Option[]; benefits: readonly string[];
-  whatToExpect: string | null; recommendedFor: readonly string[]; aftercare: readonly string[]; icon: string | null; image: string | null;
+  slug: string; categorySlug: string; title: string; summary: string; options: readonly Option[]; sections: readonly Section[];
+  icon: string | null; image: string | null;
 };
 
 export type ShopCatalogueServices = {
@@ -29,9 +30,9 @@ export async function getCatalogue(request: Request, services: ShopCatalogueServ
     const money = (amount: number) => services.money(amount, language);
     const { atHome, asGift } = services.offers(language);
     const item = (entry: Item): CatalogueItem => ({
-      slug: entry.slug, categorySlug: entry.categorySlug, title: entry.title, description: entry.description,
+      slug: entry.slug, categorySlug: entry.categorySlug, title: entry.title, summary: entry.summary,
       options: entry.options.map((option) => ({ label: option.label, minutes: option.minutes, price: money(option.price) })),
-      sections: { benefits: [...entry.benefits], whatToExpect: entry.whatToExpect, recommendedFor: [...entry.recommendedFor], aftercare: [...entry.aftercare] },
+      sections: entry.sections.map((section) => ({ heading: section.heading, paragraphs: [...section.paragraphs], bullets: [...section.bullets] })),
       icon: entry.icon, image: services.address(entry.image), atHome: atHome.has(entry.slug), asGift: asGift.has(entry.slug),
     });
     const answer: Catalogue = {

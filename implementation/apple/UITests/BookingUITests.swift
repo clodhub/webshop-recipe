@@ -11,11 +11,11 @@ final class BookingUITests: ShopUITestCase {
         shot("01-home")
         services.tap()
 
-        let massage = app.buttons["category-massage"]
-        XCTAssertTrue(massage.waitForExistence(timeout: 30))
+        let category = app.buttons["category-example-category-1"]
+        XCTAssertTrue(category.waitForExistence(timeout: 30))
         shot("02-services")
-        massage.tap()
-        let item = app.buttons["item-relaxing-massage"]
+        category.tap()
+        let item = app.buttons["item-example-service-1"]
         XCTAssertTrue(item.waitForExistence(timeout: 10))
         shot("03-category")
         item.tap()
@@ -118,7 +118,7 @@ final class BookingUITests: ShopUITestCase {
         tab("Wallet").tap()
         let booked = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "wallet-booking-")).firstMatch
         XCTAssertTrue(booked.waitForExistence(timeout: 30))
-        XCTAssertTrue(booked.label.contains("Relaxing Massage"), booked.label)
+        XCTAssertTrue(booked.label.contains("Example service 1"), booked.label)
         XCTAssertTrue(booked.label.contains("Confirmed"), booked.label)
         shot("13-wallet")
     }
@@ -196,10 +196,10 @@ final class BookingUITests: ShopUITestCase {
         XCTAssertTrue(services.waitForExistence(timeout: 60), "the app speaks the shop's Spanish")
         shot("23-es-larger-text-home")
         services.tap()
-        let massage = app.buttons["category-massage"]
-        XCTAssertTrue(massage.waitForExistence(timeout: 30))
-        massage.tap()
-        let item = app.buttons["item-relaxing-massage"]
+        let category = app.buttons["category-example-category-1"]
+        XCTAssertTrue(category.waitForExistence(timeout: 30))
+        category.tap()
+        let item = app.buttons["item-example-service-1"]
         XCTAssertTrue(item.waitForExistence(timeout: 10))
         item.tap()
         let book = app.buttons["book-60"]

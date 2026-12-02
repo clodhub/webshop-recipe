@@ -1,8 +1,9 @@
 // The booking feature end to end, over HTTP, against a running copy of the shop. The tests that pay with the simulated payments
 // or read the simulated email are skipped on a live shop. Run it with the server's own environment plus SHOP_URL:
 //   SHOP_URL=http://localhost:3101 ADMIN_PIN=... STAFF_PIN=... CALENDAR_FEED_TOKEN=... [EMAIL_BUSINESS=...] node --test tests/booking.e2e.test.ts
-// The catalogue is the example one (Relaxing Massage, Deep Facial). The shop's languages, price, deposit and currency and
-// the features it offers are read from what it serves (tests/e2e-shop.ts); a part whose feature is off is skipped. The
+// The services come from the shop's catalogue: the first with a 60-minute option (offered at home when any is), and another
+// with one that is not offered at home. The shop's languages, price, deposit and currency and the features it offers are read
+// from what it serves (tests/e2e-shop.ts); a part whose feature is off is skipped. The
 // customers book in English, which must be one of the shop's languages, and in another of its languages when it has one;
 // the shop's own copies are in its main language, and their subjects are checked when that is English. The cancellation
 // links are followed from the emails, read from the owner's outbox (/api/admin/outbox). With EMAIL_BUSINESS the shop's
@@ -12,7 +13,7 @@
 // skipped; without STAFF_PIN, CALENDAR_FEED_TOKEN or EMAIL_BUSINESS, the checks that need them are.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { business, emptyContact, heading, languages, money, pageLanguage, prefix, priceRows, service } from './e2e-shop.ts';
+import { business, emptyContact, heading, languages, money, pageLanguage, prefix, priceRows, service, serviceWith, services } from './e2e-shop.ts';
 
 const base = (process.env.SHOP_URL ?? '').replace(/\/$/, '');
 const adminPin = process.env.ADMIN_PIN ?? '';
@@ -30,7 +31,12 @@ const simulated = skip || (live ? 'the shop is live: this test pays or reads ema
 const main = site?.main ?? 'en';
 const en = prefix('en', main);
 const run = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
-const ITEM = 'relaxing-massage';
+const atHome = base ? (await services(base)).some((item) => item.atHome) : false;
+const first = base ? await serviceWith(base, 60, (item) => item.atHome || !atHome) : null;
+const ITEM = first?.slug ?? '';
+// A service with a 60-minute option that is not offered at home, and the first's shortest option below 60 minutes.
+const OTHER = base ? (await serviceWith(base, 60, (item) => item.slug !== ITEM && !item.atHome, 'besides the first, not offered at home')).slug : '';
+const SHORT = first?.minutes.filter((minutes) => minutes < 60).sort((a, b) => a - b)[0] ?? null;
 
 type Json = Record<string, unknown>;
 type Slot = { start: string; end: string };
@@ -101,7 +107,7 @@ async function givenCard(gift: Json): Promise<string | null> {
   if ((await call('/api/gift-cards/validate?code=AAAA-AAAA-AAAA')).status === 404) return null;
   await signIn();
   const issued = await call('/api/gift-cards/admin-create', {
-    cookie: adminCookie, body: { recipientName: 'Fran Example', recipientEmail: `given-${run}@example.com`, senderName: 'Example Studio', senderEmail: 'hello@example.com', language: 'en', ...gift },
+    cookie: adminCookie, body: { recipientName: 'Fran Example', recipientEmail: `given-${run}@example.com`, senderName: 'Example Shop', senderEmail: 'hello@example.com', language: 'en', ...gift },
   });
   if (issued.status === 404) return null;
   assert.equal(issued.status, 200, JSON.stringify(issued.body));
@@ -185,7 +191,7 @@ function request(fields: Json): Json {
   return { items: [{ itemSlug: ITEM, minutes: 60 }], name: 'Sam Example', phone: '+34 600 000 001', message: 'First visit', language: 'en', ...fields };
 }
 
-// What a 60-minute Relaxing Massage costs and the deposit asked for it, from the shop's booking summary: the deposit is a
+// What the first service costs for 60 minutes and the deposit asked for it, from the shop's booking summary: the deposit is a
 // whole percent of the price (the shop's deposit answer), 0 when it asks none.
 let terms: Promise<{ price: number; deposit: number; percent: number }> | null = null;
 function bookingTerms(): Promise<{ price: number; deposit: number; percent: number }> {
@@ -233,8 +239,8 @@ test("the booking pages answer in each of the shop's languages, and not in anoth
     for (const path of ['/reserve/cancelled', '/reservations/cancel']) assert.equal((await call(`${prefix(language, main)}${path}`)).status, 200, `${prefix(language, main)}${path}`);
   }
   for (const language of missing) assert.equal((await call(`/${language}/reserve`)).status, 404, `/${language}/reserve: the shop does not offer ${language}`);
-  const massage = await service(base, ITEM, 'en');
-  assert.ok((await call(`${en}/reserve?item=${ITEM}&minutes=60`)).text.includes(massage.name), `the booking page offers ${massage.name}`);
+  const chosen = await service(base, ITEM, 'en');
+  assert.ok((await call(`${en}/reserve?item=${ITEM}&minutes=60`)).text.includes(chosen.name), `the booking page offers ${chosen.name}`);
   for (const path of ['/reserve/success?booked=1', '/reserve/cancelled', '/reservations/cancel?token=none', '/admin/schedule']) {
     assert.equal((await call(`${en}${path}`)).status, 200, `${en}${path}`);
   }
@@ -283,8 +289,8 @@ test('a booking: summary, the deposit paid (or, with none asked, confirmed at on
   }
   const customer = await emailTo(email, (subject) => subject.startsWith('Your booking is confirmed'));
   assert.deepEqual(emptyContact(customer.html), [], 'the confirmation leaves out the contact details the shop does not have');
-  const massage = await service(base, ITEM, 'en');
-  assert.ok(customer.html.includes(massage.name));
+  const booked = await service(base, ITEM, 'en');
+  assert.ok(customer.html.includes(booked.name));
   if (deposit > 0) assert.ok(customer.html.includes('free of charge'), 'the customer is told until when the deposit is refunded');
   const link = cancelLink(customer);
   assert.ok(link.startsWith(`${en}/reservations/cancel?token=`), link);
@@ -297,7 +303,7 @@ test('a booking: summary, the deposit paid (or, with none asked, confirmed at on
     assert.ok(customer.html.includes(money(deposit, currency, 'en')), `the email gives the deposit paid, ${money(deposit, currency, 'en')}`);
     assert.ok(paymentPage.includes(money(deposit, currency, main)), `the payment page asks for the deposit, ${money(deposit, currency, main)}`);
   }
-  const shown = priceRows((await call(massage.path)).text).find((row) => row.minutes === 60);
+  const shown = priceRows((await call(booked.path)).text).find((row) => row.minutes === 60);
   assert.equal(shown?.price, money(price, currency, 'en'), "the service's page shows the price the booking charges");
   const owner = await businessCopy('New booking', email, hasCancelLink);
   if (owner) assert.notEqual(tokenOf(cancelLink(owner)), tokenOf(link), "the owner's link is its own");
@@ -500,10 +506,12 @@ test('a home visit inside the area adds the call-out fee; outside it, or for a s
   if (owner) assert.ok(owner.html.includes('Calle Mayor 1') && owner.html.includes('Second floor'), "the address is in the business's copy");
   const outside = await call('/api/reserve', { body: request({ date, time: slot.start, email: `far-${run}@example.com`, isHomeVisit: true, homeVisitAddress: { ...home, ...far } }) });
   assert.deepEqual([outside.status, outside.body.code], [400, 'OUTSIDE_AREA']);
-  const facial = await call('/api/reserve', { body: request({ date, time: slot.start, email: `facial-${run}@example.com`, isHomeVisit: true, items: [{ itemSlug: 'deep-facial', minutes: 60 }], homeVisitAddress: { ...home, ...near } }) });
-  assert.equal(facial.body.code, 'HOME_VISIT_INELIGIBLE');
-  const short = await call('/api/reserve', { body: request({ date, time: slot.start, email: `short-${run}@example.com`, isHomeVisit: true, items: [{ itemSlug: ITEM, minutes: 45 }], homeVisitAddress: { ...home, ...near } }) });
-  assert.equal(short.body.code, 'HOME_VISIT_TOO_SHORT');
+  const notAtHome = await call('/api/reserve', { body: request({ date, time: slot.start, email: `other-${run}@example.com`, isHomeVisit: true, items: [{ itemSlug: OTHER, minutes: 60 }], homeVisitAddress: { ...home, ...near } }) });
+  assert.equal(notAtHome.body.code, 'HOME_VISIT_INELIGIBLE');
+  if (SHORT !== null) {
+    const short = await call('/api/reserve', { body: request({ date, time: slot.start, email: `short-${run}@example.com`, isHomeVisit: true, items: [{ itemSlug: ITEM, minutes: SHORT }], homeVisitAddress: { ...home, ...near } }) });
+    assert.equal(short.body.code, 'HOME_VISIT_TOO_SHORT');
+  }
   const lookup = await call('/api/home-visits/geocode', { body: home });
   assert.ok([200, 503].includes(lookup.status), 'found, or no geocoding service set up');
 });
@@ -513,7 +521,7 @@ test('a gift card that covers the deposit confirms the booking at once, and hold
   await signIn();
   const issued = await call('/api/gift-cards/admin-create', {
     cookie: adminCookie,
-    body: { kind: 'item', itemSlug: ITEM, minutes: 60, recipientName: 'Alex Example', recipientEmail: `gift-${run}@example.com`, senderName: 'Example Studio', senderEmail: 'hello@example.com', language: 'en' },
+    body: { kind: 'item', itemSlug: ITEM, minutes: 60, recipientName: 'Alex Example', recipientEmail: `gift-${run}@example.com`, senderName: 'Example Shop', senderEmail: 'hello@example.com', language: 'en' },
   });
   if (issued.status === 404) return context.skip('gift cards are off in this copy: only promotion packs are sold');
   assert.equal(issued.status, 200, JSON.stringify(issued.body));
@@ -521,7 +529,7 @@ test('a gift card that covers the deposit confirms the booking at once, and hold
   const { price } = await bookingTerms();
   const quote = await call('/api/reserve/quote', { body: request({ giftCardCode: code }) });
   assert.deepEqual([quote.body.giftCard, quote.body.deposit], [{ status: 'applied', value: price }, 0]);
-  const other = await call('/api/reserve/quote', { body: request({ giftCardCode: code, items: [{ itemSlug: 'deep-facial', minutes: 60 }] }) });
+  const other = await call('/api/reserve/quote', { body: request({ giftCardCode: code, items: [{ itemSlug: OTHER, minutes: 60 }] }) });
   assert.equal((other.body.giftCard as Json).status, 'not_applicable');
   const { date, slot } = await freeSlot(24);
   const email = `card-${run}@example.com`;
@@ -540,7 +548,7 @@ test('a member code gives the member price in the summary and in the booking', {
   await signIn();
   const plan = await call('/api/member-pricing/plans', {
     cookie: adminCookie,
-    body: { title: { en: 'Friends' }, conditions: { en: 'For friends of the studio' }, mode: 'discount', discountPercent: 20, allItems: true, itemSlugs: [], categorySlugs: [], validity: { amount: 1, unit: 'year' } },
+    body: { title: { en: 'Friends' }, conditions: { en: 'For friends of the shop' }, mode: 'discount', discountPercent: 20, allItems: true, itemSlugs: [], categorySlugs: [], validity: { amount: 1, unit: 'year' } },
   });
   if (plan.status === 404) return context.skip('member prices are off in this copy');
   assert.equal(plan.status, 201, JSON.stringify(plan.body));

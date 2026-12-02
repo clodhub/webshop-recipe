@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
+import { money, services } from './e2e-shop.ts';
 
 const SHOP = (process.env.SHOP_URL ?? '').replace(/\/+$/, '');
 const API = `${SHOP}/api/v1`;
@@ -30,6 +31,16 @@ const on: Json = shop?.features ?? {};
 const MAIN: string = shop?.defaultLanguage ?? 'en';
 const OTHER: string | null = (shop?.languages ?? []).includes('es') && MAIN !== 'es' ? 'es' : (shop?.languages ?? []).find((language: string) => language !== MAIN) ?? null;
 const DEPOSIT_PERCENT: number = shop?.booking?.depositPercent ?? 0;
+// The service the tests book and give: the first with a 60-minute option, offered at home when any service is.
+const offered = SHOP ? await services(SHOP, MAIN) : [];
+const ITEM: string = (offered.find((item) => item.minutes.includes(60) && (item.atHome || !offered.some((other) => other.atHome))) ?? { slug: '' }).slug;
+// Its 60-minute price, as the catalogue gives it.
+const PRICE: number = SHOP && ITEM
+  ? ((await (await fetch(`${API}/catalogue?language=${MAIN}`)).json()) as Json).categories.flatMap((category: Json) => category.items)
+    .find((item: Json) => item.slug === ITEM).options.find((option: Json) => option.minutes === 60).price.amount
+  : 0;
+// The price with the member plan's 20 percent discount, rounded as member-pricing rounds it.
+const MEMBER_PRICE = Math.round((PRICE * 80) / 100);
 const LIVE = shop?.live === true;
 const deposit = (total: number) => Math.round((total * DEPOSIT_PERCENT) / 100);
 const ready = !SHOP ? 'SHOP_URL is not set' : !ADMIN_PIN || !STAFF_PIN ? 'ADMIN_PIN and STAFF_PIN are not set' : false;
@@ -138,7 +149,7 @@ async function title(slug: string, language: string): Promise<string> {
   return catalogue.categories.flatMap((category: Json) => category.items).find((item: Json) => item.slug === slug).title;
 }
 const email = (name: string) => `${name}-${RUN}@example.com`;
-const line = (itemSlug = 'relaxing-massage', minutes = 60) => ({ itemSlug, minutes });
+const line = (itemSlug = ITEM, minutes = 60) => ({ itemSlug, minutes });
 const customer = (name: string) => ({ name: 'Sam Example', phone: '+34 600 000 001', email: email(name), language: 'en' });
 
 // The first free start of the first day from `offset` with one.
@@ -183,15 +194,20 @@ test('the catalogue: every item with its options and sections, in the asked lang
   assert.equal(catalogue.status, 200);
   assert.equal(catalogue.json.language, asked);
   const items = catalogue.json.categories.flatMap((category: Json) => category.items);
-  const massage = items.find((item: Json) => item.slug === 'relaxing-massage');
-  if (OTHER) assert.notEqual(massage.title, (await title('relaxing-massage', MAIN)), 'the title is in the asked language');
-  const hour = massage.options.find((option: Json) => option.minutes === 60);
-  assert.equal(hour.price.amount, 7000);
+  const item = items.find((entry: Json) => entry.slug === ITEM);
+  if (OTHER) assert.notEqual(item.title, (await title(ITEM, MAIN)), 'the title is in the asked language');
+  const hour = item.options.find((option: Json) => option.minutes === 60);
+  assert.ok(Number.isSafeInteger(hour.price.amount) && hour.price.amount > 0);
   assert.equal(hour.price.currency, shop?.currency);
-  assert.match(hour.price.text, /70/);
-  assert.equal(massage.atHome, Boolean(on.homeVisits));
-  assert.equal(massage.asGift, Boolean(on.giftCards));
-  assert.ok(Array.isArray(massage.sections.benefits));
+  assert.equal(hour.price.text, money(hour.price.amount, hour.price.currency, asked), 'the price is written for the asked language');
+  if (!on.homeVisits) assert.equal(item.atHome, false);
+  assert.equal(item.asGift, Boolean(on.giftCards));
+  for (const entry of items) {
+    for (const section of entry.sections) {
+      assert.ok(typeof section.heading === 'string' && section.heading.length > 0 && Array.isArray(section.paragraphs) && Array.isArray(section.bullets));
+      assert.ok(section.paragraphs.length + section.bullets.length > 0, `${entry.slug}: ${section.heading} has text`);
+    }
+  }
   assert.equal((await api(`/catalogue?language=${asked}`, { headers: { 'if-none-match': catalogue.headers.get('etag') ?? '' } })).status, 304);
 });
 
@@ -266,7 +282,7 @@ test('a booking from its quote to the simulated payment, its calendar file and i
 
   const quote = await api('/bookings/quote', { body: { language: 'en', lines: [line()], date: FIRST, time: first.time }, record: 'reservations/booking-quote.deposit' });
   assert.equal(quote.status, 200, quote.text);
-  assert.deepEqual([quote.json.total.amount, quote.json.deposit.amount, quote.json.balance.amount], [7000, deposit(7000), 7000 - deposit(7000)]);
+  assert.deepEqual([quote.json.total.amount, quote.json.deposit.amount, quote.json.balance.amount], [PRICE, deposit(PRICE), PRICE - deposit(PRICE)]);
   assert.equal(quote.json.depositPercent, DEPOSIT_PERCENT);
   assert.equal(quote.json.freeCancellationUntil, new Date(Date.parse(first.startsAt) - (shop?.booking.freeCancellationHours ?? 24) * 3_600_000).toISOString());
   refused(await api('/bookings/quote', { body: { language: 'en' } }), 400, 'MISSING_FIELDS');
@@ -288,8 +304,8 @@ test('a booking from its quote to the simulated payment, its calendar file and i
   assert.equal(confirmed.json.status, 'confirmed');
   assert.equal(confirmed.json.depositPaid, true);
   assert.equal(confirmed.json.refundOnCancel, true);
-  assert.equal(confirmed.json.services[0].itemName, await title('relaxing-massage', shown));
-  assert.equal(confirmed.json.deposit.amount, deposit(7000));
+  assert.equal(confirmed.json.services[0].itemName, await title(ITEM, shown));
+  assert.equal(confirmed.json.deposit.amount, deposit(PRICE));
   assert.equal(confirmed.json.place.kind, 'shop');
   assert.equal(confirmed.json.startsAt, first.startsAt);
   assert.match(confirmed.json.cancelUrl, /\/reservations\/cancel\?token=/);
@@ -310,7 +326,7 @@ test('a booking from its quote to the simulated payment, its calendar file and i
 
   const cancelled = await api(`/bookings/${id}/cancel`, { body: { token, language: 'en' }, record: 'reservations/booking-cancel.refunded' });
   assert.equal(cancelled.status, 200, cancelled.text);
-  assert.deepEqual([cancelled.json.status, cancelled.json.refund.status, cancelled.json.refund.amount.amount], ['cancelled', 'refunded', deposit(7000)]);
+  assert.deepEqual([cancelled.json.status, cancelled.json.refund.status, cancelled.json.refund.amount.amount], ['cancelled', 'refunded', deposit(PRICE)]);
   refused(await api(`/bookings/${id}/cancel`, { body: { token }, record: 'reservations/booking-cancel.already-cancelled' }), 400, 'ALREADY_CANCELLED');
   const after = await api(`/bookings/${id}?token=${token}`, { record: 'reservations/booking-get.cancelled' });
   assert.deepEqual([after.json.status, after.json.cancellation.by, after.json.cancellation.refund], ['cancelled', 'customer', 'refunded']);
@@ -368,10 +384,10 @@ test('an app\'s payment sheet for the deposit, simulated while the site is not l
   assert.match(sheet.json.payment.id, /^pi_sim_[0-9a-f]{24}$/, 'a payment for the sheet, not a checkout');
   await paid(sheet.json.payment.id, 'payments/payment-simulate.sheet-paid');
   const booking = await api(`/bookings/${sheet.json.id}?token=${sheet.json.token}`);
-  assert.deepEqual([booking.json.status, booking.json.depositPaid, booking.json.deposit.amount], ['confirmed', true, deposit(7000)]);
+  assert.deepEqual([booking.json.status, booking.json.depositPaid, booking.json.deposit.amount], ['confirmed', true, deposit(PRICE)]);
   await emailTo(email('sheet'), (subject) => subject.startsWith('Your booking is confirmed'));
   const cancelled = await api(`/bookings/${sheet.json.id}/cancel`, { body: { token: sheet.json.token } });
-  assert.deepEqual([cancelled.status, cancelled.json.refund.status, cancelled.json.refund.amount.amount], [200, 'refunded', deposit(7000)]);
+  assert.deepEqual([cancelled.status, cancelled.json.refund.status, cancelled.json.refund.amount.amount], [200, 'refunded', deposit(PRICE)]);
 
   const later = await freeTime(4);
   const other = await api('/bookings', { body: { ...customer('sheet-left'), lines: [line()], ...later, payment: 'sheet', sheetApiVersion: '2026-02-25.clover' } });
@@ -392,7 +408,7 @@ test('a home visit: the call-out fee in the quote, and the address as the bookin
   const far = { lat: -at.lat, lng: at.lng > 0 ? at.lng - 180 : at.lng + 180 };
   const quote = await api('/bookings/quote', { body: { language: 'en', lines: [line()], homeVisit: near }, record: 'reservations/booking-quote.home-visit' });
   assert.equal(quote.json.homeVisit.status, 'inside');
-  assert.equal(quote.json.total.amount, 7000 + quote.json.calloutFee.amount);
+  assert.equal(quote.json.total.amount, PRICE + quote.json.calloutFee.amount);
   assert.equal((await api('/bookings/quote', { body: { lines: [line()], homeVisit: far } })).json.homeVisit.status, 'outside');
   const { date, time } = await freeTime(2, 60, true);
   const home = { street: 'Calle Mayor 1', city: 'Madrid', postalCode: '28013', notes: 'Second floor', ...near };
@@ -415,7 +431,7 @@ test('a home visit with nothing to pay needs its customer\'s verificationToken',
     // An amount card the admin gives pays the visit and its call-out fee.
     const given = await fetch(`${SHOP}/api/gift-cards/admin-create`, {
       method: 'POST', headers: { authorization: `Bearer ${await signIn('admin')}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ kind: 'amount', amount: total, recipientName: 'Kim Home', recipientEmail: email('home-card'), senderName: 'Example Studio', senderEmail: 'hello@example.com', language: 'en' }),
+      body: JSON.stringify({ kind: 'amount', amount: total, recipientName: 'Kim Home', recipientEmail: email('home-card'), senderName: 'Example Shop', senderEmail: 'hello@example.com', language: 'en' }),
     });
     assert.equal(given.status, 200, await given.clone().text());
     giftCardCode = ((await given.json()) as { code: string }).code;
@@ -432,7 +448,7 @@ test('a home visit with nothing to pay needs its customer\'s verificationToken',
 test('a member code: the member and the plan for its holder and the desk, and member prices in the quote', simulated(needs('memberPricing')), async () => {
   const admin = await signIn('admin');
   const plan = await site('/api/member-pricing/plans', admin, {
-    title: { en: 'Friends', es: 'Amigos' }, conditions: { en: 'For friends of the studio' }, mode: 'discount', discountPercent: 20, allItems: true,
+    title: { en: 'Friends', es: 'Amigos' }, conditions: { en: 'For friends of the shop' }, mode: 'discount', discountPercent: 20, allItems: true,
     itemSlugs: [], categorySlugs: [], validity: { amount: 1, unit: 'year' },
   });
   assert.equal(plan.status, 201, plan.text);
@@ -455,8 +471,8 @@ test('a member code: the member and the plan for its holder and the desk, and me
 
   if (!on.booking) return;
   const quote = await api('/bookings/quote', { body: { language: 'en', lines: [line()], memberCode: memberCode.toLowerCase() }, record: 'reservations/booking-quote.member' });
-  assert.deepEqual([quote.json.member.status, quote.json.lines[0].price.amount, quote.json.lines[0].listPrice.amount], ['applied', 5600, 7000]);
-  assert.deepEqual([quote.json.member.saving.amount, quote.json.total.amount, quote.json.deposit.amount], [1400, 5600, deposit(5600)]);
+  assert.deepEqual([quote.json.member.status, quote.json.lines[0].price.amount, quote.json.lines[0].listPrice.amount], ['applied', MEMBER_PRICE, PRICE]);
+  assert.deepEqual([quote.json.member.saving.amount, quote.json.total.amount, quote.json.deposit.amount], [PRICE - MEMBER_PRICE, MEMBER_PRICE, deposit(MEMBER_PRICE)]);
 });
 
 // Gift cards and promotions' packs are bought by a confirmed address, and an app brings back what a confirmed address has: the
@@ -520,7 +536,7 @@ test('a gift card bought, paid, looked up by its holder and used up at the desk 
   const options = await api('/gift-cards/options?language=en', { record: 'gift-cards/gift-card-options.en' });
   assert.equal(options.status, 200);
   assert.ok(options.json.amounts.length > 0);
-  assert.ok(options.json.items.some((item: Json) => item.itemSlug === 'relaxing-massage'));
+  assert.ok(options.json.items.some((item: Json) => item.itemSlug === ITEM));
   const buyer = { name: 'Alex Buyer', email: email('buyer') };
   const recipient = { name: 'Jo Recipient', email: email('recipient') };
   const amount = options.json.amounts[0].amount as number;
@@ -587,7 +603,7 @@ test('a gift card bought, paid, looked up by its holder and used up at the desk 
 test('a gift card for a service pays the whole deposit: the booking is confirmed with nothing to pay', simulated(needs('booking', 'giftCards')), async () => {
   const buyer = { name: 'Alex Buyer', email: email('buyer') };
   const recipient = { name: 'Jo Recipient', email: email('treat') };
-  const bought = await api('/gift-cards/purchases', { body: { language: 'en', gift: { kind: 'item', itemSlug: 'relaxing-massage', minutes: 60 }, buyer, recipient }, cookie: verifiedCookie });
+  const bought = await api('/gift-cards/purchases', { body: { language: 'en', gift: { kind: 'item', itemSlug: ITEM, minutes: 60 }, buyer, recipient }, cookie: verifiedCookie });
   assert.equal(bought.status, 201, bought.text);
   await paid(bought.json.payment.id);
   const code = CODE.exec((await emailTo(recipient.email)).html)?.[0] ?? '';
@@ -600,13 +616,13 @@ test('a gift card for a service pays the whole deposit: the booking is confirmed
   assert.equal(made.status, 201, made.text);
   assert.deepEqual([made.json.status, made.json.payment], ['confirmed', null]);
   const booking = await api(`/bookings/${made.json.id}?token=${made.json.token}`);
-  assert.deepEqual([booking.json.giftCard.code, booking.json.giftCard.value.amount, booking.json.deposit.amount], [code, 7000, 0]);
+  assert.deepEqual([booking.json.giftCard.code, booking.json.giftCard.value.amount, booking.json.deposit.amount], [code, PRICE, 0]);
 });
 
 test('the promotions on now, with each pack priced, and a pack bought', simulated(needs('promotions')), async () => {
   const admin = await signIn('admin');
   const created = await site('/api/promotions', admin, {
-    title: { en: 'Five massages', es: 'Cinco masajes' }, conditions: { en: 'Five sessions, to be used within a year.' }, itemSlugs: ['relaxing-massage'],
+    title: { en: 'Five sessions', es: 'Cinco sesiones' }, conditions: { en: 'Five sessions, to be used within a year.' }, itemSlugs: [ITEM],
     packSize: 5, discountPercent: 10,
   });
   assert.equal(created.status, 201, created.text);
@@ -614,19 +630,19 @@ test('the promotions on now, with each pack priced, and a pack bought', simulate
   const shown = OTHER === 'es' ? 'es' : 'en';
   const promotions = await api(`/promotions?language=${shown}`, { record: 'promotions/promotions-list.active' });
   const promotion = promotions.json.promotions.find((entry: Json) => entry.id === created.json.id);
-  assert.equal(promotion.title, shown === 'es' ? 'Cinco masajes' : 'Five massages');
+  assert.equal(promotion.title, shown === 'es' ? 'Cinco sesiones' : 'Five sessions');
   const hour = promotion.items[0].options.find((option: Json) => option.minutes === 60);
-  assert.equal(hour.single.amount, 35000);
+  assert.equal(hour.single.amount, 5 * PRICE);
   // The pack's price is the promotion's discount on the single sessions, as the promotions component rounds it.
-  assert.ok(hour.pack.amount < hour.single.amount && Math.abs(hour.pack.amount - 31500) <= 100, String(hour.pack.amount));
+  assert.ok(hour.pack.amount < hour.single.amount && Math.abs(hour.pack.amount - (5 * PRICE * 90) / 100) <= 100, String(hour.pack.amount));
   // A pack is bought by a confirmed address, confirmed in the gift card test.
   if (!verifiedCookie) return;
   const pack = await api('/gift-cards/purchases', {
-    body: { language: 'en', gift: { kind: 'pack', promotionId: created.json.id, itemSlug: 'relaxing-massage', minutes: 60 }, buyer: { name: 'Alex Buyer', email: email('buyer') } },
+    body: { language: 'en', gift: { kind: 'pack', promotionId: created.json.id, itemSlug: ITEM, minutes: 60 }, buyer: { name: 'Alex Buyer', email: email('buyer') } },
     cookie: verifiedCookie, record: 'gift-cards/gift-card-purchase.pack',
   });
   assert.equal(pack.status, 201, pack.text);
-  refused(await api('/gift-cards/purchases', { body: { gift: { kind: 'pack', promotionId: '000000000000000000000000', itemSlug: 'relaxing-massage', minutes: 60 }, buyer: { name: 'Alex Buyer', email: email('buyer') } }, cookie: verifiedCookie }), 404, 'NOT_FOUND');
+  refused(await api('/gift-cards/purchases', { body: { gift: { kind: 'pack', promotionId: '000000000000000000000000', itemSlug: ITEM, minutes: 60 }, buyer: { name: 'Alex Buyer', email: email('buyer') } }, cookie: verifiedCookie }), 404, 'NOT_FOUND');
 });
 
 test('the wallet of a confirmed address: its bookings, cards, purchases and member codes, each as its own route answers it', simulated(needsAny(...VERIFYING)), async () => {

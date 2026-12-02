@@ -1,15 +1,20 @@
 // Member prices end to end, over HTTP, against a running copy of the shop with member prices on and simulated email:
 //   SHOP_URL=http://localhost:3103 ADMIN_PIN=... STAFF_PIN=... [EMAIL_BUSINESS=...] node --test tests/member-pricing.e2e.test.ts
-// The shop's catalogue is the example one (Relaxing Massage, in the massage category); its price is read from the shop's
-// booking summary when the shop takes bookings. Emails are read from the simulated outbox (/api/admin/outbox);
+// The service and its category come from the shop's catalogue (the first service with a 60-minute option); its price is read
+// from the shop's booking summary when the shop takes bookings. Emails are read from the simulated outbox (/api/admin/outbox);
 // EMAIL_BUSINESS, when given, is the server's business address, and the owner's copies are checked too. Without SHOP_URL
 // the file is skipped; without the PINs the tests that need them are; while email is live the tests that send it are.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test, type TestContext } from 'node:test';
-import { emptyContact } from './e2e-shop.ts';
+import { emptyContact, serviceWith } from './e2e-shop.ts';
 
 const SHOP = process.env.SHOP_URL?.replace(/\/+$/, '');
+// The first service with a 60-minute option and its category, and a second service, from the shop's catalogue.
+const first = SHOP ? await serviceWith(SHOP, 60) : null;
+const ITEM = first?.slug ?? '';
+const CATEGORY = first?.categorySlug ?? '';
+const SECOND = SHOP ? (await serviceWith(SHOP, 60, (item) => item.slug !== ITEM, 'besides the first')).slug : '';
 const ADMIN_PIN = process.env.ADMIN_PIN;
 const STAFF_PIN = process.env.STAFF_PIN;
 const BUSINESS = process.env.EMAIL_BUSINESS?.trim().toLowerCase() || null;
@@ -95,7 +100,7 @@ const friends = (title: string) => ({
   conditions: { en: 'For regular clients.' },
   mode: 'discount',
   discountPercent: 15,
-  categorySlugs: ['massage'],
+  categorySlugs: [CATEGORY],
   validity: { amount: 6, unit: 'months' },
 });
 
@@ -190,17 +195,17 @@ test('the reserve page\'s check and the booking summary price with the member\'s
   // The answer is itself the member's rule, for the page's price functions, and never says who the member is.
   const valid = await call(`/api/member-pricing/validate?code=${encodeURIComponent(code.replace(/-/g, '').toLowerCase())}`);
   assert.equal(valid.status, 200);
-  assert.deepEqual([valid.json.valid, valid.json.code, valid.json.mode, valid.json.discountPercent, valid.json.categorySlugs], [true, code, 'discount', 15, ['massage']]);
+  assert.deepEqual([valid.json.valid, valid.json.code, valid.json.mode, valid.json.discountPercent, valid.json.categorySlugs], [true, code, 'discount', 15, [CATEGORY]]);
   assert.deepEqual([valid.json.name, valid.json.email], [undefined, undefined], 'the public check names no one');
   assert.ok(!valid.text.includes('Cleo') && !valid.text.includes(`cleo.${RUN}`), valid.text);
-  assert.deepEqual(valid.json.rule.categorySlugs, ['massage']);
+  assert.deepEqual(valid.json.rule.categorySlugs, [CATEGORY]);
 
-  const quote = (memberCode?: string) => call('/api/reserve/quote', { body: { language: 'en', items: [{ itemSlug: 'relaxing-massage', minutes: 60 }], ...(memberCode ? { memberCode } : {}) } });
+  const quote = (memberCode?: string) => call('/api/reserve/quote', { body: { language: 'en', items: [{ itemSlug: ITEM, minutes: 60 }], ...(memberCode ? { memberCode } : {}) } });
   if ((await quote()).status !== 404) {
     const regular = await quote();
     const priced = await quote(code);
     const price = regular.json.lines[0].price as number;
-    assert.ok(price > 0, 'Relaxing Massage has a price');
+    assert.ok(price > 0, `${ITEM} has a price`);
     assert.deepEqual([regular.json.member, priced.json.member], ['none', 'applied']);
     assert.equal(priced.json.lines[0].price, Math.round((price * 85) / 100), `${price} less 15%`);
     assert.equal((await quote('ZZZZ-ZZZZ-ZZZZ')).json.member, 'invalid');
@@ -246,19 +251,19 @@ test('staff look a code up; the owner revokes, sends again, removes, and prices 
 
   const custom = await call('/api/member-pricing/plans', {
     cookie: admin,
-    body: { title: { en: `Staff ${RUN}` }, mode: 'custom', itemPricing: { 'relaxing-massage': { minutes: 60, price: 5000 } }, validity: { amount: 1, unit: 'year' } },
+    body: { title: { en: `Staff ${RUN}` }, mode: 'custom', itemPricing: { [ITEM]: { minutes: 60, price: 5000 } }, validity: { amount: 1, unit: 'year' } },
   });
   assert.equal(custom.status, 201, custom.text);
-  assert.deepEqual(custom.json.rule.itemPricing, { 'relaxing-massage': { type: 'fixed', minutes: 60, price: 5000 } });
-  assert.equal((await call(`/api/member-pricing/plans/${custom.json.id}`, { method: 'PUT', cookie: admin, body: { itemPricing: { 'relaxing-massage': { minutes: 60, price: 5050 } } } })).json.error, 'INVALID_PRICE');
-  assert.equal((await call(`/api/member-pricing/plans/${custom.json.id}`, { method: 'PUT', cookie: admin, body: { itemPricing: { 'relaxing-massage': { minutes: 62, price: 5000 } } } })).json.error, 'INVALID_MINUTES');
+  assert.deepEqual(custom.json.rule.itemPricing, { [ITEM]: { type: 'fixed', minutes: 60, price: 5000 } });
+  assert.equal((await call(`/api/member-pricing/plans/${custom.json.id}`, { method: 'PUT', cookie: admin, body: { itemPricing: { [ITEM]: { minutes: 60, price: 5050 } } } })).json.error, 'INVALID_PRICE');
+  assert.equal((await call(`/api/member-pricing/plans/${custom.json.id}`, { method: 'PUT', cookie: admin, body: { itemPricing: { [ITEM]: { minutes: 62, price: 5000 } } } })).json.error, 'INVALID_MINUTES');
   const mixed = await call(`/api/member-pricing/plans/${custom.json.id}`, {
     method: 'PUT',
     cookie: admin,
-    body: { mode: 'mixed', itemPricing: { 'relaxing-massage': { type: 'fixed', minutes: 45, price: 4000 }, 'deep-facial': { type: 'discount', discountPercent: 20 } } },
+    body: { mode: 'mixed', itemPricing: { [ITEM]: { type: 'fixed', minutes: 45, price: 4000 }, [SECOND]: { type: 'discount', discountPercent: 20 } } },
   });
   assert.equal(mixed.status, 200, mixed.text);
-  assert.deepEqual([mixed.json.rule.mode, mixed.json.rule.itemSlugs], ['mixed', ['relaxing-massage', 'deep-facial']]);
+  assert.deepEqual([mixed.json.rule.mode, mixed.json.rule.itemSlugs], ['mixed', [ITEM, SECOND]]);
 
   for (const id of [planId, custom.json.id]) assert.equal((await call(`/api/member-pricing/plans/${id}`, { method: 'DELETE', cookie: admin })).status, 200);
   assert.equal((await call(`/api/member-pricing/plans/${planId}`, { method: 'DELETE', cookie: admin })).status, 404);

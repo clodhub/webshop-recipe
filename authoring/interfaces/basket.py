@@ -110,7 +110,7 @@ suite = {"id": "shared", "root": "package", "argv": ["node", "classes/basket-cla
          "tools": {"node": "26.5"}, "fixtures": ["classes/basket-class/check.mjs"], "locks": [], "network": False,
          "timeoutSeconds": 60, "expectedExit": 0, "scope": "required-local", "requirements": []}
 descriptor = {
-    "format": 3, "name": "pkg:clod/com.clodhub/basket-class", "version": "1.0.0", "title": "Basket",
+    "format": 3, "name": "pkg:clod/com.clodhub/basket-class", "version": "1.1.0", "title": "Basket",
     "summary": "A booking basket kept in the page, with totals, change notification and saved text, and the server's reading of posted lines",
     "category": "commerce/orders", "presentation": "none",
     "provides": [{"type": TYPE, "version": "1.0.0", "path": "classes/basket-class/basket.json",

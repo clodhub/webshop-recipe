@@ -1,18 +1,25 @@
+<!-- placeholder: example content. Replace this file with the shop's own, or remove it, then delete this line. -->
 # Allgemeine Geschäftsbedingungen
 
-Beispieltext: Ersetzen Sie ihn vor der Veröffentlichung der Website durch Ihren eigenen, für Ihr Land geprüften Text.
+Beispieltext: Ersetzen Sie diese Seite vor dem Start der Website durch Ihre eigene, für Ihr Land geprüfte Fassung.
 
 ## Buchungen
 
-- Eine Buchung ist bestätigt, sobald Sie die Bestätigungs-E-Mail erhalten. Wird eine Anzahlung verlangt, ist die Buchung bestätigt, sobald sie bezahlt ist.
-- Sie können über den Link in Ihrer Bestätigungs-E-Mail stornieren. Stornieren Sie rechtzeitig, erstatten wir die Anzahlung; bei späteren Stornierungen behalten wir sie ein. Die genaue Frist steht in der Bestätigungs-E-Mail.
-- Müssen wir absagen, erstatten wir Ihnen die Anzahlung vollständig.
+Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.
+
+- Consectetur adipiscing elit
+- Sed do eiusmod tempor
+
+## Stornierungen
+
+Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt.
 
 ## Gutscheine
 
-- Ein Gutschein kann bis zu dem darauf angegebenen Datum für Buchungen verwendet werden.
-- Ein Gutschein wird nicht in bar ausgezahlt.
+Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque.
+
+- Ut labore et dolore magna
 
 ## Preise
 
-Die Preise verstehen sich inklusive Mehrwertsteuer und können sich ändern; es gilt der Preis, der bei der Buchung angezeigt wird.
+Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.

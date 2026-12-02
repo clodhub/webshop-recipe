@@ -6,8 +6,9 @@ references.
 
 Usage (from anywhere): python3.12 -B scripts/make_component.py [--render] [--check]
 
-The storefront (implementation/) installs at the application root, except its example content (implementation/content/),
-which installs under examples/content/ for the agent to copy into content/; each file that imports optional components carries
+The storefront (implementation/) installs at the application root, except its example content (implementation/content/)
+and images (implementation/public/images/), which install under examples/content/ and examples/public/images/ for the agent
+to copy into content/ and public/images/; each file that imports optional components carries
 `component` with their slots, and its stand-in (stand-ins/, same path) carries `withoutComponent` with the same slots.
 --check packs the package with clod into a temporary store. Nothing here runs the recipe.
 """

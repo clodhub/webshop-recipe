@@ -1,12 +1,19 @@
+<!-- placeholder: example content. Replace this file with the shop's own, or remove it, then delete this line. -->
 # About us
 
-%shop.name% is a small studio of experienced therapists. We plan every treatment around you, in a quiet room, with time to talk before and after.
+%shop.name% lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.
+
+## What we do
+
+Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.
+
+Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.
 
 ## How we work
 
-- We ask about your health and what you would like from the treatment before we start.
-- We use products that are kind to the skin and tell you what they are.
-- We keep to time, so you can plan your day.
+- Lorem ipsum dolor sit amet
+- Consectetur adipiscing elit
+- Sed do eiusmod tempor
 
 ## Visit us
 

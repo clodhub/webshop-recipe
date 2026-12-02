@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.clodhub.webshop.api.shop.Shop
 import com.clodhub.webshop.api.shopcatalogue.CatalogueItem
 import com.clodhub.webshop.api.shopcatalogue.Category
+import com.clodhub.webshop.api.shopcatalogue.ItemSection
 import com.clodhub.webshop.api.shopcatalogue.PriceOption
 import kotlinx.coroutines.launch
 
@@ -82,7 +83,7 @@ private fun CategoryScreen(model: AppModel, category: Category, back: () -> Unit
             ShopCard(Modifier.testTag("item-${item.slug}").semantics(mergeDescendants = true) {}, onClick = { model.opened.add(CatalogueRoute.Item(item.slug)) }) {
                 Picture(item.image, 140.dp)
                 Heading(item.title, step = ShopTheme.Scale.h4)
-                Text(item.description, color = ShopTheme.Colour.textSoft, style = ShopTheme.Scale.body.style(), maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(item.summary, color = ShopTheme.Colour.textSoft, style = ShopTheme.Scale.body.style(), maxLines = 3, overflow = TextOverflow.Ellipsis)
                 item.options.firstOrNull()?.let { BodyText(AppText.catalogueFrom(it.price.text), colour = ShopTheme.Colour.accent) }
             }
         }
@@ -94,7 +95,7 @@ private fun ItemScreen(item: CatalogueItem, shop: Shop, back: () -> Unit, book: 
     Screen(item.title, onBack = back) {
         Picture(item.image, 200.dp)
         Heading(item.title, step = ShopTheme.Scale.h1)
-        BodyText(item.description, colour = ShopTheme.Colour.textSoft)
+        BodyText(item.summary, colour = ShopTheme.Colour.textSoft)
         if (item.atHome && shop.features.homeVisits) MutedText(AppText.catalogueAtHome)
         if (item.asGift && shop.features.giftCards) MutedText(AppText.catalogueAsGift)
         ShopCard {
@@ -109,23 +110,15 @@ private fun ItemScreen(item: CatalogueItem, shop: Shop, back: () -> Unit, book: 
                 }
             }
         }
-        Section(AppText.catalogueBenefits, item.sections.benefits)
-        item.sections.whatToExpect?.takeIf { it.isNotEmpty() }?.let { expect ->
-            ShopCard {
-                Heading(AppText.catalogueWhatToExpect, step = ShopTheme.Scale.h4)
-                BodyText(expect, colour = ShopTheme.Colour.textSoft)
-            }
-        }
-        Section(AppText.catalogueRecommendedFor, item.sections.recommendedFor)
-        Section(AppText.catalogueAftercare, item.sections.aftercare)
+        for (section in item.sections) Section(section)
     }
 }
 
 @Composable
-private fun Section(title: String, lines: List<String>) {
-    if (lines.isEmpty()) return
+private fun Section(section: ItemSection) {
     ShopCard {
-        Heading(title, step = ShopTheme.Scale.h4)
-        for (line in lines) BodyText("\u2022 $line", colour = ShopTheme.Colour.textSoft)
+        Heading(section.heading, step = ShopTheme.Scale.h4)
+        for (paragraph in section.paragraphs) BodyText(paragraph, colour = ShopTheme.Colour.textSoft)
+        for (line in section.bullets) BodyText("\u2022 $line", colour = ShopTheme.Colour.textSoft)
     }
 }

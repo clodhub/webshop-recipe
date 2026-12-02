@@ -3,10 +3,10 @@
 
 Usage: python3.12 -B recipes/webshop/authoring/try_install.py [ANSWERS ...] [--build-check] [--recipe DIR] [--components DIR]
                                                              [--work DIR] [--port 3110] [--env NAME=VALUE ...] [--mongod PATH]
-                                                             [--keep] [--no-verify]
+                                                             [--pack NAME ...] [--keep] [--no-verify]
 
 ANSWERS is an answer-set id of recipe.json `tests.answerSets` (`default` for `tests.defaultAnswers`) or the path of an answers
-JSON file; without ANSWERS: studio-on-own-machine, or every answer set with --build-check. It uses only the workspace's clod
+JSON file; without ANSWERS: shop-on-own-machine, or every answer set with --build-check. It uses only the workspace's clod
 checkout (CLOD_CHECKOUT), as an agent would:
 
   store       each component library.json lists (from --components, default the workspace's components/) and the recipe
@@ -18,7 +18,9 @@ checkout (CLOD_CHECKOUT), as an agent would:
               (clod.trust.publish_release); each packed package reviewed (`clod review --trusted --allow-network`: its
               required-local suites and its class suites, tried a second time when it fails) and its guardian statement
               signed (clod.trust.publish_review) when they passed; a fetched package is checked against the policy as clod
-              install checks it, not reviewed, and listed under `fetched` in the report
+              install checks it, not reviewed, and listed under `fetched` in the report. --pack NAME packs a component
+              recipe.json names that clodhub.com has not published yet from --components like ours, at the version recipe.json
+              names, instead of fetching it; the report lists it under `packedUnpublished`
   per answer set, in WORK/designs/NAME:
   questions   `clod questions` with the answers: the questions still to ask and the follow-ups. A shop on its own hardware is
               served at its site address, so the siteAddress answer becomes http://localhost:PORT first (not with
@@ -37,11 +39,14 @@ checkout (CLOD_CHECKOUT), as an agent would:
   verify      `clod verify --trusted --allow-network`, as the recipe's instructions do after installing (--no-verify skips it)
   npm-ci      `npm ci` in the application (from the recipe's package-lock.json)
   content     the example content made to fit the design, as the installing agent writes the shop's content:
-              examples/content/ (the recipe's) copied into content/ (the shop's own); when the design's currency is not
+              examples/content/ (the recipe's) copied into content/ (the shop's own), and examples/public/images/ into
+              public/images/; when the design's currency is not
               the example's (EUR), every price in content/catalogue's tables gets the same number in that currency;
               content/shop.json's name, legalName, email, phone, address, geo and time zones from the answers, each
-              replacing the example's value; then `npm run content`, which refuses a price that is not in the shop's currency
-              and a shop that offers home visits without its map position
+              replacing the example's value; for a live answer set, the example's placeholder markers removed from every
+              content file and image, as the agent does once it has written the shop's own (the summary counts them); then
+              `npm run content`, which refuses a price that is not in the shop's currency, a shop that offers home visits
+              without its map position, and a live shop that still shows a placeholder
   database    for a design that keeps its records in MongoDB: MONGODB_URI from --env, or a mongod of its own (--mongod PATH)
   build       `npm run build`, with the server's environment, as a host builds
   start       `npx next start -p PORT` with that environment, until /api/health answers
@@ -90,7 +95,7 @@ RECIPE = HERE.parent
 WORKSPACE = RECIPE.parent.parent.resolve()
 CLOD = Path(os.environ.get("CLOD_CHECKOUT") or WORKSPACE / "clod").resolve()
 TEMP = Path("/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode")
-DEFAULT_ANSWERS = ["studio-on-own-machine"]
+DEFAULT_ANSWERS = ["shop-on-own-machine"]
 CATALOGUE = "https://clodhub.com"
 LEVEL_N_POLICY = WORKSPACE / "tools" / "standards" / "levelnpolicy.json"
 PORT = 3110
@@ -194,24 +199,44 @@ def listed_components(recipe_root=None):
     return load(listing)["components"]
 
 
-def package_sources(components, recipe_root=None):
-    """The folder of each component library.json lists, then the recipe package; no other folder of components is packed,
-    and a listed folder without component.json is refused."""
+def package_sources(components, recipe_root=None, unpublished=()):
+    """The folder of each component library.json lists and each unpublished one (--pack), then the recipe package; no other
+    folder of components is packed, and a folder without component.json is refused."""
     components, recipe_root = Path(components), Path(recipe_root or RECIPE)
-    folders = [components / name for name in sorted(listed_components(recipe_root))]
+    folders = [components / name for name in sorted(set(listed_components(recipe_root)) | set(unpublished))]
     missing = [p.name for p in folders if not (p / "component.json").is_file()]
     if missing:
         raise Step(f"not packed, no component.json yet: {', '.join(missing)} (in {components})")
     return folders + [recipe_root]
 
 
-def published_components(recipe, recipe_root=None):
+def published_components(recipe, recipe_root=None, unpublished=()):
     """(name, version) of each component recipe.json names (its slots' preferred components and its job candidates, as
-    `clod fetch --with-dependencies` reads them) that library.json does not list: what the store fetches."""
+    `clod fetch --with-dependencies` reads them) that library.json does not list and --pack does not name: what the store
+    fetches."""
     recipe_root = Path(recipe_root or RECIPE)
-    listed = {f"{PREFIX}/{name}" for name in listed_components(recipe_root)}
+    listed = {f"{PREFIX}/{name}" for name in set(listed_components(recipe_root)) | set(unpublished)}
     wanted = World(recipe, load(recipe_root / "component.json"), {}).wanted()
     return sorted({(name, version) for name, version in wanted if version is not None and name not in listed})
+
+
+def unpublished_versions(recipe, recipe_root, components, names):
+    """Each --pack NAME as name@version, refused unless recipe.json names the component and its folder in COMPONENTS holds
+    the version recipe.json names."""
+    named = dict(published_components(recipe, recipe_root))
+    out = []
+    for name in names:
+        full = f"{PREFIX}/{name}"
+        if full not in named:
+            raise Step(f"--pack {name}: recipe.json names no component {full} that library.json leaves out")
+        manifest = Path(components) / name / "component.json"
+        if not manifest.is_file():
+            raise Step(f"--pack {name}: no component.json in {manifest.parent}")
+        version = load(manifest)["identity"]["version"]
+        if version != named[full]:
+            raise Step(f"--pack {name}: {manifest.parent} is {version}, recipe.json names {named[full]}")
+        out.append(f"{full}@{version}")
+    return out
 
 
 def packaged_bytes(sources):
@@ -581,6 +606,19 @@ def shop_environment(definition):
     return env
 
 
+def copy_example_images(app):
+    """The agent's copy of the example images: examples/public/images/, which the recipe owns, copied into public/images/,
+    the shop's own, which its content refers to. A public/images/ the install made fails the step. Returns the images
+    copied (none when the recipe installs no example images)."""
+    source, target = app / "examples" / "public" / "images", app / "public" / "images"
+    if target.exists():
+        raise Step("public/images/ exists before the agent copies the example images into it")
+    if not source.is_dir():
+        return 0
+    shutil.copytree(source, target)
+    return sum(1 for path in target.rglob("*") if path.is_file())
+
+
 def copy_example_content(app):
     """What the installing agent does first ("Writing the shop's content" in INSTRUCTIONS.md): examples/content/, which the
     recipe owns, copied into content/, the shop's own. A content/ the install made fails the step. Returns the files copied."""
@@ -697,6 +735,53 @@ def write_shop_details(app, recipe, answers):
     shop["timeZone"] = shop["hours"]["timeZone"] = text("timeZone")
     path.write_text(json.dumps(shop, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return {field: shop.get(field) for field in ("name", "email", "phone", "address", "geo", "timeZone")}
+
+
+# The example content's placeholder markers (implementation/scripts/placeholder-rule.ts): a Markdown file's first line, a
+# JSON file's `_placeholder` field and a PNG's `placeholder` text chunk.
+MARKER_LINE = re.compile(r"\A[ \t]*<!--[ \t]*placeholder\b[^\n]*-->[ \t]*\n")
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+
+
+def unmarked_png(data):
+    """The PNG without its `placeholder` text chunk, or None when it has none."""
+    if not data.startswith(PNG_SIGNATURE):
+        return None
+    parts, at, found = [data[:8]], 8, False
+    while at + 8 <= len(data):
+        length = int.from_bytes(data[at:at + 4], "big")
+        chunk = data[at:at + 12 + length]
+        if chunk[4:8] == b"tEXt" and chunk[8:8 + length].split(b"\0", 1)[0] == b"placeholder":
+            found = True
+        else:
+            parts.append(chunk)
+        at += 12 + length
+    return b"".join(parts) if found else None
+
+
+def remove_markers(app):
+    """What the agent does once the shop's own content and images are in place: every placeholder marker is removed from
+    content/ and public/images/. Returns how many files and images carried one."""
+    files = images = 0
+    for path in sorted((app / "content").rglob("*")) if (app / "content").is_dir() else []:
+        if path.suffix == ".md":
+            text = path.read_text(encoding="utf-8")
+            kept = MARKER_LINE.sub("", text, count=1)
+            if kept != text:
+                path.write_text(kept, encoding="utf-8")
+                files += 1
+        elif path.suffix == ".json":
+            value = load(path)
+            if isinstance(value, dict) and "_placeholder" in value:
+                value.pop("_placeholder")
+                path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                files += 1
+    for path in sorted((app / "public" / "images").rglob("*.png")) if (app / "public" / "images").is_dir() else []:
+        data = unmarked_png(path.read_bytes())
+        if data is not None:
+            path.write_bytes(data)
+            images += 1
+    return {"files": files, "images": images}
 
 
 def slot_list(value):
@@ -863,20 +948,24 @@ def run_design(work, store, policy, recipe, name, answers, store_step, options):
         return {"packageLock": hashlib.sha256((app / "package-lock.json").read_bytes()).hexdigest()}
 
     def content():
-        """The agent's copy of the example content (copy_example_content) in the design's currency (write_prices), with the
-        shop's details from the answers (write_shop_details), checked by the shop's own content step."""
+        """The agent's copy of the example content and images (copy_example_content, copy_example_images) in the design's
+        currency (write_prices), with the shop's details from the answers (write_shop_details), checked by the shop's own
+        content step."""
         copied = copy_example_content(app)
+        images = copy_example_images(app)
         currency = design_currency(load(definition))
         rewritten = write_prices(app, currency) if currency != EXAMPLE_CURRENCY else None
         details = write_shop_details(app, recipe, used)
+        markers = remove_markers(app) if live else None
         log = log_path(work, f"{name}-content")
         checked(["npm", "run", "content"], log, "npm run content", cwd=app, env=node_env(extra), timeout=600)
         output = log.read_text(encoding="utf-8", errors="replace").splitlines() if log.is_file() else []
         built = [line for line in output if line.startswith("content: ")]
-        return {"copied": copied, "currency": currency, "pricesRewritten": rewritten, "shop": details, "built": built[-1] if built else None}
+        return {"copied": copied, "imagesCopied": images, "currency": currency, "pricesRewritten": rewritten, "shop": details,
+                "markersRemoved": markers, "built": built[-1] if built else None}
 
     def reverify():
-        """clod verify of the cleaned application, with the shop's content/ in place."""
+        """clod verify of the cleaned application, with the shop's content/ and public/images/ in place."""
         files = sum(1 for path in (app / "content").rglob("*") if path.is_file()) if (app / "content").is_dir() else 0
         if not files:
             raise Step("content/ is not in place")
@@ -1026,6 +1115,8 @@ def main(argv=None):
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--env", action="append", default=[], metavar="NAME=VALUE", help="for the server and the e2e tests; repeat")
     parser.add_argument("--mongod", help="a mongod to start for each design that keeps its records in MongoDB")
+    parser.add_argument("--pack", action="append", default=[], metavar="NAME",
+                        help="a component recipe.json names that clodhub.com has not published: packed from --components; repeat")
     parser.add_argument("--keep", action="store_true", help="keep the store, the keys and every application")
     parser.add_argument("--no-verify", dest="verify", action="store_false", help="skip `clod verify` of the installed application")
     options = parser.parse_args(argv)
@@ -1043,8 +1134,9 @@ def main(argv=None):
         designs = [answers_for(recipe, item) for item in items]
         if len({name for name, _ in designs}) != len(designs):
             raise Step("an answer set is given twice")
-        sources = package_sources(options.components, recipe_root)
-        wanted = published_components(recipe, recipe_root)
+        unpublished = unpublished_versions(recipe, recipe_root, options.components, options.pack)
+        sources = package_sources(options.components, recipe_root, options.pack)
+        wanted = published_components(recipe, recipe_root, options.pack)
         work = new_work(options.work)
     except Step as error:
         say(f"try_install: {error}")
@@ -1063,7 +1155,7 @@ def main(argv=None):
         unsigned = sorted(key for key, review in reviews.items() if review["guardian"] != "signed")
         store_step.update(ok=not unsigned, seconds=round(time.monotonic() - began, 1),
                           result={"packages": len(refs) + len(fetched), "packed": len(refs), "guardianSigned": len(refs) - len(unsigned),
-                                  "notSigned": unsigned, "fetched": sorted(report["fetched"]),
+                                  "notSigned": unsigned, "fetched": sorted(report["fetched"]), "packedUnpublished": unpublished,
                                   "reviewedTwice": {key: review["attempts"] for key, review in reviews.items() if len(review["attempts"]) > 1},
                                   "reviews": str(work / "report.json")})
     except Exception as error:  # noqa: BLE001  reported in every summary; the store is kept

@@ -49,7 +49,7 @@ export default async function CategoryPage({ params }: Props) {
           {category.items.map((item) => {
             const lowest = item.options.length ? Math.min(...item.options.map((option) => option.price)) : null;
             const label = lowest === null ? '' : item.options.length > 1 ? common('from', { price: price(lowest, locale) }) : price(lowest, locale);
-            return <ItemCard key={item.slug} name={item.title} description={item.description} price={label} href={`${pathPrefix(locale)}/services/${slug}/${item.slug}`} icon={item.icon} />;
+            return <ItemCard key={item.slug} name={item.title} description={item.summary} price={label} href={`${pathPrefix(locale)}/services/${slug}/${item.slug}`} icon={item.icon} />;
           })}
         </Grid>
       </Container>

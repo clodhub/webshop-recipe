@@ -8,10 +8,12 @@
 // member-pricing.e2e.test.ts.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { emptyContact, prefix, service } from './e2e-shop.ts';
+import { emptyContact, prefix, service, services } from './e2e-shop.ts';
 
 const SHOP = (process.env.SHOP_URL ?? '').replace(/\/+$/, '');
 const shop = SHOP ? await (await fetch(`${SHOP}/api/v1/shop`)).json() : null;
+// A service's page: the first service of the shop's catalogue.
+const ITEM = SHOP ? ((await services(SHOP))[0]?.slug ?? '') : '';
 
 test('the pages leave out the contact details the shop does not have: no empty mailto: or tel: link, address or contact line', { skip: !SHOP && 'SHOP_URL is not set' }, async () => {
   const main: string = shop.defaultLanguage;
@@ -19,7 +21,7 @@ test('the pages leave out the contact details the shop does not have: no empty m
     ...(shop.languages as string[]).map((language) => prefix(language, main) || '/'),
     '/about',
     ...(shop.legal as Array<{ page: string }>).map((entry) => `/legal/${entry.page}`),
-    (await service(SHOP, 'relaxing-massage', main)).path,
+    (await service(SHOP, ITEM, main)).path,
     ...(shop.features.booking ? ['/reserve'] : []),
     ...(shop.features.giftCards || shop.features.promotions ? ['/gift-cards/success?checkout=cs_none'] : []),
   ];
@@ -37,7 +39,7 @@ test('a simulated shop whose address is not this machine says on every page that
   const here = ['localhost', '127.0.0.1', '::1'].includes(host) || host.endsWith('.localhost');
   const expected = !shop.live && !here;
   const main: string = shop.defaultLanguage;
-  for (const path of [...(shop.languages as string[]).map((language) => prefix(language, main) || '/'), '/about', (await service(SHOP, 'relaxing-massage', main)).path]) {
+  for (const path of [...(shop.languages as string[]).map((language) => prefix(language, main) || '/'), '/about', (await service(SHOP, ITEM, main)).path]) {
     const html = await (await fetch(`${SHOP}${path}`)).text();
     assert.equal(/<p[^>]*data-simulated-site/.test(html), expected, `${path}: ${expected ? 'the banner is missing' : 'a banner it should not show'}`);
   }

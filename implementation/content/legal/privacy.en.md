@@ -1,24 +1,32 @@
+<!-- placeholder: example content. Replace this file with the shop's own, or remove it, then delete this line. -->
 # Privacy policy
 
-Example text: replace it with your own, checked for your country, before the site goes live.
+Example text: replace this page with your own, checked for your country, before the site goes live.
 
-%shop.legalName% is responsible for the personal data this site collects.
+%shop.legalName% sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque.
 
-## Contact
+## Who is responsible
 
 - Address: %shop.address%
 - Email: %shop.email%
+- Phone: %shop.phone%
 
 ## What we collect and why
 
-- Your name, email address and phone number when you book, buy a gift card or join a member plan, to provide that service and contact you about it.
-- Payment details are handled by our payment provider; we never see your card number.
-- With your permission, cookies that tell us how the site is used (see the cookie policy).
+Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.
+
+- Ut labore et dolore magna
+- Quis nostrud exercitation
+- Duis aute irure dolor
 
 ## How long we keep it
 
-Booking and purchase records are kept for as long as the law requires for accounts; everything else is deleted when it is no longer needed.
+Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur.
 
 ## Your rights
 
-You may ask to see, correct or delete your data, or object to its use, by writing to us. You may also complain to your data protection authority.
+At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis.
+
+## The shop's apps
+
+Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit.

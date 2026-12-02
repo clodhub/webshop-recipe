@@ -50,7 +50,7 @@ class WalletModelTest : ShopTest() {
 
         transport.queue("reservations/booking-cancel.refunded", "reservations/booking-get.cancelled")
         val answer = wallet.cancel(entry)
-        assertEquals("€35", answer?.refund?.amount?.text)
+        assertEquals("€25", answer?.refund?.amount?.text)
         assertEquals("00000000-0000-4000-8000-000000000004", transport.body(1)["token"]?.jsonPrimitive?.content)
         assertEquals(BookingStatus.Cancelled, wallet.bookings.first().booking.status)
         assertTrue(reminders.removed.contains("booking-6a1f00000000000000000006-1440"))
@@ -84,9 +84,9 @@ class WalletModelTest : ShopTest() {
         val later = FakeReminders { now }
         val reopened = WalletModel(wallet.wallet, client, later)
         assertTrue("no reminder is scheduled before the shop's name is known", later.scheduled.isEmpty())
-        reopened.shopName = "Example Studio"
+        reopened.shopName = "Example Shop"
         assertEquals(2, later.scheduled.size)
-        assertTrue(later.scheduled.all { it.second.title == "Booking at Example Studio" })
+        assertTrue(later.scheduled.all { it.second.title == "Booking at Example Shop" })
     }
 
     @Test

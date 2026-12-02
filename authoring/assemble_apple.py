@@ -25,7 +25,7 @@ from assemble_local import APPLICATION_SETTINGS, APPS, COMPONENTS, RECIPE, read,
 APP_COMPONENTS = ["apple-host", "booking-calendar", "booking-reminders", "customer-wallet", "device-calendar", "site-theme", "translations"]
 # The settings an installation takes from the owner's answers, for the local build.
 LOCAL = {
-    "apple-host": {"bundleIdentifier": "com.example.studio", "displayName": "Example Studio", "scheme": "Shop", "targets": "web ios macos"},
+    "apple-host": {"bundleIdentifier": "com.example.shop", "displayName": "Example Shop", "scheme": "Shop", "targets": "web ios macos"},
     "application": {"siteAddress": "http://localhost:3150"},
 }
 

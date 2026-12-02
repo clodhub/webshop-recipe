@@ -2,7 +2,7 @@
   "app": {
     "tabs": {
       "home": "Accueil",
-      "services": "Soins",
+      "services": "Prestations",
       "giftCards": "Cartes cadeaux",
       "wallet": "Portefeuille",
       "shop": "L'institut"
@@ -26,7 +26,7 @@
       "welcome": "Bienvenue chez {shop}",
       "nextBooking": "Votre prochain rendez-vous",
       "noBooking": "Vous n'avez aucun rendez-vous à venir.",
-      "book": "Réserver un soin",
+      "book": "Réserver une prestation",
       "promotions": "Promotions",
       "packOf": "Forfait de {count}",
       "percentOff": "{percent} % de réduction",
@@ -35,14 +35,10 @@
     "catalogue": {
       "from": "À partir de {price}",
       "prices": "Durées et prix",
-      "benefits": "Bienfaits",
-      "whatToExpect": "Déroulement",
-      "recommendedFor": "Recommandé pour",
-      "aftercare": "Après le soin",
       "bookOption": "Réserver {label}",
       "atHome": "Aussi à domicile",
       "asGift": "Peut être offert",
-      "empty": "Aucun soin pour le moment."
+      "empty": "Aucune prestation pour le moment."
     },
     "booking": {
       "title": "Réserver {service}",
@@ -136,9 +132,9 @@
       "statusMemberExpired": "Expiré"
     },
     "gifts": {
-      "intro": "Offrez un montant ou un soin. Une carte est valable {days} jours.",
+      "intro": "Offrez un montant ou une prestation. Une carte est valable {days} jours.",
       "amount": "Un montant",
-      "service": "Un soin",
+      "service": "Une prestation",
       "from": "De la part de",
       "for": "Pour",
       "yourName": "Votre nom",
@@ -197,7 +193,7 @@
       "sessionUsed": "Séance utilisée. Séances restantes : {left} sur {total}.",
       "amountTaken": "Déduit : {taken}. Reste sur la carte : {balance}.",
       "usedUp": "La carte est maintenant épuisée.",
-      "discountAll": "{percent} % de réduction sur tous les soins",
+      "discountAll": "{percent} % de réduction sur toutes les prestations",
       "discountSome": "{percent} % de réduction sur : {services}",
       "hours": "Horaires en vigueur",
       "hoursText": "Choisissez les horaires qui s'appliquent. Les nouveaux rendez-vous les suivent aussitôt.",

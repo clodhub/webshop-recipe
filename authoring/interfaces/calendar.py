@@ -32,7 +32,7 @@ schemas = {
         "calendar": NAME,
         "start": {**DATE, "description": "When the event starts (a JavaScript Date)."},
         "end": {**DATE, "description": "When the event ends (a JavaScript Date), after start."},
-        "summary": {"type": "string", "description": "The event's title, such as the treatment and the client's name."},
+        "summary": {"type": "string", "description": "The event's title, such as the service and the client's name."},
         "description": {"type": "string", "description": "The event's details as plain text; lines are separated by newlines."},
         "timeZone": TIME_ZONE},
         "required": ["calendar", "start", "end", "summary", "description", "timeZone"], "additionalProperties": False},
@@ -107,7 +107,7 @@ doc = document("com.clodhub/calendar", "Events on calendars the owner names, the
                "google-calendar keeps them in Google Calendar, with a copy in the records store. Both write the same com.clodhub/calendar-event "
                "documents, so a shop moves from one to the other with its events. Every implementation has a simulated mode, so the shop and "
                "the class checks run without a store, an account or a network. Server only.",
-               {"server": "server/index.ts"}, methods, schemas, errors)
+               {"server": "server/index.ts"}, methods, schemas, errors, version="1.1.0")
 write(doc, CLASS / "calendar.json")
 
 DATE_VALUE = {"type": "object", "properties": {"$date": {"type": "string", "format": "date-time"}}, "required": ["$date"],

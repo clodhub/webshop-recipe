@@ -1,9 +1,9 @@
 {
   "format": 3,
   "name": "pkg:clod/com.clodhub/webshop-recipe",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "title": "Web Shop",
-  "summary": "A bilingual website for a shop that sells services by appointment: a catalogue with prices, online booking with deposits and refunds, gift cards, promotion packs, member prices, staff pages, legal pages and cookie consent, on the owner's machine, Netlify or Vercel.",
+  "summary": "A website in one or more languages for any business that sells services by appointment: a catalogue with prices, online booking with deposits and refunds, gift cards, promotion packs, member prices, staff pages, legal pages and cookie consent, on the owner's machine, Netlify or Vercel.",
   "category": "commerce",
   "tags": [
     "shop",
@@ -11,7 +11,6 @@
     "appointments",
     "gift-cards",
     "promotions",
-    "salon",
     "website"
   ],
   "targets": {
@@ -28,12 +27,12 @@
       "id": "records",
       "class": {
         "name": "pkg:clod/com.clodhub/records-class",
-        "version": "1.0.0",
-        "digest": "cc7f0bd4377270150015489ffa5c59fb4e1c0221471964c03e6b9c51d8ce10d2"
+        "version": "1.1.0",
+        "digest": "5fb144f48258b309c88ed423c3fb647e0ac89c3f4907b8e0249e49d407f1b5e6"
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/mongodb-records",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {
         "database": "shop"
@@ -49,7 +48,7 @@
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/money",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": null
@@ -58,12 +57,12 @@
       "id": "shop-catalogue",
       "class": {
         "name": "pkg:clod/com.clodhub/shop-catalogue-class",
-        "version": "1.0.0",
-        "digest": "83103a274a6c1761f6355f6fe6306dde28bfa1b3d4cbd3f3af68f4adc5dfeb1d"
+        "version": "2.0.0",
+        "digest": "c7ee84691d0fcdf8a502814ac1e6bd2bbf0299a3a8b7a40874bb78214982125a"
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/shop-catalogue",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": null
@@ -77,7 +76,7 @@
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/translations",
-        "version": "0.13.0"
+        "version": "0.14.0"
       },
       "configuration": {},
       "includedWhen": null
@@ -91,7 +90,7 @@
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/site-theme",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": null
@@ -100,12 +99,12 @@
       "id": "site-metadata",
       "class": {
         "name": "pkg:clod/com.clodhub/site-metadata-class",
-        "version": "1.0.0",
-        "digest": "09d99b79353e61658cc4dae62d2f34c2c293bd9fa09a351c0bd5660026173705"
+        "version": "1.1.0",
+        "digest": "78c2db87bdbcf3bd81f2c0ae324e31a64dc2df460d70131b3a4004a9d72fcc00"
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/site-metadata",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": null
@@ -114,12 +113,12 @@
       "id": "site-host",
       "class": {
         "name": "pkg:clod/com.clodhub/site-host-class",
-        "version": "1.0.0",
-        "digest": "bcc387d4c405c90f5751379a1da2425459d2b88fc5237e230dcd50703a898fdb"
+        "version": "1.1.0",
+        "digest": "07797ca286d252055d8b0497fcf3713419bd21d2597287d5e329a39010ea9463"
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/site-host",
-        "version": "0.2.0"
+        "version": "0.3.0"
       },
       "configuration": {},
       "includedWhen": null
@@ -128,12 +127,12 @@
       "id": "cookie-consent",
       "class": {
         "name": "pkg:clod/com.clodhub/cookie-consent-class",
-        "version": "1.0.0",
-        "digest": "020e9d11df4e64ab63612f2018b24b9c2b4a455dbcfdaeb62321c8b856f673de"
+        "version": "1.1.0",
+        "digest": "486460ca5bd334d0bbd6c698b43fa9fb37afacd0aa0883be7b3bd2bfbe219ff8"
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/cookie-consent",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": null
@@ -142,12 +141,12 @@
       "id": "staff-access",
       "class": {
         "name": "pkg:clod/com.clodhub/staff-access-class",
-        "version": "1.0.0",
-        "digest": "091b5794c718fb3b99cc4a78df8048473ccb8bab05c1ccdbe1dbd24f9901f23c"
+        "version": "1.1.0",
+        "digest": "bff439efa37754071c9188b93847bdb2a268ce2b3fd793040258ece35198c8a2"
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/staff-access",
-        "version": "0.2.0"
+        "version": "0.3.0"
       },
       "configuration": {},
       "includedWhen": null
@@ -161,7 +160,7 @@
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/opening-hours",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": null
@@ -170,12 +169,12 @@
       "id": "mail",
       "class": {
         "name": "pkg:clod/com.clodhub/mail-class",
-        "version": "1.0.0",
-        "digest": "dc58de7b87fae4abfd1c11bc4af91f303da88d98abc95bbe09c8ba3ff975ab3d"
+        "version": "1.1.0",
+        "digest": "1af78b4ff5d97225f827951046bf06e16ffd259a539b6f5458a02638b10a687c"
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/resend-mail",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": "booking || giftCards || promotions || memberPricing"
@@ -184,12 +183,12 @@
       "id": "payments",
       "class": {
         "name": "pkg:clod/com.clodhub/payments-class",
-        "version": "1.0.0",
-        "digest": "07b25ff856c3d49f17ff0e3be4e03c41ac3333466b42d640fab3a8e121fb2e1b"
+        "version": "1.1.0",
+        "digest": "0114e8d62f2798f0119cc69c8372ebf3b8a6a90c61b4d28cd1c54584f50319f7"
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/stripe-payments",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": "booking || giftCards || promotions"
@@ -198,12 +197,12 @@
       "id": "calendar",
       "class": {
         "name": "pkg:clod/com.clodhub/calendar-class",
-        "version": "1.0.0",
-        "digest": "f126f067474ddcda0378b0c8dad9c54bba828fc1a434c6cde8b5fc102719857b"
+        "version": "1.1.0",
+        "digest": "ab738d61f5fecdc8895ae834f2fd10ab70be2f554b08fc41816732b7e6ef5bc1"
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/records-calendar",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": "booking"
@@ -212,12 +211,12 @@
       "id": "basket",
       "class": {
         "name": "pkg:clod/com.clodhub/basket-class",
-        "version": "1.0.0",
-        "digest": "305f2f5ca870ce30baa8c0308107958321c814ce59e2db72505a417fdeaa23df"
+        "version": "1.1.0",
+        "digest": "af947b0e4d9416008a00962a8687051054c893df706fd69cafc11e9d398603f1"
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/basket",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": "booking"
@@ -226,12 +225,12 @@
       "id": "appointment-slots",
       "class": {
         "name": "pkg:clod/com.clodhub/appointment-slots-class",
-        "version": "1.0.0",
-        "digest": "5c44b85b2ae5c8c7961c87f9dc87e5eebdb2d4eedf4ded23209ad6e56800a669"
+        "version": "1.1.0",
+        "digest": "92814b5c059eaa1d93580cdf2069cfce38cb5679b5e1022ca097f664e7980dd8"
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/appointment-slots",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": "booking"
@@ -245,7 +244,7 @@
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/booking-policy",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": "booking"
@@ -254,12 +253,12 @@
       "id": "reservations",
       "class": {
         "name": "pkg:clod/com.clodhub/reservations-class",
-        "version": "1.0.0",
-        "digest": "aa2dc11574c4d489ab7dffbc32c59349637e00ff2fdc17bddbb084b69a1b301a"
+        "version": "2.0.0",
+        "digest": "5cb89907cff0e825e072600ce4f4805f3b5a96ce5a2e34ae0d880e433c961aba"
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/reservations",
-        "version": "0.2.0"
+        "version": "0.3.0"
       },
       "configuration": {},
       "includedWhen": "booking"
@@ -268,12 +267,12 @@
       "id": "home-visits",
       "class": {
         "name": "pkg:clod/com.clodhub/home-visits-class",
-        "version": "1.0.0",
-        "digest": "b7262ab05011a0f7816ad01faef80e86f8f4dbb73baeb99c487859e50dff0820"
+        "version": "1.1.0",
+        "digest": "b0ddccb2c89117721d261d9ba09837ad9cb9d7e106acfd622ac208cc1c4d8d8e"
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/home-visits",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": "booking && homeVisits"
@@ -312,12 +311,12 @@
       "id": "gift-cards",
       "class": {
         "name": "pkg:clod/com.clodhub/gift-cards-class",
-        "version": "1.0.0",
-        "digest": "342251ae75fd9fe501d0dcfd8df43ae9309cd031d883d15d282b360100d5cd4b"
+        "version": "1.1.0",
+        "digest": "52e0cfa312182a56cbed15466d0f75abe0a334778854ec1056e0482ea34a5354"
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/gift-cards",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": "giftCards || promotions"
@@ -326,12 +325,12 @@
       "id": "email-verification",
       "class": {
         "name": "pkg:clod/com.clodhub/email-verification-class",
-        "version": "1.0.0",
-        "digest": "f7a454e1a043a7a7a84b3ca3a210549ce56144604e4d80e9dac71e4706221275"
+        "version": "1.1.0",
+        "digest": "1cb604a60667bd9b2c31defc42d0d257783df7d6182025aecb33b482705ea698"
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/email-verification",
-        "version": "0.2.0"
+        "version": "0.3.0"
       },
       "configuration": {},
       "includedWhen": "booking || giftCards || promotions || memberPricing"
@@ -340,12 +339,12 @@
       "id": "promotions",
       "class": {
         "name": "pkg:clod/com.clodhub/promotions-class",
-        "version": "1.0.0",
-        "digest": "fe536c2ac3bd5b0fb191393a6067696339f81519841565faf1c01696b0e6171f"
+        "version": "1.1.0",
+        "digest": "54207697a873e04af8a32aa44ee43ec940d4f7b174d3e5c259265db1300b1fd6"
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/promotions",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": "promotions"
@@ -354,12 +353,12 @@
       "id": "member-pricing",
       "class": {
         "name": "pkg:clod/com.clodhub/member-pricing-class",
-        "version": "1.0.0",
-        "digest": "1d37fd9eb431274ea4847f568f4dc715d794e1894fca76e7526721f8d09064b0"
+        "version": "1.1.0",
+        "digest": "bd3e574d2790525949258182de43b0790135b640efff7177a2ba5dbec5e03f24"
       },
       "preferred": {
         "name": "pkg:clod/com.clodhub/member-pricing",
-        "version": "0.1.0"
+        "version": "0.2.0"
       },
       "configuration": {},
       "includedWhen": "memberPricing"
@@ -397,7 +396,7 @@
           "component": "pkg:clod/com.clodhub/memory-records",
           "profile": "own-hardware",
           "includedWhen": "hosting == 'own-hardware' && database == 'memory'",
-          "version": "0.1.0"
+          "version": "0.2.0"
         },
         {
           "component": "pkg:clod/com.clodhub/mongodb-records",
@@ -433,7 +432,7 @@
         {
           "component": "pkg:clod/com.clodhub/google-calendar",
           "profile": "google",
-          "version": "0.1.0"
+          "version": "0.2.0"
         }
       ]
     }
@@ -607,19 +606,101 @@
       "id": "businessType",
       "ask": "default",
       "question": "What kind of business is it, for search engines?",
-      "askAgent": "The closest schema.org type: BeautySalon, DaySpa, HairSalon, NailSalon, HealthAndBeautyBusiness, MedicalBusiness, SportsActivityLocation, ProfessionalService, Store; LocalBusiness when none fits.",
+      "askAgent": "The closest schema.org type below LocalBusiness for the shop's trade, such as AutoRepair, Dentist, ProfessionalService or Store; LocalBusiness when none fits.",
       "type": "choice",
       "options": [
         "LocalBusiness",
+        "AccountingService",
+        "AdultEntertainment",
+        "AmusementPark",
+        "AnimalShelter",
+        "ArchiveOrganization",
+        "ArtGallery",
+        "Attorney",
+        "AutoBodyShop",
+        "AutoDealer",
+        "AutoRental",
+        "AutoRepair",
+        "AutoWash",
+        "AutomatedTeller",
+        "AutomotiveBusiness",
+        "BankOrCreditUnion",
         "BeautySalon",
+        "BedAndBreakfast",
+        "BowlingAlley",
+        "Campground",
+        "Casino",
+        "ChildCare",
+        "ComedyClub",
+        "CovidTestingFacility",
         "DaySpa",
+        "Dentist",
+        "DryCleaningOrLaundry",
+        "Electrician",
+        "EmergencyService",
+        "EmploymentAgency",
+        "EntertainmentBusiness",
+        "ExerciseGym",
+        "FinancialService",
+        "FireStation",
+        "FoodEstablishment",
+        "GasStation",
+        "GeneralContractor",
+        "GolfCourse",
+        "GovernmentOffice",
+        "HVACBusiness",
         "HairSalon",
-        "NailSalon",
         "HealthAndBeautyBusiness",
+        "HealthClub",
+        "HomeAndConstructionBusiness",
+        "Hospital",
+        "Hostel",
+        "Hotel",
+        "HousePainter",
+        "IndividualPhysician",
+        "InsuranceAgency",
+        "InternetCafe",
+        "LegalService",
+        "Library",
+        "Locksmith",
+        "LodgingBusiness",
         "MedicalBusiness",
-        "SportsActivityLocation",
+        "MedicalClinic",
+        "Motel",
+        "MotorcycleDealer",
+        "MotorcycleRepair",
+        "MovieTheater",
+        "MovingCompany",
+        "NailSalon",
+        "NightClub",
+        "Notary",
+        "Optician",
+        "Pharmacy",
+        "Physician",
+        "PhysiciansOffice",
+        "Plumber",
+        "PoliceStation",
+        "PostOffice",
         "ProfessionalService",
-        "Store"
+        "PublicSwimmingPool",
+        "RadioStation",
+        "RealEstateAgent",
+        "RecyclingCenter",
+        "Resort",
+        "RoofingContractor",
+        "SelfStorage",
+        "ShoppingCenter",
+        "SkiResort",
+        "SportsActivityLocation",
+        "SportsClub",
+        "StadiumOrArena",
+        "Store",
+        "TattooParlor",
+        "TelevisionStation",
+        "TennisComplex",
+        "TouristInformationCenter",
+        "TravelAgency",
+        "VacationRental"
       ],
       "default": "LocalBusiness",
       "effects": [
@@ -634,7 +715,7 @@
       "id": "booking",
       "ask": "unless-settled",
       "question": "Should customers book appointments online, with a deposit?",
-      "askAgent": "Yes for appointment businesses (salons, studios, clinics, tutors); no for a shop that only shows its services.",
+      "askAgent": "Yes for a business that works by appointment (a workshop, a practice, a tutor); no for a shop that only shows its services.",
       "type": "boolean",
       "default": true,
       "effects": [
@@ -1606,7 +1687,7 @@
   ],
   "tests": {
     "defaultAnswers": {
-      "shopName": "Example Studio",
+      "shopName": "Example Shop",
       "languages": [
         "en"
       ],
@@ -1636,9 +1717,9 @@
     },
     "answerSets": [
       {
-        "id": "studio-on-own-machine",
+        "id": "shop-on-own-machine",
         "answers": {
-          "shopName": "Example Studio",
+          "shopName": "Example Shop",
           "languages": [
             "en"
           ],
@@ -1668,9 +1749,9 @@
         }
       },
       {
-        "id": "salon-on-netlify",
+        "id": "spanish-on-netlify",
         "answers": {
-          "shopName": "Salón Ejemplo",
+          "shopName": "Tienda Ejemplo",
           "languages": [
             "es",
             "en"
@@ -1679,7 +1760,7 @@
           "currency": "EUR",
           "look": "noir",
           "accentColour": "",
-          "businessType": "BeautySalon",
+          "businessType": "ProfessionalService",
           "booking": true,
           "depositPercent": 50,
           "freeCancellationHours": 24,
@@ -1703,15 +1784,15 @@
           "staffPin": "shop-staff-pin",
           "signingSecret": "shop-signing-secret",
           "hostingAccount": "shop-hosting-key",
-          "publicAddress": "https://www.example-salon.com",
+          "publicAddress": "https://www.example-shop.es",
           "databaseSecret": "shop-mongodb-uri",
           "googleKey": "shop-google-key"
         }
       },
       {
-        "id": "clinic-on-vercel-medium",
+        "id": "practice-on-vercel-medium",
         "answers": {
-          "shopName": "Example Studio",
+          "shopName": "Example Shop",
           "languages": [
             "en"
           ],
@@ -1743,14 +1824,14 @@
           "staffPin": "shop-staff-pin",
           "signingSecret": "shop-signing-secret",
           "hostingAccount": "shop-hosting-key",
-          "publicAddress": "https://clinic.example.org",
+          "publicAddress": "https://practice.example.org",
           "databaseSecret": "shop-mongodb-uri"
         }
       },
       {
         "id": "brochure-only",
         "answers": {
-          "shopName": "Example Studio",
+          "shopName": "Example Shop",
           "languages": [
             "en"
           ],
@@ -1782,7 +1863,7 @@
       {
         "id": "gift-cards-only",
         "answers": {
-          "shopName": "Example Studio",
+          "shopName": "Example Shop",
           "languages": [
             "en",
             "fr"
@@ -1815,7 +1896,7 @@
       {
         "id": "home-visits",
         "answers": {
-          "shopName": "Example Studio",
+          "shopName": "Example Shop",
           "languages": [
             "en",
             "de"
@@ -1851,7 +1932,7 @@
       {
         "id": "members-and-mongodb-on-own-machine",
         "answers": {
-          "shopName": "Example Studio",
+          "shopName": "Example Shop",
           "languages": [
             "en"
           ],
@@ -1884,7 +1965,7 @@
       {
         "id": "large-on-vercel",
         "answers": {
-          "shopName": "Example Studio",
+          "shopName": "Example Shop",
           "languages": [
             "en",
             "es",
@@ -1926,7 +2007,7 @@
       {
         "id": "no-deposit",
         "answers": {
-          "shopName": "Example Studio",
+          "shopName": "Example Shop",
           "languages": [
             "en"
           ],

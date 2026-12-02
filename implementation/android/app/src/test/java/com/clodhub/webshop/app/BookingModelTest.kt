@@ -23,10 +23,10 @@ import org.junit.Test
 class BookingModelTest : ShopTest() {
     private val opened = mutableListOf<String>()
 
-    // Relaxing Massage, 60 minutes, as the catalogue has it.
+    // Example service 1, 60 minutes, as the catalogue has it.
     private fun model(): BookingModel {
         val catalogue = FixtureTransport.value("shop-catalogue/catalogue-get.es", Catalogue.serializer())
-        val item = catalogue.categories.flatMap { it.items }.first { it.slug == "relaxing-massage" }
+        val item = catalogue.categories.flatMap { it.items }.first { it.slug == "example-service-1" }
         val option = item.options.first { it.minutes == 60 }
         return BookingModel(item, option, shop, client, wallet).also {
             it.openPage = { page -> opened.add(page) }
@@ -61,7 +61,7 @@ class BookingModelTest : ShopTest() {
         booking.review()
         assertEquals(BookingModel.Step.SUMMARY, booking.step)
         assertFalse(booking.nothingToPay)
-        assertEquals("€35", booking.quote?.deposit?.text)
+        assertEquals("€25", booking.quote?.deposit?.text)
 
         booking.book()
         assertNull(booking.failure)
@@ -72,7 +72,7 @@ class BookingModelTest : ShopTest() {
         assertEquals("2027-03-01", sent["date"]?.jsonPrimitive?.content)
         assertEquals("09:00", sent["time"]?.jsonPrimitive?.content)
         assertEquals("deposit@example.com", sent["email"]?.jsonPrimitive?.content)
-        assertEquals("relaxing-massage", sent["lines"]?.jsonArray?.first()?.jsonObject?.get("itemSlug")?.jsonPrimitive?.content)
+        assertEquals("example-service-1", sent["lines"]?.jsonArray?.first()?.jsonObject?.get("itemSlug")?.jsonPrimitive?.content)
         assertNull(sent["verificationToken"])
         assertEquals(BookingStatus.Pending, wallet.bookings.first().booking.status)
         assertEquals("00000000-0000-4000-8000-000000000004", wallet.bookings.first().token)
@@ -94,7 +94,7 @@ class BookingModelTest : ShopTest() {
         assertEquals(1, reminders.prompts)
         assertEquals(BookingModel.Reminders.ON, booking.reminders)
         assertEquals(listOf("booking-6a1f00000000000000000006-120", "booking-6a1f00000000000000000006-1440"), reminders.scheduled.map { it.first }.sorted())
-        assertTrue(reminders.scheduled.first().second.title.contains("Example Studio"))
+        assertTrue(reminders.scheduled.first().second.title.contains("Example Shop"))
         assertEquals(0, transport.pending)
     }
 

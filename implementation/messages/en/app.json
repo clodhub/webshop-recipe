@@ -35,10 +35,6 @@
     "catalogue": {
       "from": "From {price}",
       "prices": "Lengths and prices",
-      "benefits": "Benefits",
-      "whatToExpect": "What to expect",
-      "recommendedFor": "Recommended for",
-      "aftercare": "Aftercare",
       "bookOption": "Book {label}",
       "atHome": "Also at your home",
       "asGift": "Can be given as a gift",

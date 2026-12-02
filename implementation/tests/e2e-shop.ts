@@ -1,7 +1,7 @@
-// What the end-to-end tests read from the running shop instead of assuming it: the languages it offers, a service's name,
-// page and prices, the shop's name and map point, and amounts in the shop's own form. The catalogue is the example one
-// (Relaxing Massage, Deep Facial, ...); what the owner's answers decide (languages, currency, deposit, features) is read
-// from what the shop serves.
+// What the end-to-end tests read from the running shop instead of assuming it: the languages it offers, its services and
+// their lengths, a service's name, page and prices, the shop's name and map point, and amounts in the shop's own form. No
+// test names a service or a category of the content: each picks them from the shop's catalogue (the first service with a
+// 60-minute option, the first offered at home, ...), so they run against the example content and against a shop's own.
 import assert from 'node:assert/strict';
 
 // The languages the storefront has texts for; a shop offers one or more of them.
@@ -35,6 +35,27 @@ export const heading = (html: string): string => (/<h1[^>]*>([^<]+)</.exec(html)
 
 const decode = (text: string): string =>
   text.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'");
+
+// A service as the shop's catalogue route serves it: its slug, category, name in the asked language, the lengths of its options,
+// and whether the shop offers it at home and as a gift.
+export type ShopService = { slug: string; categorySlug: string; name: string; minutes: number[]; atHome: boolean; asGift: boolean };
+
+export async function services(shop: string, language = 'en'): Promise<ShopService[]> {
+  const answer = (await (await fetch(`${shop}/api/v1/catalogue?language=${language}`)).json()) as {
+    categories: Array<{ items: Array<{ slug: string; categorySlug: string; title: string; options: Array<{ minutes: number | null }>; atHome: boolean; asGift: boolean }> }>;
+  };
+  return answer.categories.flatMap((category) => category.items.map((item) => ({
+    slug: item.slug, categorySlug: item.categorySlug, name: item.title, atHome: item.atHome, asGift: item.asGift,
+    minutes: item.options.flatMap((option) => (option.minutes === null ? [] : [option.minutes])),
+  })));
+}
+
+// The first service with an option of `minutes` that also passes `when`, in the shop's order.
+export async function serviceWith(shop: string, minutes: number, when: (service: ShopService) => boolean = () => true, what = ''): Promise<ShopService> {
+  const found = (await services(shop)).find((service) => service.minutes.includes(minutes) && when(service));
+  assert.ok(found, `the shop offers a service with a ${minutes}-minute option${what ? ` ${what}` : ''}`);
+  return found;
+}
 
 // A service of the catalogue in a language: its name and the path of its page, from the header search the shop serves.
 export async function service(shop: string, slug: string, language: string): Promise<{ name: string; path: string }> {

@@ -44,7 +44,7 @@ fun reminderTexts(bookings: List<Booking>, shopName: String): (PlannedReminder) 
     return { reminder -> known[reminder.bookingId]?.let { ReminderText(AppText.remindersTitle(shopName), describe(it)) } ?: ReminderText(shopName, "") }
 }
 
-// "Relaxing Massage on Monday, 1 March 2027 at 09:00.", in the shop's language.
+// "Example service 1 on Monday, 1 March 2027 at 09:00.", in the shop's language.
 fun describe(booking: Booking): String = AppText.remindersBody(booking.services.joinToString(", ") { it.itemName }, Dates.day(booking.date), Dates.time(booking.time))
 
 // The customer is asked once, after their first booking, whether the app may show notifications: Android 13 and later ask for

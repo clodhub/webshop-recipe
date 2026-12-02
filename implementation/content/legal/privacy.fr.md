@@ -1,24 +1,32 @@
+<!-- placeholder: example content. Replace this file with the shop's own, or remove it, then delete this line. -->
 # Politique de confidentialité
 
-Texte d'exemple : remplacez-le par le vôtre, vérifié pour votre pays, avant la mise en ligne du site.
+Texte d'exemple : remplacez cette page par la vôtre, vérifiée pour votre pays, avant la mise en ligne du site.
 
-%shop.legalName% est responsable des données personnelles que ce site collecte.
+%shop.legalName% sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque.
 
-## Contact
+## Responsable du traitement
 
-- Adresse : %shop.address%
-- E-mail : %shop.email%
+- Adresse: %shop.address%
+- E-mail: %shop.email%
+- Téléphone: %shop.phone%
 
-## Ce que nous collectons et pourquoi
+## Données collectées et finalités
 
-- Vos nom, adresse e-mail et numéro de téléphone lorsque vous réservez, achetez une carte cadeau ou vous inscrivez à une formule de tarifs membres, pour vous fournir ce service et vous contacter à son sujet.
-- Les données de paiement sont traitées par notre prestataire de paiement ; nous ne voyons jamais votre numéro de carte.
-- Avec votre accord, des cookies qui nous indiquent comment le site est utilisé (voir la politique de cookies).
+Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.
 
-## Combien de temps nous les conservons
+- Ut labore et dolore magna
+- Quis nostrud exercitation
+- Duis aute irure dolor
 
-Les données des réservations et des achats sont conservées aussi longtemps que la loi l'exige pour la comptabilité ; tout le reste est supprimé dès qu'il n'est plus nécessaire.
+## Durée de conservation
+
+Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur.
 
 ## Vos droits
 
-Vous pouvez demander à consulter, corriger ou supprimer vos données, ou vous opposer à leur utilisation, en nous écrivant. Vous pouvez aussi déposer une réclamation auprès de votre autorité de protection des données.
+At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis.
+
+## Les applications de la boutique
+
+Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit.

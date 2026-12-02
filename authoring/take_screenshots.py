@@ -8,7 +8,10 @@ memory-records, the shared webshop-apps/app/node_modules linked, the example con
 look in SHOTS, the default look last, so the folder is left as the plain assembly. Each image is
 the browser's view at device scale 1, so its size in pixels is the viewport's. The admin page is opened after signing in
 through POST /api/admin/login with a PIN and a session secret made for the run; before the promotions page, the same
-sign-in adds EXAMPLE_PROMOTIONS through the admin routes. images/<file>.png and images/captions.json are written only when
+sign-in adds example promotions through the admin routes. The category, service and booking pages are those of the first
+category and of its first service with a 60-minute option, read from the running shop's catalogue, and the promotions are
+for its services, so no example service is named here; the category page is shown scrolled to its services, below the
+category's picture. images/<file>.png and images/captions.json are written only when
 every image was taken; captions.json lists the images in the order of SHOTS, at most 12.
 """
 import argparse
@@ -43,18 +46,10 @@ DESKTOP, PHONE = (1280, 800), (390, 844)
 # clod's limits for a package's images (clod/clod/model.py).
 MAXIMUM_IMAGES, MAXIMUM_IMAGE_BYTES, MAXIMUM_CAPTION = 12, 2 * 1024 * 1024, 140
 
-PAGES = {
-    "home": "/",
-    "category": "/services/massage",
-    "item": "/services/massage/relaxing-massage",
-    "reserve": "/reserve?item=relaxing-massage&minutes=60",
-    "gift-cards": "/gift-cards",
-    "promotions": "/promotions",
-    "admin": "/admin/schedule",
-}
+PAGES = {"home": "/", "category": None, "item": None, "reserve": None, "gift-cards": "/gift-cards", "promotions": "/promotions", "admin": "/admin/schedule"}
 # File, look, viewport, page, caption.
 SHOTS = [
-    ("home-desktop.png", "noir", DESKTOP, "home", "The home page of Example Studio in the noir look, on a desktop screen"),
+    ("home-desktop.png", "noir", DESKTOP, "home", "The home page of Example Shop in the noir look, on a desktop screen"),
     ("home-phone.png", "noir", PHONE, "home", "The same home page on a phone"),
     ("category-desktop.png", "noir", DESKTOP, "category", "A category page: each service with a short description and its price"),
     ("item-desktop.png", "noir", DESKTOP, "item", "A service page with its lengths and prices, and buttons to book it or give it as a gift"),
@@ -67,15 +62,30 @@ SHOTS = [
     ("admin-desktop.png", "noir", DESKTOP, "admin", "The owner's opening hours page, signed in with the admin PIN: choosing which week of hours is in force"),
     ("home-ivory-desktop.png", "ivory", DESKTOP, "home", "The home page in the ivory look"),
 ]
-# Shown newest first, so the last is shown first.
-EXAMPLE_PROMOTIONS = [
-    {"title": {"en": "Neck and shoulder care"}, "conditions": {"en": "Four sessions, to book one at a time."},
-     "itemSlugs": ["neck-and-shoulder-massage"], "packSize": 4, "discountPercent": 10},
-    {"title": {"en": "A course of facials"}, "conditions": {"en": "Five sessions of the facial you choose."},
-     "categorySlugs": ["facials"], "packSize": 5, "discountPercent": 20},
-    {"title": {"en": "Three relaxing massages"}, "conditions": {"en": "Three massages of the length you choose."},
-     "itemSlugs": ["relaxing-massage"], "packSize": 3, "discountPercent": 15},
-]
+# The example promotions, for the shop's own services: shown newest first, so the last is shown first.
+def example_promotions(catalogue):
+    categories = catalogue["categories"]
+    second = categories[1] if len(categories) > 1 else categories[0]
+    return [
+        {"title": {"en": "Four sessions"}, "conditions": {"en": "Lorem ipsum dolor sit amet, one session at a time."},
+         "itemSlugs": [second["items"][0]["slug"]], "packSize": 4, "discountPercent": 10},
+        {"title": {"en": "A course of five"}, "conditions": {"en": "Consectetur adipiscing elit, five sessions of the service you choose."},
+         "categorySlugs": [second["slug"]], "packSize": 5, "discountPercent": 20},
+        {"title": {"en": "Three sessions"}, "conditions": {"en": "Sed do eiusmod tempor, three sessions of the length you choose."},
+         "itemSlugs": [categories[0]["items"][0]["slug"]], "packSize": 3, "discountPercent": 15},
+    ]
+
+
+def shop_pages(base):
+    """The category, service and booking pages of the first category and its first service with a 60-minute option."""
+    with OPENER.open(base + "/api/v1/catalogue?language=en", timeout=10) as response:
+        catalogue = json.loads(response.read())
+    category = catalogue["categories"][0]
+    item = next((entry for entry in category["items"] if any(option["minutes"] == 60 for option in entry["options"])), category["items"][0])
+    minutes = next((option["minutes"] for option in item["options"] if option["minutes"] == 60), item["options"][0]["minutes"])
+    PAGES.update({"category": f"/services/{category['slug']}", "item": f"/services/{category['slug']}/{item['slug']}",
+                  "reserve": f"/reserve?item={item['slug']}&minutes={minutes}"})
+    return catalogue
 # The cookie banner's answer (cookie-consent's default name and categories), so that the banner covers no page, and the
 # language next-intl would otherwise take from the browser's settings.
 COOKIES = [{"name": "shop_cookie_consent", "value": urllib.parse.quote(json.dumps({"essential": True, "analytics": False, "marketing": False}))},
@@ -235,6 +245,10 @@ def take(chrome, base, size, page, pin, text):
             times = "document.querySelectorAll('button[aria-pressed]')"
             tab.wait(f"{times}.length > 0", "the free times")
             tab.evaluate(f"(() => {{ const times = [...{times}]; times[Math.min(2, times.length - 1)].click(); window.scrollTo(0, 0); }})()")
+        if page == "category":
+            # The category's picture comes first; the services below it are what the image shows.
+            tab.evaluate("(() => { const picture = document.querySelector('main img[alt=\"\"]'); "
+                         "if (picture) window.scrollTo(0, picture.getBoundingClientRect().bottom + window.scrollY - 120); })()")
         return tab.capture()
     finally:
         tab.close()
@@ -250,10 +264,10 @@ def call(base, method, path, body, cookie=""):
         raise SystemExit(f"{method} {path} answered {error.code}: {error.read()[:200]!r}")
 
 
-def add_example_promotions(base, pin):
+def add_example_promotions(base, pin, catalogue):
     cookies, _ = call(base, "POST", "/api/admin/login", {"role": "admin", "pin": pin})
     cookie = "; ".join(item.split(";", 1)[0] for item in cookies)
-    for promotion in EXAMPLE_PROMOTIONS:
+    for promotion in example_promotions(catalogue):
         _, created = call(base, "POST", "/api/promotions", promotion, cookie)
         call(base, "PATCH", f"/api/promotions/{created['id']}", {"active": True}, cookie)
 
@@ -374,12 +388,13 @@ def main():
                 build(theme, work / f"build-{theme}.log")
                 text = messages()
                 with running_shop(base, arguments.port, pin, secret, work / f"server-{theme}.log"):
+                    catalogue = shop_pages(base)
                     promotions_added = False
                     for name, look, size, page, _ in SHOTS:
                         if look != theme:
                             continue
                         if page == "promotions" and not promotions_added:
-                            add_example_promotions(base, pin)
+                            add_example_promotions(base, pin, catalogue)
                             promotions_added = True
                         (work / name).write_bytes(take(chrome, base, size, page, pin, text))
                         print(f"took {name}", flush=True)

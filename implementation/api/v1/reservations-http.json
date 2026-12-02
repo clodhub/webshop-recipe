@@ -233,7 +233,7 @@
                     "language": "en",
                     "lines": [
                       {
-                        "itemSlug": "relaxing-massage",
+                        "itemSlug": "example-service-1",
                         "minutes": 60
                       }
                     ],
@@ -246,7 +246,7 @@
                     "language": "en",
                     "lines": [
                       {
-                        "itemSlug": "relaxing-massage",
+                        "itemSlug": "example-service-1",
                         "minutes": 60
                       }
                     ],
@@ -261,7 +261,7 @@
                     "language": "en",
                     "lines": [
                       {
-                        "itemSlug": "relaxing-massage",
+                        "itemSlug": "example-service-1",
                         "minutes": 60
                       }
                     ],
@@ -285,27 +285,27 @@
                     "value": {
                       "lines": [
                         {
-                          "itemSlug": "relaxing-massage",
-                          "itemName": "Relaxing Massage",
+                          "itemSlug": "example-service-1",
+                          "itemName": "Example service 1",
                           "minutes": 60,
                           "listPrice": {
-                            "amount": 7000,
+                            "amount": 5000,
                             "currency": "EUR",
-                            "text": "€70"
+                            "text": "€50"
                           },
                           "price": {
-                            "amount": 7000,
+                            "amount": 5000,
                             "currency": "EUR",
-                            "text": "€70"
+                            "text": "€50"
                           },
                           "available": true
                         }
                       ],
                       "minutes": 60,
                       "subtotal": {
-                        "amount": 7000,
+                        "amount": 5000,
                         "currency": "EUR",
-                        "text": "€70"
+                        "text": "€50"
                       },
                       "calloutFee": {
                         "amount": 0,
@@ -313,9 +313,9 @@
                         "text": "€0"
                       },
                       "total": {
-                        "amount": 7000,
+                        "amount": 5000,
                         "currency": "EUR",
-                        "text": "€70"
+                        "text": "€50"
                       },
                       "member": {
                         "status": "none",
@@ -334,14 +334,14 @@
                         }
                       },
                       "deposit": {
-                        "amount": 3500,
+                        "amount": 2500,
                         "currency": "EUR",
-                        "text": "€35"
+                        "text": "€25"
                       },
                       "balance": {
-                        "amount": 3500,
+                        "amount": 2500,
                         "currency": "EUR",
-                        "text": "€35"
+                        "text": "€25"
                       },
                       "depositPercent": 50,
                       "homeVisit": {
@@ -355,27 +355,27 @@
                     "value": {
                       "lines": [
                         {
-                          "itemSlug": "relaxing-massage",
-                          "itemName": "Relaxing Massage",
+                          "itemSlug": "example-service-1",
+                          "itemName": "Example service 1",
                           "minutes": 60,
                           "listPrice": {
-                            "amount": 7000,
+                            "amount": 5000,
                             "currency": "EUR",
-                            "text": "€70"
+                            "text": "€50"
                           },
                           "price": {
-                            "amount": 7000,
+                            "amount": 5000,
                             "currency": "EUR",
-                            "text": "€70"
+                            "text": "€50"
                           },
                           "available": true
                         }
                       ],
                       "minutes": 60,
                       "subtotal": {
-                        "amount": 7000,
+                        "amount": 5000,
                         "currency": "EUR",
-                        "text": "€70"
+                        "text": "€50"
                       },
                       "calloutFee": {
                         "amount": 5000,
@@ -383,9 +383,9 @@
                         "text": "€50"
                       },
                       "total": {
-                        "amount": 12000,
+                        "amount": 10000,
                         "currency": "EUR",
-                        "text": "€120"
+                        "text": "€100"
                       },
                       "member": {
                         "status": "none",
@@ -404,14 +404,14 @@
                         }
                       },
                       "deposit": {
-                        "amount": 6000,
+                        "amount": 5000,
                         "currency": "EUR",
-                        "text": "€60"
+                        "text": "€50"
                       },
                       "balance": {
-                        "amount": 6000,
+                        "amount": 5000,
                         "currency": "EUR",
-                        "text": "€60"
+                        "text": "€50"
                       },
                       "depositPercent": 50,
                       "homeVisit": {
@@ -425,27 +425,27 @@
                     "value": {
                       "lines": [
                         {
-                          "itemSlug": "relaxing-massage",
-                          "itemName": "Relaxing Massage",
+                          "itemSlug": "example-service-1",
+                          "itemName": "Example service 1",
                           "minutes": 60,
                           "listPrice": {
-                            "amount": 7000,
+                            "amount": 5000,
                             "currency": "EUR",
-                            "text": "€70"
+                            "text": "€50"
                           },
                           "price": {
-                            "amount": 5600,
+                            "amount": 4000,
                             "currency": "EUR",
-                            "text": "€56"
+                            "text": "€40"
                           },
                           "available": true
                         }
                       ],
                       "minutes": 60,
                       "subtotal": {
-                        "amount": 7000,
+                        "amount": 5000,
                         "currency": "EUR",
-                        "text": "€70"
+                        "text": "€50"
                       },
                       "calloutFee": {
                         "amount": 0,
@@ -453,16 +453,16 @@
                         "text": "€0"
                       },
                       "total": {
-                        "amount": 5600,
+                        "amount": 4000,
                         "currency": "EUR",
-                        "text": "€56"
+                        "text": "€40"
                       },
                       "member": {
                         "status": "applied",
                         "saving": {
-                          "amount": 1400,
+                          "amount": 1000,
                           "currency": "EUR",
-                          "text": "€14"
+                          "text": "€10"
                         }
                       },
                       "giftCard": {
@@ -474,14 +474,14 @@
                         }
                       },
                       "deposit": {
-                        "amount": 2800,
+                        "amount": 2000,
                         "currency": "EUR",
-                        "text": "€28"
+                        "text": "€20"
                       },
                       "balance": {
-                        "amount": 2800,
+                        "amount": 2000,
                         "currency": "EUR",
-                        "text": "€28"
+                        "text": "€20"
                       },
                       "depositPercent": 50,
                       "homeVisit": {
@@ -558,7 +558,7 @@
                     "language": "es",
                     "lines": [
                       {
-                        "itemSlug": "relaxing-massage",
+                        "itemSlug": "example-service-1",
                         "minutes": 60
                       }
                     ],
@@ -574,7 +574,7 @@
                     "language": "en",
                     "lines": [
                       {
-                        "itemSlug": "relaxing-massage",
+                        "itemSlug": "example-service-1",
                         "minutes": 60
                       }
                     ],
@@ -590,7 +590,7 @@
                     "language": "en",
                     "lines": [
                       {
-                        "itemSlug": "relaxing-massage",
+                        "itemSlug": "example-service-1",
                         "minutes": 60
                       }
                     ],
@@ -607,7 +607,7 @@
                     "language": "en",
                     "lines": [
                       {
-                        "itemSlug": "relaxing-massage",
+                        "itemSlug": "example-service-1",
                         "minutes": 60
                       }
                     ],
@@ -625,7 +625,7 @@
                     "language": "en",
                     "lines": [
                       {
-                        "itemSlug": "relaxing-massage",
+                        "itemSlug": "example-service-1",
                         "minutes": 60
                       }
                     ],
@@ -642,7 +642,7 @@
                     "language": "en",
                     "lines": [
                       {
-                        "itemSlug": "relaxing-massage",
+                        "itemSlug": "example-service-1",
                         "minutes": 60
                       }
                     ],
@@ -660,7 +660,7 @@
                     "language": "en",
                     "lines": [
                       {
-                        "itemSlug": "relaxing-massage",
+                        "itemSlug": "example-service-1",
                         "minutes": 60
                       }
                     ],
@@ -676,7 +676,7 @@
                     "language": "en",
                     "lines": [
                       {
-                        "itemSlug": "relaxing-massage",
+                        "itemSlug": "example-service-1",
                         "minutes": 60
                       }
                     ],
@@ -934,29 +934,29 @@
                       "minutes": 60,
                       "services": [
                         {
-                          "itemSlug": "relaxing-massage",
-                          "itemName": "Relaxing Massage",
+                          "itemSlug": "example-service-1",
+                          "itemName": "Example service 1",
                           "minutes": 60,
                           "price": {
-                            "amount": 7000,
+                            "amount": 5000,
                             "currency": "EUR",
-                            "text": "€70"
+                            "text": "€50"
                           }
                         }
                       ],
                       "place": {
                         "kind": "shop",
-                        "name": "Example Studio",
-                        "address": "Calle Ejemplo 1, 28001 Madrid",
+                        "name": "Example Shop",
+                        "address": "1 Example Street, 00000 Example Town",
                         "position": {
                           "lat": 40.4168,
                           "lng": -3.7038
                         }
                       },
                       "total": {
-                        "amount": 7000,
+                        "amount": 5000,
                         "currency": "EUR",
-                        "text": "€70"
+                        "text": "€50"
                       },
                       "calloutFee": {
                         "amount": 0,
@@ -964,15 +964,15 @@
                         "text": "€0"
                       },
                       "deposit": {
-                        "amount": 3500,
+                        "amount": 2500,
                         "currency": "EUR",
-                        "text": "€35"
+                        "text": "€25"
                       },
                       "depositPaid": true,
                       "balance": {
-                        "amount": 3500,
+                        "amount": 2500,
                         "currency": "EUR",
-                        "text": "€35"
+                        "text": "€25"
                       },
                       "giftCard": null,
                       "memberCode": null,
@@ -1001,29 +1001,29 @@
                       "minutes": 60,
                       "services": [
                         {
-                          "itemSlug": "relaxing-massage",
-                          "itemName": "Masaje Relajante",
+                          "itemSlug": "example-service-1",
+                          "itemName": "Servicio de ejemplo 1",
                           "minutes": 60,
                           "price": {
-                            "amount": 7000,
+                            "amount": 5000,
                             "currency": "EUR",
-                            "text": "70 €"
+                            "text": "50 €"
                           }
                         }
                       ],
                       "place": {
                         "kind": "shop",
-                        "name": "Example Studio",
-                        "address": "Calle Ejemplo 1, 28001 Madrid",
+                        "name": "Example Shop",
+                        "address": "1 Example Street, 00000 Example Town",
                         "position": {
                           "lat": 40.4168,
                           "lng": -3.7038
                         }
                       },
                       "total": {
-                        "amount": 7000,
+                        "amount": 5000,
                         "currency": "EUR",
-                        "text": "70 €"
+                        "text": "50 €"
                       },
                       "calloutFee": {
                         "amount": 0,
@@ -1031,15 +1031,15 @@
                         "text": "0 €"
                       },
                       "deposit": {
-                        "amount": 3500,
+                        "amount": 2500,
                         "currency": "EUR",
-                        "text": "35 €"
+                        "text": "25 €"
                       },
                       "depositPaid": true,
                       "balance": {
-                        "amount": 3500,
+                        "amount": 2500,
                         "currency": "EUR",
-                        "text": "35 €"
+                        "text": "25 €"
                       },
                       "giftCard": null,
                       "memberCode": null,
@@ -1063,13 +1063,13 @@
                       "minutes": 60,
                       "services": [
                         {
-                          "itemSlug": "relaxing-massage",
-                          "itemName": "Relaxing Massage",
+                          "itemSlug": "example-service-1",
+                          "itemName": "Example service 1",
                           "minutes": 60,
                           "price": {
-                            "amount": 7000,
+                            "amount": 5000,
                             "currency": "EUR",
-                            "text": "€70"
+                            "text": "€50"
                           }
                         }
                       ],
@@ -1086,9 +1086,9 @@
                         "distanceKm": 2.0255369610088065
                       },
                       "total": {
-                        "amount": 12000,
+                        "amount": 10000,
                         "currency": "EUR",
-                        "text": "€120"
+                        "text": "€100"
                       },
                       "calloutFee": {
                         "amount": 5000,
@@ -1096,15 +1096,15 @@
                         "text": "€50"
                       },
                       "deposit": {
-                        "amount": 6000,
+                        "amount": 5000,
                         "currency": "EUR",
-                        "text": "€60"
+                        "text": "€50"
                       },
                       "depositPaid": true,
                       "balance": {
-                        "amount": 6000,
+                        "amount": 5000,
                         "currency": "EUR",
-                        "text": "€60"
+                        "text": "€50"
                       },
                       "giftCard": null,
                       "memberCode": null,
@@ -1128,29 +1128,29 @@
                       "minutes": 60,
                       "services": [
                         {
-                          "itemSlug": "relaxing-massage",
-                          "itemName": "Relaxing Massage",
+                          "itemSlug": "example-service-1",
+                          "itemName": "Example service 1",
                           "minutes": 60,
                           "price": {
-                            "amount": 7000,
+                            "amount": 5000,
                             "currency": "EUR",
-                            "text": "€70"
+                            "text": "€50"
                           }
                         }
                       ],
                       "place": {
                         "kind": "shop",
-                        "name": "Example Studio",
-                        "address": "Calle Ejemplo 1, 28001 Madrid",
+                        "name": "Example Shop",
+                        "address": "1 Example Street, 00000 Example Town",
                         "position": {
                           "lat": 40.4168,
                           "lng": -3.7038
                         }
                       },
                       "total": {
-                        "amount": 7000,
+                        "amount": 5000,
                         "currency": "EUR",
-                        "text": "€70"
+                        "text": "€50"
                       },
                       "calloutFee": {
                         "amount": 0,
@@ -1158,15 +1158,15 @@
                         "text": "€0"
                       },
                       "deposit": {
-                        "amount": 3500,
+                        "amount": 2500,
                         "currency": "EUR",
-                        "text": "€35"
+                        "text": "€25"
                       },
                       "depositPaid": false,
                       "balance": {
-                        "amount": 3500,
+                        "amount": 2500,
                         "currency": "EUR",
-                        "text": "€35"
+                        "text": "€25"
                       },
                       "giftCard": null,
                       "memberCode": null,
@@ -1294,9 +1294,9 @@
                       "refund": {
                         "status": "refunded",
                         "amount": {
-                          "amount": 3500,
+                          "amount": 2500,
                           "currency": "EUR",
-                          "text": "€35"
+                          "text": "€25"
                         }
                       },
                       "giftCardConsumed": false
@@ -1407,7 +1407,7 @@
                 },
                 "examples": {
                   "confirmed": {
-                    "value": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//clodhub//webshop//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nBEGIN:VEVENT\r\nUID:6a1f00000000000000000006@www.example.com\r\nDTSTAMP:20261126T100000Z\r\nDTSTART:20270301T080000Z\r\nDTEND:20270301T090000Z\r\nSUMMARY:Relaxing Massage - Example Studio\r\nLOCATION:Example Studio\\, Calle Ejemplo 1\\, 28001 Madrid\r\nDESCRIPTION:Relaxing Massage (60 min)\r\nSTATUS:CONFIRMED\r\nSEQUENCE:0\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+                    "value": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//clodhub//webshop//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nBEGIN:VEVENT\r\nUID:6a1f00000000000000000006@www.example.com\r\nDTSTAMP:20261126T100000Z\r\nDTSTART:20270301T080000Z\r\nDTEND:20270301T090000Z\r\nSUMMARY:Example service 1 - Example Shop\r\nLOCATION:Example Shop\\, 1 Example Street\\, 00000 Example Town\r\nDESCRIPTION:Example service 1 (60 min)\r\nSTATUS:CONFIRMED\r\nSEQUENCE:0\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
                   }
                 }
               }

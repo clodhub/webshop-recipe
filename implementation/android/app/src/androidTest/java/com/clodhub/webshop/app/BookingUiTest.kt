@@ -34,9 +34,9 @@ class BookingUiTest : ShopUiTest() {
         val services = waitFor(hasTestTag("tab-services"), 60)
         shot("01-home")
         services.performClick()
-        waitFor(hasTestTag("category-massage")).performScrollTo().performClick()
+        waitFor(hasTestTag("category-example-category-1")).performScrollTo().performClick()
         shot("02-services")
-        val item = waitFor(hasTestTag("item-relaxing-massage"))
+        val item = waitFor(hasTestTag("item-example-service-1"))
         shot("03-category")
         item.performScrollTo().performClick()
         val book = waitFor(hasTestTag("book-60"))
@@ -108,7 +108,7 @@ class BookingUiTest : ShopUiTest() {
         compose.onNode(hasTestTag("booking-finish")).performScrollTo().performClick()
         compose.onNode(hasTestTag("tab-wallet")).performClick()
         val booked = waitFor(SemanticsMatcher("a booking in the wallet") { it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("wallet-booking-") == true }, 30)
-        booked.assert(hasText("Relaxing Massage", substring = true))
+        booked.assert(hasText("Example service 1", substring = true))
         booked.assert(hasText("Confirmed", substring = true))
         shot("15-wallet")
     }
@@ -188,8 +188,8 @@ class BookingUiTest : ShopUiTest() {
             Thread.sleep(1500)
             shot("26-es-larger-text-home")
             services.performClick()
-            waitFor(hasTestTag("category-massage"), 30).performScrollTo().performClick()
-            waitFor(hasTestTag("item-relaxing-massage")).performScrollTo().performClick()
+            waitFor(hasTestTag("category-example-category-1"), 30).performScrollTo().performClick()
+            waitFor(hasTestTag("item-example-service-1")).performScrollTo().performClick()
             waitFor(hasTestTag("book-60")).performScrollTo().performClick()
             waitFor(SemanticsMatcher("an open day in Spanish") { node ->
                 node.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()?.endsWith(", disponible") == true

@@ -1,26 +1,27 @@
 {
+  "_placeholder": "Example content: replace the values with the shop's own, then delete this field.",
   "format": 1,
-  "name": "Example Studio",
-  "legalName": "Example Studio Ltd",
+  "name": "Example Shop",
+  "legalName": "Example Shop Ltd",
   "tagline": {
-    "en": "Massage, facials and body care in the heart of town",
-    "es": "Masajes, faciales y cuidado corporal en el centro de la ciudad",
-    "fr": "Massages, soins du visage et du corps au cœur de la ville",
-    "de": "Massagen, Gesichts- und Körperpflege mitten in der Stadt"
+    "en": "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
+    "es": "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
+    "fr": "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
+    "de": "Lorem ipsum dolor sit amet, consectetur adipiscing elit"
   },
   "description": {
-    "en": "A small studio of experienced therapists. Every treatment is planned around you, in a quiet room, with time to talk before and after.",
-    "es": "Un pequeño estudio de terapeutas con experiencia. Cada tratamiento se planifica para ti, en una sala tranquila, con tiempo para hablar antes y después.",
-    "fr": "Un petit studio de thérapeutes expérimentés. Chaque soin est préparé pour vous, dans une salle calme, avec le temps d'échanger avant et après.",
-    "de": "Ein kleines Studio erfahrener Therapeutinnen und Therapeuten. Jede Behandlung wird für Sie geplant, in einem ruhigen Raum, mit Zeit für ein Gespräch davor und danach."
+    "en": "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+    "es": "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+    "fr": "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+    "de": "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."
   },
   "email": "hello@example.com",
-  "phone": "+34 600 000 000",
+  "phone": "+1 202 555 0123",
   "whatsapp": "",
   "address": {
-    "street": "Calle Ejemplo 1",
-    "city": "Madrid",
-    "postalCode": "28001",
+    "street": "1 Example Street",
+    "city": "Example Town",
+    "postalCode": "00000",
     "region": "",
     "country": "ES"
   },
@@ -31,50 +32,50 @@
   "timeZone": "Europe/Madrid",
   "priceRange": "€€",
   "images": {
-    "logo": "/images/shop/logo.svg",
-    "hero": "/images/shop/hero.svg",
+    "logo": "/images/example/logo.png",
+    "hero": "/images/example/hero.png",
     "heroAlt": {
-      "en": "A quiet treatment room",
-      "es": "Una sala de tratamiento tranquila",
-      "fr": "Une salle de soin calme",
-      "de": "Ein ruhiger Behandlungsraum"
+      "en": "An example picture",
+      "es": "Una imagen de ejemplo",
+      "fr": "Une image d'exemple",
+      "de": "Ein Beispielbild"
     }
   },
   "featured": [
-    "relaxing-massage",
-    "deep-facial",
-    "aromatherapy-massage",
-    "neck-and-shoulder-massage"
+    "example-service-1",
+    "example-service-2",
+    "example-service-4",
+    "example-service-6"
   ],
   "testimonials": [
     {
       "quote": {
-        "en": "The most relaxing hour of my month. I booked the next one before I left.",
-        "es": "La hora más relajante del mes. Reservé la siguiente antes de irme.",
-        "fr": "L'heure la plus reposante de mon mois. J'ai réservé la suivante avant de partir.",
-        "de": "Die entspannendste Stunde meines Monats. Den nächsten Termin habe ich gleich gebucht."
+        "en": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt.",
+        "es": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt.",
+        "fr": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt.",
+        "de": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt."
       },
-      "name": "Sam P.",
+      "name": "A. Customer",
       "rating": 5
     },
     {
       "quote": {
-        "en": "Friendly, careful and always on time.",
-        "es": "Amables, cuidadosos y siempre puntuales.",
-        "fr": "Accueillants, attentifs et toujours à l'heure.",
-        "de": "Freundlich, sorgfältig und immer pünktlich."
+        "en": "Ut enim ad minim veniam, quis nostrud exercitation.",
+        "es": "Ut enim ad minim veniam, quis nostrud exercitation.",
+        "fr": "Ut enim ad minim veniam, quis nostrud exercitation.",
+        "de": "Ut enim ad minim veniam, quis nostrud exercitation."
       },
-      "name": "Alex R.",
+      "name": "B. Customer",
       "rating": 5
     },
     {
       "quote": {
-        "en": "My skin has never felt better after the deep facial.",
-        "es": "Mi piel nunca ha estado mejor después del facial profundo.",
-        "fr": "Ma peau ne s'est jamais sentie aussi bien qu'après le soin profond.",
-        "de": "Meine Haut hat sich nach der Tiefenreinigung noch nie so gut angefühlt."
+        "en": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.",
+        "es": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.",
+        "fr": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.",
+        "de": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore."
       },
-      "name": "Jo K.",
+      "name": "C. Customer",
       "rating": 5
     }
   ],
@@ -200,8 +201,8 @@
   },
   "homeVisits": {
     "items": [
-      "relaxing-massage",
-      "aromatherapy-massage"
+      "example-service-1",
+      "example-service-3"
     ]
   },
   "social": []

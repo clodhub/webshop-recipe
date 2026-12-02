@@ -190,7 +190,7 @@ class StaffUiTest : ShopUiTest() {
     private fun promotionOn(): JsonElement {
         call("GET", "/api/v1/promotions?language=en")["promotions"].first()?.let { return it }
         signInAsOwner()
-        val made = call("POST", "/api/promotions", """{"title": {"en": "Five massages"}, "itemSlugs": ["relaxing-massage"], "packSize": 5, "discountPercent": 10}""")
+        val made = call("POST", "/api/promotions", """{"title": {"en": "Five sessions"}, "itemSlugs": ["example-service-1"], "packSize": 5, "discountPercent": 10}""")
         call("PATCH", "/api/promotions/${made["id"].text}", """{"active": true}""")
         return call("GET", "/api/v1/promotions?language=en")["promotions"].first() ?: throw AssertionError("a promotion is on")
     }
@@ -212,7 +212,7 @@ class StaffUiTest : ShopUiTest() {
     private fun makeMember(): String {
         signInAsOwner()
         val plan = call("POST", "/api/member-pricing/plans", """{"title": {"en": "Friends", "es": "Amigos", "fr": "Amis", "de": "Freunde"},
-            "conditions": {"en": "For friends of the studio."}, "validity": {"amount": 1, "unit": "year"}, "mode": "discount", "discountPercent": 20, "allItems": true}""")
+            "conditions": {"en": "For friends of the shop."}, "validity": {"amount": 1, "unit": "year"}, "mode": "discount", "discountPercent": 20, "allItems": true}""")
         val id = plan["id"].text
         call("PATCH", "/api/member-pricing/plans/$id", """{"active": true}""")
         val session = call("POST", "/api/member-pricing/sessions", """{"planId": "$id", "language": "en"}""")["sessionId"].text

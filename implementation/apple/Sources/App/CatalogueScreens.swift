@@ -66,7 +66,7 @@ struct CategoryScreen: View {
                     Card {
                         Picture(address: item.image, height: 140)
                         Text(item.title).heading(ShopTheme.Scale.h4)
-                        Text(item.description).bodyText(ShopTheme.Colour.textSoft).lineLimit(3)
+                        Text(item.summary).bodyText(ShopTheme.Colour.textSoft).lineLimit(3)
                         if let cheapest = item.options.first { Text(AppText.catalogueFrom(price: cheapest.price.text)).foregroundStyle(ShopTheme.Colour.accent).font(.shop(ShopTheme.Scale.body)) }
                     }
                 }
@@ -92,7 +92,7 @@ struct ItemScreen: View {
         Column {
             Picture(address: item.image, height: 200)
             Text(item.title).heading(ShopTheme.Scale.h1)
-            Text(item.description).bodyText(ShopTheme.Colour.textSoft)
+            Text(item.summary).bodyText(ShopTheme.Colour.textSoft)
             if item.atHome && shop.features.homeVisits { Label(AppText.catalogueAtHome, systemImage: "house").mutedText() }
             if item.asGift && shop.features.giftCards { Label(AppText.catalogueAsGift, systemImage: "gift").mutedText() }
             Card {
@@ -111,15 +111,9 @@ struct ItemScreen: View {
                     .padding(.vertical, 4)
                 }
             }
-            section(AppText.catalogueBenefits, item.sections.benefits)
-            if let expect = item.sections.whatToExpect, !expect.isEmpty {
-                Card {
-                    Text(AppText.catalogueWhatToExpect).heading(ShopTheme.Scale.h4)
-                    Text(expect).bodyText(ShopTheme.Colour.textSoft)
-                }
+            ForEach(Array(item.sections.enumerated()), id: \.offset) { _, content in
+                section(content)
             }
-            section(AppText.catalogueRecommendedFor, item.sections.recommendedFor)
-            section(AppText.catalogueAftercare, item.sections.aftercare)
         }
         .shopScreen()
         .navigationTitle(item.title)
@@ -129,14 +123,15 @@ struct ItemScreen: View {
         }
     }
 
-    @ViewBuilder private func section(_ title: String, _ lines: [String]) -> some View {
-        if !lines.isEmpty {
-            Card {
-                Text(title).heading(ShopTheme.Scale.h4)
-                ForEach(lines, id: \.self) { line in
-                    Label { Text(line).bodyText(ShopTheme.Colour.textSoft) } icon: {
-                        Image(systemName: "circle.fill").font(.system(size: 6)).foregroundStyle(ShopTheme.Colour.accent)
-                    }
+    private func section(_ content: ShopCatalogueHTTP.ItemSection) -> some View {
+        Card {
+            Text(content.heading).heading(ShopTheme.Scale.h4)
+            ForEach(Array(content.paragraphs.enumerated()), id: \.offset) { _, paragraph in
+                Text(paragraph).bodyText(ShopTheme.Colour.textSoft)
+            }
+            ForEach(Array(content.bullets.enumerated()), id: \.offset) { _, line in
+                Label { Text(line).bodyText(ShopTheme.Colour.textSoft) } icon: {
+                    Image(systemName: "circle.fill").font(.system(size: 6)).foregroundStyle(ShopTheme.Colour.accent)
                 }
             }
         }

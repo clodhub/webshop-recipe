@@ -42,7 +42,7 @@ schemas = {
                                                       f"be switched without a new release. Using the public OpenStreetMap service is the developer's own "
                                                       f"decision under its usage policy ({POLICY}); there is no default."},
         "userAgent": {"type": "string", "pattern": "^[\\x20-\\x7E]{1,256}$", "description": "Names the application, such as "
-                                                                                          "\"Example Studio bookings (https://example.com)\"."},
+                                                                                          "\"Example Shop bookings (https://example.com)\"."},
         "fetch": {"description": "The fetch function; the global fetch by default."}, "signal": {"description": "An AbortSignal."},
         "now": {"description": "Returns the current Date; for the spacing of requests."},
         "wait": {"description": "(milliseconds) => Promise that resolves after that time; a timer by default."}},
@@ -97,9 +97,9 @@ methods = [
            ("InvalidSettings",), tags=BOTH, result_name="settings"),
 ]
 
-doc = document("com.clodhub/home-visits", "Treatments at the customer's home: which baskets qualify, the distance from the shop and the callout fee and "
+doc = document("com.clodhub/home-visits", "Services at the customer's home: which baskets qualify, the distance from the shop and the callout fee and "
                "travel time within the service area, the home address of a booking request, and the address's map point from a Nominatim "
                "search service at one request a second.",
-               {"web": "web/index.ts", "server": "server/index.ts"}, methods, schemas, errors)
+               {"web": "web/index.ts", "server": "server/index.ts"}, methods, schemas, errors, version="1.1.0")
 write(doc, CLASS / "home-visits.json")
 print("wrote", CLASS / "home-visits.json")

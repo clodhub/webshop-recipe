@@ -7,7 +7,7 @@ export type BuiltCatalogues = {
 };
 
 const ROW = /^(.+?): price table (\d+) row (\d+) has no price in [A-Z]{3}: (.*)$/;
-const NO_PRICE = /^(.+?): (no price in the price tables|no price table under a details heading)$/;
+const NO_PRICE = /^(.+?): (no price in the price tables|no price table)$/;
 
 // The warnings left to show, and the refusal's lines (none when the content keeps the rule): what has no price, file and
 // row, then what to do. `folder` is the catalogue's folder, as the lines name it.

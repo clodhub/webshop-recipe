@@ -1,24 +1,32 @@
+<!-- placeholder: example content. Replace this file with the shop's own, or remove it, then delete this line. -->
 # Política de privacidad
 
-Texto de ejemplo: sustitúyelo por el tuyo, revisado para tu país, antes de publicar el sitio.
+Texto de ejemplo: sustituye esta página por la tuya, revisada para tu país, antes de publicar el sitio.
 
-%shop.legalName% es responsable de los datos personales que recoge este sitio.
+%shop.legalName% sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque.
 
-## Contacto
+## Responsable
 
 - Dirección: %shop.address%
-- Correo: %shop.email%
+- Correo electrónico: %shop.email%
+- Teléfono: %shop.phone%
 
-## Qué recogemos y para qué
+## Qué datos recogemos y para qué
 
-- Tu nombre, correo electrónico y teléfono cuando reservas, compras una tarjeta regalo o te unes a un plan de socios, para prestar ese servicio y contactarte sobre él.
-- Los datos de pago los gestiona nuestro proveedor de pagos; nunca vemos el número de tu tarjeta.
-- Con tu permiso, cookies que nos dicen cómo se usa el sitio (consulta la política de cookies).
+Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.
 
-## Cuánto tiempo los guardamos
+- Ut labore et dolore magna
+- Quis nostrud exercitation
+- Duis aute irure dolor
 
-Los registros de reservas y compras se guardan el tiempo que exige la ley para la contabilidad; todo lo demás se borra cuando deja de ser necesario.
+## Cuánto tiempo los conservamos
+
+Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur.
 
 ## Tus derechos
 
-Puedes pedir ver, corregir o borrar tus datos, u oponerte a su uso, escribiéndonos. También puedes reclamar ante tu autoridad de protección de datos.
+At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis.
+
+## Las aplicaciones de la tienda
+
+Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit.

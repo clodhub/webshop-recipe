@@ -103,10 +103,13 @@ The `scale` answer picks a band; each job then takes the lowest-cost candidate w
 
 ### Writing the shop's content
 
-The shop's own details live in files, not in settings: clod settings cannot hold an email address, a phone number, a street address, a time zone or free text. The recipe installs an example shop's content under `examples/content/`, which stays the recipe's: an update replaces it. After installing, copy it into `content/`, the shop's own folder, which `npm run build` reads and updates leave alone:
+The shop's own details live in files, not in settings: clod settings cannot hold an email address, a phone number, a street address, a time zone or free text. The recipe installs an example shop's content under `examples/content/` and its images under `examples/public/images/`, which stay the recipe's: an update replaces them. After installing, copy them into `content/` and `public/images/`, the shop's own folders, which `npm run build` reads and updates leave alone:
 ```
 cp -R APP/examples/content APP/content
+mkdir -p APP/public && cp -R APP/examples/public/images APP/public/images
 ```
+Every file of the example is a placeholder and carries a marker: the first line of a Markdown file is `<!-- placeholder: ... -->`, a JSON file has a `_placeholder` field, and each example image (`public/images/example/`, `public/images/catalogue/`) has a `placeholder` text chunk. Replace each example file with the shop's own, or remove it, and delete its marker; put the shop's own images in place of the example images, or point the content at others. While the shop is not live it builds with the examples; once `live` is yes, `npm run build` stops while any file it shows in the shop's languages, or any image that content refers to, is still an example, and names each one.
+
 Then write the shop's details in `content/`:
 - `content/shop.json`:
   - from the answers, each replacing the example's value, also when the answer is empty:
@@ -116,7 +119,7 @@ Then write the shop's details in `content/`:
     - `geo` from `position`: the answer `40.4168, -3.7038` is `{"lat": 40.4168, "lng": -3.7038}`, and an empty answer leaves `geo` out;
     - `timeZone` and `hours.timeZone` from `timeZone` (an IANA zone such as `Europe/Madrid`);
   - `tagline` and `description` (one text per language), `whatsapp` and `priceRange` (for example `€€`);
-  - `images` (logo and hero, under `public/`);
+  - `images` (logo and hero, under `public/`: the example's are placeholders);
   - `featured`: slugs of up to four items for the home page;
   - `testimonials`;
   - `hours`: one or more named schedules with windows per weekday (0 is Sunday) and the default schedule;
@@ -125,10 +128,10 @@ Then write the shop's details in `content/`:
 
   With home visits on, `npm run build` stops while `geo` is missing: ask the person for the shop's position, or answer `homeVisits` no.
 - `content/catalogue/<Category>/<Item>.md` and `<Item>.<language>.md`:
-  - a `# Title` and a first paragraph (the description);
-  - a `## Prices` section (`## Precios`, `## Prix`, `## Preise`) with a table of options and prices in the shop's currency;
+  - a `# Title` and a first paragraph (the summary);
+  - a `##` section with a table of options (lengths) and prices in the shop's currency, under any heading (`## Prices`, `## Precios`): the section with the table is the price section;
   - every price in the shop's currency (the `currency` answer), such as `CHF 75` or `75,00 CHF` in a shop in Swiss francs: `npm run build` stops at a table row without one and at an item without a price table;
-  - optional `## Benefits`, `## What to Expect`, `## Recommended For` and `## Aftercare Recommendations` (or their translations);
+  - any other `##` sections, under the shop's own headings in the order the page shows them (the example has "What's included", "Before you come" and "Good to know"), each with paragraphs and `-` lists;
   - names per language for the categories in `content/catalogue/categories.json`.
 
   A file without a language suffix is in the catalogue's file language (English by default).
@@ -141,7 +144,7 @@ Then write the shop's details in `content/`:
   - `public/images/catalogue/icons/<item-slug>.*`;
   - `public/images/catalogue/items/<item-slug>/image.*`.
 
-Replace the example shop (Example Studio) completely; never copy text, prices or images from another business's site without its owner's permission.
+Replace the example shop (Example Shop) completely; never copy text, prices or images from another business's site without its owner's permission.
 
 ## 2. For the owner
 
@@ -319,7 +322,7 @@ Home visits are measured from the shop's map position, which the recipe asks for
 | `CALENDAR_BUSY` | every calendar whose events block a booking, separated by spaces or commas (the two above when unset) | other calendars should block bookings |
 | `CALENDAR_FEED_TOKEN` | the secret part of the shop calendar's address: make it with `openssl rand -hex 32` (the shop refuses fewer than 32 characters) | you subscribe to the shop's own calendar |
 | `GEOCODER_URL` | the address of a Nominatim search service | home visits, optional |
-| `GEOCODER_USER_AGENT` | the name the shop gives that service, such as `Example Studio bookings (https://www.yourshop.com)` | with `GEOCODER_URL` |
+| `GEOCODER_USER_AGENT` | the name the shop gives that service, such as `Example Shop bookings (https://www.yourshop.com)` | with `GEOCODER_URL` |
 | `MAP_TILE_URL` | an `https` tile address with `{z}`, `{x}` and `{y}` for the home-visit map | home visits, optional, with `MAP_TILE_ATTRIBUTION` |
 | `MAP_TILE_ATTRIBUTION` | the credit line the tile service asks for, as HTML | with `MAP_TILE_URL` |
 
@@ -467,7 +470,7 @@ STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder 
    PARTIAL holds the answers the request settles. Ask everything in `toAsk` in one round, with the follow-ups as conditional questions (part 1).
 3. Write `answers.json`, an object from question id to answer, for example:
    ```
-   {"shopName": "Example Studio", "languages": ["en", "es"], "currency": "EUR", "booking": true, "scale": "small",
+   {"shopName": "Example Shop", "languages": ["en", "es"], "currency": "EUR", "booking": true, "scale": "small",
     "hosting": "own-hardware", "live": false, "contactEmail": "hello@example.com", "address": "Calle Ejemplo 1, 28001 Madrid",
     "timeZone": "Europe/Madrid"}
    ```
@@ -504,7 +507,7 @@ STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder 
    ```
    clod verify APP --policy POLICY --trusted --allow-network
    ```
-   Then copy `examples/content/` into `content/` and write the shop's content there (part 1), build and run it, and check the trial (part 4).
+   Then copy `examples/content/` into `content/` and `examples/public/images/` into `public/images/`, and write the shop's content there (part 1), build and run it, and check the trial (part 4).
 9. Update the installed application, to the newest releases (`--channel security` or `--channel features`; `clod outdated APP` lists them) or to a new design (step 4 with changed answers, its `definition.json` in place of `--channel ...`):
    1. Stop the shop's server.
    2. Remove what `npm ci` and the build wrote; `find` must print nothing:

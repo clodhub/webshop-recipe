@@ -176,7 +176,7 @@ class StaffModelTest : ShopTest() {
         val desk = signedIn().desk
         val path = "/staff/gift-cards/TEST-CODE-PACK"
         transport.queue(FixtureTransport.changing("gift-cards/staff-gift-card-get.desk", """{"code": "TEST-CODE-PACK", "kind": "item", "pack": true, "balance": null,
-            "sessionsTotal": 5, "sessionsLeft": 5, "item": {"itemSlug": "relaxing-massage", "name": "Relaxing Massage", "minutes": 60}}""", path))
+            "sessionsTotal": 5, "sessionsLeft": 5, "item": {"itemSlug": "example-service-1", "name": "Example service 1", "minutes": 60}}""", path))
         transport.queue(FixtureTransport.changing("gift-cards/staff-gift-card-redeem.used-up", """{"code": "TEST-CODE-PACK", "sessionsUsed": 1, "sessionsTotal": 5,
             "sessionsLeft": 4, "fullyRedeemed": false, "taken": null, "balance": null}""", "$path/redemptions"))
         desk.code = "TEST-CODE-PACK"

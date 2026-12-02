@@ -44,9 +44,9 @@ def answers_of(answer_set):
 
 class Answers(unittest.TestCase):
     def test_answer_set_ids_and_the_default_answers(self):
-        self.assertEqual(T.answers_for(RECIPE, "studio-on-own-machine"), ("studio-on-own-machine", answers_of("studio-on-own-machine")))
+        self.assertEqual(T.answers_for(RECIPE, "shop-on-own-machine"), ("shop-on-own-machine", answers_of("shop-on-own-machine")))
         self.assertEqual(T.answers_for(RECIPE, "default"), ("default", make_recipe.DEFAULT_ANSWERS))
-        self.assertEqual(T.DEFAULT_ANSWERS, ["studio-on-own-machine"])
+        self.assertEqual(T.DEFAULT_ANSWERS, ["shop-on-own-machine"])
 
     def test_an_answers_file_names_its_design(self):
         folder = temporary(self)
@@ -57,7 +57,7 @@ class Answers(unittest.TestCase):
         folder = temporary(self)
         (folder / "bad name.json").write_text("{}")
         (folder / "list.json").write_text("[]")
-        for item, words in (("nope", "studio-on-own-machine"), (str(folder / "bad name.json"), "letters, digits"), (str(folder / "list.json"), "one object")):
+        for item, words in (("nope", "shop-on-own-machine"), (str(folder / "bad name.json"), "letters, digits"), (str(folder / "list.json"), "one object")):
             with self.subTest(item=item), self.assertRaises(T.Step) as caught:
                 T.answers_for(RECIPE, item)
             self.assertIn(words, str(caught.exception))
@@ -65,8 +65,8 @@ class Answers(unittest.TestCase):
 
 class Selections(unittest.TestCase):
     EXPECTED = {
-        "studio-on-own-machine": ("memory-records", "records-calendar"), "salon-on-netlify": ("mongodb-records", "google-calendar"),
-        "clinic-on-vercel-medium": ("mongodb-records", "records-calendar"), "brochure-only": ("memory-records", None),
+        "shop-on-own-machine": ("memory-records", "records-calendar"), "spanish-on-netlify": ("mongodb-records", "google-calendar"),
+        "practice-on-vercel-medium": ("mongodb-records", "records-calendar"), "brochure-only": ("memory-records", None),
         "gift-cards-only": ("memory-records", None), "home-visits": ("memory-records", "records-calendar"),
         "members-and-mongodb-on-own-machine": ("mongodb-records", "records-calendar"), "large-on-vercel": ("mongodb-records", "records-calendar"),
         "no-deposit": ("memory-records", "records-calendar"),
@@ -87,13 +87,13 @@ class Selections(unittest.TestCase):
         return {"selections": selections, "components": components}
 
     def test_a_design_with_the_expected_components_passes(self):
-        expected = T.expected_selections(RECIPE, answers_of("studio-on-own-machine"))
+        expected = T.expected_selections(RECIPE, answers_of("shop-on-own-machine"))
         found = T.check_selections(self.design("pkg:clod/com.clodhub/memory-records", "pkg:clod/com.clodhub/records-calendar"), expected)
         self.assertEqual(found, {"calendar": "pkg:clod/com.clodhub/records-calendar (shop)", "hosting": "pkg:clod/com.clodhub/site-host (own-hardware)",
                                  "records": "pkg:clod/com.clodhub/memory-records (own-hardware)"})
 
     def test_another_records_store_or_a_calendar_without_booking_is_refused(self):
-        expected = T.expected_selections(RECIPE, answers_of("studio-on-own-machine"))
+        expected = T.expected_selections(RECIPE, answers_of("shop-on-own-machine"))
         with self.assertRaises(T.Step) as caught:
             T.check_selections(self.design("pkg:clod/com.clodhub/mongodb-records", "pkg:clod/com.clodhub/records-calendar"), expected)
         self.assertIn("records: selected pkg:clod/com.clodhub/mongodb-records, expected pkg:clod/com.clodhub/memory-records", str(caught.exception))
@@ -267,7 +267,7 @@ class EndToEnd(unittest.TestCase):
         (tests / "gift-cards.e2e.test.ts").write_text(FAILING)
         (tests / "portable.test.ts").write_text("throw new Error('not an e2e test');\n")
         with self.assertRaises(T.Step) as caught:
-            T.run_e2e(self.folder / "app", self.env, self.folder, "studio")
+            T.run_e2e(self.folder / "app", self.env, self.folder, "shop")
         self.assertEqual(str(caught.exception), "failed: tests/gift-cards.e2e.test.ts")
         results = {item["file"]: item for item in caught.exception.result["results"]}
         self.assertEqual(caught.exception.result["files"], 2)
@@ -314,9 +314,9 @@ test("the shop is served at the address the e2e test is given", () => {
 
 
 # An item of the example catalogue, in its German form: a price after the number, with cents.
-EXAMPLE_ITEM = """# Entspannende Massage
+EXAMPLE_ITEM = """# Beispielleistung 1
 
-Eine ruhige Ganzkörpermassage für 60 €, mit Öl.
+Lorem ipsum für 60 €, dolor sit amet.
 
 ## Preise
 
@@ -372,8 +372,8 @@ def fake_install(app, definition, change=None):
         target.write_text(E2E if item["destination"].endswith(".e2e.test.ts") else "export {};\n")
     for slot in present:
         (app / "components" / slot).mkdir(parents=True, exist_ok=True)
-    (app / "examples" / "content" / "catalogue" / "Massage").mkdir(parents=True)
-    (app / "examples" / "content" / "catalogue" / "Massage" / "Relaxing Massage.de.md").write_text(EXAMPLE_ITEM)
+    (app / "examples" / "content" / "catalogue" / "Example category 1").mkdir(parents=True)
+    (app / "examples" / "content" / "catalogue" / "Example category 1" / "Example service 1.de.md").write_text(EXAMPLE_ITEM)
     shutil.copy(T.RECIPE / "implementation" / "content" / "shop.json", app / "examples" / "content" / "shop.json")
     return lock
 
@@ -390,7 +390,7 @@ class StandIns(unittest.TestCase):
             "e2eTests": ["tests/gift-cards.e2e.test.ts"], "featureFilesLeftOut": 2})
 
     def test_a_shop_with_every_feature_has_no_stand_in(self):
-        definition = definition_for("studio-on-own-machine")
+        definition = definition_for("shop-on-own-machine")
         definition["components"].append({"id": "member-pricing", "name": "pkg:clod/com.clodhub/member-pricing", "version": "0.1.0", "configuration": {}})
         fake_install(self.app, definition)
         result = T.stand_ins(self.app)
@@ -414,7 +414,7 @@ class StandIns(unittest.TestCase):
 
 class SiteAddress(unittest.TestCase):
     def test_a_shop_on_its_own_hardware_is_served_at_the_port(self):
-        answers = answers_of("studio-on-own-machine")
+        answers = answers_of("shop-on-own-machine")
         used, replaced = T.served_answers(RECIPE, answers, 3110)
         self.assertEqual(used, {**answers, "siteAddress": "http://localhost:3110"})
         self.assertEqual(replaced, {"answered": "http://localhost:3000", "replacedWith": "http://localhost:3110"})
@@ -423,7 +423,7 @@ class SiteAddress(unittest.TestCase):
         self.assertEqual(T.served_answers(RECIPE, without, 3110)[1], {"answered": "http://localhost:3000", "replacedWith": "http://localhost:3110"})
 
     def test_a_hosted_shop_and_a_build_check_keep_their_answers(self):
-        for answer_set, served in (("salon-on-netlify", True), ("large-on-vercel", True), ("studio-on-own-machine", False)):
+        for answer_set, served in (("spanish-on-netlify", True), ("large-on-vercel", True), ("shop-on-own-machine", False)):
             answers = answers_of(answer_set)
             self.assertEqual(T.served_answers(RECIPE, answers, 3110, served=served), (answers, None), answer_set)
 
@@ -434,7 +434,7 @@ class SiteAddress(unittest.TestCase):
 
     def test_the_live_answer_sets_are_the_three_hosted_ones(self):
         live = sorted(item["id"] for item in make_recipe.ANSWER_SETS if T.is_live(RECIPE, item["answers"]))
-        self.assertEqual(live, ["clinic-on-vercel-medium", "large-on-vercel", "salon-on-netlify"])
+        self.assertEqual(live, ["large-on-vercel", "practice-on-vercel-medium", "spanish-on-netlify"])
 
 
 class Environment(unittest.TestCase):
@@ -483,13 +483,13 @@ class Prices(unittest.TestCase):
 
     def test_each_example_price_keeps_its_number_and_gets_the_currency(self):
         app = temporary(self)
-        english = self.item(app, "Massage/Relaxing Massage.md", "# Relaxing Massage\n\n| Duration | Price |\n|---|---|\n| 45 minutes | €60 |\n| 90 minutes | € 105 |\n")
-        spanish = self.item(app, "Massage/Relaxing Massage.es.md", "# Masaje\n\n| Duración | Precio |\n|---|---|\n| 45 minutos | 60 € |\n| 90 minutos | 1.050,50 EUR |\n")
-        german = self.item(app, "Massage/Relaxing Massage.de.md", EXAMPLE_ITEM)
+        english = self.item(app, "Example category 1/Example service 1.md", "# Example service 1\n\n| Length | Price |\n|---|---|\n| 45 minutes | €60 |\n| 90 minutes | € 105 |\n")
+        spanish = self.item(app, "Example category 1/Example service 1.es.md", "# Servicio de ejemplo 1\n\n| Duración | Precio |\n|---|---|\n| 45 minutos | 60 € |\n| 90 minutos | 1.050,50 EUR |\n")
+        german = self.item(app, "Example category 1/Example service 1.de.md", EXAMPLE_ITEM)
         self.assertEqual(T.write_prices(app, "CHF"), {"files": 3, "prices": 7})
-        self.assertEqual(english.read_text(), "# Relaxing Massage\n\n| Duration | Price |\n|---|---|\n| 45 minutes | CHF 60 |\n| 90 minutes | CHF 105 |\n")
-        self.assertEqual(spanish.read_text(), "# Masaje\n\n| Duración | Precio |\n|---|---|\n| 45 minutos | 60 CHF |\n| 90 minutos | 1.050,50 CHF |\n")
-        self.assertIn("Eine ruhige Ganzkörpermassage für 60 €, mit Öl.", german.read_text(), "only the tables are prices")
+        self.assertEqual(english.read_text(), "# Example service 1\n\n| Length | Price |\n|---|---|\n| 45 minutes | CHF 60 |\n| 90 minutes | CHF 105 |\n")
+        self.assertEqual(spanish.read_text(), "# Servicio de ejemplo 1\n\n| Duración | Precio |\n|---|---|\n| 45 minutos | 60 CHF |\n| 90 minutos | 1.050,50 CHF |\n")
+        self.assertIn("Lorem ipsum für 60 €, dolor sit amet.", german.read_text(), "only the tables are prices")
         self.assertIn("| 90 Minuten | 105,00 CHF |", german.read_text())
         self.assertEqual(T.write_prices(app, "GBP"), {"files": 0, "prices": 0})
 
@@ -506,16 +506,42 @@ class Prices(unittest.TestCase):
 
     def test_a_euro_sign_the_rewrite_cannot_place_fails(self):
         app = temporary(self)
-        self.item(app, "Facials/Deep Facial.md", "# Deep Facial\n\n| Duration | Price |\n|---|---|\n| 60 minutes | price on request (€) |\n")
+        self.item(app, "Example category 2/Example service 4.md", "# Example service 4\n\n| Length | Price |\n|---|---|\n| 60 minutes | price on request (€) |\n")
         with self.assertRaises(T.Step) as caught:
             T.write_prices(app, "GBP")
-        self.assertIn("a euro sign is left in 1 price table rows: content/catalogue/Facials/Deep Facial.md: | 60 minutes | price on request (€) |", str(caught.exception))
+        self.assertIn("a euro sign is left in 1 price table rows: content/catalogue/Example category 2/Example service 4.md: | 60 minutes | price on request (€) |", str(caught.exception))
 
     def test_the_currency_is_the_money_component_s(self):
         self.assertEqual(T.design_currency(definition_for("home-visits")), "CHF")
-        self.assertEqual(T.design_currency(definition_for("clinic-on-vercel-medium")), "GBP")
+        self.assertEqual(T.design_currency(definition_for("practice-on-vercel-medium")), "GBP")
         with self.assertRaises(T.Step):
             T.design_currency({"components": []})
+
+
+class Markers(unittest.TestCase):
+    """What the agent does for a live shop once its own content is written: every placeholder marker goes."""
+
+    def test_the_markers_are_removed_from_the_content_and_the_images(self):
+        app = temporary(self)
+        shutil.copytree(T.RECIPE / "implementation" / "content", app / "content")
+        shutil.copytree(T.RECIPE / "implementation" / "public", app / "public")
+        files = sum(1 for path in (app / "content").rglob("*") if path.suffix in (".md", ".json"))
+        images = sum(1 for _ in (app / "public" / "images").rglob("*.png"))
+        about = (app / "content" / "pages" / "about.en.md").read_text(encoding="utf-8")
+        self.assertEqual(T.remove_markers(app), {"files": files, "images": images})
+        self.assertEqual((app / "content" / "pages" / "about.en.md").read_text(encoding="utf-8"), about.split("\n", 1)[1])
+        self.assertNotIn("_placeholder", json.loads((app / "content" / "shop.json").read_text(encoding="utf-8")))
+        hero = (app / "public" / "images" / "example" / "hero.png").read_bytes()
+        self.assertTrue(hero.startswith(T.PNG_SIGNATURE))
+        self.assertNotIn(b"placeholder", hero)
+        self.assertIsNone(T.unmarked_png(hero))
+        self.assertEqual(T.remove_markers(app), {"files": 0, "images": 0})
+
+    def test_a_png_keeps_every_chunk_but_the_marker(self):
+        data = (T.RECIPE / "implementation" / "public" / "images" / "example" / "logo.png").read_bytes()
+        kept = T.unmarked_png(data)
+        self.assertEqual(len(data) - len(kept), 12 + len(b"placeholder\0") + len(b"Example image: replace it with the shop's own."))
+        self.assertIsNone(T.unmarked_png(b"GIF89a"))
 
 
 class ShopDetails(unittest.TestCase):
@@ -532,23 +558,23 @@ class ShopDetails(unittest.TestCase):
         example = json.loads((T.RECIPE / "implementation" / "content" / "shop.json").read_text())
         self.assertTrue(example["phone"] and example["address"] and example["geo"] and example["timeZone"] != "Europe/London")
         written, shop = self.shop(answers_of("home-visits"))
-        self.assertEqual(written, {"name": "Example Studio", "email": "hello@example.com", "phone": "", "address": None,
+        self.assertEqual(written, {"name": "Example Shop", "email": "hello@example.com", "phone": "", "address": None,
                                    "geo": {"lat": 47.3769, "lng": 8.5417}, "timeZone": "Europe/London"})
-        self.assertEqual((shop["legalName"], shop["hours"]["timeZone"]), ("Example Studio", "Europe/London"))
+        self.assertEqual((shop["legalName"], shop["hours"]["timeZone"]), ("Example Shop", "Europe/London"))
         self.assertNotIn("address", shop)
         self.assertEqual({key: shop[key] for key in ("tagline", "featured", "homeVisits")}, {key: example[key] for key in ("tagline", "featured", "homeVisits")})
 
     def test_without_a_position_the_shop_has_no_geo(self):
-        written, shop = self.shop(answers_of("studio-on-own-machine"))
+        written, shop = self.shop(answers_of("shop-on-own-machine"))
         self.assertIsNone(written["geo"])
         self.assertNotIn("geo", shop)
         _, shop = self.shop({**answers_of("home-visits"), "position": ""})
         self.assertNotIn("geo", shop)
 
     def test_an_address_and_a_position_are_read_from_their_answers(self):
-        written, _ = self.shop({**answers_of("studio-on-own-machine"), "address": "Calle Ejemplo 1, 28001 Madrid", "position": " 40.4168 ,-3.7038 ",
-                                "phone": "+34 600 000 000", "contactEmail": "", "shopName": "Estudio Ejemplo"})
-        self.assertEqual(written, {"name": "Estudio Ejemplo", "email": "", "phone": "+34 600 000 000",
+        written, _ = self.shop({**answers_of("shop-on-own-machine"), "address": "Calle Ejemplo 1, 28001 Madrid", "position": " 40.4168 ,-3.7038 ",
+                                "phone": "+34 600 000 000", "contactEmail": "", "shopName": "Tienda Ejemplo"})
+        self.assertEqual(written, {"name": "Tienda Ejemplo", "email": "", "phone": "+34 600 000 000",
                                    "address": {"street": "Calle Ejemplo 1", "postalCode": "28001", "city": "Madrid", "region": "", "country": ""},
                                    "geo": {"lat": 40.4168, "lng": -3.7038}, "timeZone": "Europe/London"})
         self.assertEqual(T.address_of("Unit 4 Market Street"), {"street": "Unit 4 Market Street", "postalCode": "", "city": "", "region": "", "country": ""})
@@ -579,7 +605,30 @@ class Published(unittest.TestCase):
                   "jobs": [{"slot": "records", "candidates": [{"component": prefix + "memory-records", "version": "0.1.0"},
                                                               {"component": prefix + "mongodb-records"}]}]}
         self.assertEqual(T.published_components(recipe, root), [(prefix + "mongodb-records", "0.1.0"), (prefix + "translations", "0.13.0")])
-        self.assertEqual(T.published_components(T.recipe_document(), T.RECIPE), [(prefix + "fair-shuffle", "0.11.0"), (prefix + "translations", "0.13.0")])
+        self.assertEqual(T.published_components(T.recipe_document(), T.RECIPE), [(prefix + "fair-shuffle", "0.11.0"), (prefix + "translations", "0.14.0")])
+
+    def test_an_unpublished_component_is_packed_at_the_version_recipe_json_names_and_not_fetched(self):
+        root, components = temporary(self), temporary(self)
+        (root / "library.json").write_text(json.dumps({"components": ["money"], "classes": [], "recipes": []}))
+        (root / "component.json").write_text("{}")
+        prefix = "pkg:clod/com.clodhub/"
+        recipe = {"components": [{"id": "money", "preferred": {"name": prefix + "money", "version": "0.1.0"}},
+                                 {"id": "shuffle", "preferred": {"name": prefix + "fair-shuffle", "version": "0.11.0"}},
+                                 {"id": "translations", "preferred": {"name": prefix + "translations", "version": "0.14.0"}}], "jobs": []}
+        for name in ("money", "translations"):
+            (components / name).mkdir()
+        (components / "money" / "component.json").write_text("{}")
+        (components / "translations" / "component.json").write_text(json.dumps({"identity": {"version": "0.14.0"}}))
+        self.assertEqual(T.unpublished_versions(recipe, root, components, ["translations"]), [prefix + "translations@0.14.0"])
+        self.assertEqual(T.published_components(recipe, root, ["translations"]), [(prefix + "fair-shuffle", "0.11.0")])
+        self.assertEqual(T.package_sources(components, root, ["translations"]), [components / "money", components / "translations", root])
+        (components / "translations" / "component.json").write_text(json.dumps({"identity": {"version": "0.13.0"}}))
+        with self.assertRaises(T.Step) as caught:
+            T.unpublished_versions(recipe, root, components, ["translations"])
+        self.assertIn("is 0.13.0, recipe.json names 0.14.0", str(caught.exception))
+        with self.assertRaises(T.Step) as caught:
+            T.unpublished_versions(recipe, root, components, ["money"])
+        self.assertIn("names no component", str(caught.exception))
 
     def store(self, fetch_answer):
         work = temporary(self)
@@ -638,7 +687,7 @@ class Cleaning(unittest.TestCase):
         app = temporary(self) / "app"
         (app / "examples" / "content" / "catalogue").mkdir(parents=True)
         (app / "examples" / "content" / "shop.json").write_text("{}")
-        (app / "examples" / "content" / "catalogue" / "Relaxing Massage.de.md").write_text(EXAMPLE_ITEM)
+        (app / "examples" / "content" / "catalogue" / "Example service 1.de.md").write_text(EXAMPLE_ITEM)
         return app
 
     def npm_ci(self, app):
@@ -650,7 +699,7 @@ class Cleaning(unittest.TestCase):
     def test_the_example_content_is_copied_into_content_once(self):
         app = self.app()
         self.assertEqual(T.copy_example_content(app), 2)
-        self.assertEqual((app / "content" / "catalogue" / "Relaxing Massage.de.md").read_text(), EXAMPLE_ITEM)
+        self.assertEqual((app / "content" / "catalogue" / "Example service 1.de.md").read_text(), EXAMPLE_ITEM)
         self.assertTrue((app / "examples" / "content" / "shop.json").is_file())
         with self.assertRaises(T.Step) as caught:
             T.copy_example_content(app)
@@ -658,6 +707,18 @@ class Cleaning(unittest.TestCase):
         with self.assertRaises(T.Step) as caught:
             T.copy_example_content(temporary(self))
         self.assertIn("no examples/content", str(caught.exception))
+
+    def test_the_example_images_are_copied_into_public_images_once(self):
+        app = self.app()
+        self.assertEqual(T.copy_example_images(app), 0, "no example images, nothing to copy")
+        shutil.copytree(T.RECIPE / "implementation" / "public" / "images", app / "examples" / "public" / "images")
+        images = sum(1 for path in (app / "examples" / "public" / "images").rglob("*.png"))
+        self.assertEqual(T.copy_example_images(app), images)
+        self.assertEqual((app / "public" / "images" / "example" / "hero.png").read_bytes(),
+                         (app / "examples" / "public" / "images" / "example" / "hero.png").read_bytes())
+        with self.assertRaises(T.Step) as caught:
+            T.copy_example_images(app)
+        self.assertIn("public/images/ exists before the agent copies", str(caught.exception))
 
     def test_node_modules_and_next_go_and_no_link_is_left_with_the_content_in_place(self):
         app = self.app()
@@ -751,7 +812,7 @@ class Steps(unittest.TestCase):
 
     def test_a_shop_on_its_own_hardware_is_installed_built_served_at_its_address_and_tested(self):
         options = self.options()
-        summary = self.design("studio-on-own-machine", options)
+        summary = self.design("shop-on-own-machine", options)
         self.assertTrue(summary["ok"], summary.get("error"))
         self.assertEqual(self.steps(summary), [("store", True), ("admission", True), ("questions", True), ("design", True), ("selections", True),
                                                ("install", True), ("stand-ins", True), ("environment", True), ("verify", True), ("npm-ci", True),
@@ -767,7 +828,7 @@ class Steps(unittest.TestCase):
         self.assertEqual([(item["file"], item["exit"], item["passed"]) for item in result["e2e"]["results"]], [("tests/gift-cards.e2e.test.ts", 0, 1)])
         self.assertEqual(result["start"]["health"], {"ok": True})
         self.assertEqual(result["stop"], {f"{sys.executable} -B {self.work / 'server.py'} {options.port}": "stopped"})
-        self.assertEqual(result["content"], {"copied": 2, "currency": "EUR", "pricesRewritten": None, "shop": {"name": "Example Studio", "email": "hello@example.com", "phone": "", "address": None, "geo": None, "timeZone": "Europe/London"}, "built": None})
+        self.assertEqual(result["content"], {"copied": 2, "imagesCopied": 0, "currency": "EUR", "pricesRewritten": None, "shop": {"name": "Example Shop", "email": "hello@example.com", "phone": "", "address": None, "geo": None, "timeZone": "Europe/London"}, "markersRemoved": None, "built": None})
         self.assertEqual(result["clean"], {"linksBefore": 1, "removed": ["node_modules", ".next"], "linksAfter": 0})
         self.assertEqual(result["reverify"]["contentFiles"], 2)
         self.assertEqual(sorted(path.name for path in Path(summary["app"]).iterdir()), [".clod", "components", "content", "examples", "package-lock.json", "src", "tests"])
@@ -780,30 +841,30 @@ class Steps(unittest.TestCase):
         summary = self.design("home-visits", self.options(build_check=True))
         self.assertTrue(summary["ok"], summary.get("error"))
         result = {step["step"]: step.get("result") for step in summary["steps"]}
-        self.assertEqual(result["content"], {"copied": 2, "currency": "CHF", "pricesRewritten": {"files": 1, "prices": 3}, "built": None,
-                                             "shop": {"name": "Example Studio", "email": "hello@example.com", "phone": "", "address": None,
+        self.assertEqual(result["content"], {"copied": 2, "imagesCopied": 0, "currency": "CHF", "pricesRewritten": {"files": 1, "prices": 3}, "built": None, "markersRemoved": None,
+                                             "shop": {"name": "Example Shop", "email": "hello@example.com", "phone": "", "address": None,
                                                       "geo": {"lat": 47.3769, "lng": 8.5417}, "timeZone": "Europe/London"}})
-        item = Path(summary["app"]) / "content" / "catalogue" / "Massage" / "Relaxing Massage.de.md"
+        item = Path(summary["app"]) / "content" / "catalogue" / "Example category 1" / "Example service 1.de.md"
         self.assertEqual(item.read_text(), EXAMPLE_ITEM.replace(",00 €", ",00 CHF"))
-        self.assertEqual((Path(summary["app"]) / "examples" / "content" / "catalogue" / "Massage" / "Relaxing Massage.de.md").read_text(), EXAMPLE_ITEM)
+        self.assertEqual((Path(summary["app"]) / "examples" / "content" / "catalogue" / "Example category 1" / "Example service 1.de.md").read_text(), EXAMPLE_ITEM)
         self.assertEqual(self.commands.index("npm run content") + 1, self.commands.index("npm run typecheck"))
 
     def test_a_shop_in_euros_keeps_the_example_prices(self):
-        summary = self.design("studio-on-own-machine", self.options(build_check=True))
+        summary = self.design("shop-on-own-machine", self.options(build_check=True))
         result = {step["step"]: step.get("result") for step in summary["steps"]}
-        self.assertEqual(result["content"], {"copied": 2, "currency": "EUR", "pricesRewritten": None, "shop": {"name": "Example Studio", "email": "hello@example.com", "phone": "", "address": None, "geo": None, "timeZone": "Europe/London"}, "built": None})
-        self.assertEqual((Path(summary["app"]) / "content" / "catalogue" / "Massage" / "Relaxing Massage.de.md").read_text(), EXAMPLE_ITEM)
+        self.assertEqual(result["content"], {"copied": 2, "imagesCopied": 0, "currency": "EUR", "pricesRewritten": None, "shop": {"name": "Example Shop", "email": "hello@example.com", "phone": "", "address": None, "geo": None, "timeZone": "Europe/London"}, "markersRemoved": None, "built": None})
+        self.assertEqual((Path(summary["app"]) / "content" / "catalogue" / "Example category 1" / "Example service 1.de.md").read_text(), EXAMPLE_ITEM)
 
     def test_a_live_answer_set_stops_at_the_health_answer(self):
         options = self.options(env={"MONGODB_URI": "mongodb://127.0.0.1:1"})
-        summary = self.design("salon-on-netlify", options)
+        summary = self.design("spanish-on-netlify", options)
         self.assertTrue(summary["ok"], summary.get("error"))
         self.assertEqual(self.steps(summary)[-7:], [("database", True), ("build", True), ("start", True), ("e2e", None), ("stop", True),
                                                     ("clean", True), ("reverify", True)])
         result = {step["step"]: step.get("result") for step in summary["steps"]}
         self.assertEqual(result["e2e"], "not run: live answer set")
         self.assertEqual(result["database"], {"records": "pkg:clod/com.clodhub/mongodb-records", "MONGODB_URI": "given"})
-        self.assertEqual(summary["siteAddress"], {"design": "https://www.example-salon.com"})
+        self.assertEqual(summary["siteAddress"], {"design": "https://www.example-shop.es"})
         self.assertTrue(summary["live"])
 
     def test_a_design_in_mongodb_without_a_database_fails_before_the_server_starts(self):
@@ -854,26 +915,26 @@ class Steps(unittest.TestCase):
 
     def test_a_refused_design_ends_the_answer_set(self):
         self.refusals["design"] = {"ok": False, "errors": [{"code": "unanswered", "path": "answers.hosting"}]}
-        summary = self.design("studio-on-own-machine", self.options())
+        summary = self.design("shop-on-own-machine", self.options())
         self.assertEqual(self.calls, ["questions", "design"])
         self.assertFalse(summary["ok"])
         self.assertEqual(self.steps(summary), [("store", True), ("admission", True), ("questions", True), ("design", False)])
         self.assertEqual(summary["steps"][2]["result"], {"questions": 2, "toAsk": [], "followUps": []})
         self.assertEqual(summary["error"], 'design: clod design refused: [{"code": "unanswered", "path": "answers.hosting"}]')
-        self.assertEqual(summary["app"], str(self.work / "designs" / "studio-on-own-machine" / "app"))
+        self.assertEqual(summary["app"], str(self.work / "designs" / "shop-on-own-machine" / "app"))
 
     def test_an_install_clod_refuses_is_reported_with_clod_s_error(self):
         self.refusals["install"] = {"ok": False, "error": {"code": "untrusted-package", "path": "guardian"}}
-        summary = self.design("studio-on-own-machine", self.options())
+        summary = self.design("shop-on-own-machine", self.options())
         self.assertEqual(self.calls, ["questions", "design", "resolve", "install"])
         self.assertEqual(self.steps(summary)[-3:], [("design", True), ("selections", True), ("install", False)])
         self.assertEqual(summary["error"], 'install: clod install refused: {"code": "untrusted-package", "path": "guardian"}')
 
     def test_a_passing_design_releases_its_application_at_once_and_a_failing_one_keeps_it(self):
-        passed = self.design("studio-on-own-machine", self.options())
+        passed = self.design("shop-on-own-machine", self.options())
         T.release(self.work, passed, keep=False)
         self.assertFalse(Path(passed["app"]).exists())
-        self.assertTrue((self.work / "designs" / "studio-on-own-machine" / "answers.json").is_file())
+        self.assertTrue((self.work / "designs" / "shop-on-own-machine" / "answers.json").is_file())
         self.refusals["verify"] = {"ok": False, "error": {"code": "untrusted-package-execution", "path": "policy"}}
         failed = self.design("brochure-only", self.options())
         T.release(self.work, failed, keep=False)
@@ -922,6 +983,10 @@ class Tidy(unittest.TestCase):
 class Store(unittest.TestCase):
     """The store step with the workspace's clod: pack, release, review (own and class suites), guardian statement."""
 
+    @staticmethod
+    def key(name):
+        return f"pkg:clod/com.clodhub/{name}@{json.loads((COMPONENTS / name / 'component.json').read_text())['identity']['version']}"
+
     def setUp(self):
         self.work = temporary(self)
         no_processes_left(self)
@@ -929,7 +994,7 @@ class Store(unittest.TestCase):
     def test_packages_are_released_reviewed_and_signed(self):
         store, policy, refs, fetched, reviews = T.prepare_store(self.work, [COMPONENTS / "booking-policy", COMPONENTS / "money"])
         self.assertEqual(fetched, [])
-        self.assertEqual(sorted(reviews), ["pkg:clod/com.clodhub/booking-policy@0.1.0", "pkg:clod/com.clodhub/money@0.1.0"])
+        self.assertEqual(sorted(reviews), [self.key("booking-policy"), self.key("money")])
         for key, review in reviews.items():
             self.assertEqual((review["requiredLocal"], review["guardian"], review["attempts"]), ("passed", "signed", ["passed"]), key)
             self.assertEqual(set(review["suites"].values()), {"passed"})
@@ -949,7 +1014,7 @@ class Store(unittest.TestCase):
         with open(broken / "tests" / "web.test.ts", "a") as tests:
             tests.write('\ntest("broken on purpose", () => { throw new Error("broken on purpose"); });\n')
         store, policy, refs, fetched, reviews = T.prepare_store(self.work, [broken])
-        review = reviews["pkg:clod/com.clodhub/booking-policy@0.1.0"]
+        review = reviews[self.key("booking-policy")]
         self.assertEqual((review["requiredLocal"], review["guardian"], review["attempts"]), ("failed", "not signed", ["failed", "failed"]))
         self.assertEqual(review["suites"]["web"], "failed")
         self.assertFalse((store / "statements" / refs[0]["digest"] / "guardian.dsse.json").exists())

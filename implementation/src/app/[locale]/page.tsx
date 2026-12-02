@@ -67,7 +67,7 @@ export default async function HomePage({ params }: Props) {
                 <ItemCard
                   key={item.slug}
                   name={item.title}
-                  description={item.description}
+                  description={item.summary}
                   price={fromPrice(item.options, locale, from)}
                   href={href(`/services/${item.categorySlug}/${item.slug}`)}
                   icon={item.icon}

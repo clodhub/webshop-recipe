@@ -2,10 +2,12 @@
 // Content, texts in every language, the stand-ins beside their adapters, where components are imported, the settings
 // template and the files the manifest lists.
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative } from "node:path";
 import { test } from "node:test";
 import { fillPage } from "../implementation/scripts/page-fill.ts";
+import { imageMarked, placeholderFiles, placeholderImages, placeholderRule } from "../implementation/scripts/placeholder-rule.ts";
 import { positionRule } from "../implementation/scripts/position-rule.ts";
 import { priceRule } from "../implementation/scripts/price-rule.ts";
 
@@ -74,13 +76,15 @@ test("the shop's content file has what the site reads", () => {
   }
 });
 
-test("the example content installs under examples/content/, and nothing installs into the shop's own content/", () => {
+test("the example content and its images install under examples/, and nothing installs into the shop's own content/ or public/images/", () => {
   if (!existsSync(join(root, "component.json"))) return;
   const artefacts: Array<{ source: string; destination: string }> = json("component.json").artefacts;
-  const content = artefacts.filter((item) => item.source.startsWith("implementation/content/"));
-  assert.ok(content.length > 0);
-  for (const item of content) assert.equal(item.destination, `examples/${item.source.slice("implementation/".length)}`);
-  assert.deepEqual(artefacts.filter((item) => item.destination.startsWith("content/")).map((item) => item.destination), []);
+  for (const folder of ["content/", "public/images/"]) {
+    const examples = artefacts.filter((item) => item.source.startsWith(`implementation/${folder}`));
+    assert.ok(examples.length > 0, folder);
+    for (const item of examples) assert.equal(item.destination, `examples/${item.source.slice("implementation/".length)}`);
+    assert.deepEqual(artefacts.filter((item) => item.destination.startsWith(folder)).map((item) => item.destination), []);
+  }
 });
 
 test("catalogue and pages are Markdown with a title, and pages exist in English", () => {
@@ -94,31 +98,31 @@ test("catalogue and pages are Markdown with a title, and pages exist in English"
 });
 
 test("the content step refuses a price that is not in the shop's currency, naming the file and the row", () => {
-  const catalogues = (options: unknown[]) => ({ en: { categories: [{ slug: "facials", items: [{ slug: "deep-facial", options }] }] } });
-  const icon = "Facials/Deep Facial.md: no icon deep-facial (.png .svg .jpg .jpeg .webp) in public/images/catalogue/icons";
+  const catalogues = (options: unknown[]) => ({ en: { categories: [{ slug: "example-category-2", items: [{ slug: "example-service-4", options }] }] } });
+  const icon = "Example category 2/Example service 4.md: no icon example-service-4 (.png .svg .jpg .jpeg .webp) in public/images/catalogue/icons";
   const { warnings, refusal } = priceRule({
     catalogues: catalogues([]),
     warnings: [
-      "Facials/Deep Facial.md: price table 1 row 2 has no price in CHF: 60 minutes | €95",
-      "Facials/Deep Facial.md: no price in the price tables",
+      "Example category 2/Example service 4.md: price table 1 row 2 has no price in CHF: 60 minutes | €95",
+      "Example category 2/Example service 4.md: no price in the price tables",
       icon,
-      "Massage/Aromatherapy Massage.md: no price table under a details heading",
+      "Example category 1/Example service 3.md: no price table",
     ],
   }, "CHF");
   assert.deepEqual(warnings, [icon]);
   assert.deepEqual(refusal, [
     "content: no price in CHF, the shop's currency, in:",
-    "  content/catalogue/Facials/Deep Facial.md, price table 1, row 2: 60 minutes | €95",
-    "  content/catalogue/Massage/Aromatherapy Massage.md: no price table",
+    "  content/catalogue/Example category 2/Example service 4.md, price table 1, row 2: 60 minutes | €95",
+    "  content/catalogue/Example category 1/Example service 3.md: no price table",
     `Write every price in CHF ("Writing the shop's content" in the web shop recipe's INSTRUCTIONS.md), then build again.`,
   ]);
   // An item left without a price is refused even when no warning names it; prices in the currency pass.
-  assert.deepEqual(priceRule({ catalogues: catalogues([]), warnings: [] }, "EUR").refusal.slice(1, 2), ["  facials/deep-facial in the en catalogue: no price"]);
+  assert.deepEqual(priceRule({ catalogues: catalogues([]), warnings: [] }, "EUR").refusal.slice(1, 2), ["  example-category-2/example-service-4 in the en catalogue: no price"]);
   assert.deepEqual(priceRule({ catalogues: catalogues([{ minutes: 60, price: 9500 }]), warnings: [icon] }, "EUR"), { warnings: [icon], refusal: [] });
   // The section the refusal points to says the rule.
   const section = read("INSTRUCTIONS.md").split("### Writing the shop's content")[1]?.split("\n### ")[0] ?? "";
   assert.match(section, /every price in the shop's currency/);
-  assert.match(read("implementation/scripts/build-content.ts"), /priceRule\(built, currency\)[\s\S]*prices\.refusal\.length \|\| position\.length\) \{[\s\S]*process\.exit\(1\)/);
+  assert.match(read("implementation/scripts/build-content.ts"), /priceRule\(built, currency\)[\s\S]*prices\.refusal\.length \|\| position\.length[^)]*\) \{[\s\S]*process\.exit\(1\)/);
 });
 
 test("the content step refuses a shop that offers home visits without its map position, or a position that does not read", () => {
@@ -140,13 +144,95 @@ test("the content step refuses a shop that offers home visits without its map po
   assert.match(read("implementation/scripts/build-content.ts"), /positionRule\(shop, settings\.homeVisits && existsSync\(join\(root, 'components', 'home-visits'\)\)\)/);
 });
 
+// A PNG without its text chunks: the shop's own image in place of an example one.
+function withoutText(png: Buffer): Buffer {
+  const parts = [png.subarray(0, 8)];
+  for (let at = 8; at < png.length;) {
+    const length = png.readUInt32BE(at);
+    if (png.toString("latin1", at + 4, at + 8) !== "tEXt") parts.push(png.subarray(at, at + 12 + length));
+    at += 12 + length;
+  }
+  return Buffer.concat(parts);
+}
+
+test("every example file carries its placeholder marker: a comment line in Markdown, a field in JSON, a text chunk in each image", () => {
+  const files = walk(join(app, "content"));
+  assert.ok(files.length > 0);
+  for (const path of files) {
+    if (path.endsWith(".md")) assert.match(read(path), /^<!-- placeholder: /, path);
+    else if (path.endsWith(".json")) assert.ok(Object.hasOwn(json(path), "_placeholder"), path);
+    else assert.fail(`${path}: not Markdown or JSON`);
+  }
+  const images = walk(join(app, "public/images"));
+  assert.ok(images.length >= 12);
+  for (const path of images) assert.ok(path.endsWith(".png") && imageMarked(join(root, path)), path);
+});
+
+test("a live shop refuses example text and example images it would show, and accepts them once replaced", () => {
+  const shopRoot = mkdtempSync(join(tmpdir(), "webshop-placeholders-"));
+  const put = (path: string, text: string | Buffer) => {
+    mkdirSync(dirname(join(shopRoot, path)), { recursive: true });
+    writeFileSync(join(shopRoot, path), text);
+  };
+  try {
+    cpSync(join(app, "content"), join(shopRoot, "content"), { recursive: true });
+    const hero = readFileSync(join(app, "public/images/example/hero.png"));
+    put("public/images/example/hero.png", hero);
+    put("public/images/catalogue/items/example-service-1/image.png", readFileSync(join(app, "public/images/catalogue/items/example-service-1/image.png")));
+    const languages = { languages: ["en", "fr"], fileLanguage: "en", defaultLanguage: "en" };
+    const images = ["/images/example/hero.png", "/images/catalogue/items/example-service-1/image.png", "https://cdn.example.com/a.png", null];
+    // Every file the shop reads in its languages is still the example; a Spanish or German file is not read.
+    const found = placeholderFiles(shopRoot, languages);
+    assert.ok(found.includes("content/shop.json") && found.includes("content/catalogue/categories.json"));
+    assert.ok(found.includes("content/catalogue/Example category 1/Example service 1.fr.md"));
+    assert.ok(found.includes("content/legal/privacy.fr.md") && found.includes("content/pages/about.en.md"));
+    assert.equal(found.some((path) => /\.(es|de)\.md$/.test(path)), false);
+    assert.deepEqual(placeholderImages(shopRoot, images), ["public/images/catalogue/items/example-service-1/image.png", "public/images/example/hero.png"]);
+    const refusal = placeholderRule(found, placeholderImages(shopRoot, images));
+    assert.equal(refusal[0], "content: the shop is live, and these files are still the recipe's example content:");
+    assert.ok(refusal.includes("  content/shop.json") && refusal.includes("  public/images/example/hero.png (an example image)"));
+    assert.match(refusal.at(-1) as string, /"Writing the shop's content" in the web shop recipe's INSTRUCTIONS\.md/);
+
+    // The shop's own text, with every marker gone: only the images are left to refuse.
+    for (const path of found) {
+      const full = join(shopRoot, path);
+      if (path.endsWith(".json")) {
+        const { _placeholder, ...rest } = JSON.parse(readFileSync(full, "utf8"));
+        writeFileSync(full, JSON.stringify(rest));
+      } else writeFileSync(full, readFileSync(full, "utf8").replace(/^<!-- placeholder: [^\n]*\n/, ""));
+    }
+    assert.deepEqual(placeholderFiles(shopRoot, languages), []);
+    assert.deepEqual(placeholderRule([], placeholderImages(shopRoot, images)).slice(1, -1),
+      ["  public/images/catalogue/items/example-service-1/image.png (an example image)", "  public/images/example/hero.png (an example image)"]);
+    // A page in a language the shop does not offer counts only when the shop falls back to it.
+    put("content/legal/returns.es.md", "<!-- placeholder: example -->\n# Devoluciones\n");
+    assert.deepEqual(placeholderFiles(shopRoot, languages), ["content/legal/returns.es.md"]);
+    rmSync(join(shopRoot, "content/legal/returns.es.md"));
+
+    // The shop's own images in place of the examples: nothing is refused.
+    put("public/images/example/hero.png", withoutText(hero));
+    put("public/images/catalogue/items/example-service-1/image.png", withoutText(hero));
+    assert.equal(imageMarked(join(shopRoot, "public/images/example/hero.png")), false);
+    assert.deepEqual(placeholderRule(placeholderFiles(shopRoot, languages), placeholderImages(shopRoot, images)), []);
+  } finally {
+    rmSync(shopRoot, { recursive: true, force: true });
+  }
+  // The content step applies the rule to a live shop only, with the images its content refers to, and stops at a refusal.
+  const step = read("implementation/scripts/build-content.ts");
+  assert.match(step, /const placeholders = settings\.live \? placeholderRule\(examples, exampleImages\) : \[\];/);
+  assert.match(step, /placeholderImages\(root, \[shop\.images\?\.logo, shop\.images\?\.hero, [\s\S]*item\.image, item\.icon/);
+  assert.match(step, /\|\| placeholders\.length\) \{[\s\S]*process\.exit\(1\)/);
+  const section = read("INSTRUCTIONS.md").split("### Writing the shop's content")[1]?.split("\n### ")[0] ?? "";
+  assert.match(section, /placeholder/);
+});
+
 test("a page's line whose shop detail is empty is left out, with a heading left empty, so no page shows an empty contact detail", () => {
-  const full = { name: "Example Studio", legalName: "Example Studio Ltd", email: "hello@example.com", phone: "+34 600 000 000", address: "Calle Ejemplo 1, 28001 Madrid" };
+  const full = { name: "Example Shop", legalName: "Example Shop Ltd", email: "hello@example.com", phone: "+1 202 555 0123", address: "1 Example Street, Example Town 00000" };
   const empty = { ...full, email: "", phone: " ", address: "" };
-  const page = "# About\n\n%shop.name% is a studio.\n\n## Visit us\n\n- Address: %shop.address%\n- Email: %shop.email%\n\n## Hours\n\nTuesday to Saturday.";
+  const page = "# About\n\n%shop.name% is a shop.\n\n## Visit us\n\n- Address: %shop.address%\n- Email: %shop.email%\n\n## Hours\n\nTuesday to Saturday.";
   assert.equal(fillPage(page, full, "about.en.md"),
-    "# About\n\nExample Studio is a studio.\n\n## Visit us\n\n- Address: Calle Ejemplo 1, 28001 Madrid\n- Email: hello@example.com\n\n## Hours\n\nTuesday to Saturday.");
-  assert.equal(fillPage(page, empty, "about.en.md"), "# About\n\nExample Studio is a studio.\n\n\n\n## Hours\n\nTuesday to Saturday.");
+    "# About\n\nExample Shop is a shop.\n\n## Visit us\n\n- Address: 1 Example Street, Example Town 00000\n- Email: hello@example.com\n\n## Hours\n\nTuesday to Saturday.");
+  assert.equal(fillPage(page, empty, "about.en.md"), "# About\n\nExample Shop is a shop.\n\n\n\n## Hours\n\nTuesday to Saturday.");
   assert.equal(fillPage("# Contact\n\n## Write\n\n%shop.email%\n\n## Call\n\n%shop.phone%\n", empty, "x.md"), "# Contact\n\n\n\n\n");
   assert.throws(() => fillPage("%shop.fax%", full, "x.md"), /x\.md: unknown placeholder %shop\.fax%/);
   // Every example page, with no email, phone or address: no line keeps the punctuation an empty detail would leave.

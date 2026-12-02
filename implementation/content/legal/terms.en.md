@@ -1,18 +1,25 @@
+<!-- placeholder: example content. Replace this file with the shop's own, or remove it, then delete this line. -->
 # Terms and conditions
 
-Example text: replace it with your own, checked for your country, before the site goes live.
+Example text: replace this page with your own, checked for your country, before the site goes live.
 
 ## Bookings
 
-- A booking is confirmed when you receive the confirmation email. Where a deposit is asked for, the booking is confirmed once it is paid.
-- You can cancel with the link in your confirmation email. Cancel in time and the deposit is refunded; later cancellations keep the deposit. The confirmation email gives the exact deadline.
-- If we have to cancel, we refund the deposit in full.
+Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.
+
+- Consectetur adipiscing elit
+- Sed do eiusmod tempor
+
+## Cancellations
+
+Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt.
 
 ## Gift cards
 
-- A gift card can be used for bookings until the date shown on it.
-- A gift card is not exchanged for cash.
+Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque.
+
+- Ut labore et dolore magna
 
 ## Prices
 
-Prices include tax and can change; the price shown when you book is the one you pay.
+Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.

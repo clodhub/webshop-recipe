@@ -1,24 +1,32 @@
+<!-- placeholder: example content. Replace this file with the shop's own, or remove it, then delete this line. -->
 # Datenschutzerklärung
 
-Beispieltext: Ersetzen Sie ihn vor der Veröffentlichung der Website durch Ihren eigenen, für Ihr Land geprüften Text.
+Beispieltext: Ersetzen Sie diese Seite vor dem Start der Website durch Ihre eigene, für Ihr Land geprüfte Fassung.
 
-Verantwortlich für die personenbezogenen Daten, die diese Website erhebt, ist %shop.legalName%.
+%shop.legalName% sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque.
 
-## Kontakt
+## Verantwortlicher
 
 - Adresse: %shop.address%
 - E-Mail: %shop.email%
+- Telefon: %shop.phone%
 
-## Was wir erheben und warum
+## Welche Daten wir erheben und wozu
 
-- Ihren Namen, Ihre E-Mail-Adresse und Ihre Telefonnummer, wenn Sie buchen, einen Gutschein kaufen oder sich für einen Mitgliedertarif anmelden, um diese Leistung zu erbringen und Sie dazu zu kontaktieren.
-- Zahlungsdaten verarbeitet unser Zahlungsdienstleister; Ihre Kartennummer sehen wir nie.
-- Mit Ihrer Erlaubnis Cookies, die uns zeigen, wie die Website genutzt wird (siehe Cookie-Richtlinie).
+Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.
 
-## Wie lange wir sie speichern
+- Ut labore et dolore magna
+- Quis nostrud exercitation
+- Duis aute irure dolor
 
-Buchungs- und Kaufdaten bewahren wir so lange auf, wie es das Gesetz für die Buchhaltung verlangt; alles andere wird gelöscht, sobald es nicht mehr benötigt wird.
+## Speicherdauer
+
+Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur.
 
 ## Ihre Rechte
 
-Sie können verlangen, Ihre Daten einzusehen, zu berichtigen oder zu löschen, oder ihrer Verwendung widersprechen, indem Sie uns schreiben. Außerdem können Sie sich bei Ihrer Datenschutzaufsichtsbehörde beschweren.
+At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis.
+
+## Die Apps des Geschäfts
+
+Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit.

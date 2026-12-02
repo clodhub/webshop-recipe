@@ -17,7 +17,7 @@ SLUG = {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"}
 CURRENCY = {"type": "string", "pattern": "^[A-Z]{3}$", "description": "An upper-case ISO 4217 code."}
 TEXTS = {"type": "array", "items": TEXT}
 NULLABLE_TEXT = {"type": ["string", "null"]}
-SECTION = {"type": "array", "items": {"type": "string", "minLength": 1}}
+VERSION = "2.0.0"
 
 schemas = {
     "Money": {**MONEY, "minimum": 0},
@@ -27,20 +27,26 @@ schemas = {
                                                                               "the label gives no length."},
         "price": ref("Money"), "priceText": {"type": "string", "description": "The price cell as written: \"60 €\", \"€60\", \"CHF 60\"."}},
         "required": ["label", "minutes", "price", "priceText"], "additionalProperties": False},
+    "ItemSection": {"type": "object", "properties": {
+        "heading": {"type": "string", "minLength": 1, "description": "The ## heading as the file writes it, in the file's language."},
+        "paragraphs": {**TEXTS, "description": "The section's paragraphs, in their order."},
+        "bullets": {**TEXTS, "description": "The first paragraph of each item of the section's lists, in their order."}},
+        "required": ["heading", "paragraphs", "bullets"], "additionalProperties": False,
+        "description": "One ## section of an item file other than its price section, in the content's own words."},
     "CatalogueItem": {"type": "object", "properties": {
-        "slug": SLUG, "categorySlug": SLUG, "title": {"type": "string", "minLength": 1}, "description": TEXT,
-        "options": {"type": "array", "items": ref("PriceOption")}, "benefits": TEXTS,
-        "whatToExpect": {**NULLABLE_TEXT, "description": "The paragraphs of the expect section, separated by a blank line; null when it has none."},
-        "recommendedFor": TEXTS, "aftercare": TEXTS,
+        "slug": SLUG, "categorySlug": SLUG, "title": {"type": "string", "minLength": 1},
+        "summary": {**TEXT, "description": "The first paragraph after the title, before any ## section."},
+        "options": {"type": "array", "items": ref("PriceOption")},
+        "sections": {"type": "array", "items": ref("ItemSection"), "description": "The file's sections in its order, the price section left out."},
         "icon": {**NULLABLE_TEXT, "description": "The public address of the item's icon."},
         "image": {**NULLABLE_TEXT, "description": "The public address of the item's image."}},
-        "required": ["slug", "categorySlug", "title", "description", "options", "benefits", "whatToExpect", "recommendedFor", "aftercare", "icon", "image"],
+        "required": ["slug", "categorySlug", "title", "summary", "options", "sections", "icon", "image"],
         "additionalProperties": False},
     "CatalogueCategory": {"type": "object", "properties": {
         "slug": SLUG, "name": {"type": "string", "minLength": 1}, "image": NULLABLE_TEXT, "items": {"type": "array", "items": ref("CatalogueItem")}},
         "required": ["slug", "name", "image", "items"], "additionalProperties": False},
     "Catalogue": {"type": "object", "properties": {
-        "format": {"const": 1}, "language": LANGUAGE, "currency": {**CURRENCY, "description": "The currency of every price, as given to buildCatalogues."},
+        "format": {"const": 2}, "language": LANGUAGE, "currency": {**CURRENCY, "description": "The currency of every price, as given to buildCatalogues."},
         "categories": {"type": "array", "items": ref("CatalogueCategory")}},
         "required": ["format", "language", "currency", "categories"], "additionalProperties": False,
         "description": "One language's catalogue, as buildCatalogues makes it and writeCatalogues writes it to catalogue-<language>.json: "
@@ -61,27 +67,15 @@ schemas = {
         "additionalProperties": False},
     "CatalogueQuery": {"type": "object", "description": "Questions about the catalogues, answered with frozen copies: the same object for the "
                                                         "same question, and never the objects passed in."},
-    "Headings": {"type": "object", "properties": {
-        "details": {**SECTION, "description": "Price table sections (\"Treatment details\", \"Prices\")."},
-        "benefits": SECTION, "expect": SECTION, "recommended": SECTION, "aftercare": SECTION},
-        "required": ["details", "benefits", "expect", "recommended", "aftercare"], "additionalProperties": False,
-        "description": "The ## headings that open each section. A heading opens the section when it starts with one of them, without regard to "
-                       "case (\"Benefits of the massage\" opens benefits)."},
-    "HeadingsByLanguage": {"type": "object", "additionalProperties": ref("Headings"), "description":
-                           "Headings by language. The exported constant defaultHeadings has en (Treatment details, Prices; Benefits; What to "
-                           "expect; Recommended for; Aftercare recommendations), es (Detalles del tratamiento, Precios; Beneficios; Qué esperar; "
-                           "Recomendado para; Recomendaciones post-tratamiento, Recomendaciones post tratamiento), fr (Détails du soin, Prix; "
-                           "Bienfaits; À quoi s'attendre; Recommandé pour; Conseils après le soin) and de (Details der Behandlung, Preise; "
-                           "Vorteile; Was Sie erwartet; Empfohlen für; Pflegehinweise). Every language's headings apply to every file."},
     "ParsePrice": {"description": "A function (text, currency) returning the price in minor units, or null when the text holds no price in "
                                   "that currency: money's parseMoney."},
     "ParsedItem": {"type": "object", "properties": {
-        "title": TEXT, "description": TEXT, "options": {"type": "array", "items": ref("PriceOption")}, "benefits": TEXTS,
-        "whatToExpect": NULLABLE_TEXT, "recommendedFor": TEXTS, "aftercare": TEXTS,
-        "warnings": {**TEXTS, "description": "\"no # title\", \"no price table under a details heading\", \"no price in the price tables\", and "
-                                             "each table row without a price in the currency."}},
-        "required": ["title", "description", "options", "benefits", "whatToExpect", "recommendedFor", "aftercare", "warnings"],
-        "additionalProperties": False},
+        "title": TEXT, "summary": TEXT, "options": {"type": "array", "items": ref("PriceOption")},
+        "sections": {"type": "array", "items": ref("ItemSection")},
+        "warnings": {**TEXTS, "description": "\"no # title\", \"no price table\", \"no price in the price tables\", each table row without a "
+                                             "price in the currency or with one below 0, text beside a price table (in no section) and text under a "
+                                             "## heading without words."}},
+        "required": ["title", "summary", "options", "sections", "warnings"], "additionalProperties": False},
     "AssetOptions": {"type": "object", "properties": {
         "iconDir": {"type": "string", "description": "Folder of item icons <item slug>.png, .svg, .jpg, .jpeg or .webp (the first found)."},
         "iconUrl": {"type": "string", "description": "The address iconDir is served at; needed with iconDir."},
@@ -93,11 +87,12 @@ schemas = {
         "additionalProperties": False, "description": "Folders are resolved from the working folder. Without a folder its images are null."},
     "BuildOptions": {"type": "object", "properties": {
         "root": {"type": "string", "description": "The content folder: <Category folder>/**/<Item>.md, and categories.json at its root "
-                                                  "({\"<Category folder>\": {\"<language>\": \"<name>\"}}; a category without a name keeps its folder name)."},
+                                                  "({\"<Category folder>\": {\"<language>\": \"<name>\"}}; a category without a name keeps its folder name, "
+                                                  "and a key starting with _ or . names no folder and is not read)."},
         "languages": {"type": "array", "items": LANGUAGE, "minItems": 1, "uniqueItems": True},
         "fileLanguage": {**LANGUAGE, "description": "The language of files without a language suffix (Item.md); <Item>.<language>.md is always in "
                                                     "that language. One of languages; the installed setting when omitted."},
-        "currency": CURRENCY, "parsePrice": ref("ParsePrice"), "headings": ref("HeadingsByLanguage"), "assets": ref("AssetOptions")},
+        "currency": CURRENCY, "parsePrice": ref("ParsePrice"), "assets": ref("AssetOptions")},
         "required": ["root", "languages", "currency", "parsePrice"], "additionalProperties": False},
     "BuildResult": {"type": "object", "properties": {
         "catalogues": {"type": "object", "additionalProperties": ref("Catalogue"), "description": "One catalogue per language, keyed by language."},
@@ -160,11 +155,13 @@ methods = [
            [param("raw", ref("RawSettings"))], ref("CatalogueSettings"), ("InvalidSettings",), tags=BOTH, result_name="settings"),
     method("installedSettings", "The settings clod rendered at install (the defaults before installation).", [], ref("CatalogueSettings"),
            ("InvalidSettings",), tags=BOTH, result_name="settings"),
-    method("parseItemMarkdown", "One item file: the first # title; the first paragraph after it before any ## section (the description); "
-           "under ## sections the headings name: price tables (every row after the header; the price is the first cell parsePrice reads in "
-           "the currency, the label the other cells), the benefits, recommended and aftercare lists (each item's first paragraph), and the "
-           "expect paragraphs. Other sections, code, quotes, HTML blocks and images are not content.",
-           [param("markdown", TEXT), param("headings", ref("HeadingsByLanguage")), param("parsePrice", ref("ParsePrice")), param("currency", CURRENCY)],
+    method("parseItemMarkdown", "One item file: the first # title; the first paragraph after it before any ## section (the summary); then "
+           "every ## section in the file's order, with its heading as written, its paragraphs and the first paragraph of each list item. A "
+           "section holding a pipe table is the price section, whatever its heading and language: every row after a table's header is a price "
+           "option (the price is the first cell parsePrice reads in the currency, the label the other cells), and the section is not one of "
+           "the sections. A table before any ## heading is not read; ### and deeper headings stay in their section; sections without text are "
+           "left out. Code, quotes, HTML blocks and images are not content.",
+           [param("markdown", TEXT), param("parsePrice", ref("ParsePrice")), param("currency", CURRENCY)],
            ref("ParsedItem"), ("InvalidOptions",), tags=("server",), result_name="item"),
     method("buildCatalogues", "Reads the content folder into one catalogue per language. A category is a folder at the root (names starting "
            "with _ or . are skipped); an item is the files in one folder below it with the same name before the language suffix, or, when a "
@@ -178,20 +175,21 @@ methods = [
            {"type": "array", "items": TEXT}, ("InvalidCatalogue", "InvalidOptions"), tags=("server",), result_name="paths"),
 ]
 
-doc = document(TYPE, "A shop's catalogue of items with their price options, built at build time from a folder of markdown files (one per "
-               "item and language) and asked by the pages in the browser and on the server. Prices are minor units of the shop's currency, "
-               "read by the money component's parseMoney, which the application passes in.",
-               {"web": "web/index.ts", "server": "server/index.ts"}, methods, schemas, errors)
+doc = document(TYPE, "A shop's catalogue of items with their price options and their sections, built at build time from a folder of "
+               "markdown files (one per item and language) and asked by the pages in the browser and on the server. An item's sections are "
+               "the content's own: their headings, paragraphs and list items come from the file. Prices are minor units of the shop's "
+               "currency, read by the money component's parseMoney, which the application passes in.",
+               {"web": "web/index.ts", "server": "server/index.ts"}, methods, schemas, errors, version=VERSION)
 write(doc, CLASS / "shop-catalogue.json")
 
 suite = {"id": "shared", "root": "package", "argv": ["node", "classes/shop-catalogue-class/check.mjs"], "cwd": ".", "prepare": [],
          "tools": {"node": "26.5"}, "fixtures": ["classes/shop-catalogue-class/check.mjs"], "locks": [], "network": False,
          "timeoutSeconds": 60, "expectedExit": 0, "scope": "required-local", "requirements": []}
 descriptor = {
-    "format": 3, "name": "pkg:clod/com.clodhub/shop-catalogue-class", "version": "1.0.0", "title": "Shop catalogue",
-    "summary": "Items with price options in several languages, built from markdown files at build time and queried by the shop's pages",
+    "format": 3, "name": "pkg:clod/com.clodhub/shop-catalogue-class", "version": VERSION, "title": "Shop catalogue",
+    "summary": "Items with price options and sections of their own in several languages, built from markdown files at build time and queried by the shop's pages",
     "category": "commerce/catalogue-and-pricing", "presentation": "none",
-    "provides": [{"type": TYPE, "version": "1.0.0", "path": "classes/shop-catalogue-class/shop-catalogue.json",
+    "provides": [{"type": TYPE, "version": VERSION, "path": "classes/shop-catalogue-class/shop-catalogue.json",
                   "modules": {"web": ["web/index.ts"], "server": ["server/index.ts"]}}],
     "requires": [{"type": MONEY_TYPE, "version": "1.0.0"}],
     "settings": {"type": "object", "properties": {"fileLanguage": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$"}},

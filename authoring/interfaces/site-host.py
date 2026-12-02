@@ -11,7 +11,7 @@ from openrpc import BOOLEAN, TEXT, document, method, param, ref, write  # noqa: 
 CLASS = HERE.parents[3] / "classes" / "site-host-class"
 SLUG = {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$"}
 ADDRESS = {"type": "string", "pattern": "^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9_/-]*)?$",
-           "description": "The shop's public address, such as https://studio.example.com; a site may live under a path."}
+           "description": "The shop's public address, such as https://shop.example.com; a site may live under a path."}
 VARIABLE = {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,63}$"}
 HEADERS = {"type": "array", "items": {"type": "object", "properties": {"key": TEXT, "value": TEXT}, "required": ["key", "value"], "additionalProperties": False}}
 
@@ -79,6 +79,6 @@ methods = [
 doc = document("com.clodhub/site-host", "Where and how the shop's Next.js application runs: on the owner's machine behind a TLS proxy, or on a "
                "hosting provider. Gives the security headers and next.config, checks the environment before a deployment, lists the "
                "deployment steps for each provider and states their costs and limits. Server only.",
-               {"server": "server/index.ts"}, methods, schemas, errors)
+               {"server": "server/index.ts"}, methods, schemas, errors, version="1.1.0")
 write(doc, CLASS / "site-host.json")
 print("wrote", CLASS / "site-host.json")

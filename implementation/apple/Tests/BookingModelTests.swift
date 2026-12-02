@@ -5,10 +5,10 @@ import XCTest
 final class BookingModelTests: ShopTestCase {
     private var opened: [URL] = []
 
-    // Relaxing Massage, 60 minutes, as the catalogue has it.
+    // Example service 1, 60 minutes, as the catalogue has it.
     private func model() throws -> BookingModel {
         let catalogue = try FixtureTransport.value("shop-catalogue/catalogue-get.es", as: ShopCatalogueHTTP.Catalogue.self)
-        let item = try XCTUnwrap(catalogue.categories.flatMap(\.items).first { $0.slug == "relaxing-massage" })
+        let item = try XCTUnwrap(catalogue.categories.flatMap(\.items).first { $0.slug == "example-service-1" })
         let option = try XCTUnwrap(item.options.first { $0.minutes == 60 })
         let booking = BookingModel(item: item, option: option, shop: shop, client: client, wallet: wallet)
         booking.openPage = { [unowned self] in opened.append($0) }
@@ -42,7 +42,7 @@ final class BookingModelTests: ShopTestCase {
         await booking.review()
         XCTAssertEqual(booking.step, .summary)
         XCTAssertFalse(booking.nothingToPay)
-        XCTAssertEqual(booking.quote?.deposit.text, "€35")
+        XCTAssertEqual(booking.quote?.deposit.text, "€25")
 
         await booking.book()
         XCTAssertNil(booking.failure)
@@ -53,7 +53,7 @@ final class BookingModelTests: ShopTestCase {
         XCTAssertEqual(sent["date"] as? String, "2027-03-01")
         XCTAssertEqual(sent["time"] as? String, "09:00")
         XCTAssertEqual(sent["email"] as? String, "deposit@example.com")
-        XCTAssertEqual((sent["lines"] as? [[String: Any]])?.first?["itemSlug"] as? String, "relaxing-massage")
+        XCTAssertEqual((sent["lines"] as? [[String: Any]])?.first?["itemSlug"] as? String, "example-service-1")
         XCTAssertNil(sent["verificationToken"])
         XCTAssertEqual(wallet.bookings.first?.booking.status, .pending)
         XCTAssertEqual(wallet.bookings.first?.token, "00000000-0000-4000-8000-000000000004")
@@ -75,7 +75,7 @@ final class BookingModelTests: ShopTestCase {
         XCTAssertEqual(center.asked, 1)
         XCTAssertEqual(booking.reminders, .on)
         XCTAssertEqual(center.scheduled.map(\.identifier).sorted(), ["booking-6a1f00000000000000000006-120", "booking-6a1f00000000000000000006-1440"])
-        XCTAssertTrue(center.scheduled.first?.content.title.contains("Example Studio") == true)
+        XCTAssertTrue(center.scheduled.first?.content.title.contains("Example Shop") == true)
         XCTAssertEqual(transport.pending, 0)
     }
 

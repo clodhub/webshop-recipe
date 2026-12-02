@@ -18,11 +18,11 @@ class ClientTest : ShopTest() {
         val model = AppModel(client, wallet.wallet, reminders, StaffVault.memory())
         client.language = "it"
         model.start()
-        assertEquals("Example Studio", model.shop?.name)
+        assertEquals("Example Shop", model.shop?.name)
         assertEquals("the shop has no Italian, so it answers in its default language", "en", client.language)
         assertEquals("en", Texts.language)
-        assertEquals(listOf("body-care", "facials", "massage"), model.catalogue?.catalogue?.categories?.map { it.slug })
-        assertEquals("Cinco masajes", model.promotions.first().title)
+        assertEquals(listOf("example-category-1", "example-category-2", "example-category-3"), model.catalogue?.catalogue?.categories?.map { it.slug })
+        assertEquals("Cinco sesiones", model.promotions.first().title)
         assertEquals("language=it", URI(transport.requests.first().url).rawQuery)
         assertEquals(0, transport.pending)
     }
@@ -36,7 +36,7 @@ class ClientTest : ShopTest() {
             transport.queue(FixtureTransport.Answer(first.method, first.path, first.status, first.body, mapOf("ETag" to "\"v1\"")))
             val model = CatalogueModel(cached)
             model.load()
-            assertEquals("Cuidado corporal", model.catalogue?.categories?.first()?.name)
+            assertEquals("Categoría de ejemplo 1", model.catalogue?.categories?.first()?.name)
             assertFalse(model.offline)
 
             transport.queue(FixtureTransport.Answer("GET", "/catalogue", 304, ByteArray(0)))
@@ -73,7 +73,7 @@ class ClientTest : ShopTest() {
         assertEquals("10 % de descuento", AppText.homePercentOff("10"))
         Texts.language = "de"
         assertEquals("45,00 € bezahlen", AppText.bookingPay("45,00 €"))
-        assertEquals("Massage am Montag, 1. März 2027 um 09:00.", AppText.bookingDoneText("Massage", "Montag, 1. März 2027", "09:00"))
+        assertEquals("Beispielleistung 1 am Montag, 1. März 2027 um 09:00.", AppText.bookingDoneText("Beispielleistung 1", "Montag, 1. März 2027", "09:00"))
         Texts.language = "en"
         assertEquals("10% off", AppText.homePercentOff("10"))
         assertEquals("Sessions left: 2 of 5", AppText.walletSessions("2", "5"))

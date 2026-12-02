@@ -18,7 +18,7 @@ STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder 
    PARTIAL holds the answers the request settles. Ask everything in `toAsk` in one round, with the follow-ups as conditional questions (part 1).
 3. Write `answers.json`, an object from question id to answer, for example:
    ```
-   {"shopName": "Example Studio", "languages": ["en", "es"], "currency": "EUR", "booking": true, "scale": "small",
+   {"shopName": "Example Shop", "languages": ["en", "es"], "currency": "EUR", "booking": true, "scale": "small",
     "hosting": "own-hardware", "live": false, "contactEmail": "hello@example.com", "address": "Calle Ejemplo 1, 28001 Madrid",
     "timeZone": "Europe/Madrid"}
    ```
@@ -55,7 +55,7 @@ STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder 
    ```
    clod verify APP --policy POLICY --trusted --allow-network
    ```
-   Then copy `examples/content/` into `content/` and write the shop's content there (part 1), build and run it, and check the trial (part 4).
+   Then copy `examples/content/` into `content/` and `examples/public/images/` into `public/images/`, and write the shop's content there (part 1), build and run it, and check the trial (part 4).
 9. Update the installed application, to the newest releases (`--channel security` or `--channel features`; `clod outdated APP` lists them) or to a new design (step 4 with changed answers, its `definition.json` in place of `--channel ...`):
    1. Stop the shop's server.
    2. Remove what `npm ci` and the build wrote; `find` must print nothing:

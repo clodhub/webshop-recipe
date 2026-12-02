@@ -144,7 +144,7 @@ class ShopTestCase: XCTestCase {
         wallet = WalletModel(wallet: CustomerWallet(storage: MemoryWalletStorage(), now: { [now] in now }), client: client,
                              reminders: ReminderScheduler(center: center, defaults: defaults))
         wallet.now = { [now] in now }
-        wallet.shopName = "Example Studio"
+        wallet.shopName = "Example Shop"
         shop = try FixtureTransport.value("shop/shop-get.en", as: ShopHTTP.Shop.self)
     }
 

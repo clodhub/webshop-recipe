@@ -61,13 +61,13 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/appointment-slots-class",
-        "version": "1.0.0",
-        "digest": "5c44b85b2ae5c8c7961c87f9dc87e5eebdb2d4eedf4ded23209ad6e56800a669"
+        "version": "1.1.0",
+        "digest": "92814b5c059eaa1d93580cdf2069cfce38cb5679b5e1022ca097f664e7980dd8"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/appointment-slots-class",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "title": "Appointment slots",
         "summary": "Free start times of a day for a booking of a given length, from opening windows and calendar busy blocks, with a buffer after each booking and a fixed step",
         "category": "scheduling/booking",
@@ -75,7 +75,7 @@
         "provides": [
           {
             "type": "com.clodhub/appointment-slots",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "path": "classes/appointment-slots-class/appointment-slots.json",
             "modules": {
               "web": [
@@ -109,7 +109,7 @@
         "inventory": [
           {
             "path": "classes/appointment-slots-class/appointment-slots.json",
-            "digest": "0599bd31817886eba92479e7d6358f3340a5224907ae002368cb20347c0c8d34"
+            "digest": "baaf90ae941a84d1163c22b3ea36faef72643bfe8d207628693756dc1d0f5083"
           },
           {
             "path": "classes/appointment-slots-class/check.mjs",
@@ -121,7 +121,7 @@
           },
           {
             "path": "classes/appointment-slots-class/source-slots.ts",
-            "digest": "3d97cacd46210445e4ab12c3967eea12104b9de955289ee19bd02ff70e1e909d"
+            "digest": "96aa87078d07a39b7138e11099c264842fbc347a8c33aa7d8382d9dbb8b7e610"
           },
           {
             "path": "classes/appointment-slots-class/zone.ts",
@@ -159,13 +159,13 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/basket-class",
-        "version": "1.0.0",
-        "digest": "305f2f5ca870ce30baa8c0308107958321c814ce59e2db72505a417fdeaa23df"
+        "version": "1.1.0",
+        "digest": "af947b0e4d9416008a00962a8687051054c893df706fd69cafc11e9d398603f1"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/basket-class",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "title": "Basket",
         "summary": "A booking basket kept in the page, with totals, change notification and saved text, and the server's reading of posted lines",
         "category": "commerce/orders",
@@ -206,7 +206,7 @@
           },
           {
             "path": "classes/basket-class/check.mjs",
-            "digest": "2efdf884d6ff6c4327488319b202414c57c58015d9d2e13761af231c278afb54"
+            "digest": "b599a6d9883709a33e496a5b12c54d58993045844d3383b50ed30413f8b8859f"
           },
           {
             "path": "classes/basket-class/runtime.mjs",
@@ -337,13 +337,13 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/calendar-class",
-        "version": "1.0.0",
-        "digest": "f126f067474ddcda0378b0c8dad9c54bba828fc1a434c6cde8b5fc102719857b"
+        "version": "1.1.0",
+        "digest": "ab738d61f5fecdc8895ae834f2fd10ab70be2f554b08fc41816732b7e6ef5bc1"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/calendar-class",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "title": "Calendar",
         "summary": "Events on calendars the owner names, their busy times and deletion, kept in the shop's records store or an outside calendar service, with a simulated mode",
         "category": "scheduling/calendars",
@@ -351,7 +351,7 @@
         "provides": [
           {
             "type": "com.clodhub/calendar",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "path": "classes/calendar-class/calendar.json",
             "modules": {
               "server": [
@@ -388,11 +388,11 @@
           },
           {
             "path": "classes/calendar-class/calendar.json",
-            "digest": "5a92a8bcbd7b5f7110384377c4ba649239d300455412239f424ca0929f2e45f6"
+            "digest": "2323e7b928be753f7c629d9a9efed85eb406d568c78ee45911cab7a341eb6476"
           },
           {
             "path": "classes/calendar-class/check.mjs",
-            "digest": "425194c464dccc3b524027e66d6606b349fe4f50ed4ddc4d991160920cd7bba0"
+            "digest": "9f2dc6b2d1a82c844885d05e2cd9dc2bfedfe9204c49c94f15ab698c6796d36a"
           },
           {
             "path": "classes/calendar-class/runtime.mjs",
@@ -428,13 +428,13 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/cookie-consent-class",
-        "version": "1.0.0",
-        "digest": "020e9d11df4e64ab63612f2018b24b9c2b4a455dbcfdaeb62321c8b856f673de"
+        "version": "1.1.0",
+        "digest": "486460ca5bd334d0bbd6c698b43fa9fb37afacd0aa0883be7b3bd2bfbe219ff8"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/cookie-consent-class",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "title": "Cookie consent",
         "summary": "The visitor's cookie consent by category, kept in a cookie shared by the sites under one parent domain, for a banner the application renders",
         "category": "people-and-accounts/preferences",
@@ -473,7 +473,7 @@
         "inventory": [
           {
             "path": "classes/cookie-consent-class/check.mjs",
-            "digest": "1d84341b3e0355bb4ac6ca07b5e3724f0d72341b54748e8796612b79cf538b06"
+            "digest": "b404f2d67e5a828cc8a425d816940c08bd0588c03e45d09260623fee3948d1d6"
           },
           {
             "path": "classes/cookie-consent-class/cookie-consent.json",
@@ -518,13 +518,13 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/email-verification-class",
-        "version": "1.0.0",
-        "digest": "f7a454e1a043a7a7a84b3ca3a210549ce56144604e4d80e9dac71e4706221275"
+        "version": "1.1.0",
+        "digest": "1cb604a60667bd9b2c31defc42d0d257783df7d6182025aecb33b482705ea698"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/email-verification-class",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "title": "Email verification",
         "summary": "Short codes sent to an email address, kept in a records store until they expire, and a signed token that names the confirmed address, as a browser's cookie or for an app",
         "category": "people-and-accounts/identity-verification",
@@ -578,7 +578,7 @@
         "inventory": [
           {
             "path": "classes/email-verification-class/check.mjs",
-            "digest": "ee4571526e1a7ecafa0ebe47532d51c88df7b5ba290445a5fc1145ba5d2a070a"
+            "digest": "7407347d80e2ba19cec5e6c7a3f75e3b59a7d3470345e8728ee673928725d53a"
           },
           {
             "path": "classes/email-verification-class/email-code.schema.json",
@@ -707,13 +707,13 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/gift-cards-class",
-        "version": "1.0.0",
-        "digest": "342251ae75fd9fe501d0dcfd8df43ae9309cd031d883d15d282b360100d5cd4b"
+        "version": "1.1.0",
+        "digest": "52e0cfa312182a56cbed15466d0f75abe0a334778854ec1056e0482ea34a5354"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/gift-cards-class",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "title": "Gift cards",
         "summary": "Gift cards for an amount, a service or a pack of sessions: online purchase and one-time fulfilment, free cards, lookup and redemption",
         "category": "payments/checkout",
@@ -766,7 +766,7 @@
         "inventory": [
           {
             "path": "classes/gift-cards-class/check.mjs",
-            "digest": "1f965752be99ec75142aabb62c769c5065cf877665b544988205da5ee084df89"
+            "digest": "973cd009ca7fa13ceec9b70a2fc61a747f765fdfd360777457f0aad8019e2c25"
           },
           {
             "path": "classes/gift-cards-class/doubles.mjs",
@@ -824,21 +824,21 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/home-visits-class",
-        "version": "1.0.0",
-        "digest": "b7262ab05011a0f7816ad01faef80e86f8f4dbb73baeb99c487859e50dff0820"
+        "version": "1.1.0",
+        "digest": "b0ddccb2c89117721d261d9ba09837ad9cb9d7e106acfd622ac208cc1c4d8d8e"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/home-visits-class",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "title": "Home visits",
-        "summary": "Treatments at the customer's home: qualifying baskets, distance, callout fee and travel time within the service area, home addresses, and geocoding through a Nominatim search service at one request a second",
+        "summary": "Services at the customer's home: qualifying baskets, distance, callout fee and travel time within the service area, home addresses, and geocoding through a Nominatim search service at one request a second",
         "category": "maps-and-places/geocoding",
         "presentation": "none",
         "provides": [
           {
             "type": "com.clodhub/home-visits",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "path": "classes/home-visits-class/home-visits.json",
             "modules": {
               "web": [
@@ -876,11 +876,11 @@
         "inventory": [
           {
             "path": "classes/home-visits-class/check.mjs",
-            "digest": "6498e42d922b39d02107acf2eaa4094d548d4cfbfebb6e89f07f36d99da46f25"
+            "digest": "752442941c1edeac63f230cb7916be9da805129967c54e7c29701efc8edd558b"
           },
           {
             "path": "classes/home-visits-class/home-visits.json",
-            "digest": "b62776cd980b023a3471901bf0ca6279e271aca50c05903386f9b2a3caf66ab3"
+            "digest": "c169510f86e29f08b74575e6089230acfebed572e7f87994bbc48aec1ef98bf3"
           },
           {
             "path": "classes/home-visits-class/runtime.mjs",
@@ -916,21 +916,21 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/mail-class",
-        "version": "1.0.0",
-        "digest": "dc58de7b87fae4abfd1c11bc4af91f303da88d98abc95bbe09c8ba3ff975ab3d"
+        "version": "1.1.0",
+        "digest": "1af78b4ff5d97225f827951046bf06e16ffd259a539b6f5458a02638b10a687c"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/mail-class",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "title": "Mail",
-        "summary": "Transactional email from the shop's server, with addresses from the environment and a simulated outbox",
+        "summary": "Transactional email from an application's server, with addresses from the environment and a simulated outbox",
         "category": "communication/email",
         "presentation": "none",
         "provides": [
           {
             "type": "com.clodhub/mail",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "path": "classes/mail-class/mail.json",
             "modules": {
               "server": [
@@ -966,11 +966,11 @@
         "inventory": [
           {
             "path": "classes/mail-class/check.mjs",
-            "digest": "3c91eec388883373193ec32dbe3f2d88b952f0675a961144e3843849b5baa8c4"
+            "digest": "e2681085c8185255420e8db2fef8a2036de7faa735fc976267a1a0282155c9fa"
           },
           {
             "path": "classes/mail-class/mail.json",
-            "digest": "8617def7c7de201cf06c19a4c8c6d8bea5b5f606e5abce0aacbadc715768f907"
+            "digest": "d82473f2d6bacfe53bc3efc6abd1e43208e2ee03f7b1932d857603eba189ff4d"
           },
           {
             "path": "classes/mail-class/runtime.mjs",
@@ -1006,13 +1006,13 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/member-pricing-class",
-        "version": "1.0.0",
-        "digest": "1d37fd9eb431274ea4847f568f4dc715d794e1894fca76e7526721f8d09064b0"
+        "version": "1.1.0",
+        "digest": "bd3e574d2790525949258182de43b0790135b640efff7177a2ba5dbec5e03f24"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/member-pricing-class",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "title": "Member pricing",
         "summary": "Member plans with discounts, fixed prices or both, sign-up by a shared link approved by staff, member vouchers, and the price resolver the storefront and the server share",
         "category": "commerce/catalogue-and-pricing",
@@ -1073,7 +1073,7 @@
         "inventory": [
           {
             "path": "classes/member-pricing-class/check.mjs",
-            "digest": "97b958e7e9b6292923b598744253fa5c829cf07b2ac8038f6307bd24b10c0701"
+            "digest": "6e43f70f8491ffc364cb0738f0454124399c218e1c1d40de5aac2855140db3e1"
           },
           {
             "path": "classes/member-pricing-class/codes.ts",
@@ -1313,13 +1313,13 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/payments-class",
-        "version": "1.0.0",
-        "digest": "07b25ff856c3d49f17ff0e3be4e03c41ac3333466b42d640fab3a8e121fb2e1b"
+        "version": "1.1.0",
+        "digest": "0114e8d62f2798f0119cc69c8372ebf3b8a6a90c61b4d28cd1c54584f50319f7"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/payments-class",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "title": "Payments",
         "summary": "Hosted checkout, signed completion events and refunds in the shop's currency, with a simulated mode",
         "category": "payments/checkout",
@@ -1359,7 +1359,7 @@
         "inventory": [
           {
             "path": "classes/payments-class/check.mjs",
-            "digest": "ce13dbdaf7b995eab2f0bab229ee7c9223708a489dfa3eff7502d1af46cfc859"
+            "digest": "db967f62a999daa2cd496ffef4e457aaba398ed2f728493a9bfc82854c6da840"
           },
           {
             "path": "classes/payments-class/payments.json",
@@ -1399,13 +1399,13 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/promotions-class",
-        "version": "1.0.0",
-        "digest": "fe536c2ac3bd5b0fb191393a6067696339f81519841565faf1c01696b0e6171f"
+        "version": "1.1.0",
+        "digest": "54207697a873e04af8a32aa44ee43ec940d4f7b174d3e5c259265db1300b1fd6"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/promotions-class",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "title": "Promotions",
         "summary": "Packs of sessions of covered catalogue items at a discount, sold as gift cards, with an image and scheduled switching on and off",
         "category": "commerce/catalogue-and-pricing",
@@ -1454,7 +1454,7 @@
         "inventory": [
           {
             "path": "classes/promotions-class/check.mjs",
-            "digest": "aeab0a7abc08b9bcc349b4f19a97599c395a71434353183d56af227f881b813b"
+            "digest": "2fdc5baea1019aa317f1532d1cadd147ce88628c8fb601407997eff304f38fce"
           },
           {
             "path": "classes/promotions-class/promotion.schema.json",
@@ -1503,13 +1503,13 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/records-class",
-        "version": "1.0.0",
-        "digest": "cc7f0bd4377270150015489ffa5c59fb4e1c0221471964c03e6b9c51d8ce10d2"
+        "version": "1.1.0",
+        "digest": "5fb144f48258b309c88ed423c3fb647e0ac89c3f4907b8e0249e49d407f1b5e6"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/records-class",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "title": "Records",
         "summary": "Collections of documents with the MongoDB query subset the web shop uses, export and import",
         "category": "data-and-storage/documents",
@@ -1545,7 +1545,7 @@
         "inventory": [
           {
             "path": "classes/records-class/check.mjs",
-            "digest": "ac50f2e0aef05c092caa061212c4ed0fc27fec58f2b66b067770e12928ffed4b"
+            "digest": "51d7e24e6e6fd382ebce7412b77c67b5cb2c7399f2b80fd40357a49184911f04"
           },
           {
             "path": "classes/records-class/driver.mjs",
@@ -1599,13 +1599,13 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/reservations-class",
-        "version": "1.0.0",
-        "digest": "aa2dc11574c4d489ab7dffbc32c59349637e00ff2fdc17bddbb084b69a1b301a"
+        "version": "2.0.0",
+        "digest": "5cb89907cff0e825e072600ce4f4805f3b5a96ce5a2e34ae0d880e433c961aba"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/reservations-class",
-        "version": "1.0.0",
+        "version": "2.0.0",
         "title": "Reservations",
         "summary": "Bookings from availability to cancellation: checked against the hours and the calendars, priced from the catalogue with member prices, gift cards and home visits, paid through a deposit checkout and refunded by policy",
         "category": "scheduling/booking",
@@ -1613,7 +1613,7 @@
         "provides": [
           {
             "type": "com.clodhub/reservations",
-            "version": "1.0.0",
+            "version": "2.0.0",
             "path": "classes/reservations-class/reservations.json",
             "modules": {
               "server": [
@@ -1633,7 +1633,7 @@
           },
           {
             "type": "com.clodhub/calendar",
-            "version": "1.0.0"
+            "version": "1.1.0"
           },
           {
             "type": "com.clodhub/opening-hours",
@@ -1641,7 +1641,7 @@
           },
           {
             "type": "com.clodhub/appointment-slots",
-            "version": "1.0.0"
+            "version": "1.1.0"
           },
           {
             "type": "com.clodhub/booking-policy",
@@ -1649,7 +1649,7 @@
           },
           {
             "type": "com.clodhub/shop-catalogue",
-            "version": "1.0.0"
+            "version": "2.0.0"
           },
           {
             "type": "com.clodhub/basket",
@@ -1669,7 +1669,7 @@
           },
           {
             "type": "com.clodhub/home-visits",
-            "version": "1.0.0"
+            "version": "1.1.0"
           }
         ],
         "settings": {
@@ -1681,11 +1681,11 @@
         "inventory": [
           {
             "path": "classes/reservations-class/check.mjs",
-            "digest": "7fac4fd67932644eaf63be0188fa9948fb14f4d71d77c01d4a7e6e7178340d65"
+            "digest": "316c0338396fb1b5575a91b96853006c8305ac4871d3ec060a3e5b6ea7251a18"
           },
           {
             "path": "classes/reservations-class/doubles.ts",
-            "digest": "09b32762962257625bbaa9bd43fa9d5c5a4062186d58e7920b9739dc3b95401f"
+            "digest": "ba81c9ec19c3d6a9e59c407e63bf4c437fda922fb0a6d3ebda626c2ddfb59a13"
           },
           {
             "path": "classes/reservations-class/records.ts",
@@ -1697,7 +1697,7 @@
           },
           {
             "path": "classes/reservations-class/reservations.json",
-            "digest": "c5e6c055c82bea76aef95dc62bb22e81b56bf81bf4d64068694ff7ea07fe9a98"
+            "digest": "c34d2f5d798021d5b0d10e889d5a9faf78c3dce46472b63e7ce9d908021c99b3"
           },
           {
             "path": "classes/reservations-class/runtime.mjs",
@@ -1740,21 +1740,21 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/shop-catalogue-class",
-        "version": "1.0.0",
-        "digest": "83103a274a6c1761f6355f6fe6306dde28bfa1b3d4cbd3f3af68f4adc5dfeb1d"
+        "version": "2.0.0",
+        "digest": "c7ee84691d0fcdf8a502814ac1e6bd2bbf0299a3a8b7a40874bb78214982125a"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/shop-catalogue-class",
-        "version": "1.0.0",
+        "version": "2.0.0",
         "title": "Shop catalogue",
-        "summary": "Items with price options in several languages, built from markdown files at build time and queried by the shop's pages",
+        "summary": "Items with price options and sections of their own in several languages, built from markdown files at build time and queried by the shop's pages",
         "category": "commerce/catalogue-and-pricing",
         "presentation": "none",
         "provides": [
           {
             "type": "com.clodhub/shop-catalogue",
-            "version": "1.0.0",
+            "version": "2.0.0",
             "path": "classes/shop-catalogue-class/shop-catalogue.json",
             "modules": {
               "web": [
@@ -1786,7 +1786,7 @@
         "inventory": [
           {
             "path": "classes/shop-catalogue-class/check.mjs",
-            "digest": "cb61a638450a72899737f09592fd0bb2e21f4b8ee9ff9fda9904a0879748c616"
+            "digest": "7d5783aa4fd2260d77cda5d6d837a00373a8581a0cee42d640201eb84148a683"
           },
           {
             "path": "classes/shop-catalogue-class/runtime.mjs",
@@ -1794,7 +1794,7 @@
           },
           {
             "path": "classes/shop-catalogue-class/shop-catalogue.json",
-            "digest": "009cc587a61ac87efa76cf4de6c9d80a01a95e4177067a157efad071daff0f59"
+            "digest": "bbcf373bc23009846dc0d660a8bd9fe7199439a378a4f8ec04f10af536767925"
           }
         ],
         "verification": [
@@ -1826,13 +1826,13 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/site-host-class",
-        "version": "1.0.0",
-        "digest": "bcc387d4c405c90f5751379a1da2425459d2b88fc5237e230dcd50703a898fdb"
+        "version": "1.1.0",
+        "digest": "07797ca286d252055d8b0497fcf3713419bd21d2597287d5e329a39010ea9463"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/site-host-class",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "title": "Site host",
         "summary": "Runs a shop's Next.js application on the owner's machine or a hosting provider: security headers, environment check, deployment steps and provider costs",
         "category": "devices-and-hosts/web",
@@ -1840,7 +1840,7 @@
         "provides": [
           {
             "type": "com.clodhub/site-host",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "path": "classes/site-host-class/site-host.json",
             "modules": {
               "server": [
@@ -1872,7 +1872,7 @@
         "inventory": [
           {
             "path": "classes/site-host-class/check.mjs",
-            "digest": "350f99df710cddfdcee2e524ac7846ee1eed2520ff26be4971ce40bdd9ce3bd9"
+            "digest": "3811a7eebff042f53fdf812443c7f97e69bceafc04cff78583be668f1f66feb0"
           },
           {
             "path": "classes/site-host-class/runtime.mjs",
@@ -1880,7 +1880,7 @@
           },
           {
             "path": "classes/site-host-class/site-host.json",
-            "digest": "2bf2c2ffceb2eae5818a4bbe57b9f2bd8382312ce3e33d349ac29fb88050a035"
+            "digest": "15a8edf937eaee22adfcd468f06a893b1b7f6f2f3f93a7c487df9d49daa1990e"
           }
         ],
         "verification": [
@@ -1912,13 +1912,13 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/site-metadata-class",
-        "version": "1.0.0",
-        "digest": "09d99b79353e61658cc4dae62d2f34c2c293bd9fa09a351c0bd5660026173705"
+        "version": "1.1.0",
+        "digest": "78c2db87bdbcf3bd81f2c0ae324e31a64dc2df460d70131b3a4004a9d72fcc00"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/site-metadata-class",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "title": "Site metadata",
         "summary": "schema.org structured data for a local business, page metadata with an address per language, sitemap.xml and robots.txt",
         "category": "presentation/page-sections",
@@ -1926,7 +1926,7 @@
         "provides": [
           {
             "type": "com.clodhub/site-metadata",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "path": "classes/site-metadata-class/site-metadata.json",
             "modules": {
               "server": [
@@ -1950,7 +1950,7 @@
         "inventory": [
           {
             "path": "classes/site-metadata-class/check.mjs",
-            "digest": "698367f662011fedfd18720ad38c32b0f292d2380d1917c84ca86f7133d37ea0"
+            "digest": "7e19280abcd9194666951c2b94a2c535fd57dfd466791236879a034e804ef880"
           },
           {
             "path": "classes/site-metadata-class/runtime.mjs",
@@ -1958,7 +1958,7 @@
           },
           {
             "path": "classes/site-metadata-class/site-metadata.json",
-            "digest": "9b1196c04aa25bf53b3f11b04f968afb4963cce7bfcf3ae46e4945e9d7529d21"
+            "digest": "e44f5fa7f5a047102654e234f122bfdadd8b1d3e417a31ba5bee333d976c08ae"
           }
         ],
         "verification": [
@@ -2072,13 +2072,13 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/staff-access-class",
-        "version": "1.0.0",
-        "digest": "091b5794c718fb3b99cc4a78df8048473ccb8bab05c1ccdbe1dbd24f9901f23c"
+        "version": "1.1.0",
+        "digest": "bff439efa37754071c9188b93847bdb2a268ce2b3fd793040258ece35198c8a2"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/staff-access-class",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "title": "Staff access",
         "summary": "PIN sign-in for a shop's admin and staff roles with signed sessions as cookies or bearer tokens, wrong PINs counted in a records store, closed whenever a PIN, the secret or the session is missing or wrong",
         "category": "people-and-accounts/permissions",
@@ -2140,7 +2140,7 @@
         "inventory": [
           {
             "path": "classes/staff-access-class/check.mjs",
-            "digest": "fe6e490f3f8470abeeb0003faf2dbfba006a0cbecc15788c7ce2f7117ba446e9"
+            "digest": "b43df31458843426bd85dd6e259dce4bbee90f03f6bd3612b4b2865f52ac1f31"
           },
           {
             "path": "classes/staff-access-class/records.ts",
@@ -22627,7 +22627,7 @@
   },
   "images": [
     {
-      "caption": "The home page of Example Studio in the noir look, on a desktop screen",
+      "caption": "The home page of Example Shop in the noir look, on a desktop screen",
       "height": 800,
       "path": "images/home-desktop.png",
       "platform": "web",

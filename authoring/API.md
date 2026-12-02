@@ -20,7 +20,7 @@ Customers have no accounts. A booking is reached by its `id` and its `token` (th
 | Route | Answer |
 |---|---|
 | `GET /shop?language=` | name, tagline, description, contact, address and position, time zone, opening hours (each day's windows, and the text), features offered, booking rules (deposit percent, free cancellation hours, days ahead), languages, legal page addresses, `live`, payment set-up (`provider`, Stripe's publishable key, whether Apple Pay and Google Pay are on) |
-| `GET /catalogue?language=` | categories, each with its items: options (label, minutes, price), sections (benefits, what to expect, recommended for, aftercare), images as full addresses, whether offered at home and as a gift |
+| `GET /catalogue?language=` | categories, each with its items: summary, options (label, minutes, price), sections (each the shop's own heading with its paragraphs and list items), images as full addresses, whether offered at home and as a gift |
 | `GET /availability/days?month=YYYY-MM&minutes=` | the month's days the shop is open and bookable (opening hours, closed days, days ahead); no calendar is read |
 | `GET /availability?date=&minutes=&travel=` | the free start times of one day |
 | `POST /bookings/quote` | total, discounts (member price, gift card), deposit and balance for lines, date, time, home visit, member code and gift card code |

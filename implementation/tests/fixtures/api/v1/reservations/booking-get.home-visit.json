@@ -19,13 +19,13 @@
     "minutes": 60,
     "services": [
       {
-        "itemSlug": "relaxing-massage",
-        "itemName": "Relaxing Massage",
+        "itemSlug": "example-service-1",
+        "itemName": "Example service 1",
         "minutes": 60,
         "price": {
-          "amount": 7000,
+          "amount": 5000,
           "currency": "EUR",
-          "text": "€70"
+          "text": "€50"
         }
       }
     ],
@@ -42,9 +42,9 @@
       "distanceKm": 2.0255369610088065
     },
     "total": {
-      "amount": 12000,
+      "amount": 10000,
       "currency": "EUR",
-      "text": "€120"
+      "text": "€100"
     },
     "calloutFee": {
       "amount": 5000,
@@ -52,15 +52,15 @@
       "text": "€50"
     },
     "deposit": {
-      "amount": 6000,
+      "amount": 5000,
       "currency": "EUR",
-      "text": "€60"
+      "text": "€50"
     },
     "depositPaid": true,
     "balance": {
-      "amount": 6000,
+      "amount": 5000,
       "currency": "EUR",
-      "text": "€60"
+      "text": "€50"
     },
     "giftCard": null,
     "memberCode": null,

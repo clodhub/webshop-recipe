@@ -8,11 +8,11 @@ final class ClientTests: ShopTestCase {
         let model = AppModel(client: client, wallet: wallet.wallet, reminders: wallet.reminders, staffVault: .memory())
         client.language = "it"
         await model.start()
-        XCTAssertEqual(model.shop?.name, "Example Studio")
+        XCTAssertEqual(model.shop?.name, "Example Shop")
         XCTAssertEqual(client.language, "en", "the shop has no Italian, so it answers in its default language")
         XCTAssertEqual(Texts.language, "en")
-        XCTAssertEqual(model.catalogue?.catalogue?.categories.map(\.slug), ["body-care", "facials", "massage"])
-        XCTAssertEqual(model.promotions.first?.title, "Cinco masajes")
+        XCTAssertEqual(model.catalogue?.catalogue?.categories.map(\.slug), ["example-category-1", "example-category-2", "example-category-3"])
+        XCTAssertEqual(model.promotions.first?.title, "Cinco sesiones")
         XCTAssertEqual(transport.requests.first?.url?.query, "language=it")
         XCTAssertEqual(transport.pending, 0)
     }
@@ -26,7 +26,7 @@ final class ClientTests: ShopTestCase {
         transport.queue(first)
         let model = CatalogueModel(client: cached)
         await model.load()
-        XCTAssertEqual(model.catalogue?.categories.first?.name, "Cuidado corporal")
+        XCTAssertEqual(model.catalogue?.categories.first?.name, "Categoría de ejemplo 1")
         XCTAssertFalse(model.offline)
 
         transport.queue(FixtureTransport.Answer(method: "GET", path: "/catalogue", status: 304, body: Data()))
@@ -60,7 +60,7 @@ final class ClientTests: ShopTestCase {
         XCTAssertEqual(AppText.homePercentOff(percent: "10"), "10 % de descuento")
         Texts.language = "de"
         XCTAssertEqual(AppText.bookingPay(amount: "45,00 €"), "45,00 € bezahlen")
-        XCTAssertEqual(AppText.bookingDoneText(services: "Massage", date: "Montag, 1. März 2027", time: "09:00"), "Massage am Montag, 1. März 2027 um 09:00.")
+        XCTAssertEqual(AppText.bookingDoneText(services: "Beispielleistung 1", date: "Montag, 1. März 2027", time: "09:00"), "Beispielleistung 1 am Montag, 1. März 2027 um 09:00.")
         Texts.language = "en"
         XCTAssertEqual(AppText.homePercentOff(percent: "10"), "10% off")
         XCTAssertEqual(AppText.walletSessions(left: "2", total: "5"), "Sessions left: 2 of 5")

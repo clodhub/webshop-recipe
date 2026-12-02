@@ -170,7 +170,7 @@ abstract class ShopTest {
         reminders = FakeReminders { now }
         wallet = WalletModel(CustomerWallet(MemoryWalletStorage(), now = { now }), client, reminders)
         wallet.now = { now }
-        wallet.shopName = "Example Studio"
+        wallet.shopName = "Example Shop"
         shop = FixtureTransport.value("shop/shop-get.en", Shop.serializer())
     }
 

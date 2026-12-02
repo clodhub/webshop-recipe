@@ -14,9 +14,9 @@
     "refund": {
       "status": "refunded",
       "amount": {
-        "amount": 3500,
+        "amount": 2500,
         "currency": "EUR",
-        "text": "€35"
+        "text": "€25"
       }
     },
     "giftCardConsumed": false

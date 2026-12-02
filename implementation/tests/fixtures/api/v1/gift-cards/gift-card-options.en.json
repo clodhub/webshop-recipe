@@ -44,13 +44,56 @@
     "validityDays": 365,
     "items": [
       {
-        "itemSlug": "body-scrub",
-        "title": "Body Scrub",
-        "category": "Body care",
+        "itemSlug": "example-service-1",
+        "title": "Example service 1",
+        "category": "Example category 1",
+        "options": [
+          {
+            "label": "30 minutes",
+            "minutes": 30,
+            "price": {
+              "amount": 3000,
+              "currency": "EUR",
+              "text": "€30"
+            }
+          },
+          {
+            "label": "60 minutes",
+            "minutes": 60,
+            "price": {
+              "amount": 5000,
+              "currency": "EUR",
+              "text": "€50"
+            }
+          },
+          {
+            "label": "90 minutes",
+            "minutes": 90,
+            "price": {
+              "amount": 7000,
+              "currency": "EUR",
+              "text": "€70"
+            }
+          }
+        ]
+      },
+      {
+        "itemSlug": "example-service-2",
+        "title": "Example service 2",
+        "category": "Example category 1",
         "options": [
           {
             "label": "45 minutes",
             "minutes": 45,
+            "price": {
+              "amount": 4000,
+              "currency": "EUR",
+              "text": "€40"
+            }
+          },
+          {
+            "label": "60 minutes",
+            "minutes": 60,
             "price": {
               "amount": 5500,
               "currency": "EUR",
@@ -60,25 +103,82 @@
         ]
       },
       {
-        "itemSlug": "deep-facial",
-        "title": "Deep Facial",
-        "category": "Facials",
+        "itemSlug": "example-service-3",
+        "title": "Example service 3",
+        "category": "Example category 1",
         "options": [
           {
             "label": "60 minutes",
             "minutes": 60,
             "price": {
-              "amount": 9500,
+              "amount": 6000,
               "currency": "EUR",
-              "text": "€95"
+              "text": "€60"
             }
           }
         ]
       },
       {
-        "itemSlug": "express-facial",
-        "title": "Express Facial",
-        "category": "Facials",
+        "itemSlug": "example-service-4",
+        "title": "Example service 4",
+        "category": "Example category 2",
+        "options": [
+          {
+            "label": "60 minutes",
+            "minutes": 60,
+            "price": {
+              "amount": 4500,
+              "currency": "EUR",
+              "text": "€45"
+            }
+          }
+        ]
+      },
+      {
+        "itemSlug": "example-service-5",
+        "title": "Example service 5",
+        "category": "Example category 2",
+        "options": [
+          {
+            "label": "90 minutes",
+            "minutes": 90,
+            "price": {
+              "amount": 8000,
+              "currency": "EUR",
+              "text": "€80"
+            }
+          }
+        ]
+      },
+      {
+        "itemSlug": "example-service-6",
+        "title": "Example service 6",
+        "category": "Example category 3",
+        "options": [
+          {
+            "label": "60 minutes",
+            "minutes": 60,
+            "price": {
+              "amount": 6500,
+              "currency": "EUR",
+              "text": "€65"
+            }
+          },
+          {
+            "label": "90 minutes",
+            "minutes": 90,
+            "price": {
+              "amount": 9000,
+              "currency": "EUR",
+              "text": "€90"
+            }
+          }
+        ]
+      },
+      {
+        "itemSlug": "example-service-7",
+        "title": "Example service 7",
+        "category": "Example category 3",
         "options": [
           {
             "label": "30 minutes",
@@ -87,81 +187,6 @@
               "amount": 3500,
               "currency": "EUR",
               "text": "€35"
-            }
-          }
-        ]
-      },
-      {
-        "itemSlug": "aromatherapy-massage",
-        "title": "Aromatherapy Massage",
-        "category": "Massage",
-        "options": [
-          {
-            "label": "60 minutes",
-            "minutes": 60,
-            "price": {
-              "amount": 10500,
-              "currency": "EUR",
-              "text": "€105"
-            }
-          },
-          {
-            "label": "90 minutes",
-            "minutes": 90,
-            "price": {
-              "amount": 14000,
-              "currency": "EUR",
-              "text": "€140"
-            }
-          }
-        ]
-      },
-      {
-        "itemSlug": "neck-and-shoulder-massage",
-        "title": "Neck and Shoulder Massage",
-        "category": "Massage",
-        "options": [
-          {
-            "label": "30 minutes",
-            "minutes": 30,
-            "price": {
-              "amount": 3800,
-              "currency": "EUR",
-              "text": "€38"
-            }
-          }
-        ]
-      },
-      {
-        "itemSlug": "relaxing-massage",
-        "title": "Relaxing Massage",
-        "category": "Massage",
-        "options": [
-          {
-            "label": "45 minutes",
-            "minutes": 45,
-            "price": {
-              "amount": 6000,
-              "currency": "EUR",
-              "text": "€60"
-            }
-          },
-          {
-            "label": "60 minutes",
-            "minutes": 60,
-            "price": {
-              "amount": 7000,
-              "currency": "EUR",
-              "text": "€70"
-            }
-          },
-          {
-            "label": "90 minutes",
-            "minutes": 90,
-            "price": {
-              "amount": 10500,
-              "currency": "EUR",
-              "text": "€105"
             }
           }
         ]

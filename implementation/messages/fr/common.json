@@ -4,7 +4,7 @@
   },
   "Common": {
     "from": "À partir de {price}",
-    "itemCount": "{count, plural, one {# soin} other {# soins}}",
+    "itemCount": "{count, plural, one {# prestation} other {# prestations}}",
     "percentOff": "{percent} % de réduction",
     "packOf": "Forfait de {count} séances",
     "stars": "Note : {count} sur 5",
@@ -21,7 +21,7 @@
   "Header": {
     "navigation": "Navigation principale",
     "home": "Accueil",
-    "services": "Soins",
+    "services": "Prestations",
     "about": "À propos",
     "giftCards": "Cartes cadeaux",
     "promotions": "Promotions",
@@ -39,7 +39,7 @@
   "Footer": {
     "navigation": "Navigation",
     "home": "Accueil",
-    "services": "Soins",
+    "services": "Prestations",
     "about": "À propos",
     "giftCards": "Cartes cadeaux",
     "promotions": "Promotions",
@@ -62,9 +62,9 @@
     "de": "Deutsch"
   },
   "CatalogueSearch": {
-    "placeholder": "Rechercher un soin",
+    "placeholder": "Rechercher une prestation",
     "category": "Catégorie",
-    "item": "Soin",
+    "item": "Prestation",
     "noResults": "Aucun résultat"
   },
   "CookieConsent": {

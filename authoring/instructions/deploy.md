@@ -173,7 +173,7 @@ Home visits are measured from the shop's map position, which the recipe asks for
 | `CALENDAR_BUSY` | every calendar whose events block a booking, separated by spaces or commas (the two above when unset) | other calendars should block bookings |
 | `CALENDAR_FEED_TOKEN` | the secret part of the shop calendar's address: make it with `openssl rand -hex 32` (the shop refuses fewer than 32 characters) | you subscribe to the shop's own calendar |
 | `GEOCODER_URL` | the address of a Nominatim search service | home visits, optional |
-| `GEOCODER_USER_AGENT` | the name the shop gives that service, such as `Example Studio bookings (https://www.yourshop.com)` | with `GEOCODER_URL` |
+| `GEOCODER_USER_AGENT` | the name the shop gives that service, such as `Example Shop bookings (https://www.yourshop.com)` | with `GEOCODER_URL` |
 | `MAP_TILE_URL` | an `https` tile address with `{z}`, `{x}` and `{y}` for the home-visit map | home visits, optional, with `MAP_TILE_ATTRIBUTION` |
 | `MAP_TILE_ATTRIBUTION` | the credit line the tile service asks for, as HTML | with `MAP_TILE_URL` |
 

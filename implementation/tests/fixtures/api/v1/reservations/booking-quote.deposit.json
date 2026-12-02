@@ -6,7 +6,7 @@
       "language": "en",
       "lines": [
         {
-          "itemSlug": "relaxing-massage",
+          "itemSlug": "example-service-1",
           "minutes": 60
         }
       ],
@@ -18,27 +18,27 @@
   "answer": {
     "lines": [
       {
-        "itemSlug": "relaxing-massage",
-        "itemName": "Relaxing Massage",
+        "itemSlug": "example-service-1",
+        "itemName": "Example service 1",
         "minutes": 60,
         "listPrice": {
-          "amount": 7000,
+          "amount": 5000,
           "currency": "EUR",
-          "text": "€70"
+          "text": "€50"
         },
         "price": {
-          "amount": 7000,
+          "amount": 5000,
           "currency": "EUR",
-          "text": "€70"
+          "text": "€50"
         },
         "available": true
       }
     ],
     "minutes": 60,
     "subtotal": {
-      "amount": 7000,
+      "amount": 5000,
       "currency": "EUR",
-      "text": "€70"
+      "text": "€50"
     },
     "calloutFee": {
       "amount": 0,
@@ -46,9 +46,9 @@
       "text": "€0"
     },
     "total": {
-      "amount": 7000,
+      "amount": 5000,
       "currency": "EUR",
-      "text": "€70"
+      "text": "€50"
     },
     "member": {
       "status": "none",
@@ -67,14 +67,14 @@
       }
     },
     "deposit": {
-      "amount": 3500,
+      "amount": 2500,
       "currency": "EUR",
-      "text": "€35"
+      "text": "€25"
     },
     "balance": {
-      "amount": 3500,
+      "amount": 2500,
       "currency": "EUR",
-      "text": "€35"
+      "text": "€25"
     },
     "depositPercent": 50,
     "homeVisit": {

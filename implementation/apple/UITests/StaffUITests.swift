@@ -217,7 +217,7 @@ final class StaffUITests: ShopUITestCase {
     private func makeMember() throws -> String {
         try signInAsOwner()
         let plan = try call("POST", "/api/member-pricing/plans", [
-            "title": ["en": "Friends", "es": "Amigos", "fr": "Amis", "de": "Freunde"], "conditions": ["en": "For friends of the studio."],
+            "title": ["en": "Friends", "es": "Amigos", "fr": "Amis", "de": "Freunde"], "conditions": ["en": "For friends of the shop."],
             "validity": ["amount": 1, "unit": "year"], "mode": "discount", "discountPercent": 20, "allItems": true,
         ])
         let id = try XCTUnwrap(plan["id"] as? String)

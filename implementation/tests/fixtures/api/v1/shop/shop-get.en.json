@@ -8,23 +8,23 @@
   },
   "status": 200,
   "answer": {
-    "name": "Example Studio",
-    "legalName": "Example Studio Ltd",
-    "tagline": "Massage, facials and body care in the heart of town",
-    "description": "A small studio of experienced therapists. Every treatment is planned around you, in a quiet room, with time to talk before and after.",
+    "name": "Example Shop",
+    "legalName": "Example Shop Ltd",
+    "tagline": "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
+    "description": "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
     "siteAddress": "https://www.example.com",
     "contact": {
       "email": "hello@example.com",
-      "phone": "+34 600 000 000",
+      "phone": "+1 202 555 0123",
       "whatsapp": null
     },
     "address": {
-      "street": "Calle Ejemplo 1",
-      "city": "Madrid",
-      "postalCode": "28001",
+      "street": "1 Example Street",
+      "city": "Example Town",
+      "postalCode": "00000",
       "region": null,
       "country": "ES",
-      "text": "Calle Ejemplo 1, 28001 Madrid"
+      "text": "1 Example Street, 00000 Example Town"
     },
     "position": {
       "lat": 40.4168,
@@ -167,8 +167,8 @@
         "minimumMinutes": 60,
         "travelMinutes": 30,
         "items": [
-          "relaxing-massage",
-          "aromatherapy-massage"
+          "example-service-1",
+          "example-service-3"
         ],
         "geocoding": false
       }
@@ -205,8 +205,8 @@
       "googlePay": false
     },
     "images": {
-      "logo": "https://www.example.com/images/shop/logo.svg",
-      "hero": "https://www.example.com/images/shop/hero.svg"
+      "logo": "https://www.example.com/images/example/logo.png",
+      "hero": "https://www.example.com/images/example/hero.png"
     },
     "contract": 1,
     "language": "en"

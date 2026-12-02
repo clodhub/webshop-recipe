@@ -20,7 +20,7 @@ sys.path.insert(0, os.environ.get("CLOD_CHECKOUT") or str(WORKSPACE / "clod"))
 from clod.model import DEFAULT_NAMESPACE, PACKAGE_PREFIX, canonical, digest, short_name  # noqa: E402
 PREFIX = PACKAGE_PREFIX + DEFAULT_NAMESPACE
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 APPLICATION = "application"
 
 # slot id -> preferred component. The slot id is the class's short name.
@@ -59,8 +59,17 @@ CONFIGURATION = {
 
 LANGUAGES = ["en", "es", "fr", "de"]
 CURRENCIES = ["EUR", "GBP", "USD", "CHF", "SEK", "NOK", "DKK", "PLN", "CZK", "CAD", "AUD", "NZD"]
-BUSINESS_TYPES = ["LocalBusiness", "BeautySalon", "DaySpa", "HairSalon", "NailSalon", "HealthAndBeautyBusiness", "MedicalBusiness",
-                  "SportsActivityLocation", "ProfessionalService", "Store"]
+# The schema.org types site-metadata accepts, LocalBusiness first, without the shops that sell goods (below Store) and the
+# places to eat and drink (below FoodEstablishment): clodhub.com takes at most 100 options for a choice.
+GOODS_AND_FOOD = {
+    "AutoPartsStore", "BikeStore", "BookStore", "ClothingStore", "ComputerStore", "ConvenienceStore", "DepartmentStore", "ElectronicsStore",
+    "Florist", "FurnitureStore", "GardenStore", "GroceryStore", "HardwareStore", "HobbyShop", "HomeGoodsStore", "JewelryStore",
+    "LiquorStore", "MensClothingStore", "MobilePhoneStore", "MovieRentalStore", "MusicStore", "OfficeEquipmentStore", "OutletStore",
+    "PawnShop", "PetStore", "ShoeStore", "SportingGoodsStore", "TireShop", "ToyStore", "WholesaleStore",
+    "Bakery", "BarOrPub", "Brewery", "CafeOrCoffeeShop", "Distillery", "FastFoodRestaurant", "IceCreamShop", "Restaurant", "Winery",
+}
+BUSINESS_TYPES = ["LocalBusiness"] + [name for name in json.loads((CLASSES / "site-metadata-class" / "site-metadata.json").read_text(encoding="utf-8"))
+                                      ["components"]["schemas"]["BusinessType"]["enum"] if name != "LocalBusiness" and name not in GOODS_AND_FOOD]
 LIVE_SELLING = f"live && ({SELLING})"
 # Conditions name the hosting choices positively: clod reads an unanswered question as its zero value (""), and
 # `hosting != 'own-hardware'` would then hold before hosting is answered.
@@ -93,10 +102,10 @@ QUESTIONS = [
      "askAgent": "The brand colour, written as `hex RRGGBB` (for example `hex C9A84C`); empty keeps the look's accent.",
      "type": "text", "default": "", "effects": [{"sets": {"site-theme.accentColour": "$answer"}}]},
     {"id": "businessType", "ask": "default", "question": "What kind of business is it, for search engines?",
-     "askAgent": "The closest schema.org type: BeautySalon, DaySpa, HairSalon, NailSalon, HealthAndBeautyBusiness, MedicalBusiness, SportsActivityLocation, ProfessionalService, Store; LocalBusiness when none fits.",
+     "askAgent": "The closest schema.org type below LocalBusiness for the shop's trade, such as AutoRepair, Dentist, ProfessionalService or Store; LocalBusiness when none fits.",
      "type": "choice", "options": BUSINESS_TYPES, "default": "LocalBusiness", "effects": [{"sets": {"site-metadata.businessType": "$answer"}}]},
     {"id": "booking", "ask": "unless-settled", "question": "Should customers book appointments online, with a deposit?",
-     "askAgent": "Yes for appointment businesses (salons, studios, clinics, tutors); no for a shop that only shows its services.",
+     "askAgent": "Yes for a business that works by appointment (a workshop, a practice, a tutor); no for a shop that only shows its services.",
      "type": "boolean", "default": True, "effects": [{"sets": {"application.booking": "$answer"}}]},
     {"id": "depositPercent", "ask": "default", "question": "What share of the price is paid as a deposit when booking (0 to 100 percent)?",
      "askAgent": "0 takes no payment at booking; 100 takes the full price. A booking with nothing to pay (0, or a gift card that covers the deposit) waits for the customer to confirm their email address with a code.",
@@ -216,7 +225,7 @@ JOBS = [
 ]
 
 DEFAULT_ANSWERS = {
-    "shopName": "Example Studio", "languages": ["en"], "defaultLanguage": "en", "currency": "EUR", "look": "noir", "accentColour": "",
+    "shopName": "Example Shop", "languages": ["en"], "defaultLanguage": "en", "currency": "EUR", "look": "noir", "accentColour": "",
     "businessType": "LocalBusiness", "booking": True, "depositPercent": 50, "freeCancellationHours": 24, "leadDays": 1, "homeVisits": False,
     "giftCards": True, "promotions": True, "memberPricing": False, "scale": "small", "hosting": "own-hardware", "siteAddress": "http://localhost:3000",
     "database": "memory", "calendar": "shop", "live": False, "contactEmail": "hello@example.com", "phone": "", "address": "", "timeZone": "Europe/London",
@@ -243,12 +252,12 @@ def answers(**changes):
 
 
 ANSWER_SETS = [
-    {"id": "studio-on-own-machine", "answers": answers()},
-    {"id": "salon-on-netlify", "answers": answers(hosting="netlify", live=True, languages=["es", "en"], defaultLanguage="es", currency="EUR",
-                                                  businessType="BeautySalon", calendar="google", siteAddress="https://www.example-salon.com",
-                                                  shopName="Salón Ejemplo", timeZone="Europe/Madrid")},
-    {"id": "clinic-on-vercel-medium", "answers": answers(hosting="vercel", scale="medium", live=True, look="ivory", currency="GBP",
-                                                         businessType="MedicalBusiness", memberPricing=True, siteAddress="https://clinic.example.org")},
+    {"id": "shop-on-own-machine", "answers": answers()},
+    {"id": "spanish-on-netlify", "answers": answers(hosting="netlify", live=True, languages=["es", "en"], defaultLanguage="es", currency="EUR",
+                                                    businessType="ProfessionalService", calendar="google", siteAddress="https://www.example-shop.es",
+                                                    shopName="Tienda Ejemplo", timeZone="Europe/Madrid")},
+    {"id": "practice-on-vercel-medium", "answers": answers(hosting="vercel", scale="medium", live=True, look="ivory", currency="GBP",
+                                                           businessType="MedicalBusiness", memberPricing=True, siteAddress="https://practice.example.org")},
     {"id": "brochure-only", "answers": answers(booking=False, giftCards=False, promotions=False, look="sage")},
     {"id": "gift-cards-only", "answers": answers(booking=False, promotions=False, languages=["en", "fr"])},
     {"id": "home-visits", "answers": answers(homeVisits=True, homeVisitRadiusKm=15, homeVisitFee=3000, position="47.3769, 8.5417", languages=["en", "de"],
@@ -259,7 +268,7 @@ ANSWER_SETS = [
 ]
 
 
-EXAMPLE_ANSWERS = ("studio-on-own-machine", "salon-on-netlify", "brochure-only")
+EXAMPLE_ANSWERS = ("shop-on-own-machine", "spanish-on-netlify", "brochure-only")
 
 
 def read(path):
@@ -316,8 +325,8 @@ def main():
                            "configuration": CONFIGURATION.get(slot, {}), "includedWhen": INCLUDED_WHEN.get(slot)})
     recipe = {
         "format": 3, "name": f"{PREFIX}/webshop-recipe", "version": VERSION, "title": "Web Shop",
-        "summary": "A bilingual website for a shop that sells services by appointment: a catalogue with prices, online booking with deposits and refunds, gift cards, promotion packs, member prices, staff pages, legal pages and cookie consent, on the owner's machine, Netlify or Vercel.",
-        "category": "commerce", "tags": ["shop", "booking", "appointments", "gift-cards", "promotions", "salon", "website"],
+        "summary": "A website in one or more languages for any business that sells services by appointment: a catalogue with prices, online booking with deposits and refunds, gift cards, promotion packs, member prices, staff pages, legal pages and cookie consent, on the owner's machine, Netlify or Vercel.",
+        "category": "commerce", "tags": ["shop", "booking", "appointments", "gift-cards", "promotions", "website"],
         "targets": {"client": ["web"], "server": ["own-hardware", "hosting-provider"]},
         "components": components, "jobs": jobs, "scale": SCALE, "questions": QUESTIONS,
         "connections": connections_from(manifests, application),

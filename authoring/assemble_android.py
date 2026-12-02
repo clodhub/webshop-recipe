@@ -37,7 +37,7 @@ APP_COMPONENTS = ["android-host", "booking-calendar", "booking-reminders", "cust
 # The settings an installation takes from the owner's answers, for the local build. The emulator reaches this Mac's
 # localhost as 10.0.2.2.
 LOCAL = {
-    "android-host": {"packageId": "com.example.studio", "applicationName": "Example Studio"},
+    "android-host": {"packageId": "com.example.shop", "applicationName": "Example Shop"},
     "application": {"siteAddress": "http://10.0.2.2:3160"},
 }
 LOCKS = RECIPE / "implementation" / "android" / "dependency-locks"

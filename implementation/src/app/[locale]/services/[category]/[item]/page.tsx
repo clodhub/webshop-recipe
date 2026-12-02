@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, category, item: slug } = await params;
   const item = catalogue.item(slug, locale);
   if (!item) return {};
-  return metadataFor({ title: `${item.title} | ${shop.name}`, description: item.description, path: `/services/${category}/${slug}`, language: locale, image: item.image ?? undefined });
+  return metadataFor({ title: `${item.title} | ${shop.name}`, description: item.summary, path: `/services/${category}/${slug}`, language: locale, image: item.image ?? undefined });
 }
 
 export default async function ItemPage({ params }: Props) {
@@ -62,7 +62,7 @@ export default async function ItemPage({ params }: Props) {
               )}
               <div>
                 <h1 className="font-heading text-3xl font-bold text-shop-text-soft md:text-4xl">{item.title}</h1>
-                <p className="mt-4 text-lg text-shop-muted">{item.description}</p>
+                <p className="mt-4 text-lg text-shop-muted">{item.summary}</p>
               </div>
             </div>
             {item.image && <img src={item.image} alt={item.title} className="mt-8 aspect-[4/3] w-full shrink-0 rounded-md object-cover md:mt-0 md:w-80 lg:w-96" />}
@@ -86,45 +86,21 @@ export default async function ItemPage({ params }: Props) {
                 </Card>
               </section>
             )}
-            {item.benefits.length > 0 && (
-              <section>
-                <h2 className="mb-4 font-heading text-xl font-semibold text-shop-text-soft">{t('benefits')}</h2>
-                <ul className="space-y-2">
-                  {item.benefits.map((benefit) => (
-                    <li key={benefit} className="flex items-start gap-3">
-                      <span className="mt-1 text-shop-accent" aria-hidden="true">✓</span>
-                      <span className="text-shop-muted">{benefit}</span>
-                    </li>
-                  ))}
-                </ul>
+            {item.sections.map((section, index) => (
+              <section key={`${index}-${section.heading}`}>
+                <h2 className="mb-4 font-heading text-xl font-semibold text-shop-text-soft">{section.heading}</h2>
+                {section.paragraphs.map((paragraph, at) => (
+                  <p key={at} className="mb-4 leading-relaxed text-shop-muted">{paragraph}</p>
+                ))}
+                {section.bullets.length > 0 && (
+                  <ul className="list-disc space-y-2 pl-6 text-shop-muted">
+                    {section.bullets.map((bullet, at) => (
+                      <li key={at}>{bullet}</li>
+                    ))}
+                  </ul>
+                )}
               </section>
-            )}
-            {item.whatToExpect && (
-              <section>
-                <h2 className="mb-4 font-heading text-xl font-semibold text-shop-text-soft">{t('whatToExpect')}</h2>
-                <p className="leading-relaxed text-shop-muted">{item.whatToExpect}</p>
-              </section>
-            )}
-            {item.recommendedFor.length > 0 && (
-              <section>
-                <h2 className="mb-4 font-heading text-xl font-semibold text-shop-text-soft">{t('recommendedFor')}</h2>
-                <ul className="list-disc space-y-2 pl-6 text-shop-muted">
-                  {item.recommendedFor.map((entry) => (
-                    <li key={entry}>{entry}</li>
-                  ))}
-                </ul>
-              </section>
-            )}
-            {item.aftercare.length > 0 && (
-              <section>
-                <h2 className="mb-4 font-heading text-xl font-semibold text-shop-text-soft">{t('aftercare')}</h2>
-                <ul className="list-disc space-y-2 pl-6 text-shop-muted">
-                  {item.aftercare.map((entry) => (
-                    <li key={entry}>{entry}</li>
-                  ))}
-                </ul>
-              </section>
-            )}
+            ))}
           </div>
           <aside>
             <Card padding="lg" className="sticky top-24">
@@ -157,7 +133,7 @@ export default async function ItemPage({ params }: Props) {
             <SectionHeading as="h2">{t('related')}</SectionHeading>
             <Grid cols={3} className="mt-8">
               {related.map((other) => (
-                <ItemCard key={other.slug} name={other.title} description={other.description} price={priceLabel(other.options)} href={`${pathPrefix(locale)}/services/${categorySlug}/${other.slug}`} icon={other.icon} />
+                <ItemCard key={other.slug} name={other.title} description={other.summary} price={priceLabel(other.options)} href={`${pathPrefix(locale)}/services/${categorySlug}/${other.slug}`} icon={other.icon} />
               ))}
             </Grid>
           </section>

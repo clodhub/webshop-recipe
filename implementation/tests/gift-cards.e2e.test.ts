@@ -1,16 +1,16 @@
 // The gift card feature end to end, over HTTP, against a running copy of the shop; the tests that pay with the simulated
 // payments or read the simulated email are skipped on a live shop:
 //   SHOP_URL=http://localhost:3102 ADMIN_PIN=... STAFF_PIN=... [EMAIL_BUSINESS=...] node --test tests/gift-cards.e2e.test.ts
-// The catalogue is the example one (Relaxing Massage, Deep Facial). The shop's languages, prices and currency and the
-// features it offers (gift cards, promotion packs, booking) are read from what it serves (tests/e2e-shop.ts); a part whose
-// feature is off is skipped. Buyers write in English, which must be one of the shop's languages, and in another of its
+// The services come from the shop's catalogue: the first two with a 60-minute option. The shop's languages, prices and
+// currency and the features it offers (gift cards, promotion packs, booking) are read from what it serves (tests/e2e-shop.ts);
+// a part whose feature is off is skipped. Buyers write in English, which must be one of the shop's languages, and in another of its
 // languages when it has one; the shop's own copies are in its main language, and their subjects are checked when that is
 // English. Give the test the server's ADMIN_PIN, STAFF_PIN and EMAIL_BUSINESS: with EMAIL_BUSINESS the shop's own copies
 // must go there, without it none may be sent. Emails are read from the simulated outbox (GET /api/admin/outbox, admin
 // only). Without SHOP_URL the file is skipped; without the PINs, the tests that need them are.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { business, emptyContact, heading, languages, money, pageLanguage, prefix, priceRows, service, unitsShown } from './e2e-shop.ts';
+import { business, emptyContact, heading, languages, money, pageLanguage, prefix, priceRows, service, serviceWith, unitsShown } from './e2e-shop.ts';
 
 const SHOP = process.env.SHOP_URL?.replace(/\/+$/, '') ?? '';
 const ADMIN_PIN = process.env.ADMIN_PIN;
@@ -31,6 +31,9 @@ const main = site?.main ?? 'en';
 const en = prefix('en', main);
 // The buyer's language where it matters: another of the shop's languages when it has one, else English.
 const other = site?.offered.find((language) => language !== 'en') ?? 'en';
+// Two services with a 60-minute option, from the shop's catalogue.
+const FIRST = SHOP ? (await serviceWith(SHOP, 60)).slug : '';
+const SECOND = SHOP ? (await serviceWith(SHOP, 60, (item) => item.slug !== FIRST, 'besides the first')).slug : '';
 
 type Message = { to: string[]; subject: string; html: string; text: string | null };
 
@@ -166,12 +169,12 @@ test("the gift card pages answer in each of the shop's languages and open the ri
   for (const language of site!.missing) await answer(`/${language}/gift-cards`, 404);
   const english = await answer(`${en}/gift-cards`);
   assert.match(english, /What would you like to give\?/);
-  assert.doesNotMatch(english, /<option value="relaxing-massage"/);
+  assert.doesNotMatch(english, new RegExp(`<option value="${FIRST}"`));
   // The item page's "Give it as a gift" link chooses the service.
-  assert.match(await answer(`${en}/gift-cards?item=relaxing-massage`), /<option value="relaxing-massage" selected="">/);
+  assert.match(await answer(`${en}/gift-cards?item=${FIRST}`), new RegExp(`<option value="${FIRST}" selected="">`));
   assert.match(await answer(`${en}/gift-cards/success?checkout=cs_none`), /Thanks for your order/);
   assert.match(await answer(`${en}/gift-cards/success?checkout=cs_none&pack=1`), /Your pack is on its way/);
-  assert.ok((await answer(`${en}/gift-cards/cancel?promotion=p1&item=deep-facial&minutes=60`)).includes(`href="${en}/gift-cards?promotion=p1&amp;item=deep-facial&amp;minutes=60"`));
+  assert.ok((await answer(`${en}/gift-cards/cancel?promotion=p1&item=${SECOND}&minutes=60`)).includes(`href="${en}/gift-cards?promotion=p1&amp;item=${SECOND}&amp;minutes=60"`));
   if (promotions) assert.match(await answer(`${en}/gift-cards?promotion=000000000000000000000000`), /This promotion was not found/);
   else await answer(`${en}/gift-cards?promotion=000000000000000000000000`, 404);
   for (const path of ['/admin/gift-cards?code=ABCD-EFGH-JKMN', '/admin/gift-cards/create']) assert.match(await answer(`${en}${path}`), /Checking access/);
@@ -242,7 +245,8 @@ test('confirmation emails are limited per address and per client', { skip: engli
   assert.equal(refused.status, 429);
   assert.equal(refused.json.error, 'TOO_MANY_REQUESTS');
   assert.ok(Number(refused.headers.get('retry-after')) > 0);
-  const from = `203.0.113.${(Date.now() % 200) + 1}`;
+  // A client of its own, in a range no other file's requests come from, so the limit it reaches refuses no other test.
+  const from = `198.19.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250) + 1}`;
   for (let index = 0; index < 10; index++) {
     assert.equal((await call('/api/email-verify/send', { body: { email: `client${index}.${RUN}@example.com` }, from })).status, 200, `client send ${index}`);
   }
@@ -264,20 +268,20 @@ test('checkout needs a confirmed sender address and a valid purchase; prices com
   assert.deepEqual((await ask({ recipientEmail: 'marta@' })).json, { error: 'INVALID_EMAIL' });
   assert.deepEqual((await ask({ message: 'x'.repeat(501) })).json, { error: 'TOO_LONG' });
   assert.deepEqual((await ask({ kind: 'item', itemSlug: 'no-such-service' })).json, { error: 'MISSING_ITEM' });
-  assert.deepEqual((await ask({ kind: 'item', itemSlug: 'relaxing-massage', minutes: 999 })).json, { error: 'UNKNOWN_OPTION' });
-  assert.equal((await ask({ promotionId: '000000000000000000000000', itemSlug: 'deep-facial', minutes: 60 })).status, 404);
+  assert.deepEqual((await ask({ kind: 'item', itemSlug: FIRST, minutes: 999 })).json, { error: 'UNKNOWN_OPTION' });
+  assert.equal((await ask({ promotionId: '000000000000000000000000', itemSlug: SECOND, minutes: 60 })).status, 404);
   // A service card costs what the catalogue says, whatever amount the page sends.
-  const item = await ask({ kind: 'item', itemSlug: 'relaxing-massage', minutes: 60, amount: 1 });
+  const item = await ask({ kind: 'item', itemSlug: FIRST, minutes: 60, amount: 1 });
   assert.equal(item.status, 200, item.text);
   const checkout = await page(new URL(String(item.json.url)).pathname + new URL(String(item.json.url)).search);
-  assert.ok(checkout.includes(`Gift card: ${(await service(SHOP, 'relaxing-massage', 'en')).name}, 60 min`), 'the payment names the service and its length');
+  assert.ok(checkout.includes(`Gift card: ${(await service(SHOP, FIRST, 'en')).name}, 60 min`), 'the payment names the service and its length');
   await pay(String(item.json.url));
   const code = (await emailTo(recipient)).html.match(CODE)?.[0];
   assert.ok(code, 'the card is emailed with its code');
   const card = (await call(`/api/gift-cards/validate?code=${code}`)).json;
   const [amount, currency] = [Number(card.amount), String(card.currency)];
   assert.match(currency, /^[A-Z]{3}$/);
-  assert.equal(money(amount, currency, 'en'), await sixtyMinutes('relaxing-massage'), "the card is worth the 60-minute price on the service's page");
+  assert.equal(money(amount, currency, 'en'), await sixtyMinutes(FIRST), "the card is worth the 60-minute price on the service's page");
   assert.ok(checkout.includes(money(amount, currency, main)), `the payment was for ${money(amount, currency, main)}`);
 });
 
@@ -344,8 +348,8 @@ test('the admin gives a free card for a service, emailed in the chosen language'
   if (!giftCards) return context.skip(giftCardsOff);
   const admin = await signIn('admin');
   const gift = {
-    kind: 'item', itemSlug: 'deep-facial', minutes: 60, recipientName: 'Lucia', recipientEmail: `lucia.${RUN}@example.com`,
-    senderName: 'Example Studio', senderEmail: `owner.${RUN}@example.com`, message: '', language: other,
+    kind: 'item', itemSlug: SECOND, minutes: 60, recipientName: 'Lucia', recipientEmail: `lucia.${RUN}@example.com`,
+    senderName: 'Example Shop', senderEmail: `owner.${RUN}@example.com`, message: '', language: other,
   };
   assert.deepEqual((await call('/api/gift-cards/admin-create', { body: { ...gift, recipientName: '' }, cookie: admin })).json, { error: 'MISSING_FIELDS' });
   assert.deepEqual((await call('/api/gift-cards/admin-create', { body: { ...gift, kind: 'amount', amount: 1 }, cookie: admin })).json, { error: 'INVALID_AMOUNT' });
@@ -356,23 +360,23 @@ test('the admin gives a free card for a service, emailed in the chosen language'
   assert.match(code, CODE);
   const card = await emailTo(gift.recipientEmail);
   assert.ok(card.html.includes(code));
-  const locked = `href="${SHOP}${prefix(other, main)}/reserve?item=deep-facial&minutes=60&locked=true&gift=${code}"`;
+  const locked = `href="${SHOP}${prefix(other, main)}/reserve?item=${SECOND}&minutes=60&locked=true&gift=${code}"`;
   if (booking) assert.ok(unescape(card.html).includes(locked), 'the booking link locks the service');
   else assert.ok(!card.html.includes('/reserve'), 'without booking the card email has no booking link');
   await emailTo(gift.senderEmail, (message) => message.html.includes(gift.recipientEmail));
-  const facial = { en: (await service(SHOP, 'deep-facial', 'en')).name, given: (await service(SHOP, 'deep-facial', other)).name };
-  await ownerCopies(new RegExp(`^Gift card given: ${escape(facial.en)}, 60 min$`), code, [gift.recipientEmail, gift.senderEmail]);
+  const second = { en: (await service(SHOP, SECOND, 'en')).name, given: (await service(SHOP, SECOND, other)).name };
+  await ownerCopies(new RegExp(`^Gift card given: ${escape(second.en)}, 60 min$`), code, [gift.recipientEmail, gift.senderEmail]);
   // The card is worth the service's price and keeps its name in the language it was given in; ?language= asks for another.
   const { expiresAt: _expiresAt, itemName, amount, currency, ...view } = (await call(`/api/gift-cards/validate?code=${code}`)).json;
-  assert.deepEqual(view, { valid: true, code, kind: 'item', itemSlug: 'deep-facial', minutes: 60, pack: false, sessionsTotal: 1, sessionsLeft: 1 });
-  assert.equal(money(Number(amount), String(currency), 'en'), await sixtyMinutes('deep-facial'), "the card is worth the 60-minute price on the service's page");
-  assert.equal(itemName, facial.given);
-  assert.ok(card.html.includes(inHtml(facial.given)), 'the card names the service as its email did');
-  assert.equal((await call(`/api/gift-cards/validate?code=${code}&language=en`)).json.itemName, facial.en);
+  assert.deepEqual(view, { valid: true, code, kind: 'item', itemSlug: SECOND, minutes: 60, pack: false, sessionsTotal: 1, sessionsLeft: 1 });
+  assert.equal(money(Number(amount), String(currency), 'en'), await sixtyMinutes(SECOND), "the card is worth the 60-minute price on the service's page");
+  assert.equal(itemName, second.given);
+  assert.ok(card.html.includes(inHtml(second.given)), 'the card names the service as its email did');
+  assert.equal((await call(`/api/gift-cards/validate?code=${code}&language=en`)).json.itemName, second.en);
   const looked = await call(`/api/gift-cards/lookup?code=${encodeURIComponent(code.replaceAll('-', ' ').toLowerCase())}&language=en`, { cookie: admin });
   assert.equal(looked.status, 200);
   assert.equal((looked.json.card as Record<string, unknown>).issuedBy, 'admin');
-  assert.equal((looked.json.card as Record<string, unknown>).itemName, facial.en);
+  assert.equal((looked.json.card as Record<string, unknown>).itemName, second.en);
 });
 
 test('a promotion pack is bought for oneself, emailed to the buyer and redeemed one session at a time', simulated, async (context) => {
@@ -380,37 +384,37 @@ test('a promotion pack is bought for oneself, emailed to the buyer and redeemed 
   const admin = await signIn('admin');
   const made = await call('/api/promotions', {
     cookie: admin,
-    body: { title: { en: `Facial pack ${RUN}` }, conditions: { en: 'Three facials, one per visit.' }, itemSlugs: ['deep-facial'], categorySlugs: [], allItems: false, packSize: 3, discountPercent: 20 },
+    body: { title: { en: `Pack ${RUN}` }, conditions: { en: 'Three sessions, one per visit.' }, itemSlugs: [SECOND], categorySlugs: [], allItems: false, packSize: 3, discountPercent: 20 },
   });
   assert.equal(made.status, 201, made.text);
   const promotionId = String(made.json.id);
   assert.equal((await call(`/api/promotions/${promotionId}`, { method: 'PATCH', body: { active: true }, cookie: admin })).status, 200);
   const packPrice = async (language: string) =>
-    ((await call(`/api/promotions/${promotionId}?item=deep-facial&language=${language}`)).json.rows as Array<{ minutes: number; pack: string }>)
+    ((await call(`/api/promotions/${promotionId}?item=${SECOND}&language=${language}`)).json.rows as Array<{ minutes: number; pack: string }>)
       .find((row) => row.minutes === 60)?.pack ?? '';
   // Three sessions at 20% off the 60-minute price on the service's page, in whole units of the currency.
-  const single = await sixtyMinutes('deep-facial');
+  const single = await sixtyMinutes(SECOND);
   const pack = await packPrice('en');
   assert.equal(unitsShown(pack, 'en'), Math.round((unitsShown(single, 'en') * 3 * 80) / 100), `the pack of three at ${single} less 20% costs ${pack}`);
-  const facial = (await service(SHOP, 'deep-facial', 'en')).name;
-  const offer = await page(`${en}/gift-cards?promotion=${promotionId}&item=deep-facial&minutes=60`);
-  assert.match(offer, new RegExp(`Facial pack ${RUN}`));
+  const second = (await service(SHOP, SECOND, 'en')).name;
+  const offer = await page(`${en}/gift-cards?promotion=${promotionId}&item=${SECOND}&minutes=60`);
+  assert.match(offer, new RegExp(`Pack ${RUN}`));
   assert.ok(offer.includes(pack), `the pack page shows ${pack}`);
   const buyer = `pack.${RUN}@example.com`;
   const cookie = await verified(buyer);
   // The pack's price is the promotion's, whatever the page sends.
-  const started = await call('/api/gift-cards/checkout', { cookie, body: { promotionId, itemSlug: 'deep-facial', minutes: 60, amount: 1, senderName: 'Ana', senderEmail: buyer, language: 'en' } });
+  const started = await call('/api/gift-cards/checkout', { cookie, body: { promotionId, itemSlug: SECOND, minutes: 60, amount: 1, senderName: 'Ana', senderEmail: buyer, language: 'en' } });
   assert.equal(started.status, 200, started.text);
   const checkout = await page(new URL(String(started.json.url)).pathname + new URL(String(started.json.url)).search);
-  assert.ok(checkout.includes(`Pack of 3: ${facial}`));
+  assert.ok(checkout.includes(`Pack of 3: ${second}`));
   assert.ok(checkout.includes(await packPrice(main)), `the payment is for ${await packPrice(main)}`);
   const { redirect } = await pay(String(started.json.url));
   assert.match(redirect, /\/gift-cards\/success\?checkout=[^&]+&pack=1$/);
   const email = await emailTo(buyer, (message) => CODE.test(message.html));
-  assert.equal(email.subject, `Your ${(await business(SHOP)).name} pack: 3 × ${facial}`);
+  assert.equal(email.subject, `Your ${(await business(SHOP)).name} pack: 3 × ${second}`);
   const code = email.html.match(CODE)?.[0] as string;
   assert.match(email.html, /3 sessions/);
-  await ownerCopies(new RegExp(`^New pack: 3 × ${escape(facial)}, 60 min \\(20% off\\)$`), code, [buyer]);
+  await ownerCopies(new RegExp(`^New pack: 3 × ${escape(second)}, 60 min \\(20% off\\)$`), code, [buyer]);
   const checked = await call(`/api/gift-cards/validate?code=${code}`);
   assert.equal(checked.json.pack, true);
   assert.equal(money(Number(checked.json.amount), String(checked.json.currency), 'en'), pack, "the card is worth the pack's price");

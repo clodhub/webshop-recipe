@@ -1,11 +1,20 @@
+<!-- placeholder: example content. Replace this file with the shop's own, or remove it, then delete this line. -->
 # Política de cookies
 
-Texto de ejemplo: sustitúyelo por el tuyo, revisado para tu país, antes de publicar el sitio.
+Texto de ejemplo: sustituye esta página por la tuya, revisada para tu país, antes de publicar el sitio.
+
+## Qué son las cookies
+
+Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur.
 
 ## Cookies esenciales
 
-Mantienen el sitio en funcionamiento y no pueden desactivarse: tus preferencias de cookies, tu idioma y el acceso del personal.
+At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis.
 
-## Cookies de analítica y marketing
+## Cookies de análisis y marketing
 
-Solo se usan si las permites en el aviso de cookies. Puedes cambiar tu elección en cualquier momento borrando las cookies del sitio en tu navegador.
+Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit.
+
+## Gestionar las cookies
+
+Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus.

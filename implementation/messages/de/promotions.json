@@ -42,7 +42,7 @@
     "discountPercent": "Rabatt (%)",
     "startAt": "Einschalten am",
     "endAt": "Ausschalten am",
-    "scheduleNote": "Die Zeiten gelten in der Zeitzone des Studios ({zone}). Lassen Sie sie leer, um die Aktion von Hand ein- und auszuschalten.",
+    "scheduleNote": "Die Zeiten gelten in der Zeitzone des Geschäfts ({zone}). Lassen Sie sie leer, um die Aktion von Hand ein- und auszuschalten.",
     "image": "Bild",
     "chooseImage": "Bild auswählen",
     "imageSize": "{size} KB",

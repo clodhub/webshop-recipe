@@ -47,7 +47,7 @@ final class ReminderScheduler {
         await reminders.cancel(bookingId: bookingId)
     }
 
-    // "Relaxing Massage on Monday 1 March 2027 at 09:00.", in the shop's language.
+    // "Example service 1 on Monday 1 March 2027 at 09:00.", in the shop's language.
     static func describe(_ booking: ReservationsHTTP.Booking) -> String {
         AppText.remindersBody(services: booking.services.map(\.itemName).joined(separator: ", "), date: Dates.day(booking.date), time: Dates.time(booking.time))
     }

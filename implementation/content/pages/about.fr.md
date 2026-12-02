@@ -1,15 +1,22 @@
-# À propos de nous
+<!-- placeholder: example content. Replace this file with the shop's own, or remove it, then delete this line. -->
+# À propos
 
-%shop.name% est un petit studio de thérapeutes expérimentés. Nous préparons chaque soin pour vous, dans une salle calme, en prenant le temps d'échanger avant et après.
+%shop.name% lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.
+
+## Ce que nous faisons
+
+Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.
+
+Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.
 
 ## Notre façon de travailler
 
-- Avant de commencer, nous vous interrogeons sur votre santé et sur ce que vous attendez du soin.
-- Nous utilisons des produits doux pour la peau et nous vous disons lesquels.
-- Nous respectons les horaires, pour que vous puissiez organiser votre journée.
+- Lorem ipsum dolor sit amet
+- Consectetur adipiscing elit
+- Sed do eiusmod tempor
 
-## Venez nous voir
+## Nous rendre visite
 
-- Adresse : %shop.address%
-- E-mail : %shop.email%
-- Téléphone : %shop.phone%
+- Adresse: %shop.address%
+- E-mail: %shop.email%
+- Téléphone: %shop.phone%

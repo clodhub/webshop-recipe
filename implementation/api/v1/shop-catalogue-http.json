@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "com.clodhub/shop-catalogue-http",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "description": "The shop's catalogue: categories, items, their options and prices.",
     "license": {
       "name": "Apache-2.0",
@@ -50,24 +50,98 @@
                       "currency": "EUR",
                       "categories": [
                         {
-                          "slug": "body-care",
-                          "name": "Cuidado corporal",
-                          "image": null,
+                          "slug": "example-category-1",
+                          "name": "Categoría de ejemplo 1",
+                          "image": "https://www.example.com/images/catalogue/categories/example-category-1.png",
                           "minPrice": {
-                            "amount": 5500,
+                            "amount": 3000,
                             "currency": "EUR",
-                            "text": "55 €"
+                            "text": "30 €"
                           },
                           "items": [
                             {
-                              "slug": "body-scrub",
-                              "categorySlug": "body-care",
-                              "title": "Exfoliación Corporal",
-                              "description": "Una exfoliación de cuerpo completo con sal marina y aceite que deja la piel suave y lisa.",
+                              "slug": "example-service-1",
+                              "categorySlug": "example-category-1",
+                              "title": "Servicio de ejemplo 1",
+                              "summary": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.",
+                              "options": [
+                                {
+                                  "label": "30 minutos",
+                                  "minutes": 30,
+                                  "price": {
+                                    "amount": 3000,
+                                    "currency": "EUR",
+                                    "text": "30 €"
+                                  }
+                                },
+                                {
+                                  "label": "60 minutos",
+                                  "minutes": 60,
+                                  "price": {
+                                    "amount": 5000,
+                                    "currency": "EUR",
+                                    "text": "50 €"
+                                  }
+                                },
+                                {
+                                  "label": "90 minutos",
+                                  "minutes": 90,
+                                  "price": {
+                                    "amount": 7000,
+                                    "currency": "EUR",
+                                    "text": "70 €"
+                                  }
+                                }
+                              ],
+                              "sections": [
+                                {
+                                  "heading": "Qué incluye",
+                                  "paragraphs": [
+                                    "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip."
+                                  ],
+                                  "bullets": [
+                                    "Lorem ipsum dolor sit amet",
+                                    "Consectetur adipiscing elit"
+                                  ]
+                                },
+                                {
+                                  "heading": "Antes de venir",
+                                  "paragraphs": [
+                                    "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore."
+                                  ],
+                                  "bullets": []
+                                },
+                                {
+                                  "heading": "Conviene saber",
+                                  "paragraphs": [],
+                                  "bullets": [
+                                    "Sed do eiusmod tempor"
+                                  ]
+                                }
+                              ],
+                              "icon": null,
+                              "image": "https://www.example.com/images/catalogue/items/example-service-1/image.png",
+                              "atHome": true,
+                              "asGift": true
+                            },
+                            {
+                              "slug": "example-service-2",
+                              "categorySlug": "example-category-1",
+                              "title": "Servicio de ejemplo 2",
+                              "summary": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt.",
                               "options": [
                                 {
                                   "label": "45 minutos",
                                   "minutes": 45,
+                                  "price": {
+                                    "amount": 4000,
+                                    "currency": "EUR",
+                                    "text": "40 €"
+                                  }
+                                },
+                                {
+                                  "label": "60 minutos",
+                                  "minutes": 60,
                                   "price": {
                                     "amount": 5500,
                                     "currency": "EUR",
@@ -75,28 +149,173 @@
                                   }
                                 }
                               ],
-                              "sections": {
-                                "benefits": [
-                                  "Elimina la piel seca",
-                                  "Suaviza y nutre"
-                                ],
-                                "whatToExpect": "La exfoliación se aplica con movimientos circulares, se aclara en la ducha y la piel se termina con una loción corporal nutritiva.",
-                                "recommendedFor": [],
-                                "aftercare": [
-                                  "Evita el sol durante un día"
-                                ]
-                              },
+                              "sections": [
+                                {
+                                  "heading": "Qué incluye",
+                                  "paragraphs": [],
+                                  "bullets": [
+                                    "Ut labore et dolore magna",
+                                    "Quis nostrud exercitation"
+                                  ]
+                                },
+                                {
+                                  "heading": "Conviene saber",
+                                  "paragraphs": [
+                                    "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque."
+                                  ],
+                                  "bullets": []
+                                }
+                              ],
                               "icon": null,
-                              "image": null,
+                              "image": "https://www.example.com/images/catalogue/items/example-service-2/image.png",
+                              "atHome": false,
+                              "asGift": true
+                            },
+                            {
+                              "slug": "example-service-3",
+                              "categorySlug": "example-category-1",
+                              "title": "Servicio de ejemplo 3",
+                              "summary": "Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.",
+                              "options": [
+                                {
+                                  "label": "60 minutos",
+                                  "minutes": 60,
+                                  "price": {
+                                    "amount": 6000,
+                                    "currency": "EUR",
+                                    "text": "60 €"
+                                  }
+                                }
+                              ],
+                              "sections": [
+                                {
+                                  "heading": "Antes de venir",
+                                  "paragraphs": [
+                                    "Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur."
+                                  ],
+                                  "bullets": [
+                                    "Duis aute irure dolor",
+                                    "Excepteur sint occaecat"
+                                  ]
+                                },
+                                {
+                                  "heading": "Conviene saber",
+                                  "paragraphs": [
+                                    "At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis."
+                                  ],
+                                  "bullets": []
+                                }
+                              ],
+                              "icon": null,
+                              "image": "https://www.example.com/images/catalogue/items/example-service-3/image.png",
+                              "atHome": true,
+                              "asGift": true
+                            }
+                          ]
+                        },
+                        {
+                          "slug": "example-category-2",
+                          "name": "Categoría de ejemplo 2",
+                          "image": "https://www.example.com/images/catalogue/categories/example-category-2.png",
+                          "minPrice": {
+                            "amount": 2500,
+                            "currency": "EUR",
+                            "text": "25 €"
+                          },
+                          "items": [
+                            {
+                              "slug": "example-service-4",
+                              "categorySlug": "example-category-2",
+                              "title": "Servicio de ejemplo 4",
+                              "summary": "Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit.",
+                              "options": [
+                                {
+                                  "label": "30 minutos",
+                                  "minutes": 30,
+                                  "price": {
+                                    "amount": 2500,
+                                    "currency": "EUR",
+                                    "text": "25 €"
+                                  }
+                                },
+                                {
+                                  "label": "60 minutos",
+                                  "minutes": 60,
+                                  "price": {
+                                    "amount": 4500,
+                                    "currency": "EUR",
+                                    "text": "45 €"
+                                  }
+                                }
+                              ],
+                              "sections": [
+                                {
+                                  "heading": "Qué incluye",
+                                  "paragraphs": [
+                                    "Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus."
+                                  ],
+                                  "bullets": []
+                                },
+                                {
+                                  "heading": "Antes de venir",
+                                  "paragraphs": [],
+                                  "bullets": [
+                                    "Lorem ipsum dolor sit amet",
+                                    "Sed do eiusmod tempor"
+                                  ]
+                                }
+                              ],
+                              "icon": null,
+                              "image": "https://www.example.com/images/catalogue/items/example-service-4/image.png",
+                              "atHome": false,
+                              "asGift": true
+                            },
+                            {
+                              "slug": "example-service-5",
+                              "categorySlug": "example-category-2",
+                              "title": "Servicio de ejemplo 5",
+                              "summary": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.",
+                              "options": [
+                                {
+                                  "label": "90 minutos",
+                                  "minutes": 90,
+                                  "price": {
+                                    "amount": 8000,
+                                    "currency": "EUR",
+                                    "text": "80 €"
+                                  }
+                                }
+                              ],
+                              "sections": [
+                                {
+                                  "heading": "Qué incluye",
+                                  "paragraphs": [
+                                    "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore."
+                                  ],
+                                  "bullets": [
+                                    "Consectetur adipiscing elit",
+                                    "Ut labore et dolore magna"
+                                  ]
+                                },
+                                {
+                                  "heading": "Conviene saber",
+                                  "paragraphs": [],
+                                  "bullets": [
+                                    "Quis nostrud exercitation"
+                                  ]
+                                }
+                              ],
+                              "icon": null,
+                              "image": "https://www.example.com/images/catalogue/items/example-service-5/image.png",
                               "atHome": false,
                               "asGift": true
                             }
                           ]
                         },
                         {
-                          "slug": "facials",
-                          "name": "Faciales",
-                          "image": null,
+                          "slug": "example-category-3",
+                          "name": "Categoría de ejemplo 3",
+                          "image": "https://www.example.com/images/catalogue/categories/example-category-3.png",
                           "minPrice": {
                             "amount": 3500,
                             "currency": "EUR",
@@ -104,47 +323,65 @@
                           },
                           "items": [
                             {
-                              "slug": "deep-facial",
-                              "categorySlug": "facials",
-                              "title": "Facial Profundo",
-                              "description": "Una limpieza a fondo, exfoliación y mascarilla, con un suave masaje de rostro y cuello al final.",
+                              "slug": "example-service-6",
+                              "categorySlug": "example-category-3",
+                              "title": "Servicio de ejemplo 6",
+                              "summary": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque.",
                               "options": [
                                 {
                                   "label": "60 minutos",
                                   "minutes": 60,
                                   "price": {
-                                    "amount": 9500,
+                                    "amount": 6500,
                                     "currency": "EUR",
-                                    "text": "95 €"
+                                    "text": "65 €"
+                                  }
+                                },
+                                {
+                                  "label": "90 minutos",
+                                  "minutes": 90,
+                                  "price": {
+                                    "amount": 9000,
+                                    "currency": "EUR",
+                                    "text": "90 €"
                                   }
                                 }
                               ],
-                              "sections": {
-                                "benefits": [
-                                  "Piel limpia y fresca",
-                                  "Textura más suave",
-                                  "Un brillo saludable"
-                                ],
-                                "whatToExpect": "El terapeuta mira primero tu piel; después limpia, exfolia y aplica una mascarilla elegida para ella. El facial termina con crema hidratante y protección solar.",
-                                "recommendedFor": [
-                                  "Piel apagada o cansada",
-                                  "Antes de una ocasión especial"
-                                ],
-                                "aftercare": [
-                                  "Evita el maquillaje unas horas",
-                                  "Usa protección solar"
-                                ]
-                              },
+                              "sections": [
+                                {
+                                  "heading": "Qué incluye",
+                                  "paragraphs": [],
+                                  "bullets": [
+                                    "Duis aute irure dolor",
+                                    "Excepteur sint occaecat",
+                                    "Lorem ipsum dolor sit amet"
+                                  ]
+                                },
+                                {
+                                  "heading": "Antes de venir",
+                                  "paragraphs": [
+                                    "At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis."
+                                  ],
+                                  "bullets": []
+                                },
+                                {
+                                  "heading": "Conviene saber",
+                                  "paragraphs": [
+                                    "Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit."
+                                  ],
+                                  "bullets": []
+                                }
+                              ],
                               "icon": null,
-                              "image": null,
+                              "image": "https://www.example.com/images/catalogue/items/example-service-6/image.png",
                               "atHome": false,
                               "asGift": true
                             },
                             {
-                              "slug": "express-facial",
-                              "categorySlug": "facials",
-                              "title": "Facial Exprés",
-                              "description": "Una limpieza rápida y mascarilla para la piel que necesita un empujón.",
+                              "slug": "example-service-7",
+                              "categorySlug": "example-category-3",
+                              "title": "Servicio de ejemplo 7",
+                              "summary": "Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur.",
                               "options": [
                                 {
                                   "label": "30 minutos",
@@ -156,164 +393,26 @@
                                   }
                                 }
                               ],
-                              "sections": {
-                                "benefits": [
-                                  "Piel renovada en media hora"
-                                ],
-                                "whatToExpect": "Una limpieza, una exfoliación suave y una mascarilla hidratante.",
-                                "recommendedFor": [],
-                                "aftercare": []
-                              },
+                              "sections": [
+                                {
+                                  "heading": "Qué incluye",
+                                  "paragraphs": [
+                                    "Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus."
+                                  ],
+                                  "bullets": []
+                                },
+                                {
+                                  "heading": "Conviene saber",
+                                  "paragraphs": [],
+                                  "bullets": [
+                                    "Consectetur adipiscing elit",
+                                    "Sed do eiusmod tempor"
+                                  ]
+                                }
+                              ],
                               "icon": null,
-                              "image": null,
+                              "image": "https://www.example.com/images/catalogue/items/example-service-7/image.png",
                               "atHome": false,
-                              "asGift": true
-                            }
-                          ]
-                        },
-                        {
-                          "slug": "massage",
-                          "name": "Masajes",
-                          "image": null,
-                          "minPrice": {
-                            "amount": 3800,
-                            "currency": "EUR",
-                            "text": "38 €"
-                          },
-                          "items": [
-                            {
-                              "slug": "aromatherapy-massage",
-                              "categorySlug": "massage",
-                              "title": "Masaje de Aromaterapia",
-                              "description": "Un masaje lento y envolvente con aceite templado y una mezcla de aceites esenciales que eliges antes de empezar.",
-                              "options": [
-                                {
-                                  "label": "60 minutos",
-                                  "minutes": 60,
-                                  "price": {
-                                    "amount": 10500,
-                                    "currency": "EUR",
-                                    "text": "105 €"
-                                  }
-                                },
-                                {
-                                  "label": "90 minutos",
-                                  "minutes": 90,
-                                  "price": {
-                                    "amount": 14000,
-                                    "currency": "EUR",
-                                    "text": "140 €"
-                                  }
-                                }
-                              ],
-                              "sections": {
-                                "benefits": [
-                                  "Suelta la tensión de todo el cuerpo",
-                                  "Calma una mente acelerada",
-                                  "Deja la piel suave"
-                                ],
-                                "whatToExpect": "Hueles tres mezclas y eliges la que más te gusta. Después, el terapeuta trabaja con movimientos largos y suaves de la cabeza a los pies. Avisa de cualquier alergia antes de empezar.",
-                                "recommendedFor": [
-                                  "Estrés y mal descanso",
-                                  "Un primer masaje"
-                                ],
-                                "aftercare": [
-                                  "Bebe mucha agua",
-                                  "Deja el aceite en la piel unas horas"
-                                ]
-                              },
-                              "icon": null,
-                              "image": null,
-                              "atHome": true,
-                              "asGift": true
-                            },
-                            {
-                              "slug": "neck-and-shoulder-massage",
-                              "categorySlug": "massage",
-                              "title": "Masaje de Cuello y Hombros",
-                              "description": "Un masaje corto y centrado en el cuello y los hombros, donde casi todos cargamos el día.",
-                              "options": [
-                                {
-                                  "label": "30 minutos",
-                                  "minutes": 30,
-                                  "price": {
-                                    "amount": 3800,
-                                    "currency": "EUR",
-                                    "text": "38 €"
-                                  }
-                                }
-                              ],
-                              "sections": {
-                                "benefits": [
-                                  "Alivia el cuello y los hombros rígidos",
-                                  "Cabe en la pausa de la comida"
-                                ],
-                                "whatToExpect": "Te sientas o te tumbas, como prefieras. El terapeuta trabaja los hombros, el cuello y la parte alta de la espalda con una presión firme y constante.",
-                                "recommendedFor": [
-                                  "Trabajo de oficina",
-                                  "Dolores de cabeza por tensión"
-                                ],
-                                "aftercare": []
-                              },
-                              "icon": null,
-                              "image": null,
-                              "atHome": false,
-                              "asGift": true
-                            },
-                            {
-                              "slug": "relaxing-massage",
-                              "categorySlug": "massage",
-                              "title": "Masaje Relajante",
-                              "description": "Un masaje de cuerpo completo con movimientos lentos y fluidos y aceite templado, para aliviar la tensión y calmar la mente.",
-                              "options": [
-                                {
-                                  "label": "45 minutos",
-                                  "minutes": 45,
-                                  "price": {
-                                    "amount": 6000,
-                                    "currency": "EUR",
-                                    "text": "60 €"
-                                  }
-                                },
-                                {
-                                  "label": "60 minutos",
-                                  "minutes": 60,
-                                  "price": {
-                                    "amount": 7000,
-                                    "currency": "EUR",
-                                    "text": "70 €"
-                                  }
-                                },
-                                {
-                                  "label": "90 minutos",
-                                  "minutes": 90,
-                                  "price": {
-                                    "amount": 10500,
-                                    "currency": "EUR",
-                                    "text": "105 €"
-                                  }
-                                }
-                              ],
-                              "sections": {
-                                "benefits": [
-                                  "Alivia la tensión muscular",
-                                  "Ayuda a dormir mejor",
-                                  "Reduce el estrés"
-                                ],
-                                "whatToExpect": "Te tumbas en una camilla templada bajo toallas suaves. El terapeuta trabaja desde la espalda y los hombros hasta las piernas y los pies, ajustando la presión a lo que te resulte agradable.",
-                                "recommendedFor": [
-                                  "Estrés y cansancio",
-                                  "Hombros y espalda rígidos",
-                                  "Un primer masaje"
-                                ],
-                                "aftercare": [
-                                  "Bebe mucha agua",
-                                  "Descansa el resto del día si puedes"
-                                ]
-                              },
-                              "icon": null,
-                              "image": null,
-                              "atHome": true,
                               "asGift": true
                             }
                           ]
@@ -446,9 +545,9 @@
             "type": "string",
             "description": "The item's name."
           },
-          "description": {
+          "summary": {
             "type": "string",
-            "description": "A short description."
+            "description": "The item's first paragraph, a short text about it."
           },
           "options": {
             "type": "array",
@@ -458,7 +557,11 @@
             "description": "Lengths and prices, shortest first."
           },
           "sections": {
-            "$ref": "#/components/schemas/ItemSections"
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemSection"
+            },
+            "description": "The item's sections in the shop's order, each under the shop's own heading."
           },
           "icon": {
             "type": [
@@ -487,7 +590,7 @@
           "slug",
           "categorySlug",
           "title",
-          "description",
+          "summary",
           "options",
           "sections",
           "icon",
@@ -497,44 +600,33 @@
         ],
         "additionalProperties": false
       },
-      "ItemSections": {
+      "ItemSection": {
         "type": "object",
-        "description": "The item page's sections.",
+        "description": "One section of an item's page, in the content's own words.",
         "properties": {
-          "benefits": {
+          "heading": {
+            "type": "string",
+            "description": "The section's heading, as the shop writes it in the asked language."
+          },
+          "paragraphs": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "What it does for the customer."
+            "description": "Its paragraphs, in order."
           },
-          "whatToExpect": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "What happens during it, or null."
-          },
-          "recommendedFor": {
+          "bullets": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Who it suits."
-          },
-          "aftercare": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Advice for afterwards."
+            "description": "Its list items, in order."
           }
         },
         "required": [
-          "benefits",
-          "whatToExpect",
-          "recommendedFor",
-          "aftercare"
+          "heading",
+          "paragraphs",
+          "bullets"
         ],
         "additionalProperties": false
       },
