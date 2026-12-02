@@ -1,0 +1,45 @@
+{
+  "openrpc": "1.3.2",
+  "info": {
+    "title": "com.clodhub/icon-collection",
+    "version": "1.0.0",
+    "description": "Web vector icons. The common names are arrow-left, arrow-right, calendar, check, mail, menu, minus, plus, search, shopping-cart, user and x. Providers may offer more names; changing providers requires checking any additional names used by the application."
+  },
+  "methods": [
+    {
+      "name": "iconNames",
+      "paramStructure": "by-position",
+      "summary": "Return a fresh sorted list of supported names.",
+      "params": [],
+      "result": {"name": "names", "schema": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"}}}
+    },
+    {
+      "name": "renderIcon",
+      "paramStructure": "by-position",
+      "summary": "Return vector markup with inherited colour and either a label or decorative hiding.",
+      "params": [
+        {"name": "name", "required": true, "schema": {"type": "string"}},
+        {"name": "options", "required": false, "schema": {"$ref": "#/components/schemas/IconOptions"}}
+      ],
+      "result": {"name": "markup", "schema": {"type": "string"}},
+      "errors": [
+        {"code": 1, "message": "MissingIconError", "data": {"description": "Unknown names throw MissingIconError, extending RangeError, with the original name in its icon property."}},
+        {"code": 2, "message": "RangeError", "data": {"description": "Invalid options throw RangeError before rendering."}}
+      ]
+    }
+  ],
+  "x-clodhub-modules": {"web": "web/index.ts"},
+  "components": {
+    "schemas": {
+      "IconOptions": {
+        "type": "object",
+        "properties": {
+          "size": {"type": "number", "minimum": 1, "maximum": 512, "default": 24},
+          "label": {"type": "string", "minLength": 1, "maxLength": 256, "description": "Nonblank text without control characters or unpaired surrogates, escaped for the accessible label."},
+          "decorative": {"type": "boolean", "description": "Defaults to true without a label and false with a label. False requires a label; true forbids a label."}
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

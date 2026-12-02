@@ -1,6 +1,6 @@
 # Web Shop recipe: instructions
 
-Package `pkg:clod/com.clodhub/webshop-recipe` 0.2.0. Part 1 is for the agent that answers the questions and writes the shop's content, part 2 for the owner who holds the accounts, part 3 installs the shop with clod, part 4 builds, runs and checks it, and part 5 is for maintainers of this repository. `recipe.json` is the source of truth; this file explains how to use it.
+Package `pkg:clod/com.clodhub/webshop-recipe` 0.3.0. Part 1 is for the agent that answers the questions and writes the shop's content, part 2 for the owner who holds the accounts, part 3 installs the shop with clod, part 4 builds, runs and checks it, and part 5 is for maintainers of this repository. `recipe.json` is the source of truth; this file explains how to use it.
 
 ## 1. For the agent
 
@@ -40,6 +40,7 @@ Rules for every answer:
 | `currency` | unless-settled | none | `money.currency` to the answer; `payments.currency` to the answer, mapped (EUR to eur, GBP to gbp, USD to usd, ...) |
 | `look` | default | none | `site-theme.themeName` to the answer |
 | `accentColour` | default | none | `site-theme.accentColour` to the answer |
+| `icons` | default | chooses the candidate in the `icons` job | none |
 | `businessType` | default | none | `site-metadata.businessType` to the answer |
 | `booking` | unless-settled | `appointment-slots`, `basket`, `booking-policy`, `calendar`, `email-verification`, `fair-shuffle`, `home-visits`, `mail`, `payments`, `reservations`, `voucher-codes` | `application.booking` to the answer |
 | `depositPercent` | default, when `booking` | none | `booking-policy.depositPercent` to the answer |
@@ -51,8 +52,9 @@ Rules for every answer:
 | `giftCards` | default | `email-verification`, `fair-shuffle`, `gift-cards`, `mail`, `payments`, `voucher-codes` | `application.giftCards` to the answer |
 | `promotions` | default | `email-verification`, `fair-shuffle`, `gift-cards`, `mail`, `payments`, `promotions`, `voucher-codes` | `application.promotions` to the answer |
 | `memberPricing` | default | `email-verification`, `fair-shuffle`, `mail`, `member-pricing`, `voucher-codes` | `application.memberPricing` to the answer |
-| `scale` | unless-settled | chooses the candidate in the `calendar`, `hosting`, `records` jobs | none |
-| `hosting` | required | chooses the candidate in the `hosting`, `records` jobs | none |
+| `files` | default | `files` | none |
+| `scale` | unless-settled | chooses the candidate in the `calendar`, `files`, `hosting`, `icons`, `records` jobs | none |
+| `hosting` | required | chooses the candidate in the `files`, `hosting`, `records` jobs | none |
 | `siteAddress` | unless-settled, when `hosting == 'own-hardware'` | none | `site-host.siteAddress` to the answer; `application.siteAddress` to the answer |
 | `publicAddress` | required, when `hosting in ['netlify', 'vercel']` | none | `site-host.siteAddress` to the answer; `application.siteAddress` to the answer |
 | `hostingAccount` | required, when `hosting in ['netlify', 'vercel']` | none | `site-host.accountReference` to the secret reference |
@@ -89,6 +91,7 @@ A slot is in the design only through its `includedWhen`:
 - `email-verification`: `booking || giftCards || promotions || memberPricing`
 - `promotions`: `promotions`
 - `member-pricing`: `memberPricing`
+- `files`: `files`
 
 ### Scale
 
@@ -142,7 +145,8 @@ Then write the shop's details in `content/`:
 - Images:
   - `public/images/catalogue/categories/<category-slug>.(svg|png|jpg|webp)`;
   - `public/images/catalogue/icons/<item-slug>.*`;
-  - `public/images/catalogue/items/<item-slug>/image.*`.
+  - `public/images/catalogue/items/<item-slug>/image.*`;
+  - with the files answer yes, the pictures and documents staff upload on `/admin/files`, each at the address `/files/<name>` the page lists, which content can show or link to.
 
 Replace the example shop (Example Shop) completely; never copy text, prices or images from another business's site without its owner's permission.
 
@@ -174,6 +178,7 @@ Prices and limits below were read on the providers' pages on 26 November 2026; c
 | live, booking, and calendar `google` | a Google Cloud service account |
 | always | an admin PIN, a staff PIN when staff use the desk pages, and the shop's signing secret |
 | home visits | optional: a geocoding service and a map tile service |
+| files, and hosting `netlify` or `vercel` | a bucket in an S3-compatible storage service |
 
 #### Hosting
 
@@ -300,6 +305,33 @@ Home visits are measured from the shop's map position, which the recipe asks for
 - OpenStreetMap's tile servers allow normal viewing, give no guarantee of service, and say that commercial users may lose access at any time (https://operations.osmfoundation.org/policies/tiles/).
 - Other tile providers are listed at https://wiki.openstreetmap.org/wiki/Raster_tile_providers.
 
+#### Shop files
+
+With the files answer yes, staff upload pictures and documents (PNG, JPEG, WebP or PDF, at most 5 MB each) on the staff page `/admin/files`, and the site serves each at `/files/<name>`, the address pages show it by.
+
+- **Your own machine:** the files are kept in `data/files/` in the shop's folder, beside the records file. Back the folder up with the machine.
+- **Netlify or Vercel:** their servers keep no files, so the files go to a bucket of an S3-compatible storage service. While the site is simulated, the shop keeps them in the server's memory instead and sends the service no request: they are gone when the server restarts.
+
+Netlify and Vercel refuse a request above about 4.5 MB before it reaches the shop (Netlify counts a file a third larger, as it encodes it), so there a file is at most about 4.5 MB.
+
+**The bucket**, for a live site on Netlify or Vercel:
+
+1. In a storage service that takes S3's requests with the bucket in the path, create a bucket and leave it private: the shop serves the files itself. For example:
+   - Amazon S3: the endpoint `https://s3.<region>.amazonaws.com`, with the bucket's region, such as `https://s3.eu-west-1.amazonaws.com`;
+   - Cloudflare R2: the endpoint `https://<account id>.r2.cloudflarestorage.com`, with the region `auto`.
+2. Create an access key that may list, read, write and delete the objects of that bucket only.
+3. Put the bucket's name in `S3_BUCKET`, the endpoint in `S3_ENDPOINT`, the region in `S3_REGION`, and the key's two parts in `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`, in the host's environment ("Where the variables go"), then deploy again.
+
+The shop never reads the `AWS_` variables: Netlify keeps those names for its own functions, and Netlify and Vercel can both set values of their own in them. Until the five variables are set, the files page says that file storage is not set up.
+
+**Moving the files to another store**, for example from your own machine to Netlify:
+
+1. With the old shop running: `SHOP_URL=https://www.yourshop.com ADMIN_PIN=... npm run files:export -- files.ndjson` writes every file, with its name and upload time, into `files.ndjson`.
+2. Install the shop where it goes, with its variables in place, and start it.
+3. With the new shop running: `SHOP_URL=https://... ADMIN_PIN=... npm run files:import -- files.ndjson`.
+
+Each file comes back with the same bytes, name and upload time, at the same `/files/<name>` address. The import sends the files in requests of about 4 MB, a larger file alone; the export holds a file's bytes a third larger, so Netlify and Vercel take a file of up to about 3 MB that way.
+
 ### Environment variables
 
 | Variable | What it holds | Needed when |
@@ -325,6 +357,11 @@ Home visits are measured from the shop's map position, which the recipe asks for
 | `GEOCODER_USER_AGENT` | the name the shop gives that service, such as `Example Shop bookings (https://www.yourshop.com)` | with `GEOCODER_URL` |
 | `MAP_TILE_URL` | an `https` tile address with `{z}`, `{x}` and `{y}` for the home-visit map | home visits, optional, with `MAP_TILE_ATTRIBUTION` |
 | `MAP_TILE_ATTRIBUTION` | the credit line the tile service asks for, as HTML | with `MAP_TILE_URL` |
+| `S3_BUCKET` | the name of the bucket for the shop's files | files, live, on Netlify or Vercel |
+| `S3_ENDPOINT` | the storage service's `https` address, such as `https://s3.eu-west-1.amazonaws.com` | files, live, on Netlify or Vercel |
+| `S3_REGION` | the bucket's region, such as `eu-west-1` (`auto` for Cloudflare R2) | files, live, on Netlify or Vercel |
+| `S3_ACCESS_KEY_ID` | the access key's id | files, live, on Netlify or Vercel |
+| `S3_SECRET_ACCESS_KEY` | the access key's secret | files, live, on Netlify or Vercel |
 
 Where the names come from:
 
@@ -335,7 +372,7 @@ Where the names come from:
   - the three `STRIPE_` names (stripe-payments);
   - `RESEND_API_KEY`, `EMAIL_FROM` and `EMAIL_BUSINESS` (resend-mail);
   - the two `GOOGLE_` names (google-calendar).
-- From the storefront: the `CALENDAR_`, `GEOCODER_` and `MAP_TILE_` names.
+- From the storefront: the `CALENDAR_`, `GEOCODER_`, `MAP_TILE_` and `S3_` names.
 
 **The shop's own calendar:** with it, the bookings are at `https://www.yourshop.com/api/calendar/<CALENDAR_FEED_TOKEN>.ics`. Subscribe to that address from your calendar application:
 
@@ -346,7 +383,7 @@ Anyone with the address can read the bookings, so keep it as secret as a PIN.
 
 ### Where the variables go
 
-Never put a value in git, a chat or an email. When the shop's folder is a git repository, list `.env.production` and `data/` (the records file) in its `.gitignore`.
+Never put a value in git, a chat or an email. When the shop's folder is a git repository, list `.env.production` and `data/` (the records file and the shop's files) in its `.gitignore`.
 
 **Your own machine:**
 
@@ -380,7 +417,7 @@ Never put a value in git, a chat or an email. When the shop's folder is a git re
    - To obtain its certificate, Caddy needs the DNS records and the open ports 80 and 443 described under "Hosting", and a data folder that it can write and that persists.
 6. `curl --fail --silent https://www.yourshop.com/api/health` answers `{"ok":true}`.
 
-When the records are in a file, the shop keeps all of them in `data/shop.ndjson` in its folder. Back the file up with the machine, and run only one `next start` per data file.
+When the records are in a file, the shop keeps all of them in `data/shop.ndjson` in its folder, and its files in `data/files/`. Back them up with the machine, and run only one `next start` per data file.
 
 #### On Netlify
 
@@ -457,7 +494,7 @@ CLOD="$PWD/clod"
 clod() { PYTHONPATH="$CLOD" python3 -B -m clod "$@"; }
 ```
 
-STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder for downloaded packages, POLICY the owner's policy file, APP the application folder `clod install` creates (it must not exist yet). `<version>` is the recipe version the catalogue lists (this file belongs to 0.2.0).
+STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder for downloaded packages, POLICY the owner's policy file, APP the application folder `clod install` creates (it must not exist yet). `<version>` is the recipe version the catalogue lists (this file belongs to 0.3.0).
 
 1. Fetch the recipe and every component it names, with their release and guardian attestations:
    ```
@@ -524,6 +561,8 @@ STORE, POLICY and APP below are absolute paths of your choosing: STORE a folder 
    4. In APP: `npm ci`, `npm run build`, and start the shop again (part 4).
 
    clod refuses the symbolic links `npm ci` makes, and the approval binds the whole application tree, so nothing may change it between `propose-update` and `apply`.
+
+   An update keeps the records file and the shop's files in `data/`. clod refuses one that would take the files from filesystem-objects to another store (`storage-migration-required`): move them with `npm run files:export` and `files:import` into a new installation instead (part 2, "Shop files").
 <!-- /install -->
 
 ## 4. Building and running

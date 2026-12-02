@@ -23,14 +23,14 @@ from clod.diagram import generate as diagram  # noqa: E402
 from clod.model import short_name  # noqa: E402
 
 GROUPS = [
-    ("Site", ["site-host", "site-theme", "site-metadata", "translations", "cookie-consent", "staff-access"]),
+    ("Site", ["site-host", "site-theme", "icons", "site-metadata", "translations", "cookie-consent", "staff-access"]),
     ("Catalogue", ["shop-catalogue", "money", "basket"]),
     ("Booking", ["opening-hours", "appointment-slots", "booking-policy", "reservations", "home-visits", "calendar"]),
     ("Selling", ["payments", "mail", "gift-cards", "voucher-codes", "fair-shuffle", "email-verification", "promotions", "member-pricing"]),
-    ("Records", ["records"]),
+    ("Records and files", ["records", "files"]),
 ]
 BACKGROUND, TEXT, MUTED = "#101722", "#e8eef7", "#9fb0c6"
-CONDITIONS = {"home-visits": "with home visits", "member-pricing": "with member prices"}
+CONDITIONS = {"home-visits": "with home visits", "member-pricing": "with member prices", "files": "with files"}
 
 
 def read(path):

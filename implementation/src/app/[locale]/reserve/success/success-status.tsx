@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
 type State = 'paying' | 'confirmed' | 'slotLost' | 'tooLate' | 'pending';
@@ -8,8 +8,9 @@ type State = 'paying' | 'confirmed' | 'slotLost' | 'tooLate' | 'pending';
 const POLL_EVERY_MS = 2000;
 const POLL_FOR_MS = 60_000;
 
-// While the payment provider tells the site about the payment, the page asks for the booking's status.
-export function SuccessStatus({ checkout, booked }: { checkout: string; booked: boolean }) {
+// While the payment provider tells the site about the payment, the page asks for the booking's status. The page draws the icon
+// shown once the booking is confirmed.
+export function SuccessStatus({ checkout, booked, confirmedIcon }: { checkout: string; booked: boolean; confirmedIcon: ReactNode }) {
   const t = useTranslations('ReserveSuccess');
   const [state, setState] = useState<State>(checkout ? 'paying' : booked ? 'confirmed' : 'pending');
 
@@ -54,8 +55,11 @@ export function SuccessStatus({ checkout, booked }: { checkout: string; booked: 
 
   const tone = state === 'confirmed' ? 'text-lg text-shop-text-soft' : state === 'slotLost' || state === 'tooLate' ? 'text-shop-error' : 'text-shop-muted';
   return (
-    <p role="status" className={tone}>
-      {t(state)}
-    </p>
+    <>
+      {state === 'confirmed' && <div className="mb-4 flex justify-center text-shop-success">{confirmedIcon}</div>}
+      <p role="status" className={tone}>
+        {t(state)}
+      </p>
+    </>
   );
 }

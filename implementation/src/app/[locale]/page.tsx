@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BookingCTA, ButtonLink, Card, Container, Grid, HeroSection, ItemCard, SectionHeading, TestimonialCard } from '@/ui/primitives';
+import { Icon } from '@/ui/icon';
 import { Link } from '@/i18n/navigation';
 import { catalogue, postalAddress, shop, text } from '@/content';
 import { price } from '@/features/money';
@@ -170,7 +171,7 @@ export default async function HomePage({ params }: Props) {
         </Container>
       </section>
 
-      {settings.booking && <BookingCTA text={t('bookCta')} href={href('/reserve')} />}
+      {settings.booking && <BookingCTA text={t('bookCta')} href={href('/reserve')} icon={<Icon name="calendar" size={22} />} />}
     </main>
   );
 }

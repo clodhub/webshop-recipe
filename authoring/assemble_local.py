@@ -10,7 +10,8 @@ storefront's files go to the application root, the example content to examples/c
 examples/public/images/, and the stand-in of each left-out feature replaces its adapter. Then it copies examples/content/
 into content/ and examples/public/images/ into public/images/, as the installing agent does. Our
 components are the folders of the workspace's components/ that library.json lists; a slot's component the list does not
-name (fair-shuffle, translations) is ClodHub's folder there, read only. A slot whose component is not built yet is left out.
+name (fair-shuffle, translations, the icon sets and the file stores) is ClodHub's folder there, read only. A slot whose
+component is not built yet is left out.
 The test shops live in /private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/webshop-apps/: the shared app/
 (the default DIR) keeps the one node_modules between runs (run `npm install` there once), and each builder's own copy
 app-<name>/ links it with --node-modules webshop-apps/app/node_modules.
@@ -30,7 +31,7 @@ WORKSPACE = RECIPE.parent.parent
 COMPONENTS = WORKSPACE / "components"
 APPS = Path("/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/webshop-apps")
 sys.path.insert(0, str(HERE))
-from make_recipe import SLOTS  # noqa: E402
+from make_recipe import ALTERNATIVES, SLOTS  # noqa: E402
 
 TOKEN = re.compile(r"\{\{([A-Za-z][A-Za-z0-9_.-]*)\}\}")
 # Each storefront file that imports optional components, with those slots: the file is installed when every one is in the
@@ -49,6 +50,8 @@ STAND_INS = {
     "src/features/member-pricing-web.ts": ["member-pricing"],
     "src/features/mail.ts": ["mail"],
     "src/features/payments.ts": ["payments"],
+    "src/features/icons.ts": ["icons"],
+    "src/features/files.ts": ["files"],
 }
 # Files installed only with every slot listed, with no stand-in: routes that do not exist without the feature.
 ONLY_WITH = {
@@ -100,7 +103,7 @@ def copy_tree(source, target):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, default=APPS / "app")
-    parser.add_argument("--use", action="append", default=[], help="SLOT=COMPONENT: another component of library.json in a slot")
+    parser.add_argument("--use", action="append", default=[], help="SLOT=COMPONENT: another component of library.json, or a job candidate of the slot, in it")
     parser.add_argument("--without", action="append", default=[], help="SLOT: leave a slot out")
     parser.add_argument("--set", action="append", default=[], help="SLOT.SETTING=VALUE or application.SETTING=VALUE")
     parser.add_argument("--node-modules", type=Path, help="link node_modules to this installed folder")
@@ -113,8 +116,8 @@ def main():
         slot, name = item.split("=", 1)
         if slot not in slots:
             raise SystemExit(f"unknown slot {slot}")
-        if name not in listed:
-            raise SystemExit(f"{name} is not in library.json")
+        if name not in listed and name not in ALTERNATIVES.get(slot, []):
+            raise SystemExit(f"{name} is not in library.json nor a candidate for {slot}")
         slots[slot] = name
     overrides = {}
     for item in arguments.set:

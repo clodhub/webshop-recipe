@@ -11,6 +11,8 @@ import { businessScript, metadataFor } from '@/features/metadata';
 import { shop, text } from '@/content';
 import { isLocal, settings } from '@/config';
 import { mailOffered } from '@/features/mail';
+import { filesOffered } from '@/features/files';
+import { Icon } from '@/ui/icon';
 import { SiteHeader } from '@/ui/site-header';
 import { SiteFooter } from '@/ui/site-footer';
 import { CookieBanner } from '@/ui/cookie-banner';
@@ -37,6 +39,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
   const { schedule } = await activeSchedule();
   const common = await getTranslations({ locale, namespace: 'Common' });
+  const header = await getTranslations({ locale, namespace: 'Header' });
   return (
     <html lang={locale} className={fontClasses}>
       <head>
@@ -53,8 +56,12 @@ export default async function LocaleLayout({ children, params }: Props) {
           <SiteHeader
             shopName={shop.name}
             logo={shop.images.logo ?? null}
-            features={{ booking: settings.booking, giftCards: settings.giftCards, promotions: settings.promotions, memberPricing: settings.memberPricing, simulatedEmail: mailOffered && !settings.live }}
+            features={{
+              booking: settings.booking, giftCards: settings.giftCards, promotions: settings.promotions, memberPricing: settings.memberPricing,
+              simulatedEmail: mailOffered && !settings.live, files: filesOffered,
+            }}
             languages={routing.locales as string[]}
+            icons={{ menu: <Icon name="menu" label={header('openMenu')} size={24} />, close: <Icon name="x" label={header('closeMenu')} size={24} /> }}
           />
           {children}
           <SiteFooter locale={locale} />

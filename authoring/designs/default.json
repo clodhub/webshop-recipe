@@ -1227,6 +1227,25 @@
       ]
     },
     {
+      "id": "com.clodhub.lucide-icons",
+      "name": "Lucide icons",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/lucide-icons",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "icon-collection",
+          "name": "Icon collection",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/icon-collection",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": []
+    },
+    {
       "id": "com.clodhub.webshop-recipe",
       "name": "Web Shop",
       "kind": "application",
@@ -1469,6 +1488,26 @@
           "direction": "input",
           "kind": "interface",
           "type": "com.clodhub/member-pricing",
+          "version": "1.0.0",
+          "required": false,
+          "cardinality": "one"
+        },
+        {
+          "id": "icon-collection",
+          "name": "Icon collection",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/icon-collection",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "object-storage",
+          "name": "Object storage",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/object-storage",
           "version": "1.0.0",
           "required": false,
           "cardinality": "one"
@@ -1754,6 +1793,12 @@
         "featuredCount": 2,
         "imageTypes": "jpeg png webp gif"
       }
+    },
+    {
+      "id": "icons",
+      "name": "icons: Lucide icons",
+      "definition": "com.clodhub.lucide-icons",
+      "configuration": {}
     },
     {
       "id": "application",
@@ -2210,6 +2255,16 @@
       "target": {
         "instance": "application",
         "port": "promotions"
+      }
+    },
+    {
+      "source": {
+        "instance": "icons",
+        "port": "icon-collection"
+      },
+      "target": {
+        "instance": "application",
+        "port": "icon-collection"
       }
     }
   ]

@@ -107,12 +107,20 @@ function sessionToken(request: Request, role: Role): string | null {
 // also takes a token with its end written with leading zeros, or with other values in the unused low bits of its signature's
 // last character, so the key is the token in the one form staff-access writes: a copy written another way is the same session.
 function markedSession(role: Role, token: string | null): { key: string; seconds: number } | null {
-  const match = token === null ? null : SESSION.exec(token);
-  if (match === null) return null;
-  const ends = Number(match[1]);
-  const written = `${ends}.${Buffer.from(match[2], 'base64url').toString('base64url')}`;
+  const written = writtenSession(token);
+  if (written === null) return null;
+  const ends = Number(written.split('.')[0]);
   return { key: `staff session that has had its device mark\n${role}\n${written}`, seconds: Math.max(1, ends - Math.floor(Date.now() / 1000)) };
 }
+
+function writtenSession(token: string | null): string | null {
+  const match = token === null ? null : SESSION.exec(token);
+  return match === null ? null : `${Number(match[1])}.${Buffer.from(match[2], 'base64url').toString('base64url')}`;
+}
+
+// The session a request brings for the role, in the one form staff-access writes it, so a copy written another way counts as the
+// same session; null without one.
+export const sessionOf = (request: Request, role: Role): string | null => writtenSession(sessionToken(request, role));
 
 // A sign-in from this request's client: the session (its token, end and cookie) and the device's mark (also as a cookie), or
 // the refusal. `device` is the mark an app kept from an earlier sign-in; a browser sends its cookie.

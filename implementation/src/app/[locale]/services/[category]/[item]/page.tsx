@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ButtonLink, Card, Container, Grid, ItemCard, PricingTable, SectionHeading } from '@/ui/primitives';
 import { PromotionBanner } from '@/ui/promotion-banner';
+import { Icon } from '@/ui/icon';
 import { Link } from '@/i18n/navigation';
 import { catalogue, shop } from '@/content';
 import { price } from '@/features/money';
@@ -107,7 +108,8 @@ export default async function ItemPage({ params }: Props) {
               <h2 className="mb-4 font-heading text-lg font-semibold text-shop-text-soft">{settings.booking ? t('bookTitle') : t('askTitle')}</h2>
               {lowest !== null && <p className="mb-4 text-2xl font-bold text-shop-accent">{priceLabel(item.options)}</p>}
               {settings.booking ? (
-                <ButtonLink href={`${pathPrefix(locale)}/reserve?item=${encodeURIComponent(item.slug)}`} size="lg" className="w-full">
+                <ButtonLink href={`${pathPrefix(locale)}/reserve?item=${encodeURIComponent(item.slug)}`} size="lg" className="w-full gap-3">
+                  <Icon name="calendar" size={22} />
                   {t('bookCta')}
                 </ButtonLink>
               ) : shop.email || shop.phone ? (

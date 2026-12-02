@@ -64,33 +64,43 @@ class Answers(unittest.TestCase):
 
 
 class Selections(unittest.TestCase):
+    # records, calendar, icons, files
     EXPECTED = {
-        "shop-on-own-machine": ("memory-records", "records-calendar"), "spanish-on-netlify": ("mongodb-records", "google-calendar"),
-        "practice-on-vercel-medium": ("mongodb-records", "records-calendar"), "brochure-only": ("memory-records", None),
-        "gift-cards-only": ("memory-records", None), "home-visits": ("memory-records", "records-calendar"),
-        "members-and-mongodb-on-own-machine": ("mongodb-records", "records-calendar"), "large-on-vercel": ("mongodb-records", "records-calendar"),
-        "no-deposit": ("memory-records", "records-calendar"),
+        "shop-on-own-machine": ("memory-records", "records-calendar", "lucide-icons", None),
+        "spanish-on-netlify": ("mongodb-records", "google-calendar", "lucide-icons", None),
+        "practice-on-vercel-medium": ("mongodb-records", "records-calendar", "lucide-icons", None),
+        "brochure-only": ("memory-records", None, "lucide-icons", None), "gift-cards-only": ("memory-records", None, "lucide-icons", None),
+        "home-visits": ("memory-records", "records-calendar", "tabler-icons", None),
+        "members-and-mongodb-on-own-machine": ("mongodb-records", "records-calendar", "lucide-icons", "filesystem-objects"),
+        "large-on-vercel": ("mongodb-records", "records-calendar", "lucide-icons", None),
+        "no-deposit": ("memory-records", "records-calendar", "lucide-icons", None),
+        "files-on-netlify-trial": ("mongodb-records", None, "lucide-icons", "s3-objects"),
     }
 
-    def test_every_answer_set_of_the_recipe_expects_its_records_store_and_calendar(self):
+    def test_every_answer_set_of_the_recipe_expects_its_records_store_calendar_icons_and_file_store(self):
         self.assertEqual(set(self.EXPECTED), {item["id"] for item in make_recipe.ANSWER_SETS})
-        for answer_set, (records, calendar) in self.EXPECTED.items():
-            wanted = {"records": f"pkg:clod/com.clodhub/{records}", **({"calendar": f"pkg:clod/com.clodhub/{calendar}"} if calendar else {})}
+        for answer_set, (records, calendar, icons, files) in self.EXPECTED.items():
+            wanted = {"records": f"pkg:clod/com.clodhub/{records}", "icons": f"pkg:clod/com.clodhub/{icons}",
+                      **({"calendar": f"pkg:clod/com.clodhub/{calendar}"} if calendar else {}), **({"files": f"pkg:clod/com.clodhub/{files}"} if files else {})}
             self.assertEqual(T.expected_selections(RECIPE, answers_of(answer_set)), wanted, answer_set)
 
-    def design(self, records, calendar):
-        selections = {"hosting": {"component": "pkg:clod/com.clodhub/site-host", "profile": "own-hardware"}, "records": {"component": records, "profile": "own-hardware"}}
-        components = [{"id": "site-host", "name": "pkg:clod/com.clodhub/site-host"}, {"id": "records", "name": records}]
+    def design(self, records, calendar, files=None, icons="pkg:clod/com.clodhub/lucide-icons"):
+        selections = {"hosting": {"component": "pkg:clod/com.clodhub/site-host", "profile": "own-hardware"}, "records": {"component": records, "profile": "own-hardware"},
+                      "icons": {"component": icons, "profile": "any"}}
+        components = [{"id": "site-host", "name": "pkg:clod/com.clodhub/site-host"}, {"id": "records", "name": records}, {"id": "icons", "name": icons}]
         if calendar:
             selections["calendar"] = {"component": calendar, "profile": "shop"}
             components.append({"id": "calendar", "name": calendar})
+        if files:
+            selections["files"] = {"component": files, "profile": "any"}
+            components.append({"id": "files", "name": files})
         return {"selections": selections, "components": components}
 
     def test_a_design_with_the_expected_components_passes(self):
         expected = T.expected_selections(RECIPE, answers_of("shop-on-own-machine"))
         found = T.check_selections(self.design("pkg:clod/com.clodhub/memory-records", "pkg:clod/com.clodhub/records-calendar"), expected)
         self.assertEqual(found, {"calendar": "pkg:clod/com.clodhub/records-calendar (shop)", "hosting": "pkg:clod/com.clodhub/site-host (own-hardware)",
-                                 "records": "pkg:clod/com.clodhub/memory-records (own-hardware)"})
+                                 "icons": "pkg:clod/com.clodhub/lucide-icons (any)", "records": "pkg:clod/com.clodhub/memory-records (own-hardware)"})
 
     def test_another_records_store_or_a_calendar_without_booking_is_refused(self):
         expected = T.expected_selections(RECIPE, answers_of("shop-on-own-machine"))
@@ -100,6 +110,19 @@ class Selections(unittest.TestCase):
         with self.assertRaises(T.Step) as caught:
             T.check_selections(self.design("pkg:clod/com.clodhub/memory-records", "pkg:clod/com.clodhub/records-calendar"), T.expected_selections(RECIPE, answers_of("brochure-only")))
         self.assertIn("a design without booking has a calendar", str(caught.exception))
+
+    def test_another_icon_set_a_file_store_without_files_or_the_other_store_is_refused(self):
+        expected = T.expected_selections(RECIPE, answers_of("shop-on-own-machine"))
+        with self.assertRaises(T.Step) as caught:
+            T.check_selections(self.design("pkg:clod/com.clodhub/memory-records", "pkg:clod/com.clodhub/records-calendar", icons="pkg:clod/com.clodhub/tabler-icons"), expected)
+        self.assertIn("icons: selected pkg:clod/com.clodhub/tabler-icons, expected pkg:clod/com.clodhub/lucide-icons", str(caught.exception))
+        with self.assertRaises(T.Step) as caught:
+            T.check_selections(self.design("pkg:clod/com.clodhub/memory-records", "pkg:clod/com.clodhub/records-calendar", files="pkg:clod/com.clodhub/filesystem-objects"), expected)
+        self.assertIn("a design without files has a file store", str(caught.exception))
+        on_machine = T.expected_selections(RECIPE, answers_of("members-and-mongodb-on-own-machine"))
+        with self.assertRaises(T.Step) as caught:
+            T.check_selections(self.design("pkg:clod/com.clodhub/mongodb-records", "pkg:clod/com.clodhub/records-calendar", files="pkg:clod/com.clodhub/s3-objects"), on_machine)
+        self.assertIn("files: selected pkg:clod/com.clodhub/s3-objects, expected pkg:clod/com.clodhub/filesystem-objects", str(caught.exception))
 
 
 class Paths(unittest.TestCase):
@@ -333,9 +356,11 @@ def definition_for(answer_set, answered=None):
     siteAddress answer on own hardware and the publicAddress answer on a provider, from the answers file the harness wrote."""
     answers = answered or answers_of(answer_set)
     expected = T.expected_selections(RECIPE, answers)
-    filled = {"records": expected["records"]}
+    filled = {"records": expected["records"], "icons": expected["icons"]}
     if "calendar" in expected:
         filled.update(calendar=expected["calendar"], reservations="pkg:clod/com.clodhub/reservations")
+    if "files" in expected:
+        filled["files"] = expected["files"]
     if answers["giftCards"]:
         filled["gift-cards"] = "pkg:clod/com.clodhub/gift-cards"
     if answers["memberPricing"]:
@@ -346,7 +371,7 @@ def definition_for(answer_set, answered=None):
     return {"recipe": {"name": RECIPE_NAME, "version": "0.1.0"},
             "components": [{"id": slot, "name": name, "version": "0.1.0", "configuration": configuration.get(slot, {})} for slot, name in filled.items()],
             "configuration": {"siteAddress": answers["siteAddress"] if answers["hosting"] == "own-hardware" else answers["publicAddress"]},
-            "selections": {slot: {"component": filled[slot], "profile": "test"} for slot in ("records", "calendar") if slot in filled}}
+            "selections": {slot: {"component": filled[slot], "profile": "test"} for slot in ("records", "calendar", "icons", "files") if slot in filled}}
 
 
 def fake_install(app, definition, change=None):
@@ -605,7 +630,9 @@ class Published(unittest.TestCase):
                   "jobs": [{"slot": "records", "candidates": [{"component": prefix + "memory-records", "version": "0.1.0"},
                                                               {"component": prefix + "mongodb-records"}]}]}
         self.assertEqual(T.published_components(recipe, root), [(prefix + "mongodb-records", "0.1.0"), (prefix + "translations", "0.13.0")])
-        self.assertEqual(T.published_components(T.recipe_document(), T.RECIPE), [(prefix + "fair-shuffle", "0.11.0"), (prefix + "translations", "0.14.0")])
+        self.assertEqual(T.published_components(T.recipe_document(), T.RECIPE), [
+            (prefix + "fair-shuffle", "0.11.0"), (prefix + "filesystem-objects", "0.1.0"), (prefix + "lucide-icons", "0.1.0"),
+            (prefix + "s3-objects", "0.1.0"), (prefix + "tabler-icons", "0.1.0"), (prefix + "translations", "0.14.0")])
 
     def test_an_unpublished_component_is_packed_at_the_version_recipe_json_names_and_not_fetched(self):
         root, components = temporary(self), temporary(self)

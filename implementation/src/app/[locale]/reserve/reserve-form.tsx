@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button, Card, Notice, inputClass, labelClass } from '@/ui/primitives';
@@ -28,6 +28,8 @@ type Props = {
   contact: { email: string; phone: string };
   termsHref: string;
   homeHref: string;
+  // Drawn by the page: the icon collection stays on the server.
+  icons: { basket: ReactNode; back: ReactNode };
 };
 type Member = { state: 'none' } | { state: 'checking' } | { state: 'valid'; code: string; rule: PricingRule } | { state: 'invalid'; reason: string };
 type Gift = { state: 'none' } | { state: 'checking' } | { state: 'valid'; code: string; itemName: string } | { state: 'invalid'; reason: string };
@@ -58,7 +60,7 @@ function useBasket() {
   return { basket, setBasket, restored, lines: snapshot.lines, totals: snapshot.totals };
 }
 
-export function ReserveForm({ items, dates, homeVisits, features, initial, contact, termsHref, homeHref }: Props) {
+export function ReserveForm({ items, dates, homeVisits, features, initial, contact, termsHref, homeHref, icons }: Props) {
   const t = useTranslations('Reserve');
   const gifts = useTranslations('GiftCards');
   const locale = useLocale();
@@ -414,7 +416,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
 
             <div className="rounded-md border border-shop-border bg-shop-raised p-4">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="font-medium text-shop-text-soft">{t('basketTitle')}</h2>
+                <h2 className="flex items-center gap-2 font-medium text-shop-text-soft">{icons.basket}{t('basketTitle')}</h2>
                 {lines.length > 0 && (
                   <button type="button" className="text-xs text-shop-muted hover:text-shop-text-soft" onClick={() => basket.clear()}>
                     {t('basketClear')}
@@ -462,7 +464,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
               <>
                 <Notice>{t('homeTooShort', { minutes: homeVisits.settings.minimumMinutes })}</Notice>
                 <div className="flex gap-3">
-                  <Button type="button" variant="ghost" className="flex-1" onClick={() => setStep(1)}>{t('back')}</Button>
+                  <Button type="button" variant="ghost" className="flex-1 gap-2" onClick={() => setStep(1)}>{icons.back}{t('back')}</Button>
                   <Button type="button" className="flex-1" onClick={() => { setAtHome(false); setStep(3); }}>{t('continueAtShop')}</Button>
                 </div>
               </>
@@ -529,7 +531,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
                   </div>
                 )}
                 <div className="flex gap-3">
-                  <Button type="button" variant="ghost" onClick={() => setStep(1)}>{t('back')}</Button>
+                  <Button type="button" variant="ghost" className="gap-2" onClick={() => setStep(1)}>{icons.back}{t('back')}</Button>
                   <Button type="button" className="flex-1" disabled={!placeReady} onClick={() => setStep(3)}>{t('next')}</Button>
                 </div>
               </>
@@ -576,7 +578,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
               </fieldset>
             )}
             <div className="flex gap-3">
-              <Button type="button" variant="ghost" onClick={() => setStep(showPlace ? 2 : 1)}>{t('back')}</Button>
+              <Button type="button" variant="ghost" className="gap-2" onClick={() => setStep(showPlace ? 2 : 1)}>{icons.back}{t('back')}</Button>
               <Button type="button" className="flex-1" disabled={!date || !time} onClick={() => { setError(''); setStep(4); }}>{t('next')}</Button>
             </div>
           </div>
@@ -704,7 +706,7 @@ export function ReserveForm({ items, dates, homeVisits, features, initial, conta
             )}
             {error && <Notice tone="error">{error}</Notice>}
             <div className="flex gap-3">
-              <Button type="button" variant="ghost" onClick={() => setStep(3)}>{t('back')}</Button>
+              <Button type="button" variant="ghost" className="gap-2" onClick={() => setStep(3)}>{icons.back}{t('back')}</Button>
               <Button
                 type="submit"
                 className="flex-1"

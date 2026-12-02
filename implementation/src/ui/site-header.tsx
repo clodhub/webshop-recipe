@@ -1,14 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { CatalogueSearch } from './catalogue-search';
 
-type Features = { booking: boolean; giftCards: boolean; promotions: boolean; memberPricing: boolean; simulatedEmail: boolean };
+type Features = { booking: boolean; giftCards: boolean; promotions: boolean; memberPricing: boolean; simulatedEmail: boolean; files: boolean };
 type Role = 'admin' | 'staff' | null;
 
-export function SiteHeader({ shopName, logo, features, languages }: { shopName: string; logo: string | null; features: Features; languages: string[] }) {
+// The menu's two icons come drawn from the layout, each labelled from the shop's texts: the icon collection stays on the server.
+export function SiteHeader({ shopName, logo, features, languages, icons }: {
+  shopName: string; logo: string | null; features: Features; languages: string[]; icons: { menu: ReactNode; close: ReactNode };
+}) {
   const t = useTranslations('Header');
   const ls = useTranslations('LanguageSwitcher');
   const outbox = useTranslations('Outbox');
@@ -45,6 +48,7 @@ export function SiteHeader({ shopName, logo, features, languages }: { shopName: 
         ...(features.memberPricing && admin ? [{ label: t('manageMembers'), href: '/admin/member-pricing' }] : []),
         ...(features.giftCards && admin ? [{ label: t('createGift'), href: '/admin/gift-cards/create' }] : []),
         ...(features.giftCards || features.promotions ? [{ label: t('giftCardDesk'), href: '/admin/gift-cards' }] : []),
+        ...(features.files ? [{ label: t('manageFiles'), href: '/admin/files' }] : []),
         ...(features.simulatedEmail && admin ? [{ label: outbox('menu'), href: '/admin/outbox' }] : []),
       ]
     : [];
@@ -90,11 +94,9 @@ export function SiteHeader({ shopName, logo, features, languages }: { shopName: 
           className="p-2 text-shop-muted hover:text-shop-text-soft lg:hidden"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-expanded={menuOpen}
-          aria-label={menuOpen ? t('closeMenu') : t('openMenu')}
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            {menuOpen ? <path d="M6 6l12 12M6 18L18 6" /> : <path d="M3 6h18M3 12h18M3 18h18" />}
-          </svg>
+          <span className={menuOpen ? 'hidden' : 'flex'}>{icons.menu}</span>
+          <span className={menuOpen ? 'flex' : 'hidden'}>{icons.close}</span>
         </button>
       </div>
       {staffLinks.length > 0 && (
