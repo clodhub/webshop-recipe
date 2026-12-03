@@ -1,0 +1,333 @@
+{
+ "assemblies": [
+  {
+   "assembly": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/brochure-only/app/.clod/assembly.json",
+   "format": 3,
+   "folders": [
+    ".netlify",
+    ".next",
+    ".vercel",
+    "android/.gradle",
+    "android/.kotlin",
+    "android/app/build",
+    "android/build",
+    "apple/build",
+    "data",
+    "node_modules",
+    "public/theme-fonts",
+    "src/generated"
+   ],
+   "ok": true
+  },
+  {
+   "assembly": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/files-on-netlify-trial/app/.clod/assembly.json",
+   "format": 3,
+   "folders": [
+    ".netlify",
+    ".next",
+    ".vercel",
+    "android/.gradle",
+    "android/.kotlin",
+    "android/app/build",
+    "android/build",
+    "apple/build",
+    "data",
+    "node_modules",
+    "public/theme-fonts",
+    "src/generated"
+   ],
+   "ok": true
+  },
+  {
+   "assembly": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/gift-cards-only/app/.clod/assembly.json",
+   "format": 3,
+   "folders": [
+    ".netlify",
+    ".next",
+    ".vercel",
+    "android/.gradle",
+    "android/.kotlin",
+    "android/app/build",
+    "android/build",
+    "apple/build",
+    "data",
+    "node_modules",
+    "public/theme-fonts",
+    "src/generated"
+   ],
+   "ok": true
+  },
+  {
+   "assembly": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/home-visits/app/.clod/assembly.json",
+   "format": 3,
+   "folders": [
+    ".netlify",
+    ".next",
+    ".vercel",
+    "android/.gradle",
+    "android/.kotlin",
+    "android/app/build",
+    "android/build",
+    "apple/build",
+    "data",
+    "node_modules",
+    "public/theme-fonts",
+    "src/generated"
+   ],
+   "ok": true
+  },
+  {
+   "assembly": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/large-on-vercel/app/.clod/assembly.json",
+   "format": 3,
+   "folders": [
+    ".netlify",
+    ".next",
+    ".vercel",
+    "android/.gradle",
+    "android/.kotlin",
+    "android/app/build",
+    "android/build",
+    "apple/build",
+    "data",
+    "node_modules",
+    "public/theme-fonts",
+    "src/generated"
+   ],
+   "ok": true
+  },
+  {
+   "assembly": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/members-and-mongodb-on-own-machine/app/.clod/assembly.json",
+   "format": 3,
+   "folders": [
+    ".netlify",
+    ".next",
+    ".vercel",
+    "android/.gradle",
+    "android/.kotlin",
+    "android/app/build",
+    "android/build",
+    "apple/build",
+    "components/files/data",
+    "data",
+    "node_modules",
+    "public/theme-fonts",
+    "src/generated"
+   ],
+   "ok": true
+  },
+  {
+   "assembly": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/no-deposit/app/.clod/assembly.json",
+   "format": 3,
+   "folders": [
+    ".netlify",
+    ".next",
+    ".vercel",
+    "android/.gradle",
+    "android/.kotlin",
+    "android/app/build",
+    "android/build",
+    "apple/build",
+    "data",
+    "node_modules",
+    "public/theme-fonts",
+    "src/generated"
+   ],
+   "ok": true
+  },
+  {
+   "assembly": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/practice-on-vercel-medium/app/.clod/assembly.json",
+   "format": 3,
+   "folders": [
+    ".netlify",
+    ".next",
+    ".vercel",
+    "android/.gradle",
+    "android/.kotlin",
+    "android/app/build",
+    "android/build",
+    "apple/build",
+    "data",
+    "node_modules",
+    "public/theme-fonts",
+    "src/generated"
+   ],
+   "ok": true
+  },
+  {
+   "assembly": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/shop-on-own-machine/app/.clod/assembly.json",
+   "format": 3,
+   "folders": [
+    ".netlify",
+    ".next",
+    ".vercel",
+    "android/.gradle",
+    "android/.kotlin",
+    "android/app/build",
+    "android/build",
+    "apple/build",
+    "data",
+    "node_modules",
+    "public/theme-fonts",
+    "src/generated"
+   ],
+   "ok": true
+  },
+  {
+   "assembly": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/spanish-on-netlify/app/.clod/assembly.json",
+   "format": 3,
+   "folders": [
+    ".netlify",
+    ".next",
+    ".vercel",
+    "android/.gradle",
+    "android/.kotlin",
+    "android/app/build",
+    "android/build",
+    "apple/build",
+    "data",
+    "node_modules",
+    "public/theme-fonts",
+    "src/generated"
+   ],
+   "ok": true
+  },
+  {
+   "assembly": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-forms-theme050f/forms-app/.clod/assembly.json",
+   "format": 3,
+   "folders": [
+    ".netlify",
+    ".next",
+    ".vercel",
+    "android/.gradle",
+    "android/.kotlin",
+    "android/app/build",
+    "android/build",
+    "apple/build",
+    "data",
+    "node_modules",
+    "public/theme-fonts",
+    "src/generated"
+   ],
+   "ok": true
+  },
+  {
+   "assembly": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050f/files-app/.clod/assembly.json",
+   "format": 3,
+   "folders": [
+    ".netlify",
+    ".next",
+    ".vercel",
+    "android/.gradle",
+    "android/.kotlin",
+    "android/app/build",
+    "android/build",
+    "apple/build",
+    "components/files/data",
+    "data",
+    "node_modules",
+    "public/theme-fonts",
+    "src/generated"
+   ],
+   "ok": true
+  },
+  {
+   "assembly": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050f/files-s3-app/.clod/assembly.json",
+   "format": 3,
+   "folders": [
+    ".netlify",
+    ".next",
+    ".vercel",
+    "android/.gradle",
+    "android/.kotlin",
+    "android/app/build",
+    "android/build",
+    "apple/build",
+    "components/files/data",
+    "data",
+    "node_modules",
+    "public/theme-fonts",
+    "src/generated"
+   ],
+   "ok": true
+  },
+  {
+   "assembly": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-mail-theme050f/mail-app/.clod/assembly.json",
+   "format": 3,
+   "folders": [
+    ".netlify",
+    ".next",
+    ".vercel",
+    "android/.gradle",
+    "android/.kotlin",
+    "android/app/build",
+    "android/build",
+    "apple/build",
+    "data",
+    "node_modules",
+    "public/theme-fonts",
+    "src/generated"
+   ],
+   "ok": true
+  },
+  {
+   "assembly": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-icons-theme050f/icons-app/.clod/assembly.json",
+   "format": 3,
+   "folders": [
+    ".netlify",
+    ".next",
+    ".vercel",
+    "android/.gradle",
+    "android/.kotlin",
+    "android/app/build",
+    "android/build",
+    "apple/build",
+    "data",
+    "node_modules",
+    "public/theme-fonts",
+    "src/generated"
+   ],
+   "ok": true
+  },
+  {
+   "assembly": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/final-theme050f/swap/app/.clod/assembly.json",
+   "format": 3,
+   "folders": [
+    ".netlify",
+    ".next",
+    ".vercel",
+    "android/.gradle",
+    "android/.kotlin",
+    "android/app/build",
+    "android/build",
+    "apple/build",
+    "components/files/data",
+    "data",
+    "node_modules",
+    "public/theme-fonts",
+    "src/generated"
+   ],
+   "ok": true
+  },
+  {
+   "assembly": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/final-theme050f/accent/app/.clod/assembly.json",
+   "format": 3,
+   "folders": [
+    ".netlify",
+    ".next",
+    ".vercel",
+    "android/.gradle",
+    "android/.kotlin",
+    "android/app/build",
+    "android/build",
+    "apple/build",
+    "components/files/data",
+    "data",
+    "node_modules",
+    "public/theme-fonts",
+    "src/generated"
+   ],
+   "ok": true
+  }
+ ],
+ "differ": []
+}

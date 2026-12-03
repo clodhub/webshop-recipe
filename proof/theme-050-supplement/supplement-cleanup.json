@@ -1,0 +1,63 @@
+{
+  "time": 1796255695.034625,
+  "freeBefore": 26168901632,
+  "inventory": [
+    {
+      "path": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/final/accent/app/.next",
+      "allocatedKiB": 244064,
+      "kind": "superseded Next build output"
+    },
+    {
+      "path": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/accent/app/.next",
+      "allocatedKiB": 241464,
+      "kind": "superseded Next build output"
+    },
+    {
+      "path": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-forms-theme050o/forms-app/.next",
+      "allocatedKiB": 247440,
+      "kind": "superseded Next build output"
+    },
+    {
+      "path": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050o-install/designs/members-and-mongodb-on-own-machine/app/.next",
+      "allocatedKiB": 256280,
+      "kind": "superseded Next build output"
+    },
+    {
+      "path": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050o/files-s3-app/.next",
+      "allocatedKiB": 243140,
+      "kind": "superseded Next build output"
+    },
+    {
+      "path": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050o/files-app/.next",
+      "allocatedKiB": 260036,
+      "kind": "superseded Next build output"
+    },
+    {
+      "path": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-mail-theme050o/mail-app/.next",
+      "allocatedKiB": 242952,
+      "kind": "superseded Next build output"
+    },
+    {
+      "path": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-icons-theme050o/icons-app/.next",
+      "allocatedKiB": 260572,
+      "kind": "superseded Next build output"
+    },
+    {
+      "path": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/generic-shop/tmp/clod-verification-f7ttgpqq/home/gradle/caches",
+      "allocatedKiB": 943556,
+      "kind": "Gradle cache from completed 07:26 superseded booking-calendar verification; ledger ended with cleanup-failed; source and root retained"
+    }
+  ],
+  "removed": [
+    "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/final/accent/app/.next",
+    "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/accent/app/.next",
+    "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-forms-theme050o/forms-app/.next",
+    "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050o-install/designs/members-and-mongodb-on-own-machine/app/.next",
+    "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050o/files-s3-app/.next",
+    "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050o/files-app/.next",
+    "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-mail-theme050o/mail-app/.next",
+    "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-icons-theme050o/icons-app/.next",
+    "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/generic-shop/tmp/clod-verification-f7ttgpqq/home/gradle/caches"
+  ],
+  "freeAfter": 26154344448
+}

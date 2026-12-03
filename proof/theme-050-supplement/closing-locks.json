@@ -1,0 +1,676 @@
+{
+ "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+ "packages": {
+  "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+  "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+  "pkg:clod/com.clodhub/theme-ivory": "7c598c7c6bd03f6a7136de40ced7963afa1a6a78641a8e2ffd150c8c8f5f020e",
+  "pkg:clod/com.clodhub/theme-sage": "1b22310d8d82c41c46f393ff39797f00385a3e8e6b65b75a5d8ba67e7fb284f7",
+  "pkg:clod/com.clodhub/theme": "8d2d4fa5d729fd362b7baa8b906f0d9ddf762b7a43ac2c881b8edf6138a42681"
+ },
+ "locks": [
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/brochure-only/app/.clod/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 13,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": null,
+    "pkg:clod/com.clodhub/theme-noir": null,
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": "1b22310d8d82c41c46f393ff39797f00385a3e8e6b65b75a5d8ba67e7fb284f7",
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/brochure-only/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 13,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": null,
+    "pkg:clod/com.clodhub/theme-noir": null,
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": "1b22310d8d82c41c46f393ff39797f00385a3e8e6b65b75a5d8ba67e7fb284f7",
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/files-on-netlify-trial/app/.clod/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 14,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": null,
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/files-on-netlify-trial/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 14,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": null,
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/gift-cards-only/app/.clod/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 19,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/gift-cards-only/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 19,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/home-visits/app/.clod/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 26,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/home-visits/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 26,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/large-on-vercel/app/.clod/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 25,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/large-on-vercel/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 25,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/members-and-mongodb-on-own-machine/app/.clod/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 27,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/members-and-mongodb-on-own-machine/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 27,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/no-deposit/app/.clod/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 23,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/no-deposit/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 23,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/practice-on-vercel-medium/app/.clod/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 26,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": null,
+    "pkg:clod/com.clodhub/theme-ivory": "7c598c7c6bd03f6a7136de40ced7963afa1a6a78641a8e2ffd150c8c8f5f020e",
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/practice-on-vercel-medium/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 26,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": null,
+    "pkg:clod/com.clodhub/theme-ivory": "7c598c7c6bd03f6a7136de40ced7963afa1a6a78641a8e2ffd150c8c8f5f020e",
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/shop-on-own-machine/app/.clod/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 25,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/shop-on-own-machine/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 25,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/spanish-on-netlify/app/.clod/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 25,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/spanish-on-netlify/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 25,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/brochure-only/app/.clod/assembly.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 13,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": null,
+    "pkg:clod/com.clodhub/theme-noir": null,
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": "1b22310d8d82c41c46f393ff39797f00385a3e8e6b65b75a5d8ba67e7fb284f7",
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/files-on-netlify-trial/app/.clod/assembly.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 14,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": null,
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/gift-cards-only/app/.clod/assembly.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 19,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/home-visits/app/.clod/assembly.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 26,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/large-on-vercel/app/.clod/assembly.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 25,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/members-and-mongodb-on-own-machine/app/.clod/assembly.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 27,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/no-deposit/app/.clod/assembly.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 23,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/practice-on-vercel-medium/app/.clod/assembly.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 26,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": null,
+    "pkg:clod/com.clodhub/theme-ivory": "7c598c7c6bd03f6a7136de40ced7963afa1a6a78641a8e2ffd150c8c8f5f020e",
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/shop-on-own-machine/app/.clod/assembly.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 25,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/designs/spanish-on-netlify/app/.clod/assembly.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 25,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-forms-theme050f",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-forms-theme050f/forms-app/.clod/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 26,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-forms-theme050f",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-forms-theme050f/forms-radix-lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 26,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-forms-theme050f",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-forms-theme050f/forms-app/.clod/assembly.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 26,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050f",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050f/files-app/.clod/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 26,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050f",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050f/files-filesystem-lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 26,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050f",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050f/files-s3-app/.clod/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 26,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050f",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050f/files-s3-lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 26,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050f",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050f/files-app/.clod/assembly.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 26,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050f",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050f/files-s3-app/.clod/assembly.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 26,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-mail-theme050f",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-mail-theme050f/mail-app/.clod/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 25,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-mail-theme050f",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-mail-theme050f/mail-resend-lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 25,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-mail-theme050f",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-mail-theme050f/mail-app/.clod/assembly.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 25,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-icons-theme050f",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-icons-theme050f/icons-app/.clod/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 25,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-icons-theme050f",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-icons-theme050f/icons-lucide-lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 25,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-icons-theme050f",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-icons-theme050f/icons-app/.clod/assembly.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 25,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/final-theme050f/swap",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/final-theme050f/swap/app/.clod/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 26,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": null,
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": "8d2d4fa5d729fd362b7baa8b906f0d9ddf762b7a43ac2c881b8edf6138a42681"
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/final-theme050f/swap",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/final-theme050f/swap/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 26,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/final-theme050f/swap",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/final-theme050f/swap/app/.clod/assembly.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 26,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": null,
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": "8d2d4fa5d729fd362b7baa8b906f0d9ddf762b7a43ac2c881b8edf6138a42681"
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/final-theme050f/accent",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/final-theme050f/accent/app/.clod/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 27,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/final-theme050f/accent",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/final-theme050f/accent/lock.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 27,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  },
+  {
+   "folder": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/final-theme050f/accent",
+   "lock": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/final-theme050f/accent/app/.clod/assembly.json",
+   "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+   "packages": 27,
+   "bound": {
+    "pkg:clod/com.clodhub/stripe-payments": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+    "pkg:clod/com.clodhub/theme-noir": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+    "pkg:clod/com.clodhub/theme-ivory": null,
+    "pkg:clod/com.clodhub/theme-sage": null,
+    "pkg:clod/com.clodhub/theme": null
+   }
+  }
+ ],
+ "other": []
+}

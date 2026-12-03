@@ -1,0 +1,219 @@
+{
+  "time": 1796255903.9686131,
+  "recipe": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+  "store": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/final-theme050f-install/store",
+  "free": 26151198720,
+  "lastRequired": 16111931392,
+  "margin": 10737418240,
+  "packages": [
+    {
+      "digest": "68f6723b4841372518fb1e2c033460ad31ce966dd9b8f6abc09ca7fb047a62d2",
+      "name": "pkg:clod/com.clodhub/appointment-slots",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "038d54f60077af5d2dc99f9e00d72106605a9195a14ab113c0df63bf433f5224",
+      "name": "pkg:clod/com.clodhub/base-forms",
+      "version": "0.1.0"
+    },
+    {
+      "digest": "86d0ea1d07a527fd58a7ba223242ce288b7a0fca3be96081a4ebe8f8686fb7f3",
+      "name": "pkg:clod/com.clodhub/basket",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "1e83ff6a4c53d87920da6fbd120bd9fd156e06672f7898f2b71c5870834421c1",
+      "name": "pkg:clod/com.clodhub/booking-calendar",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "bd744aff20f66f42f9ed8ca5532b137bfc4e119806668dc0a418014cb49a92d5",
+      "name": "pkg:clod/com.clodhub/booking-policy",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "d34944ac0e31eadafd06e763c2c9b5ca3c02095f438228fd0a264b4c3e81f826",
+      "name": "pkg:clod/com.clodhub/booking-reminders",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "9858ca0ceb0b9410cecb27fef57cc6c5b2b322375785bb38642881a85affefdc",
+      "name": "pkg:clod/com.clodhub/cookie-consent",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "f4f98a7715878e36c5f5185f6568a8bf6c90e0b645c9f0b936c9685e27d438a8",
+      "name": "pkg:clod/com.clodhub/customer-wallet",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "bf0b1308bf3fc9046c20b2385a91498ae9a68d95865f27ccbb2298a13f813f68",
+      "name": "pkg:clod/com.clodhub/device-calendar",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "7b79b4345750a7200d3c9af227f07f559ed6f5bbc52f4b340d0c9ed28b6c7470",
+      "name": "pkg:clod/com.clodhub/email-verification",
+      "version": "0.3.0"
+    },
+    {
+      "digest": "62ed6b9d57f7570fe6d6860b67c0cee714161d24473db059cbacfade9c8bf01a",
+      "name": "pkg:clod/com.clodhub/fair-shuffle",
+      "version": "0.11.0"
+    },
+    {
+      "digest": "25f70e908dccf489c604baae28086f5ee0cf9c05d6d427466a4f63a0025d770d",
+      "name": "pkg:clod/com.clodhub/filesystem-objects",
+      "version": "0.1.0"
+    },
+    {
+      "digest": "540ebc7b16201d1d5a49bb21ed5e9a9a1c800d98e7c208103b3bc1581f59a4b7",
+      "name": "pkg:clod/com.clodhub/gift-cards",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "e7f57e849fe8e378de0d009ce8835b2e9bc20d3bbee6339ac1e9cf8ccee9b5c3",
+      "name": "pkg:clod/com.clodhub/google-calendar",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "107f617c989ff6aec424bd312e979d5046a7b31f32baf2ba69320070e342ffa0",
+      "name": "pkg:clod/com.clodhub/home-visits",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "66b216848a9f991e0ecf814ba363404d5478dbbd2032c6cb86f983f0beac18c6",
+      "name": "pkg:clod/com.clodhub/lucide-icons",
+      "version": "0.1.0"
+    },
+    {
+      "digest": "4f1b55fd45ae07f9578755592925a094ff8b2d72d551da72951e1c6e1eb5faef",
+      "name": "pkg:clod/com.clodhub/member-pricing",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "278ac5d0f20d7298720e05c968d594de356ff92bae302df18f3a1e81aec4f2f5",
+      "name": "pkg:clod/com.clodhub/memory-records",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "9e512d0d6f62e55c7403f8f074c052b99cd9667926a930c5f8186b8a1bc48ab9",
+      "name": "pkg:clod/com.clodhub/money",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "2c161bd619da4f7d63ff6037706abf71bc2f6e308aeba2800fa9bed7d11c0390",
+      "name": "pkg:clod/com.clodhub/mongodb-records",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "fbddcbd36a9791122b21ab9a82fe585aad984cc7831fc26ca49434909a5c2bb6",
+      "name": "pkg:clod/com.clodhub/opening-hours",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "038a253cb0594fd5727e6e609db6fcf369a1e372fd6736e448782ee96f7d3ce4",
+      "name": "pkg:clod/com.clodhub/postmark-mail",
+      "version": "0.1.0"
+    },
+    {
+      "digest": "415d8ecb10ea1fd8c66c2b20d47d448924984f7689bf0779ce27b49f9d86e80b",
+      "name": "pkg:clod/com.clodhub/promotions",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "d9ca33a0da577dd9135417c48ab7142aa014f6b66a222c35e3e37b9a651d4ff4",
+      "name": "pkg:clod/com.clodhub/radix-forms",
+      "version": "0.1.0"
+    },
+    {
+      "digest": "265b38df5aa3a07a336a29eb19179f6f733e567392a072c67a5bd00bd49e07c1",
+      "name": "pkg:clod/com.clodhub/records-calendar",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "3502477311ec34eebc887b21f9102fa6497658b0e941e89e51e04c7cdce3f022",
+      "name": "pkg:clod/com.clodhub/resend-mail",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "8b57abe08410e9d8606ec24ea08ca711cf0e2de1a6f77bb066a4d2dde0602589",
+      "name": "pkg:clod/com.clodhub/reservations",
+      "version": "0.3.0"
+    },
+    {
+      "digest": "91355c294edc57d5d14f72aa7d3fce710bb642a937b29ee6cff562e0c1a806c7",
+      "name": "pkg:clod/com.clodhub/s3-objects",
+      "version": "0.1.0"
+    },
+    {
+      "digest": "a123077b1abdc0afc4a25ee804d83081f58d58d3d05468c4dfbf36bddc8d42c2",
+      "name": "pkg:clod/com.clodhub/shop-catalogue",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "cc7b3432b6f3d24120a5555fef18c835c166493a8b2df726bbf3e8bb2a85400d",
+      "name": "pkg:clod/com.clodhub/site-host",
+      "version": "0.3.0"
+    },
+    {
+      "digest": "dc59d2d3f1e716a9dd0dee83c44af0d1d88ada057f38298d570e261f239bcc75",
+      "name": "pkg:clod/com.clodhub/site-metadata",
+      "version": "0.2.0"
+    },
+    {
+      "digest": "980ec5d58e676195d6cbf834f9bbc42e7cb7e91ea713a86a78d8fb771bb38928",
+      "name": "pkg:clod/com.clodhub/staff-access",
+      "version": "0.3.0"
+    },
+    {
+      "digest": "f1676c43907960d269e6cbed4765bfd2caa50ded19bb675fcc5916cf7e1c6821",
+      "name": "pkg:clod/com.clodhub/stripe-payments",
+      "version": "0.3.0"
+    },
+    {
+      "digest": "759991887deae16e94389cece23a94e59d8ab5498acfad453087f1bec1c17ad7",
+      "name": "pkg:clod/com.clodhub/tabler-icons",
+      "version": "0.1.0"
+    },
+    {
+      "digest": "7c598c7c6bd03f6a7136de40ced7963afa1a6a78641a8e2ffd150c8c8f5f020e",
+      "name": "pkg:clod/com.clodhub/theme-ivory",
+      "version": "0.1.0"
+    },
+    {
+      "digest": "32393eb9ab1a9e1020791ff83d0b5d9e0ec4b4eefa9e879be6367b5f0b8cc9bc",
+      "name": "pkg:clod/com.clodhub/theme-noir",
+      "version": "0.1.0"
+    },
+    {
+      "digest": "1b22310d8d82c41c46f393ff39797f00385a3e8e6b65b75a5d8ba67e7fb284f7",
+      "name": "pkg:clod/com.clodhub/theme-sage",
+      "version": "0.1.0"
+    },
+    {
+      "digest": "d6add003603ec2383ed0334a66d7519f2c48211140228db25d1f75cb706dca74",
+      "name": "pkg:clod/com.clodhub/translations",
+      "version": "0.14.0"
+    },
+    {
+      "digest": "68cf301668ffa35dab25061bda15176e3739baaac41712335cce4659c89d5f20",
+      "name": "pkg:clod/com.clodhub/voucher-codes",
+      "version": "0.1.0"
+    },
+    {
+      "digest": "31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e",
+      "name": "pkg:clod/com.clodhub/webshop-recipe",
+      "version": "0.5.0"
+    }
+  ],
+  "reconstruction": [
+    "forms",
+    "files",
+    "kept",
+    "mail",
+    "icons"
+  ],
+  "reason": "Earlier initial and updated states lack post-test verification; current-state checks cannot establish them.",
+  "status": "blocked-insufficient-space"
+}

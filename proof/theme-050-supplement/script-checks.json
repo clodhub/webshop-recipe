@@ -1,0 +1,24 @@
+[
+  {
+    "check": "locks",
+    "exit": 0
+  },
+  {
+    "check": "assemblies",
+    "exit": 0
+  },
+  {
+    "check": "post-test verification ordering test",
+    "events": [
+      "tests completed",
+      "stopped",
+      "verified"
+    ],
+    "ok": true
+  },
+  {
+    "check": "runner failure propagation",
+    "exit": 1,
+    "ok": true
+  }
+]

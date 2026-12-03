@@ -126,3 +126,46 @@ The copied animated background class descriptor is `ebac1cd9744fd799ba2d0b1dfe36
 - ClodHub: publish the reviewed theme class and looks, accept its recovery fix separately, and address the process-cleanup fault.
 - Before Android release, replace the unreleased Android host and move Stripe Android to 23.23.0 or later as the payment design requires.
 - Classes pull request: `theme-final/upstream-for-pr.txt` lists 70 upstream entries. It includes `swift/stripe-ios-spm/27.0.0/provided`; its source is the recipe's ignored `upstream/swift/stripe-ios-spm/27.0.0/`, with `LICENSE` and `provided/`. The remaining entries cover Android support libraries and Stripe Android 22.8.1 and its dependencies. No pull request was opened.
+
+## Supplementary results
+
+Still partial. The original run and its insufficient-space result above are unchanged; these are additional attempts, not replacement results.
+
+Evidence folder: `theme-final/supplement/`. Committed script and evidence copies are beside this report in `theme-050-supplement/`.
+
+- `prepare_supplement.py` creates corrected substitution script copies. Every started stage is stopped after its end-to-end tests, then verified with its declared folders retained. Earlier pre-test verification calls are removed. A retained folder changing identity fails the proof.
+- The mail proof reuses the already signed and reviewed archive instead of packing or reviewing a package. Reconstruction binds every package in the original catalogue, including the recipe.
+- Both final shell runners use `set -euo pipefail`. The installer wrapper also fails if its final digest differs. Script syntax, post-test call ordering and failure propagation checks pass in `script-checks.json`; the reconstructed proofs themselves have not run.
+
+### Retained-state checks
+
+Each result applies only to the named shop's current state after its original tests, not to an earlier state. All six attempts were blocked by `insufficient-space` in `theme-class:kotlin-values`; none closes the verification gap.
+
+| Result file under the evidence folder | Current shop | Other suites passed | Declared folders retained |
+| --- | --- | --- | --- |
+| `current-forms.json` | Forms with base forms | 54 | Yes |
+| `current-files-kept.json` | First files shop, after kept-files update | 54 | Yes |
+| `current-files-back.json` | Second files shop, back on filesystem objects | 54 | Yes |
+| `current-mail.json` | Mail with Postmark | 52 | Yes |
+| `current-icons.json` | Icons with Tabler | 52 | Yes |
+| `current-accent.json` | Existing accent shop | 57 | Yes |
+
+`current-checks.json` indexes the six results and their separate logs. The original accent failure remains in `theme-final/final-theme050f/accent/`; `current-accent.json` appends an unsuccessful completion attempt without changing it.
+
+Earlier states require reconstruction under the original acceptance criterion of verification after build and tests at every installed stage. A successful current-state verification would not establish those earlier states. `reconstruction.json` records forms, files, kept-files, mail and icons as the affected proofs; their reconstruction was not started because of the disk blocker.
+
+### Disk cleanup
+
+`theme-final/supplement-cleanup.json` inventories exact paths before removal and records every removal. Eight superseded `.next` build-output folders and the Gradle cache of a completed, superseded verification copy were removed. No final proof shop, data, store, report, source, test result or transaction folder was removed.
+
+The eight build-output removals changed reported free space from `26168901632` to `26170224640` bytes. Removing the old Gradle cache also recovered no usable space; free space was then `26154344448` bytes. Shared clones prevent their allocated sizes from becoming equivalent free space.
+
+The reconstruction preflight recorded `26151198720` bytes free against the last check's unchanged `26849349632` bytes including its safety margin. No reserve was lowered.
+
+### Integrity and remaining gaps
+
+- Supplementary checks of all 51 lock bindings and all 17 assemblies pass.
+- The original recipe archive remains `31d09077c2399e6bb9b683e27341ca9ec8022db7178f7b440b02601314cc210e`; all 1584 packaged files match the source, accounting for the source-tree digest filled during packing.
+- The frozen installer remains `a25b3e0cfb199ebe6433d05a2a7202e65c4e7e5e0f3eb16916d2564328daa00f`. No package was repacked or re-reviewed.
+- Every supplementary attempt preserves its existing declared folders. Original reports and transaction folders remain untouched.
+- Remaining: enough actual disk space, successful current-state and accent verification, and reconstruction of earlier substitution stages in new folders using the original signed store. Nothing is pushed or posted.

@@ -1,0 +1,44 @@
+[
+  {
+    "name": "forms",
+    "app": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-forms-theme050f/forms-app",
+    "exit": 1,
+    "result": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/supplement/current-forms.json",
+    "log": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/supplement/current-forms.log"
+  },
+  {
+    "name": "files-kept",
+    "app": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050f/files-app",
+    "exit": 1,
+    "result": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/supplement/current-files-kept.json",
+    "log": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/supplement/current-files-kept.log"
+  },
+  {
+    "name": "files-back",
+    "app": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-files-theme050f/files-s3-app",
+    "exit": 1,
+    "result": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/supplement/current-files-back.json",
+    "log": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/supplement/current-files-back.log"
+  },
+  {
+    "name": "mail",
+    "app": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-mail-theme050f/mail-app",
+    "exit": 1,
+    "result": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/supplement/current-mail.json",
+    "log": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/supplement/current-mail.log"
+  },
+  {
+    "name": "icons",
+    "app": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/foundations/proof-icons-theme050f/icons-app",
+    "exit": 1,
+    "result": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/supplement/current-icons.json",
+    "log": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/supplement/current-icons.log"
+  },
+  {
+    "name": "accent",
+    "app": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/final-theme050f/accent/app",
+    "exit": 1,
+    "result": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/supplement/current-accent.json",
+    "log": "/private/var/folders/yk/8tzc9b_1713dlhdp5vzkgg100000gn/T/opencode/theme-final/supplement/current-accent.log"
+  }
+]
