@@ -1,0 +1,11 @@
+{
+  "app": {
+    "payment": {
+      "otherWays": "Autres moyens de paiement",
+      "sheetWaiting": "Pas encore payé. Vous pouvez payer maintenant, ici dans l'application.",
+      "confirming": "Paiement effectué. En attente de la confirmation.",
+      "simulatedTitle": "Paiement test",
+      "simulatedText": "Les paiements ne sont pas encore réels, rien n'est donc débité."
+    }
+  }
+}

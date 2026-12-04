@@ -1,0 +1,737 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "com.clodhub/shop-catalogue-http",
+    "version": "2.0.0",
+    "description": "The shop's catalogue: categories, items, their options and prices.",
+    "license": {
+      "name": "Apache-2.0",
+      "identifier": "Apache-2.0"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Where the web shop mounts its routes; another application may mount them elsewhere."
+    }
+  ],
+  "paths": {
+    "/catalogue": {
+      "get": {
+        "operationId": "catalogue-get",
+        "summary": "The catalogue in one language.",
+        "description": "Carries an ETag; with If-None-Match the answer is 304 when nothing changed, so apps can browse from their copy.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/language"
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "description": "The ETag of the copy the client keeps.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalogue"
+                },
+                "examples": {
+                  "es": {
+                    "value": {
+                      "language": "es",
+                      "currency": "EUR",
+                      "categories": [
+                        {
+                          "slug": "example-category-1",
+                          "name": "Categoría de ejemplo 1",
+                          "image": "https://www.example.com/images/catalogue/categories/example-category-1.png",
+                          "minPrice": {
+                            "amount": 3000,
+                            "currency": "EUR",
+                            "text": "30 €"
+                          },
+                          "items": [
+                            {
+                              "slug": "example-service-1",
+                              "categorySlug": "example-category-1",
+                              "title": "Servicio de ejemplo 1",
+                              "summary": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.",
+                              "options": [
+                                {
+                                  "label": "30 minutos",
+                                  "minutes": 30,
+                                  "price": {
+                                    "amount": 3000,
+                                    "currency": "EUR",
+                                    "text": "30 €"
+                                  }
+                                },
+                                {
+                                  "label": "60 minutos",
+                                  "minutes": 60,
+                                  "price": {
+                                    "amount": 5000,
+                                    "currency": "EUR",
+                                    "text": "50 €"
+                                  }
+                                },
+                                {
+                                  "label": "90 minutos",
+                                  "minutes": 90,
+                                  "price": {
+                                    "amount": 7000,
+                                    "currency": "EUR",
+                                    "text": "70 €"
+                                  }
+                                }
+                              ],
+                              "sections": [
+                                {
+                                  "heading": "Qué incluye",
+                                  "paragraphs": [
+                                    "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip."
+                                  ],
+                                  "bullets": [
+                                    "Lorem ipsum dolor sit amet",
+                                    "Consectetur adipiscing elit"
+                                  ]
+                                },
+                                {
+                                  "heading": "Antes de venir",
+                                  "paragraphs": [
+                                    "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore."
+                                  ],
+                                  "bullets": []
+                                },
+                                {
+                                  "heading": "Conviene saber",
+                                  "paragraphs": [],
+                                  "bullets": [
+                                    "Sed do eiusmod tempor"
+                                  ]
+                                }
+                              ],
+                              "icon": null,
+                              "image": "https://www.example.com/images/catalogue/items/example-service-1/image.png",
+                              "atHome": true,
+                              "asGift": true
+                            },
+                            {
+                              "slug": "example-service-2",
+                              "categorySlug": "example-category-1",
+                              "title": "Servicio de ejemplo 2",
+                              "summary": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt.",
+                              "options": [
+                                {
+                                  "label": "45 minutos",
+                                  "minutes": 45,
+                                  "price": {
+                                    "amount": 4000,
+                                    "currency": "EUR",
+                                    "text": "40 €"
+                                  }
+                                },
+                                {
+                                  "label": "60 minutos",
+                                  "minutes": 60,
+                                  "price": {
+                                    "amount": 5500,
+                                    "currency": "EUR",
+                                    "text": "55 €"
+                                  }
+                                }
+                              ],
+                              "sections": [
+                                {
+                                  "heading": "Qué incluye",
+                                  "paragraphs": [],
+                                  "bullets": [
+                                    "Ut labore et dolore magna",
+                                    "Quis nostrud exercitation"
+                                  ]
+                                },
+                                {
+                                  "heading": "Conviene saber",
+                                  "paragraphs": [
+                                    "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque."
+                                  ],
+                                  "bullets": []
+                                }
+                              ],
+                              "icon": null,
+                              "image": "https://www.example.com/images/catalogue/items/example-service-2/image.png",
+                              "atHome": false,
+                              "asGift": true
+                            },
+                            {
+                              "slug": "example-service-3",
+                              "categorySlug": "example-category-1",
+                              "title": "Servicio de ejemplo 3",
+                              "summary": "Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.",
+                              "options": [
+                                {
+                                  "label": "60 minutos",
+                                  "minutes": 60,
+                                  "price": {
+                                    "amount": 6000,
+                                    "currency": "EUR",
+                                    "text": "60 €"
+                                  }
+                                }
+                              ],
+                              "sections": [
+                                {
+                                  "heading": "Antes de venir",
+                                  "paragraphs": [
+                                    "Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur."
+                                  ],
+                                  "bullets": [
+                                    "Duis aute irure dolor",
+                                    "Excepteur sint occaecat"
+                                  ]
+                                },
+                                {
+                                  "heading": "Conviene saber",
+                                  "paragraphs": [
+                                    "At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis."
+                                  ],
+                                  "bullets": []
+                                }
+                              ],
+                              "icon": null,
+                              "image": "https://www.example.com/images/catalogue/items/example-service-3/image.png",
+                              "atHome": true,
+                              "asGift": true
+                            }
+                          ]
+                        },
+                        {
+                          "slug": "example-category-2",
+                          "name": "Categoría de ejemplo 2",
+                          "image": "https://www.example.com/images/catalogue/categories/example-category-2.png",
+                          "minPrice": {
+                            "amount": 2500,
+                            "currency": "EUR",
+                            "text": "25 €"
+                          },
+                          "items": [
+                            {
+                              "slug": "example-service-4",
+                              "categorySlug": "example-category-2",
+                              "title": "Servicio de ejemplo 4",
+                              "summary": "Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit.",
+                              "options": [
+                                {
+                                  "label": "30 minutos",
+                                  "minutes": 30,
+                                  "price": {
+                                    "amount": 2500,
+                                    "currency": "EUR",
+                                    "text": "25 €"
+                                  }
+                                },
+                                {
+                                  "label": "60 minutos",
+                                  "minutes": 60,
+                                  "price": {
+                                    "amount": 4500,
+                                    "currency": "EUR",
+                                    "text": "45 €"
+                                  }
+                                }
+                              ],
+                              "sections": [
+                                {
+                                  "heading": "Qué incluye",
+                                  "paragraphs": [
+                                    "Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus."
+                                  ],
+                                  "bullets": []
+                                },
+                                {
+                                  "heading": "Antes de venir",
+                                  "paragraphs": [],
+                                  "bullets": [
+                                    "Lorem ipsum dolor sit amet",
+                                    "Sed do eiusmod tempor"
+                                  ]
+                                }
+                              ],
+                              "icon": null,
+                              "image": "https://www.example.com/images/catalogue/items/example-service-4/image.png",
+                              "atHome": false,
+                              "asGift": true
+                            },
+                            {
+                              "slug": "example-service-5",
+                              "categorySlug": "example-category-2",
+                              "title": "Servicio de ejemplo 5",
+                              "summary": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.",
+                              "options": [
+                                {
+                                  "label": "90 minutos",
+                                  "minutes": 90,
+                                  "price": {
+                                    "amount": 8000,
+                                    "currency": "EUR",
+                                    "text": "80 €"
+                                  }
+                                }
+                              ],
+                              "sections": [
+                                {
+                                  "heading": "Qué incluye",
+                                  "paragraphs": [
+                                    "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore."
+                                  ],
+                                  "bullets": [
+                                    "Consectetur adipiscing elit",
+                                    "Ut labore et dolore magna"
+                                  ]
+                                },
+                                {
+                                  "heading": "Conviene saber",
+                                  "paragraphs": [],
+                                  "bullets": [
+                                    "Quis nostrud exercitation"
+                                  ]
+                                }
+                              ],
+                              "icon": null,
+                              "image": "https://www.example.com/images/catalogue/items/example-service-5/image.png",
+                              "atHome": false,
+                              "asGift": true
+                            }
+                          ]
+                        },
+                        {
+                          "slug": "example-category-3",
+                          "name": "Categoría de ejemplo 3",
+                          "image": "https://www.example.com/images/catalogue/categories/example-category-3.png",
+                          "minPrice": {
+                            "amount": 3500,
+                            "currency": "EUR",
+                            "text": "35 €"
+                          },
+                          "items": [
+                            {
+                              "slug": "example-service-6",
+                              "categorySlug": "example-category-3",
+                              "title": "Servicio de ejemplo 6",
+                              "summary": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque.",
+                              "options": [
+                                {
+                                  "label": "60 minutos",
+                                  "minutes": 60,
+                                  "price": {
+                                    "amount": 6500,
+                                    "currency": "EUR",
+                                    "text": "65 €"
+                                  }
+                                },
+                                {
+                                  "label": "90 minutos",
+                                  "minutes": 90,
+                                  "price": {
+                                    "amount": 9000,
+                                    "currency": "EUR",
+                                    "text": "90 €"
+                                  }
+                                }
+                              ],
+                              "sections": [
+                                {
+                                  "heading": "Qué incluye",
+                                  "paragraphs": [],
+                                  "bullets": [
+                                    "Duis aute irure dolor",
+                                    "Excepteur sint occaecat",
+                                    "Lorem ipsum dolor sit amet"
+                                  ]
+                                },
+                                {
+                                  "heading": "Antes de venir",
+                                  "paragraphs": [
+                                    "At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis."
+                                  ],
+                                  "bullets": []
+                                },
+                                {
+                                  "heading": "Conviene saber",
+                                  "paragraphs": [
+                                    "Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit."
+                                  ],
+                                  "bullets": []
+                                }
+                              ],
+                              "icon": null,
+                              "image": "https://www.example.com/images/catalogue/items/example-service-6/image.png",
+                              "atHome": false,
+                              "asGift": true
+                            },
+                            {
+                              "slug": "example-service-7",
+                              "categorySlug": "example-category-3",
+                              "title": "Servicio de ejemplo 7",
+                              "summary": "Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur.",
+                              "options": [
+                                {
+                                  "label": "30 minutos",
+                                  "minutes": 30,
+                                  "price": {
+                                    "amount": 3500,
+                                    "currency": "EUR",
+                                    "text": "35 €"
+                                  }
+                                }
+                              ],
+                              "sections": [
+                                {
+                                  "heading": "Qué incluye",
+                                  "paragraphs": [
+                                    "Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus."
+                                  ],
+                                  "bullets": []
+                                },
+                                {
+                                  "heading": "Conviene saber",
+                                  "paragraphs": [],
+                                  "bullets": [
+                                    "Consectetur adipiscing elit",
+                                    "Sed do eiusmod tempor"
+                                  ]
+                                }
+                              ],
+                              "icon": null,
+                              "image": "https://www.example.com/images/catalogue/items/example-service-7/image.png",
+                              "atHome": false,
+                              "asGift": true
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Changes when the answer changes.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not changed since the ETag sent in If-None-Match."
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Catalogue": {
+        "type": "object",
+        "description": "The whole catalogue.",
+        "properties": {
+          "language": {
+            "type": "string",
+            "description": "The language of the texts."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "The prices' currency."
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            },
+            "description": "In the shop's order."
+          }
+        },
+        "required": [
+          "language",
+          "currency",
+          "categories"
+        ],
+        "additionalProperties": false
+      },
+      "Category": {
+        "type": "object",
+        "description": "A category and its items.",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "The category's slug."
+          },
+          "name": {
+            "type": "string",
+            "description": "The category's name."
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The image's full address, or null."
+          },
+          "minPrice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The lowest price in the category, or null when it has no prices."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogueItem"
+            },
+            "description": "In the shop's order."
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "image",
+          "minPrice",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "CatalogueItem": {
+        "type": "object",
+        "description": "An item: a service the shop sells.",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "An item's slug, as the catalogue gives it."
+          },
+          "categorySlug": {
+            "type": "string",
+            "description": "The slug of the item's category."
+          },
+          "title": {
+            "type": "string",
+            "description": "The item's name."
+          },
+          "summary": {
+            "type": "string",
+            "description": "The item's first paragraph, a short text about it."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceOption"
+            },
+            "description": "Lengths and prices, shortest first."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemSection"
+            },
+            "description": "The item's sections in the shop's order, each under the shop's own heading."
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "An icon name, or null."
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The image's full address, or null."
+          },
+          "atHome": {
+            "type": "boolean",
+            "description": "Whether the shop also does it at the customer's home."
+          },
+          "asGift": {
+            "type": "boolean",
+            "description": "Whether a gift card can be bought for it."
+          }
+        },
+        "required": [
+          "slug",
+          "categorySlug",
+          "title",
+          "summary",
+          "options",
+          "sections",
+          "icon",
+          "image",
+          "atHome",
+          "asGift"
+        ],
+        "additionalProperties": false
+      },
+      "ItemSection": {
+        "type": "object",
+        "description": "One section of an item's page, in the content's own words.",
+        "properties": {
+          "heading": {
+            "type": "string",
+            "description": "The section's heading, as the shop writes it in the asked language."
+          },
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Its paragraphs, in order."
+          },
+          "bullets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Its list items, in order."
+          }
+        },
+        "required": [
+          "heading",
+          "paragraphs",
+          "bullets"
+        ],
+        "additionalProperties": false
+      },
+      "PriceOption": {
+        "type": "object",
+        "description": "One length of an item and its price.",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The option's label in the asked language, such as 60 minutes."
+          },
+          "minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The length in minutes; null for an item sold without a length.",
+            "minimum": 1
+          },
+          "price": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "label",
+          "minutes",
+          "price"
+        ],
+        "additionalProperties": false
+      },
+      "Money": {
+        "type": "object",
+        "description": "An amount of money. Clients show `text` and never format money themselves.",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "description": "In the currency's minor unit, such as cents for EUR.",
+            "format": "int64"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "The ISO 4217 code, such as EUR."
+          },
+          "text": {
+            "type": "string",
+            "description": "The amount written out for the asked language, such as 45,00 €."
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorAnswer": {
+        "type": "object",
+        "description": "What every refusal answers.",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorBody": {
+        "type": "object",
+        "description": "A refusal: a code for programs and a text for people.",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string",
+            "description": "The refusal in the asked language, ready to show to the customer or the staff member."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "FAILED"
+        ],
+        "description": "The codes of this document's refusals. Each response names the codes it can carry (x-codes)."
+      }
+    },
+    "parameters": {
+      "language": {
+        "name": "language",
+        "in": "query",
+        "required": false,
+        "description": "The language for the texts of the answer; the shop's default language when it is missing or not one of the shop's.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

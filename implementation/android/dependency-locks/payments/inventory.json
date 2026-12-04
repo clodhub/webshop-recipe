@@ -1,0 +1,18 @@
+[
+  {
+    "path": "buildscript-gradle.lockfile",
+    "digest": "69b5f47c5469f6eb1e9747f866a72ed9a432708925686e13ad578d25b4337246"
+  },
+  {
+    "path": "app/buildscript-gradle.lockfile",
+    "digest": "e4a6c3491a87c07fba697ac1da0e01cc29dde400f5d3a08031a0c7b46961f9f9"
+  },
+  {
+    "path": "app/gradle.lockfile",
+    "digest": "d1edd31b9f226bf8c5be44cbd6f9dc7772f71c1f201ac8708f245e356e7148d5"
+  },
+  {
+    "path": "gradle/verification-metadata.xml",
+    "digest": "c74b34717bc608e8e94f1e4799794c7b81590b7af3e8cc6dff0cf17ae37a2f0f"
+  }
+]

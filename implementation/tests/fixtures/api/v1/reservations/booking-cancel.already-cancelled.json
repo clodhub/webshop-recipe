@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/bookings/6a1f00000000000000000006/cancel",
+    "body": {
+      "token": "00000000-0000-4000-8000-000000000004"
+    }
+  },
+  "status": 400,
+  "answer": {
+    "error": {
+      "code": "ALREADY_CANCELLED",
+      "message": "This booking was already cancelled."
+    }
+  }
+}

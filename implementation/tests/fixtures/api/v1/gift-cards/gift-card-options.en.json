@@ -1,0 +1,196 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/gift-cards/options",
+    "query": {
+      "language": "en"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "currency": "EUR",
+    "minimum": {
+      "amount": 3000,
+      "currency": "EUR",
+      "text": "€30"
+    },
+    "maximum": {
+      "amount": 50000,
+      "currency": "EUR",
+      "text": "€500"
+    },
+    "amounts": [
+      {
+        "amount": 5000,
+        "currency": "EUR",
+        "text": "€50"
+      },
+      {
+        "amount": 7500,
+        "currency": "EUR",
+        "text": "€75"
+      },
+      {
+        "amount": 10000,
+        "currency": "EUR",
+        "text": "€100"
+      },
+      {
+        "amount": 15000,
+        "currency": "EUR",
+        "text": "€150"
+      }
+    ],
+    "validityDays": 365,
+    "items": [
+      {
+        "itemSlug": "example-service-1",
+        "title": "Example service 1",
+        "category": "Example category 1",
+        "options": [
+          {
+            "label": "30 minutes",
+            "minutes": 30,
+            "price": {
+              "amount": 3000,
+              "currency": "EUR",
+              "text": "€30"
+            }
+          },
+          {
+            "label": "60 minutes",
+            "minutes": 60,
+            "price": {
+              "amount": 5000,
+              "currency": "EUR",
+              "text": "€50"
+            }
+          },
+          {
+            "label": "90 minutes",
+            "minutes": 90,
+            "price": {
+              "amount": 7000,
+              "currency": "EUR",
+              "text": "€70"
+            }
+          }
+        ]
+      },
+      {
+        "itemSlug": "example-service-2",
+        "title": "Example service 2",
+        "category": "Example category 1",
+        "options": [
+          {
+            "label": "45 minutes",
+            "minutes": 45,
+            "price": {
+              "amount": 4000,
+              "currency": "EUR",
+              "text": "€40"
+            }
+          },
+          {
+            "label": "60 minutes",
+            "minutes": 60,
+            "price": {
+              "amount": 5500,
+              "currency": "EUR",
+              "text": "€55"
+            }
+          }
+        ]
+      },
+      {
+        "itemSlug": "example-service-3",
+        "title": "Example service 3",
+        "category": "Example category 1",
+        "options": [
+          {
+            "label": "60 minutes",
+            "minutes": 60,
+            "price": {
+              "amount": 6000,
+              "currency": "EUR",
+              "text": "€60"
+            }
+          }
+        ]
+      },
+      {
+        "itemSlug": "example-service-4",
+        "title": "Example service 4",
+        "category": "Example category 2",
+        "options": [
+          {
+            "label": "60 minutes",
+            "minutes": 60,
+            "price": {
+              "amount": 4500,
+              "currency": "EUR",
+              "text": "€45"
+            }
+          }
+        ]
+      },
+      {
+        "itemSlug": "example-service-5",
+        "title": "Example service 5",
+        "category": "Example category 2",
+        "options": [
+          {
+            "label": "90 minutes",
+            "minutes": 90,
+            "price": {
+              "amount": 8000,
+              "currency": "EUR",
+              "text": "€80"
+            }
+          }
+        ]
+      },
+      {
+        "itemSlug": "example-service-6",
+        "title": "Example service 6",
+        "category": "Example category 3",
+        "options": [
+          {
+            "label": "60 minutes",
+            "minutes": 60,
+            "price": {
+              "amount": 6500,
+              "currency": "EUR",
+              "text": "€65"
+            }
+          },
+          {
+            "label": "90 minutes",
+            "minutes": 90,
+            "price": {
+              "amount": 9000,
+              "currency": "EUR",
+              "text": "€90"
+            }
+          }
+        ]
+      },
+      {
+        "itemSlug": "example-service-7",
+        "title": "Example service 7",
+        "category": "Example category 3",
+        "options": [
+          {
+            "label": "30 minutes",
+            "minutes": 30,
+            "price": {
+              "amount": 3500,
+              "currency": "EUR",
+              "text": "€35"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

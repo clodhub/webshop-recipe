@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/staff/sessions",
+    "body": {
+      "role": "staff",
+      "pin": "246813"
+    }
+  },
+  "status": 201,
+  "answer": {
+    "token": "1795600000.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1",
+    "role": "staff",
+    "expiresAt": "2026-12-03T10:00:00.000Z",
+    "device": "DDDDDDDDDDDDDDDDDDDDD1.MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM1"
+  }
+}

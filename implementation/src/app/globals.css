@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: var(--colour-surface-base);
+    color: var(--colour-text-secondary);
+  }
+
+  body {
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Every control's focus: a ring in the primary colour, 2px outside its boundary. */
+  :where(a[href]):focus-visible,
+  :where(button):focus-visible,
+  :where(input):focus-visible,
+  :where(select):focus-visible,
+  :where(textarea):focus-visible,
+  :where(summary):focus-visible,
+  :where([tabindex]):focus-visible {
+    outline: 2px solid rgb(var(--colour-action-primary-rgb));
+    outline-offset: 2px;
+  }
+
+  .prose-shop h2 {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 2rem 0 0.75rem;
+    color: var(--colour-text-secondary);
+  }
+
+  .prose-shop h3,
+  .prose-shop h4 {
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 1.5rem 0 0.5rem;
+    color: var(--colour-text-secondary);
+  }
+
+  .prose-shop p,
+  .prose-shop ul,
+  .prose-shop ol,
+  .prose-shop table {
+    margin: 0.75rem 0;
+    line-height: 1.7;
+    color: var(--colour-text-muted);
+  }
+
+  .prose-shop ul {
+    list-style: disc;
+    padding-left: 1.5rem;
+  }
+
+  .prose-shop ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+  }
+
+  .prose-shop a {
+    color: var(--colour-action-primary);
+    text-decoration: underline;
+  }
+
+  .prose-shop strong {
+    color: var(--colour-text-secondary);
+  }
+
+  .prose-shop table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .prose-shop th,
+  .prose-shop td {
+    border-bottom: 1px solid var(--colour-border-default);
+    padding: 0.5rem;
+    text-align: left;
+  }
+
+  .prose-shop hr {
+    border-color: var(--colour-border-default);
+    margin: 2rem 0;
+  }
+}

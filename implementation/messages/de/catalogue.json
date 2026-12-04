@@ -1,0 +1,19 @@
+{
+  "Catalogue": {
+    "title": "Unsere Leistungen",
+    "metaTitle": "Leistungen | {shop}",
+    "metaDescription": "Alle Leistungen von {shop}, mit Preisen.",
+    "categoryDescription": "{category} bei {shop}: Leistungen und Preise.",
+    "breadcrumbs": "Brotkrümelnavigation",
+    "home": "Startseite",
+    "prices": "Preise",
+    "option": "Option",
+    "price": "Preis",
+    "related": "Das könnte Ihnen auch gefallen",
+    "bookTitle": "Diese Leistung buchen",
+    "bookCta": "Jetzt buchen",
+    "askTitle": "Interesse?",
+    "askCta": "Fragen Sie uns",
+    "giveCta": "Verschenken"
+  }
+}

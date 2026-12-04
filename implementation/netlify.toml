@@ -1,0 +1,7 @@
+# Netlify runs the shop's own build, which builds the catalogue from content/ before Next.js.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "26"

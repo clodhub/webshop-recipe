@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/members/TEST-CODE-ACAB"
+  },
+  "status": 404,
+  "answer": {
+    "error": {
+      "code": "NOT_FOUND",
+      "message": "No member has that code."
+    }
+  }
+}

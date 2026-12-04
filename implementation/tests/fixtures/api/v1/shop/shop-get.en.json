@@ -1,0 +1,214 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/shop",
+    "query": {
+      "language": "en"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "name": "Example Shop",
+    "legalName": "Example Shop Ltd",
+    "tagline": "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
+    "description": "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+    "siteAddress": "https://www.example.com",
+    "contact": {
+      "email": "hello@example.com",
+      "phone": "+1 202 555 0123",
+      "whatsapp": null
+    },
+    "address": {
+      "street": "1 Example Street",
+      "city": "Example Town",
+      "postalCode": "00000",
+      "region": null,
+      "country": "ES",
+      "text": "1 Example Street, 00000 Example Town"
+    },
+    "position": {
+      "lat": 40.4168,
+      "lng": -3.7038
+    },
+    "timeZone": "Europe/Madrid",
+    "currency": "EUR",
+    "defaultLanguage": "en",
+    "languages": [
+      "en",
+      "fr",
+      "de",
+      "es"
+    ],
+    "openingHours": {
+      "schedule": "regular",
+      "name": "Regular hours",
+      "text": "Mon–Fri: 09:00–13:00, 15:00–19:00 | Sat: 10:00–14:00 | Sun: closed",
+      "days": [
+        {
+          "day": 0,
+          "windows": [],
+          "byAppointment": false
+        },
+        {
+          "day": 1,
+          "windows": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "byAppointment": false
+        },
+        {
+          "day": 2,
+          "windows": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "byAppointment": false
+        },
+        {
+          "day": 3,
+          "windows": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "byAppointment": false
+        },
+        {
+          "day": 4,
+          "windows": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "byAppointment": false
+        },
+        {
+          "day": 5,
+          "windows": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "byAppointment": false
+        },
+        {
+          "day": 6,
+          "windows": [
+            {
+              "open": "10:00",
+              "close": "14:00"
+            }
+          ],
+          "byAppointment": false
+        }
+      ],
+      "updatedAt": null,
+      "schedules": [
+        {
+          "id": "regular",
+          "name": "Regular hours"
+        },
+        {
+          "id": "quiet",
+          "name": "Quiet season"
+        }
+      ]
+    },
+    "features": {
+      "booking": true,
+      "homeVisits": true,
+      "giftCards": true,
+      "promotions": true,
+      "memberPricing": true
+    },
+    "booking": {
+      "depositPercent": 50,
+      "freeCancellationHours": 24,
+      "leadDays": 1,
+      "minimumMinutes": 15,
+      "maximumMinutes": 360,
+      "gapMinutes": 5,
+      "maximumLines": 20,
+      "homeVisits": {
+        "radiusKm": 25,
+        "calloutFee": {
+          "amount": 5000,
+          "currency": "EUR",
+          "text": "€50"
+        },
+        "minimumMinutes": 60,
+        "travelMinutes": 30,
+        "items": [
+          "example-service-1",
+          "example-service-3"
+        ],
+        "geocoding": false
+      }
+    },
+    "legal": [
+      {
+        "page": "cookies",
+        "title": "Cookie policy",
+        "url": "https://www.example.com/legal/cookies"
+      },
+      {
+        "page": "legal-notice",
+        "title": "Legal notice",
+        "url": "https://www.example.com/legal/legal-notice"
+      },
+      {
+        "page": "privacy",
+        "title": "Privacy policy",
+        "url": "https://www.example.com/legal/privacy"
+      },
+      {
+        "page": "terms",
+        "title": "Terms and conditions",
+        "url": "https://www.example.com/legal/terms"
+      }
+    ],
+    "live": false,
+    "payment": {
+      "provider": "stripe",
+      "mode": "simulated",
+      "sheet": true,
+      "publishableKey": null,
+      "applePay": false,
+      "googlePay": false
+    },
+    "images": {
+      "logo": "https://www.example.com/images/example/logo.png",
+      "hero": "https://www.example.com/images/example/hero.png"
+    },
+    "contract": 1,
+    "language": "en"
+  }
+}

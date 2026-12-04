@@ -1,0 +1,384 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/catalogue",
+    "query": {
+      "language": "es"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "language": "es",
+    "currency": "EUR",
+    "categories": [
+      {
+        "slug": "example-category-1",
+        "name": "Categoría de ejemplo 1",
+        "image": "https://www.example.com/images/catalogue/categories/example-category-1.png",
+        "minPrice": {
+          "amount": 3000,
+          "currency": "EUR",
+          "text": "30 €"
+        },
+        "items": [
+          {
+            "slug": "example-service-1",
+            "categorySlug": "example-category-1",
+            "title": "Servicio de ejemplo 1",
+            "summary": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.",
+            "options": [
+              {
+                "label": "30 minutos",
+                "minutes": 30,
+                "price": {
+                  "amount": 3000,
+                  "currency": "EUR",
+                  "text": "30 €"
+                }
+              },
+              {
+                "label": "60 minutos",
+                "minutes": 60,
+                "price": {
+                  "amount": 5000,
+                  "currency": "EUR",
+                  "text": "50 €"
+                }
+              },
+              {
+                "label": "90 minutos",
+                "minutes": 90,
+                "price": {
+                  "amount": 7000,
+                  "currency": "EUR",
+                  "text": "70 €"
+                }
+              }
+            ],
+            "sections": [
+              {
+                "heading": "Qué incluye",
+                "paragraphs": [
+                  "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip."
+                ],
+                "bullets": [
+                  "Lorem ipsum dolor sit amet",
+                  "Consectetur adipiscing elit"
+                ]
+              },
+              {
+                "heading": "Antes de venir",
+                "paragraphs": [
+                  "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore."
+                ],
+                "bullets": []
+              },
+              {
+                "heading": "Conviene saber",
+                "paragraphs": [],
+                "bullets": [
+                  "Sed do eiusmod tempor"
+                ]
+              }
+            ],
+            "icon": null,
+            "image": "https://www.example.com/images/catalogue/items/example-service-1/image.png",
+            "atHome": true,
+            "asGift": true
+          },
+          {
+            "slug": "example-service-2",
+            "categorySlug": "example-category-1",
+            "title": "Servicio de ejemplo 2",
+            "summary": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt.",
+            "options": [
+              {
+                "label": "45 minutos",
+                "minutes": 45,
+                "price": {
+                  "amount": 4000,
+                  "currency": "EUR",
+                  "text": "40 €"
+                }
+              },
+              {
+                "label": "60 minutos",
+                "minutes": 60,
+                "price": {
+                  "amount": 5500,
+                  "currency": "EUR",
+                  "text": "55 €"
+                }
+              }
+            ],
+            "sections": [
+              {
+                "heading": "Qué incluye",
+                "paragraphs": [],
+                "bullets": [
+                  "Ut labore et dolore magna",
+                  "Quis nostrud exercitation"
+                ]
+              },
+              {
+                "heading": "Conviene saber",
+                "paragraphs": [
+                  "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque."
+                ],
+                "bullets": []
+              }
+            ],
+            "icon": null,
+            "image": "https://www.example.com/images/catalogue/items/example-service-2/image.png",
+            "atHome": false,
+            "asGift": true
+          },
+          {
+            "slug": "example-service-3",
+            "categorySlug": "example-category-1",
+            "title": "Servicio de ejemplo 3",
+            "summary": "Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.",
+            "options": [
+              {
+                "label": "60 minutos",
+                "minutes": 60,
+                "price": {
+                  "amount": 6000,
+                  "currency": "EUR",
+                  "text": "60 €"
+                }
+              }
+            ],
+            "sections": [
+              {
+                "heading": "Antes de venir",
+                "paragraphs": [
+                  "Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur."
+                ],
+                "bullets": [
+                  "Duis aute irure dolor",
+                  "Excepteur sint occaecat"
+                ]
+              },
+              {
+                "heading": "Conviene saber",
+                "paragraphs": [
+                  "At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis."
+                ],
+                "bullets": []
+              }
+            ],
+            "icon": null,
+            "image": "https://www.example.com/images/catalogue/items/example-service-3/image.png",
+            "atHome": true,
+            "asGift": true
+          }
+        ]
+      },
+      {
+        "slug": "example-category-2",
+        "name": "Categoría de ejemplo 2",
+        "image": "https://www.example.com/images/catalogue/categories/example-category-2.png",
+        "minPrice": {
+          "amount": 2500,
+          "currency": "EUR",
+          "text": "25 €"
+        },
+        "items": [
+          {
+            "slug": "example-service-4",
+            "categorySlug": "example-category-2",
+            "title": "Servicio de ejemplo 4",
+            "summary": "Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit.",
+            "options": [
+              {
+                "label": "30 minutos",
+                "minutes": 30,
+                "price": {
+                  "amount": 2500,
+                  "currency": "EUR",
+                  "text": "25 €"
+                }
+              },
+              {
+                "label": "60 minutos",
+                "minutes": 60,
+                "price": {
+                  "amount": 4500,
+                  "currency": "EUR",
+                  "text": "45 €"
+                }
+              }
+            ],
+            "sections": [
+              {
+                "heading": "Qué incluye",
+                "paragraphs": [
+                  "Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus."
+                ],
+                "bullets": []
+              },
+              {
+                "heading": "Antes de venir",
+                "paragraphs": [],
+                "bullets": [
+                  "Lorem ipsum dolor sit amet",
+                  "Sed do eiusmod tempor"
+                ]
+              }
+            ],
+            "icon": null,
+            "image": "https://www.example.com/images/catalogue/items/example-service-4/image.png",
+            "atHome": false,
+            "asGift": true
+          },
+          {
+            "slug": "example-service-5",
+            "categorySlug": "example-category-2",
+            "title": "Servicio de ejemplo 5",
+            "summary": "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.",
+            "options": [
+              {
+                "label": "90 minutos",
+                "minutes": 90,
+                "price": {
+                  "amount": 8000,
+                  "currency": "EUR",
+                  "text": "80 €"
+                }
+              }
+            ],
+            "sections": [
+              {
+                "heading": "Qué incluye",
+                "paragraphs": [
+                  "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore."
+                ],
+                "bullets": [
+                  "Consectetur adipiscing elit",
+                  "Ut labore et dolore magna"
+                ]
+              },
+              {
+                "heading": "Conviene saber",
+                "paragraphs": [],
+                "bullets": [
+                  "Quis nostrud exercitation"
+                ]
+              }
+            ],
+            "icon": null,
+            "image": "https://www.example.com/images/catalogue/items/example-service-5/image.png",
+            "atHome": false,
+            "asGift": true
+          }
+        ]
+      },
+      {
+        "slug": "example-category-3",
+        "name": "Categoría de ejemplo 3",
+        "image": "https://www.example.com/images/catalogue/categories/example-category-3.png",
+        "minPrice": {
+          "amount": 3500,
+          "currency": "EUR",
+          "text": "35 €"
+        },
+        "items": [
+          {
+            "slug": "example-service-6",
+            "categorySlug": "example-category-3",
+            "title": "Servicio de ejemplo 6",
+            "summary": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque.",
+            "options": [
+              {
+                "label": "60 minutos",
+                "minutes": 60,
+                "price": {
+                  "amount": 6500,
+                  "currency": "EUR",
+                  "text": "65 €"
+                }
+              },
+              {
+                "label": "90 minutos",
+                "minutes": 90,
+                "price": {
+                  "amount": 9000,
+                  "currency": "EUR",
+                  "text": "90 €"
+                }
+              }
+            ],
+            "sections": [
+              {
+                "heading": "Qué incluye",
+                "paragraphs": [],
+                "bullets": [
+                  "Duis aute irure dolor",
+                  "Excepteur sint occaecat",
+                  "Lorem ipsum dolor sit amet"
+                ]
+              },
+              {
+                "heading": "Antes de venir",
+                "paragraphs": [
+                  "At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis."
+                ],
+                "bullets": []
+              },
+              {
+                "heading": "Conviene saber",
+                "paragraphs": [
+                  "Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit."
+                ],
+                "bullets": []
+              }
+            ],
+            "icon": null,
+            "image": "https://www.example.com/images/catalogue/items/example-service-6/image.png",
+            "atHome": false,
+            "asGift": true
+          },
+          {
+            "slug": "example-service-7",
+            "categorySlug": "example-category-3",
+            "title": "Servicio de ejemplo 7",
+            "summary": "Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur.",
+            "options": [
+              {
+                "label": "30 minutos",
+                "minutes": 30,
+                "price": {
+                  "amount": 3500,
+                  "currency": "EUR",
+                  "text": "35 €"
+                }
+              }
+            ],
+            "sections": [
+              {
+                "heading": "Qué incluye",
+                "paragraphs": [
+                  "Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus."
+                ],
+                "bullets": []
+              },
+              {
+                "heading": "Conviene saber",
+                "paragraphs": [],
+                "bullets": [
+                  "Consectetur adipiscing elit",
+                  "Sed do eiusmod tempor"
+                ]
+              }
+            ],
+            "icon": null,
+            "image": "https://www.example.com/images/catalogue/items/example-service-7/image.png",
+            "atHome": false,
+            "asGift": true
+          }
+        ]
+      }
+    ]
+  }
+}

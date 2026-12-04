@@ -1,0 +1,70 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/bookings/6a1f00000000000000000006",
+    "query": {
+      "token": "00000000-0000-4000-8000-000000000004"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "id": "6a1f00000000000000000006",
+    "status": "pending",
+    "language": "en",
+    "date": "2027-03-01",
+    "time": "09:00",
+    "timeZone": "Europe/Madrid",
+    "startsAt": "2027-03-01T08:00:00.000Z",
+    "endsAt": "2027-03-01T09:00:00.000Z",
+    "minutes": 60,
+    "services": [
+      {
+        "itemSlug": "example-service-1",
+        "itemName": "Example service 1",
+        "minutes": 60,
+        "price": {
+          "amount": 5000,
+          "currency": "EUR",
+          "text": "€50"
+        }
+      }
+    ],
+    "place": {
+      "kind": "shop",
+      "name": "Example Shop",
+      "address": "1 Example Street, 00000 Example Town",
+      "position": {
+        "lat": 40.4168,
+        "lng": -3.7038
+      }
+    },
+    "total": {
+      "amount": 5000,
+      "currency": "EUR",
+      "text": "€50"
+    },
+    "calloutFee": {
+      "amount": 0,
+      "currency": "EUR",
+      "text": "€0"
+    },
+    "deposit": {
+      "amount": 2500,
+      "currency": "EUR",
+      "text": "€25"
+    },
+    "depositPaid": false,
+    "balance": {
+      "amount": 2500,
+      "currency": "EUR",
+      "text": "€25"
+    },
+    "giftCard": null,
+    "memberCode": null,
+    "freeCancellationUntil": "2027-02-28T08:00:00.000Z",
+    "refundOnCancel": false,
+    "cancellation": null,
+    "cancelUrl": "https://www.example.com/reservations/cancel?token=00000000-0000-4000-8000-000000000004",
+    "calendarUrl": "https://www.example.com/api/v1/bookings/6a1f00000000000000000006/calendar.ics?token=00000000-0000-4000-8000-000000000004"
+  }
+}

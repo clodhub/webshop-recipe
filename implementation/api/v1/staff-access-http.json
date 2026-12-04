@@ -1,0 +1,327 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "com.clodhub/staff-access-http",
+    "version": "1.1.0",
+    "description": "Signing staff in with the shop's PINs.",
+    "license": {
+      "name": "Apache-2.0",
+      "identifier": "Apache-2.0"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Where the web shop mounts its routes; another application may mount them elsewhere."
+    }
+  ],
+  "paths": {
+    "/staff/sessions": {
+      "post": {
+        "operationId": "staff-session-create",
+        "summary": "Sign in.",
+        "description": "Send the token as Authorization: Bearer <token> until it expires, and keep `device` for the next sign-in. Wrong PINs are counted per client: an address (an IPv6 address by its /64), or the device a mark from an earlier sign-in names. After five within fifteen minutes that client is refused for the rest of the fifteen minutes (TOO_MANY_ATTEMPTS), right PIN or not. Sign-ins without a mark also share a count per role: after thirty wrong PINs in an hour from every address together, they are refused until the hour ends, while devices with a mark go on.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionRequest"
+              },
+              "examples": {
+                "invalid-pin": {
+                  "value": {
+                    "role": "staff",
+                    "pin": "975310"
+                  }
+                },
+                "staff": {
+                  "value": {
+                    "role": "staff",
+                    "pin": "246813"
+                  }
+                },
+                "too-many-attempts": {
+                  "value": {
+                    "role": "staff",
+                    "pin": "246813",
+                    "device": "DDDDDDDDDDDDDDDDDDDDD1.MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM1"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Made.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffSession"
+                },
+                "examples": {
+                  "staff": {
+                    "value": {
+                      "token": "1795600000.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1",
+                      "role": "staff",
+                      "expiresAt": "2026-12-03T10:00:00.000Z",
+                      "device": "DDDDDDDDDDDDDDDDDDDDD1.MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM1"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "The same session as a cookie, for a browser, and the device's mark as a second cookie.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request cannot be used. Codes: MISSING_FIELDS.",
+            "x-codes": [
+              "MISSING_FIELDS"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended. Codes: INVALID_PIN.",
+            "x-codes": [
+              "INVALID_PIN"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "invalid-pin": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_PIN",
+                        "message": "That PIN is not right."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts. Codes: TOO_MANY_ATTEMPTS.",
+            "x-codes": [
+              "TOO_MANY_ATTEMPTS"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "too-many-attempts": {
+                    "value": {
+                      "error": {
+                        "code": "TOO_MANY_ATTEMPTS",
+                        "message": "Too many wrong PINs from here. Please try again in 15 min."
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until another try may succeed.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not set up on this server. Codes: NOT_CONFIGURED.",
+            "x-codes": [
+              "NOT_CONFIGURED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SessionRequest": {
+        "type": "object",
+        "description": "A sign-in.",
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/StaffRole"
+          },
+          "pin": {
+            "type": "string",
+            "description": "The role's PIN."
+          },
+          "language": {
+            "type": "string",
+            "description": "The language for the texts of the answer, such as en or es; the shop's default language when it is missing or not one of the shop's."
+          },
+          "device": {
+            "type": "string",
+            "description": "The mark `device` of this app's last sign-in for the role, if it has one."
+          }
+        },
+        "required": [
+          "role",
+          "pin"
+        ],
+        "additionalProperties": false
+      },
+      "StaffRole": {
+        "type": "string",
+        "enum": [
+          "admin",
+          "staff"
+        ],
+        "description": "admin: the owner, who may also do what staff do. staff: the desk."
+      },
+      "StaffSession": {
+        "type": "object",
+        "description": "A session.",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The bearer token."
+          },
+          "role": {
+            "$ref": "#/components/schemas/StaffRole"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it ends."
+          },
+          "device": {
+            "type": "string",
+            "description": "The mark of this device for the role, to send as `device` with its next sign-in (a browser gets it as a cookie for the shop's /api routes)."
+          }
+        },
+        "required": [
+          "token",
+          "role",
+          "expiresAt",
+          "device"
+        ],
+        "additionalProperties": false
+      },
+      "Money": {
+        "type": "object",
+        "description": "An amount of money. Clients show `text` and never format money themselves.",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "description": "In the currency's minor unit, such as cents for EUR.",
+            "format": "int64"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "The ISO 4217 code, such as EUR."
+          },
+          "text": {
+            "type": "string",
+            "description": "The amount written out for the asked language, such as 45,00 €."
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorAnswer": {
+        "type": "object",
+        "description": "What every refusal answers.",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorBody": {
+        "type": "object",
+        "description": "A refusal: a code for programs and a text for people.",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string",
+            "description": "The refusal in the asked language, ready to show to the customer or the staff member."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "FAILED",
+          "INVALID_PIN",
+          "MISSING_FIELDS",
+          "NOT_CONFIGURED",
+          "TOO_MANY_ATTEMPTS"
+        ],
+        "description": "The codes of this document's refusals. Each response names the codes it can carry (x-codes)."
+      }
+    },
+    "parameters": {
+      "language": {
+        "name": "language",
+        "in": "query",
+        "required": false,
+        "description": "The language for the texts of the answer; the shop's default language when it is missing or not one of the shop's.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

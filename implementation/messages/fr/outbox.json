@@ -1,0 +1,13 @@
+{
+  "Outbox": {
+    "menu": "E-mails simulés",
+    "title": "E-mails simulés",
+    "intro": "Ce site n'est pas encore en ligne : les e-mails sont conservés ici au lieu d'être envoyés. Le plus récent apparaît en premier, et la liste se vide au redémarrage du serveur.",
+    "empty": "Aucun e-mail pour l'instant.",
+    "failed": "Impossible de charger les e-mails.",
+    "refresh": "Actualiser",
+    "to": "À",
+    "links": "Liens de cet e-mail",
+    "noLinks": "Aucun lien."
+  }
+}

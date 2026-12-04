@@ -1,0 +1,22 @@
+{
+  "Api": {
+    "forbidden": "Nur der Inhaber kann das tun.",
+    "invalidMonth": "Bitte wählen Sie einen Monat.",
+    "scheduleMissing": "Bitte wählen Sie die Öffnungszeiten, die gelten sollen.",
+    "unknownSchedule": "Diese Öffnungszeiten gibt es nicht. Bitte wählen Sie andere.",
+    "invalidDate": "Bitte wählen Sie einen Tag.",
+    "noServices": "Bitte wählen Sie mindestens eine Leistung.",
+    "missingToken": "Der geheime Code fehlt. Bitte verwenden Sie den Link aus Ihrer E-Mail.",
+    "notConfirmed": "Diese Buchung ist noch nicht bestätigt. Sie verfällt von selbst, wenn die Anzahlung nicht bezahlt wird.",
+    "purchaseNotFound": "Wir konnten diesen Kauf nicht finden.",
+    "memberNotFound": "Kein Mitglied hat diesen Code.",
+    "paymentAction": "Bitte wählen Sie Bezahlen oder Abbrechen.",
+    "notSimulated": "Zahlungen auf dieser Website sind echt und können nicht simuliert werden.",
+    "paymentNotFound": "Wir konnten diese Zahlung nicht finden.",
+    "paymentExpired": "Diese Zahlungsseite ist abgelaufen. Bitte beginnen Sie von vorn.",
+    "signInMissing": "Bitte wählen Sie Administrator oder Personal und geben Sie die PIN ein.",
+    "verificationNotConfigured": "Die Bestätigung der E-Mail-Adresse ist auf dieser Website noch nicht eingerichtet.",
+    "redeemAmount": "Ein Betrag kann nur von einem Wertgutschein abgezogen werden und muss größer als null sein.",
+    "balanceTooLow": "Auf dem Gutschein ist nicht mehr so viel übrig."
+  }
+}

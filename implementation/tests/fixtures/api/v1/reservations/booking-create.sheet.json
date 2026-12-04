@@ -1,0 +1,32 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/bookings",
+    "body": {
+      "name": "Sam Example",
+      "phone": "+34 600 000 001",
+      "email": "sheet@example.com",
+      "language": "en",
+      "lines": [
+        {
+          "itemSlug": "example-service-1",
+          "minutes": 60
+        }
+      ],
+      "date": "2027-03-02",
+      "time": "09:00",
+      "payment": "sheet",
+      "sheetApiVersion": "2020-08-27"
+    }
+  },
+  "status": 201,
+  "answer": {
+    "id": "6a1f00000000000000000008",
+    "token": "00000000-0000-4000-8000-000000000006",
+    "status": "pending",
+    "payment": {
+      "kind": "simulated",
+      "id": "pi_sim_000000000000000000000003"
+    }
+  }
+}

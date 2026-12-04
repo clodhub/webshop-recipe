@@ -1,0 +1,13 @@
+{
+  "Admin": {
+    "checking": "Checking access…",
+    "adminPin": "Admin PIN",
+    "staffPin": "Staff PIN",
+    "enter": "Enter",
+    "pinWrong": "That PIN is not right.",
+    "pinNotConfigured": "Sign-in is not set up for this site yet. The owner sets the PIN and the session secret in the server's environment.",
+    "pinTooMany": "Too many wrong PINs from here. Please try again in {minutes} min.",
+    "pinFailed": "The sign-in did not work. Please try again.",
+    "signOut": "Sign out"
+  }
+}

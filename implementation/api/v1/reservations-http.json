@@ -1,0 +1,2622 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "com.clodhub/reservations-http",
+    "version": "1.1.0",
+    "description": "Bookings: free times, the price of a booking, booking, a booking's state, cancelling, and the booking as a calendar file. A booking is reached by its id and its token, the customer's cancel secret.",
+    "license": {
+      "name": "Apache-2.0",
+      "identifier": "Apache-2.0"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Where the web shop mounts its routes; another application may mount them elsewhere."
+    }
+  ],
+  "paths": {
+    "/availability": {
+      "get": {
+        "operationId": "availability-get",
+        "summary": "The free start times of one day.",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "description": "The day, YYYY-MM-DD on the shop's clock.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "minutes",
+            "in": "query",
+            "required": true,
+            "description": "The booking's whole length in minutes.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "travel",
+            "in": "query",
+            "required": false,
+            "description": "true for a visit at the customer's home, which keeps travel time free around it.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Availability"
+                },
+                "examples": {
+                  "day": {
+                    "value": {
+                      "date": "2027-03-01",
+                      "minutes": 60,
+                      "travel": false,
+                      "timeZone": "Europe/Madrid",
+                      "slots": [
+                        {
+                          "time": "09:00",
+                          "endTime": "10:00",
+                          "startsAt": "2027-03-01T08:00:00.000Z",
+                          "endsAt": "2027-03-01T09:00:00.000Z"
+                        },
+                        {
+                          "time": "09:30",
+                          "endTime": "10:30",
+                          "startsAt": "2027-03-01T08:30:00.000Z",
+                          "endsAt": "2027-03-01T09:30:00.000Z"
+                        },
+                        {
+                          "time": "10:00",
+                          "endTime": "11:00",
+                          "startsAt": "2027-03-01T09:00:00.000Z",
+                          "endsAt": "2027-03-01T10:00:00.000Z"
+                        },
+                        {
+                          "time": "10:30",
+                          "endTime": "11:30",
+                          "startsAt": "2027-03-01T09:30:00.000Z",
+                          "endsAt": "2027-03-01T10:30:00.000Z"
+                        },
+                        {
+                          "time": "11:00",
+                          "endTime": "12:00",
+                          "startsAt": "2027-03-01T10:00:00.000Z",
+                          "endsAt": "2027-03-01T11:00:00.000Z"
+                        },
+                        {
+                          "time": "11:30",
+                          "endTime": "12:30",
+                          "startsAt": "2027-03-01T10:30:00.000Z",
+                          "endsAt": "2027-03-01T11:30:00.000Z"
+                        },
+                        {
+                          "time": "12:00",
+                          "endTime": "13:00",
+                          "startsAt": "2027-03-01T11:00:00.000Z",
+                          "endsAt": "2027-03-01T12:00:00.000Z"
+                        },
+                        {
+                          "time": "15:00",
+                          "endTime": "16:00",
+                          "startsAt": "2027-03-01T14:00:00.000Z",
+                          "endsAt": "2027-03-01T15:00:00.000Z"
+                        },
+                        {
+                          "time": "15:30",
+                          "endTime": "16:30",
+                          "startsAt": "2027-03-01T14:30:00.000Z",
+                          "endsAt": "2027-03-01T15:30:00.000Z"
+                        },
+                        {
+                          "time": "16:00",
+                          "endTime": "17:00",
+                          "startsAt": "2027-03-01T15:00:00.000Z",
+                          "endsAt": "2027-03-01T16:00:00.000Z"
+                        },
+                        {
+                          "time": "16:30",
+                          "endTime": "17:30",
+                          "startsAt": "2027-03-01T15:30:00.000Z",
+                          "endsAt": "2027-03-01T16:30:00.000Z"
+                        },
+                        {
+                          "time": "17:00",
+                          "endTime": "18:00",
+                          "startsAt": "2027-03-01T16:00:00.000Z",
+                          "endsAt": "2027-03-01T17:00:00.000Z"
+                        },
+                        {
+                          "time": "17:30",
+                          "endTime": "18:30",
+                          "startsAt": "2027-03-01T16:30:00.000Z",
+                          "endsAt": "2027-03-01T17:30:00.000Z"
+                        },
+                        {
+                          "time": "18:00",
+                          "endTime": "19:00",
+                          "startsAt": "2027-03-01T17:00:00.000Z",
+                          "endsAt": "2027-03-01T18:00:00.000Z"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request cannot be used. Codes: INVALID_DATE, INVALID_DURATION, TOO_SOON.",
+            "x-codes": [
+              "INVALID_DATE",
+              "INVALID_DURATION",
+              "TOO_SOON"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "invalid-duration": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_DURATION",
+                        "message": "This booking is too short or too long to book online. Please change the services."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_OFFERED.",
+            "x-codes": [
+              "NOT_OFFERED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookings/quote": {
+      "post": {
+        "operationId": "booking-quote",
+        "summary": "What a booking would cost.",
+        "description": "Prices the lines as POST /bookings would: member prices with a valid member code, the call-out fee of a home visit within the area, a gift card's value, the deposit and the balance. It checks no free times.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteRequest"
+              },
+              "examples": {
+                "deposit": {
+                  "value": {
+                    "language": "en",
+                    "lines": [
+                      {
+                        "itemSlug": "example-service-1",
+                        "minutes": 60
+                      }
+                    ],
+                    "date": "2027-03-01",
+                    "time": "09:00"
+                  }
+                },
+                "home-visit": {
+                  "value": {
+                    "language": "en",
+                    "lines": [
+                      {
+                        "itemSlug": "example-service-1",
+                        "minutes": 60
+                      }
+                    ],
+                    "homeVisit": {
+                      "lat": 40.4268,
+                      "lng": -3.6838
+                    }
+                  }
+                },
+                "member": {
+                  "value": {
+                    "language": "en",
+                    "lines": [
+                      {
+                        "itemSlug": "example-service-1",
+                        "minutes": 60
+                      }
+                    ],
+                    "memberCode": "test-code-adab"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                },
+                "examples": {
+                  "deposit": {
+                    "value": {
+                      "lines": [
+                        {
+                          "itemSlug": "example-service-1",
+                          "itemName": "Example service 1",
+                          "minutes": 60,
+                          "listPrice": {
+                            "amount": 5000,
+                            "currency": "EUR",
+                            "text": "€50"
+                          },
+                          "price": {
+                            "amount": 5000,
+                            "currency": "EUR",
+                            "text": "€50"
+                          },
+                          "available": true
+                        }
+                      ],
+                      "minutes": 60,
+                      "subtotal": {
+                        "amount": 5000,
+                        "currency": "EUR",
+                        "text": "€50"
+                      },
+                      "calloutFee": {
+                        "amount": 0,
+                        "currency": "EUR",
+                        "text": "€0"
+                      },
+                      "total": {
+                        "amount": 5000,
+                        "currency": "EUR",
+                        "text": "€50"
+                      },
+                      "member": {
+                        "status": "none",
+                        "saving": {
+                          "amount": 0,
+                          "currency": "EUR",
+                          "text": "€0"
+                        }
+                      },
+                      "giftCard": {
+                        "status": "none",
+                        "value": {
+                          "amount": 0,
+                          "currency": "EUR",
+                          "text": "€0"
+                        }
+                      },
+                      "deposit": {
+                        "amount": 2500,
+                        "currency": "EUR",
+                        "text": "€25"
+                      },
+                      "balance": {
+                        "amount": 2500,
+                        "currency": "EUR",
+                        "text": "€25"
+                      },
+                      "depositPercent": 50,
+                      "homeVisit": {
+                        "status": "none",
+                        "distanceKm": null
+                      },
+                      "freeCancellationUntil": "2027-02-28T08:00:00.000Z"
+                    }
+                  },
+                  "home-visit": {
+                    "value": {
+                      "lines": [
+                        {
+                          "itemSlug": "example-service-1",
+                          "itemName": "Example service 1",
+                          "minutes": 60,
+                          "listPrice": {
+                            "amount": 5000,
+                            "currency": "EUR",
+                            "text": "€50"
+                          },
+                          "price": {
+                            "amount": 5000,
+                            "currency": "EUR",
+                            "text": "€50"
+                          },
+                          "available": true
+                        }
+                      ],
+                      "minutes": 60,
+                      "subtotal": {
+                        "amount": 5000,
+                        "currency": "EUR",
+                        "text": "€50"
+                      },
+                      "calloutFee": {
+                        "amount": 5000,
+                        "currency": "EUR",
+                        "text": "€50"
+                      },
+                      "total": {
+                        "amount": 10000,
+                        "currency": "EUR",
+                        "text": "€100"
+                      },
+                      "member": {
+                        "status": "none",
+                        "saving": {
+                          "amount": 0,
+                          "currency": "EUR",
+                          "text": "€0"
+                        }
+                      },
+                      "giftCard": {
+                        "status": "none",
+                        "value": {
+                          "amount": 0,
+                          "currency": "EUR",
+                          "text": "€0"
+                        }
+                      },
+                      "deposit": {
+                        "amount": 5000,
+                        "currency": "EUR",
+                        "text": "€50"
+                      },
+                      "balance": {
+                        "amount": 5000,
+                        "currency": "EUR",
+                        "text": "€50"
+                      },
+                      "depositPercent": 50,
+                      "homeVisit": {
+                        "status": "inside",
+                        "distanceKm": 2.0255369610088065
+                      },
+                      "freeCancellationUntil": null
+                    }
+                  },
+                  "member": {
+                    "value": {
+                      "lines": [
+                        {
+                          "itemSlug": "example-service-1",
+                          "itemName": "Example service 1",
+                          "minutes": 60,
+                          "listPrice": {
+                            "amount": 5000,
+                            "currency": "EUR",
+                            "text": "€50"
+                          },
+                          "price": {
+                            "amount": 4000,
+                            "currency": "EUR",
+                            "text": "€40"
+                          },
+                          "available": true
+                        }
+                      ],
+                      "minutes": 60,
+                      "subtotal": {
+                        "amount": 5000,
+                        "currency": "EUR",
+                        "text": "€50"
+                      },
+                      "calloutFee": {
+                        "amount": 0,
+                        "currency": "EUR",
+                        "text": "€0"
+                      },
+                      "total": {
+                        "amount": 4000,
+                        "currency": "EUR",
+                        "text": "€40"
+                      },
+                      "member": {
+                        "status": "applied",
+                        "saving": {
+                          "amount": 1000,
+                          "currency": "EUR",
+                          "text": "€10"
+                        }
+                      },
+                      "giftCard": {
+                        "status": "none",
+                        "value": {
+                          "amount": 0,
+                          "currency": "EUR",
+                          "text": "€0"
+                        }
+                      },
+                      "deposit": {
+                        "amount": 2000,
+                        "currency": "EUR",
+                        "text": "€20"
+                      },
+                      "balance": {
+                        "amount": 2000,
+                        "currency": "EUR",
+                        "text": "€20"
+                      },
+                      "depositPercent": 50,
+                      "homeVisit": {
+                        "status": "none",
+                        "distanceKm": null
+                      },
+                      "freeCancellationUntil": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request cannot be used. Codes: MISSING_FIELDS.",
+            "x-codes": [
+              "MISSING_FIELDS"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_OFFERED.",
+            "x-codes": [
+              "NOT_OFFERED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookings": {
+      "post": {
+        "operationId": "booking-create",
+        "summary": "Book.",
+        "description": "A booking with a deposit waits for its payment (status pending); one with nothing to pay is confirmed at once (payment null). On a live site the deposit is paid on the provider's page (checkout) or in the app's payment sheet (sheet); while the site is not live every payment is simulated, a sheet's as a payment the app's simulated sheet settles with POST /payments/{id}/simulate. A booking with nothing to pay needs its customer's address confirmed: the verificationToken of POST /email-verifications/confirm for its email (a browser's cookie holds the same token), else EMAIL_NOT_VERIFIED. A client makes at most ten booking requests an hour, counted by its address (an IPv6 address by its /64): the next answers TOO_MANY_REQUESTS with Retry-After.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingRequest"
+              },
+              "examples": {
+                "closed-day": {
+                  "value": {
+                    "name": "Sam Example",
+                    "phone": "+34 600 000 001",
+                    "email": "closed@example.com",
+                    "language": "es",
+                    "lines": [
+                      {
+                        "itemSlug": "example-service-1",
+                        "minutes": 60
+                      }
+                    ],
+                    "date": "2027-03-07",
+                    "time": "10:00"
+                  }
+                },
+                "deposit": {
+                  "value": {
+                    "name": "Sam Example",
+                    "phone": "+34 600 000 001",
+                    "email": "deposit@example.com",
+                    "language": "en",
+                    "lines": [
+                      {
+                        "itemSlug": "example-service-1",
+                        "minutes": 60
+                      }
+                    ],
+                    "date": "2027-03-01",
+                    "time": "09:00"
+                  }
+                },
+                "email-not-verified": {
+                  "value": {
+                    "name": "Sam Example",
+                    "phone": "+34 600 000 001",
+                    "email": "treat@example.com",
+                    "language": "en",
+                    "lines": [
+                      {
+                        "itemSlug": "example-service-1",
+                        "minutes": 60
+                      }
+                    ],
+                    "date": "2027-03-04",
+                    "time": "09:00",
+                    "giftCardCode": "TEST-CODE-AEAB"
+                  }
+                },
+                "gift-card": {
+                  "value": {
+                    "name": "Sam Example",
+                    "phone": "+34 600 000 001",
+                    "email": "treat@example.com",
+                    "language": "en",
+                    "lines": [
+                      {
+                        "itemSlug": "example-service-1",
+                        "minutes": 60
+                      }
+                    ],
+                    "date": "2027-03-04",
+                    "time": "09:00",
+                    "giftCardCode": "TEST-CODE-AEAB",
+                    "verificationToken": "YnV5ZXJAZXhhbXBsZS5jb20.1795601800.VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV2"
+                  }
+                },
+                "refused": {
+                  "value": {
+                    "name": "Sam Example",
+                    "phone": "+34 600 000 001",
+                    "email": "bot@example.com",
+                    "language": "en",
+                    "lines": [
+                      {
+                        "itemSlug": "example-service-1",
+                        "minutes": 60
+                      }
+                    ],
+                    "date": "2027-03-02",
+                    "time": "09:00",
+                    "honeypot": "filled"
+                  }
+                },
+                "sheet": {
+                  "value": {
+                    "name": "Sam Example",
+                    "phone": "+34 600 000 001",
+                    "email": "sheet@example.com",
+                    "language": "en",
+                    "lines": [
+                      {
+                        "itemSlug": "example-service-1",
+                        "minutes": 60
+                      }
+                    ],
+                    "date": "2027-03-02",
+                    "time": "09:00",
+                    "payment": "sheet",
+                    "sheetApiVersion": "2020-08-27"
+                  }
+                },
+                "slot-taken": {
+                  "value": {
+                    "name": "Sam Example",
+                    "phone": "+34 600 000 001",
+                    "email": "taken@example.com",
+                    "language": "en",
+                    "lines": [
+                      {
+                        "itemSlug": "example-service-1",
+                        "minutes": 60
+                      }
+                    ],
+                    "date": "2027-03-01",
+                    "time": "09:00"
+                  }
+                },
+                "too-many-requests": {
+                  "value": {
+                    "name": "Sam Example",
+                    "phone": "+34 600 000 001",
+                    "email": "limit@example.com",
+                    "language": "en",
+                    "lines": [
+                      {
+                        "itemSlug": "example-service-1",
+                        "minutes": 60
+                      }
+                    ],
+                    "date": "2027-03-03",
+                    "time": "09:00"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Made.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingCreated"
+                },
+                "examples": {
+                  "deposit": {
+                    "value": {
+                      "id": "6a1f00000000000000000006",
+                      "token": "00000000-0000-4000-8000-000000000004",
+                      "status": "pending",
+                      "payment": {
+                        "kind": "simulated",
+                        "id": "cs_sim_000000000000000000000004"
+                      }
+                    }
+                  },
+                  "gift-card": {
+                    "value": {
+                      "id": "6a1f00000000000000000007",
+                      "token": "00000000-0000-4000-8000-000000000005",
+                      "status": "confirmed",
+                      "payment": null
+                    }
+                  },
+                  "sheet": {
+                    "value": {
+                      "id": "6a1f00000000000000000008",
+                      "token": "00000000-0000-4000-8000-000000000006",
+                      "status": "pending",
+                      "payment": {
+                        "kind": "simulated",
+                        "id": "pi_sim_000000000000000000000003"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request cannot be used. Codes: MISSING_FIELDS, INVALID_EMAIL, TOO_LONG, INVALID_FORMAT, TOO_SOON, CLOSED_DAY, OUTSIDE_HOURS, INVALID_DURATION, HOME_VISIT_INELIGIBLE, HOME_VISIT_TOO_SHORT, OUTSIDE_AREA, MEMBER_CODE_INVALID, GIFT_CARD_INVALID, GIFT_CARD_IN_USE, GIFT_CARD_NOT_APPLICABLE, UNKNOWN_ITEM, REFUSED.",
+            "x-codes": [
+              "MISSING_FIELDS",
+              "INVALID_EMAIL",
+              "TOO_LONG",
+              "INVALID_FORMAT",
+              "TOO_SOON",
+              "CLOSED_DAY",
+              "OUTSIDE_HOURS",
+              "INVALID_DURATION",
+              "HOME_VISIT_INELIGIBLE",
+              "HOME_VISIT_TOO_SHORT",
+              "OUTSIDE_AREA",
+              "MEMBER_CODE_INVALID",
+              "GIFT_CARD_INVALID",
+              "GIFT_CARD_IN_USE",
+              "GIFT_CARD_NOT_APPLICABLE",
+              "UNKNOWN_ITEM",
+              "REFUSED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "closed-day": {
+                    "value": {
+                      "error": {
+                        "code": "CLOSED_DAY",
+                        "message": "Ese día está cerrado. Elige otro día, por favor."
+                      }
+                    }
+                  },
+                  "refused": {
+                    "value": {
+                      "error": {
+                        "code": "REFUSED",
+                        "message": "Your booking did not go through. Try again, or get in touch with us."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The booking has nothing to pay and its customer's address is not confirmed. Codes: EMAIL_NOT_VERIFIED.",
+            "x-codes": [
+              "EMAIL_NOT_VERIFIED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "email-not-verified": {
+                    "value": {
+                      "error": {
+                        "code": "EMAIL_NOT_VERIFIED",
+                        "message": "Please confirm your email address first."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_OFFERED.",
+            "x-codes": [
+              "NOT_OFFERED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Taken by someone else. Codes: SLOT_TAKEN.",
+            "x-codes": [
+              "SLOT_TAKEN"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "slot-taken": {
+                    "value": {
+                      "error": {
+                        "code": "SLOT_TAKEN",
+                        "message": "Someone else has just taken that time. Please choose another one."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many booking requests from this client. Codes: TOO_MANY_REQUESTS.",
+            "x-codes": [
+              "TOO_MANY_REQUESTS"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "too-many-requests": {
+                    "value": {
+                      "error": {
+                        "code": "TOO_MANY_REQUESTS",
+                        "message": "Too many bookings were made from your connection. Please try again in 60 min."
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until another try may succeed.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: CHECKOUT_FAILED, FAILED.",
+            "x-codes": [
+              "CHECKOUT_FAILED",
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookings/{id}": {
+      "get": {
+        "operationId": "booking-get",
+        "summary": "A booking.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The booking's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "description": "The booking's token.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                },
+                "examples": {
+                  "cancelled": {
+                    "value": {
+                      "id": "6a1f00000000000000000006",
+                      "status": "cancelled",
+                      "language": "en",
+                      "date": "2027-03-01",
+                      "time": "09:00",
+                      "timeZone": "Europe/Madrid",
+                      "startsAt": "2027-03-01T08:00:00.000Z",
+                      "endsAt": "2027-03-01T09:00:00.000Z",
+                      "minutes": 60,
+                      "services": [
+                        {
+                          "itemSlug": "example-service-1",
+                          "itemName": "Example service 1",
+                          "minutes": 60,
+                          "price": {
+                            "amount": 5000,
+                            "currency": "EUR",
+                            "text": "€50"
+                          }
+                        }
+                      ],
+                      "place": {
+                        "kind": "shop",
+                        "name": "Example Shop",
+                        "address": "1 Example Street, 00000 Example Town",
+                        "position": {
+                          "lat": 40.4168,
+                          "lng": -3.7038
+                        }
+                      },
+                      "total": {
+                        "amount": 5000,
+                        "currency": "EUR",
+                        "text": "€50"
+                      },
+                      "calloutFee": {
+                        "amount": 0,
+                        "currency": "EUR",
+                        "text": "€0"
+                      },
+                      "deposit": {
+                        "amount": 2500,
+                        "currency": "EUR",
+                        "text": "€25"
+                      },
+                      "depositPaid": true,
+                      "balance": {
+                        "amount": 2500,
+                        "currency": "EUR",
+                        "text": "€25"
+                      },
+                      "giftCard": null,
+                      "memberCode": null,
+                      "freeCancellationUntil": "2027-02-28T08:00:00.000Z",
+                      "refundOnCancel": false,
+                      "cancellation": {
+                        "at": "2026-11-26T10:00:00.000Z",
+                        "by": "customer",
+                        "reason": null,
+                        "refund": "refunded"
+                      },
+                      "cancelUrl": "https://www.example.com/reservations/cancel?token=00000000-0000-4000-8000-000000000004",
+                      "calendarUrl": "https://www.example.com/api/v1/bookings/6a1f00000000000000000006/calendar.ics?token=00000000-0000-4000-8000-000000000004"
+                    }
+                  },
+                  "confirmed": {
+                    "value": {
+                      "id": "6a1f00000000000000000006",
+                      "status": "confirmed",
+                      "language": "en",
+                      "date": "2027-03-01",
+                      "time": "09:00",
+                      "timeZone": "Europe/Madrid",
+                      "startsAt": "2027-03-01T08:00:00.000Z",
+                      "endsAt": "2027-03-01T09:00:00.000Z",
+                      "minutes": 60,
+                      "services": [
+                        {
+                          "itemSlug": "example-service-1",
+                          "itemName": "Servicio de ejemplo 1",
+                          "minutes": 60,
+                          "price": {
+                            "amount": 5000,
+                            "currency": "EUR",
+                            "text": "50 €"
+                          }
+                        }
+                      ],
+                      "place": {
+                        "kind": "shop",
+                        "name": "Example Shop",
+                        "address": "1 Example Street, 00000 Example Town",
+                        "position": {
+                          "lat": 40.4168,
+                          "lng": -3.7038
+                        }
+                      },
+                      "total": {
+                        "amount": 5000,
+                        "currency": "EUR",
+                        "text": "50 €"
+                      },
+                      "calloutFee": {
+                        "amount": 0,
+                        "currency": "EUR",
+                        "text": "0 €"
+                      },
+                      "deposit": {
+                        "amount": 2500,
+                        "currency": "EUR",
+                        "text": "25 €"
+                      },
+                      "depositPaid": true,
+                      "balance": {
+                        "amount": 2500,
+                        "currency": "EUR",
+                        "text": "25 €"
+                      },
+                      "giftCard": null,
+                      "memberCode": null,
+                      "freeCancellationUntil": "2027-02-28T08:00:00.000Z",
+                      "refundOnCancel": true,
+                      "cancellation": null,
+                      "cancelUrl": "https://www.example.com/reservations/cancel?token=00000000-0000-4000-8000-000000000004",
+                      "calendarUrl": "https://www.example.com/api/v1/bookings/6a1f00000000000000000006/calendar.ics?token=00000000-0000-4000-8000-000000000004"
+                    }
+                  },
+                  "home-visit": {
+                    "value": {
+                      "id": "6a1f00000000000000000009",
+                      "status": "confirmed",
+                      "language": "en",
+                      "date": "2027-03-03",
+                      "time": "09:00",
+                      "timeZone": "Europe/Madrid",
+                      "startsAt": "2027-03-03T08:00:00.000Z",
+                      "endsAt": "2027-03-03T09:00:00.000Z",
+                      "minutes": 60,
+                      "services": [
+                        {
+                          "itemSlug": "example-service-1",
+                          "itemName": "Example service 1",
+                          "minutes": 60,
+                          "price": {
+                            "amount": 5000,
+                            "currency": "EUR",
+                            "text": "€50"
+                          }
+                        }
+                      ],
+                      "place": {
+                        "kind": "home",
+                        "street": "Calle Mayor 1",
+                        "city": "Madrid",
+                        "postalCode": "28013",
+                        "notes": "Second floor",
+                        "position": {
+                          "lat": 40.4268,
+                          "lng": -3.6838
+                        },
+                        "distanceKm": 2.0255369610088065
+                      },
+                      "total": {
+                        "amount": 10000,
+                        "currency": "EUR",
+                        "text": "€100"
+                      },
+                      "calloutFee": {
+                        "amount": 5000,
+                        "currency": "EUR",
+                        "text": "€50"
+                      },
+                      "deposit": {
+                        "amount": 5000,
+                        "currency": "EUR",
+                        "text": "€50"
+                      },
+                      "depositPaid": true,
+                      "balance": {
+                        "amount": 5000,
+                        "currency": "EUR",
+                        "text": "€50"
+                      },
+                      "giftCard": null,
+                      "memberCode": null,
+                      "freeCancellationUntil": "2027-03-02T08:00:00.000Z",
+                      "refundOnCancel": true,
+                      "cancellation": null,
+                      "cancelUrl": "https://www.example.com/reservations/cancel?token=00000000-0000-4000-8000-000000000007",
+                      "calendarUrl": "https://www.example.com/api/v1/bookings/6a1f00000000000000000009/calendar.ics?token=00000000-0000-4000-8000-000000000007"
+                    }
+                  },
+                  "pending": {
+                    "value": {
+                      "id": "6a1f00000000000000000006",
+                      "status": "pending",
+                      "language": "en",
+                      "date": "2027-03-01",
+                      "time": "09:00",
+                      "timeZone": "Europe/Madrid",
+                      "startsAt": "2027-03-01T08:00:00.000Z",
+                      "endsAt": "2027-03-01T09:00:00.000Z",
+                      "minutes": 60,
+                      "services": [
+                        {
+                          "itemSlug": "example-service-1",
+                          "itemName": "Example service 1",
+                          "minutes": 60,
+                          "price": {
+                            "amount": 5000,
+                            "currency": "EUR",
+                            "text": "€50"
+                          }
+                        }
+                      ],
+                      "place": {
+                        "kind": "shop",
+                        "name": "Example Shop",
+                        "address": "1 Example Street, 00000 Example Town",
+                        "position": {
+                          "lat": 40.4168,
+                          "lng": -3.7038
+                        }
+                      },
+                      "total": {
+                        "amount": 5000,
+                        "currency": "EUR",
+                        "text": "€50"
+                      },
+                      "calloutFee": {
+                        "amount": 0,
+                        "currency": "EUR",
+                        "text": "€0"
+                      },
+                      "deposit": {
+                        "amount": 2500,
+                        "currency": "EUR",
+                        "text": "€25"
+                      },
+                      "depositPaid": false,
+                      "balance": {
+                        "amount": 2500,
+                        "currency": "EUR",
+                        "text": "€25"
+                      },
+                      "giftCard": null,
+                      "memberCode": null,
+                      "freeCancellationUntil": "2027-02-28T08:00:00.000Z",
+                      "refundOnCancel": false,
+                      "cancellation": null,
+                      "cancelUrl": "https://www.example.com/reservations/cancel?token=00000000-0000-4000-8000-000000000004",
+                      "calendarUrl": "https://www.example.com/api/v1/bookings/6a1f00000000000000000006/calendar.ics?token=00000000-0000-4000-8000-000000000004"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request cannot be used. Codes: MISSING_TOKEN.",
+            "x-codes": [
+              "MISSING_TOKEN"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_FOUND, NOT_OFFERED.",
+            "x-codes": [
+              "NOT_FOUND",
+              "NOT_OFFERED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "not-found": {
+                    "value": {
+                      "error": {
+                        "code": "NOT_FOUND",
+                        "message": "We could not find this booking. It may not have been confirmed."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookings/{id}/cancel": {
+      "post": {
+        "operationId": "booking-cancel",
+        "summary": "Cancel a booking.",
+        "description": "Before the free cancellation time ends the deposit is refunded; after it, it is kept. A booking still waiting for its deposit cannot be cancelled (NOT_CONFIRMED): it ends by itself when the payment page expires.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The booking's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelRequest"
+              },
+              "examples": {
+                "already-cancelled": {
+                  "value": {
+                    "token": "00000000-0000-4000-8000-000000000004"
+                  }
+                },
+                "not-confirmed": {
+                  "value": {
+                    "token": "00000000-0000-4000-8000-000000000004"
+                  }
+                },
+                "refunded": {
+                  "value": {
+                    "token": "00000000-0000-4000-8000-000000000004",
+                    "language": "en"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingCancelled"
+                },
+                "examples": {
+                  "refunded": {
+                    "value": {
+                      "id": "6a1f00000000000000000006",
+                      "status": "cancelled",
+                      "refund": {
+                        "status": "refunded",
+                        "amount": {
+                          "amount": 2500,
+                          "currency": "EUR",
+                          "text": "€25"
+                        }
+                      },
+                      "giftCardConsumed": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request cannot be used. Codes: MISSING_TOKEN, NOT_CONFIRMED, ALREADY_CANCELLED, ALREADY_COMPLETED.",
+            "x-codes": [
+              "MISSING_TOKEN",
+              "NOT_CONFIRMED",
+              "ALREADY_CANCELLED",
+              "ALREADY_COMPLETED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "already-cancelled": {
+                    "value": {
+                      "error": {
+                        "code": "ALREADY_CANCELLED",
+                        "message": "This booking was already cancelled."
+                      }
+                    }
+                  },
+                  "not-confirmed": {
+                    "value": {
+                      "error": {
+                        "code": "NOT_CONFIRMED",
+                        "message": "This booking is not confirmed yet. It ends by itself if the deposit is not paid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_FOUND, NOT_OFFERED.",
+            "x-codes": [
+              "NOT_FOUND",
+              "NOT_OFFERED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bookings/{id}/calendar.ics": {
+      "get": {
+        "operationId": "booking-calendar",
+        "summary": "The booking as a calendar file (iCalendar).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The booking's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "description": "The booking's token.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "text/calendar": {
+                "schema": {
+                  "type": "string"
+                },
+                "examples": {
+                  "confirmed": {
+                    "value": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//clodhub//webshop//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nBEGIN:VEVENT\r\nUID:6a1f00000000000000000006@www.example.com\r\nDTSTAMP:20261126T100000Z\r\nDTSTART:20270301T080000Z\r\nDTEND:20270301T090000Z\r\nSUMMARY:Example service 1 - Example Shop\r\nLOCATION:Example Shop\\, 1 Example Street\\, 00000 Example Town\r\nDESCRIPTION:Example service 1 (60 min)\r\nSTATUS:CONFIRMED\r\nSEQUENCE:0\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request cannot be used. Codes: MISSING_TOKEN.",
+            "x-codes": [
+              "MISSING_TOKEN"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_FOUND, NOT_OFFERED.",
+            "x-codes": [
+              "NOT_FOUND",
+              "NOT_OFFERED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Availability": {
+        "type": "object",
+        "description": "The free start times of one day.",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The day."
+          },
+          "minutes": {
+            "type": "integer",
+            "description": "The length asked for.",
+            "minimum": 1
+          },
+          "travel": {
+            "type": "boolean",
+            "description": "Whether travel time was kept free."
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "The shop's IANA time zone."
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Slot"
+            },
+            "description": "Free starts, earliest first."
+          }
+        },
+        "required": [
+          "date",
+          "minutes",
+          "travel",
+          "timeZone",
+          "slots"
+        ],
+        "additionalProperties": false
+      },
+      "Slot": {
+        "type": "object",
+        "description": "A free start.",
+        "properties": {
+          "time": {
+            "type": "string",
+            "pattern": "^[0-2][0-9]:[0-5][0-9]$",
+            "description": "The start, HH:MM on the shop's clock."
+          },
+          "endTime": {
+            "type": "string",
+            "pattern": "^[0-2][0-9]:[0-5][0-9]$",
+            "description": "The end, HH:MM on the shop's clock."
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The start as an instant."
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The end as an instant."
+          }
+        },
+        "required": [
+          "time",
+          "endTime",
+          "startsAt",
+          "endsAt"
+        ],
+        "additionalProperties": false
+      },
+      "BookingLine": {
+        "type": "object",
+        "description": "One service of a booking.",
+        "properties": {
+          "itemSlug": {
+            "type": "string",
+            "description": "An item's slug, as the catalogue gives it."
+          },
+          "minutes": {
+            "type": "integer",
+            "description": "The option's length.",
+            "minimum": 1
+          },
+          "categorySlug": {
+            "type": "string",
+            "description": "The item's category, when the client knows it."
+          }
+        },
+        "required": [
+          "itemSlug",
+          "minutes"
+        ],
+        "additionalProperties": false
+      },
+      "Position": {
+        "type": "object",
+        "description": "A point on the map.",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "description": "Latitude in degrees."
+          },
+          "lng": {
+            "type": "number",
+            "description": "Longitude in degrees."
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "additionalProperties": false
+      },
+      "HomeAddress": {
+        "type": "object",
+        "description": "Where a home visit is.",
+        "properties": {
+          "street": {
+            "type": "string",
+            "description": "Street and number."
+          },
+          "city": {
+            "type": "string",
+            "description": "Town or city."
+          },
+          "postalCode": {
+            "type": "string",
+            "description": "Postal code."
+          },
+          "notes": {
+            "type": "string",
+            "description": "Directions for the visit; may be empty."
+          },
+          "lat": {
+            "type": "number",
+            "description": "Latitude of the visit."
+          },
+          "lng": {
+            "type": "number",
+            "description": "Longitude of the visit."
+          }
+        },
+        "required": [
+          "street",
+          "city",
+          "postalCode",
+          "notes",
+          "lat",
+          "lng"
+        ],
+        "additionalProperties": false
+      },
+      "QuoteRequest": {
+        "type": "object",
+        "description": "What the customer has chosen so far.",
+        "properties": {
+          "language": {
+            "type": "string",
+            "description": "The language for the texts of the answer, such as en or es; the shop's default language when it is missing or not one of the shop's."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookingLine"
+            },
+            "description": "The services, in the order they are done."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The day, for the free cancellation time."
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^[0-2][0-9]:[0-5][0-9]$",
+            "description": "The start, for the free cancellation time."
+          },
+          "homeVisit": {
+            "$ref": "#/components/schemas/Position",
+            "description": "The visit's point, for a home visit; left out otherwise."
+          },
+          "memberCode": {
+            "type": "string",
+            "description": "A member code."
+          },
+          "giftCardCode": {
+            "type": "string",
+            "description": "A gift card's code."
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "additionalProperties": false
+      },
+      "Quote": {
+        "type": "object",
+        "description": "The price of a booking.",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuoteLine"
+            },
+            "description": "Each service and its price."
+          },
+          "minutes": {
+            "type": "integer",
+            "description": "The whole length, with the breaks between services."
+          },
+          "subtotal": {
+            "$ref": "#/components/schemas/Money",
+            "description": "The services at their list prices."
+          },
+          "calloutFee": {
+            "$ref": "#/components/schemas/Money",
+            "description": "The home visit's fee; 0 when there is none."
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money",
+            "description": "What the booking costs: the services at the customer's prices, and the call-out fee."
+          },
+          "member": {
+            "$ref": "#/components/schemas/MemberDiscount"
+          },
+          "giftCard": {
+            "$ref": "#/components/schemas/GiftCardDiscount"
+          },
+          "deposit": {
+            "$ref": "#/components/schemas/Money",
+            "description": "What is paid online now."
+          },
+          "balance": {
+            "$ref": "#/components/schemas/Money",
+            "description": "What is paid at the appointment."
+          },
+          "depositPercent": {
+            "type": "integer",
+            "description": "The share of the total paid online."
+          },
+          "homeVisit": {
+            "$ref": "#/components/schemas/HomeVisitQuote"
+          },
+          "freeCancellationUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Until when a cancellation is refunded; null without a date and time."
+          }
+        },
+        "required": [
+          "lines",
+          "minutes",
+          "subtotal",
+          "calloutFee",
+          "total",
+          "member",
+          "giftCard",
+          "deposit",
+          "balance",
+          "depositPercent",
+          "homeVisit",
+          "freeCancellationUntil"
+        ],
+        "additionalProperties": false
+      },
+      "QuoteLine": {
+        "type": "object",
+        "description": "One service and its price.",
+        "properties": {
+          "itemSlug": {
+            "type": "string",
+            "description": "An item's slug, as the catalogue gives it."
+          },
+          "itemName": {
+            "type": "string",
+            "description": "The item's name."
+          },
+          "minutes": {
+            "type": "integer",
+            "description": "The option's length."
+          },
+          "listPrice": {
+            "$ref": "#/components/schemas/Money",
+            "description": "The catalogue price."
+          },
+          "price": {
+            "$ref": "#/components/schemas/Money",
+            "description": "The customer's price (the member price with a member code)."
+          },
+          "available": {
+            "type": "boolean",
+            "description": "false when the item or length is not sold; it then costs nothing here and the booking is refused."
+          }
+        },
+        "required": [
+          "itemSlug",
+          "itemName",
+          "minutes",
+          "listPrice",
+          "price",
+          "available"
+        ],
+        "additionalProperties": false
+      },
+      "MemberDiscount": {
+        "type": "object",
+        "description": "The member code's effect.",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/DiscountStatus"
+          },
+          "saving": {
+            "$ref": "#/components/schemas/Money",
+            "description": "What the member prices take off."
+          }
+        },
+        "required": [
+          "status",
+          "saving"
+        ],
+        "additionalProperties": false
+      },
+      "DiscountStatus": {
+        "type": "string",
+        "enum": [
+          "none",
+          "applied",
+          "invalid"
+        ],
+        "description": "none: no code. applied: the code gives member prices. invalid: the code cannot be used."
+      },
+      "GiftCardDiscount": {
+        "type": "object",
+        "description": "The gift card's effect.",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/GiftCardStatus"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Money",
+            "description": "What the card pays of the booking."
+          }
+        },
+        "required": [
+          "status",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "GiftCardStatus": {
+        "type": "string",
+        "enum": [
+          "none",
+          "applied",
+          "invalid",
+          "not_applicable"
+        ],
+        "description": "none: no code. applied: the card pays part or all. invalid: no usable card has that code. not_applicable: the card is for a service not in the booking."
+      },
+      "HomeVisitQuote": {
+        "type": "object",
+        "description": "A home visit's place.",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/HomeVisitStatus"
+          },
+          "distanceKm": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "The distance from the shop, or null."
+          }
+        },
+        "required": [
+          "status",
+          "distanceKm"
+        ],
+        "additionalProperties": false
+      },
+      "HomeVisitStatus": {
+        "type": "string",
+        "enum": [
+          "none",
+          "inside",
+          "outside",
+          "unavailable"
+        ],
+        "description": "none: not a home visit. inside: within the area. outside: beyond it. unavailable: no home visits for these services."
+      },
+      "BookingRequest": {
+        "type": "object",
+        "description": "A booking.",
+        "properties": {
+          "language": {
+            "type": "string",
+            "description": "The language for the texts of the answer, such as en or es; the shop's default language when it is missing or not one of the shop's."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookingLine"
+            },
+            "description": "The services, in the order they are done."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The day."
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^[0-2][0-9]:[0-5][0-9]$",
+            "description": "The start."
+          },
+          "name": {
+            "type": "string",
+            "description": "The customer's name."
+          },
+          "phone": {
+            "type": "string",
+            "description": "The customer's phone number."
+          },
+          "email": {
+            "type": "string",
+            "description": "The customer's email address; the confirmation goes there."
+          },
+          "message": {
+            "type": "string",
+            "description": "A note for the shop."
+          },
+          "homeVisit": {
+            "$ref": "#/components/schemas/HomeAddress",
+            "description": "The visit's address, for a home visit; left out otherwise."
+          },
+          "memberCode": {
+            "type": "string",
+            "description": "A member code."
+          },
+          "giftCardCode": {
+            "type": "string",
+            "description": "A gift card's code."
+          },
+          "verificationToken": {
+            "type": "string",
+            "description": "The token POST /email-verifications/confirm gave for the booking's address, which an app sends for a booking with nothing to pay; a browser holds the same token in a cookie."
+          },
+          "payment": {
+            "$ref": "#/components/schemas/PaymentChoice"
+          },
+          "sheetApiVersion": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(\\.[a-z]+)?$",
+            "description": "With payment sheet: the Stripe API version of the app's payment sheet SDK (its apiVersion, such as 2020-08-27), which the sheet's ephemeral key is made for. Required with sheet."
+          },
+          "honeypot": {
+            "type": "string",
+            "description": "A form's hidden field, left empty by people; a filled one is refused (REFUSED) and nothing is stored."
+          }
+        },
+        "required": [
+          "lines",
+          "date",
+          "time",
+          "name",
+          "phone",
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentChoice": {
+        "type": "string",
+        "enum": [
+          "checkout",
+          "sheet"
+        ],
+        "description": "How the client pays: checkout opens the payment provider's page (the website, Windows); sheet is an app's native payment sheet, with sheetApiVersion, made only while GET /shop's payment.sheet is true (otherwise the payment is the provider's page)."
+      },
+      "BookingCreated": {
+        "type": "object",
+        "description": "The booking made, and the payment to make.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The booking's id."
+          },
+          "token": {
+            "type": "string",
+            "description": "The booking's token: keep it to see or cancel the booking."
+          },
+          "status": {
+            "$ref": "#/components/schemas/BookingStatus"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Payment"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The deposit to pay; null when nothing is due."
+          }
+        },
+        "required": [
+          "id",
+          "token",
+          "status",
+          "payment"
+        ],
+        "additionalProperties": false
+      },
+      "BookingStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "confirmed",
+          "cancelled",
+          "expired",
+          "completed"
+        ],
+        "description": "pending: waiting for the deposit. confirmed. cancelled. expired: the deposit was not paid in time. completed: the appointment has taken place."
+      },
+      "Payment": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PaymentCheckout"
+          },
+          {
+            "$ref": "#/components/schemas/PaymentSheet"
+          },
+          {
+            "$ref": "#/components/schemas/PaymentSimulated"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "checkout": "#/components/schemas/PaymentCheckout",
+            "sheet": "#/components/schemas/PaymentSheet",
+            "simulated": "#/components/schemas/PaymentSimulated"
+          }
+        },
+        "description": "The payment to make. checkout: open url. sheet: present the payment sheet. simulated: the site is not live; settle it with POST /payments/{id}/simulate."
+      },
+      "PaymentCheckout": {
+        "type": "object",
+        "description": "The payment provider's page.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "checkout"
+            ],
+            "description": "Always checkout."
+          },
+          "url": {
+            "type": "string",
+            "description": "Open this address; the provider sends the customer back to the shop."
+          }
+        },
+        "required": [
+          "kind",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentSheet": {
+        "type": "object",
+        "description": "What an app's payment sheet needs (Stripe PaymentSheet).",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sheet"
+            ],
+            "description": "Always sheet."
+          },
+          "clientSecret": {
+            "type": "string",
+            "description": "The payment's client secret."
+          },
+          "customer": {
+            "type": "string",
+            "description": "The provider's customer id."
+          },
+          "ephemeralKey": {
+            "type": "string",
+            "description": "A short-lived key for that customer."
+          }
+        },
+        "required": [
+          "kind",
+          "clientSecret",
+          "customer",
+          "ephemeralKey"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentSimulated": {
+        "type": "object",
+        "description": "A payment of a site that is not live.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "simulated"
+            ],
+            "description": "Always simulated."
+          },
+          "id": {
+            "type": "string",
+            "description": "The simulated payment's id, for POST /payments/{id}/simulate."
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "Booking": {
+        "type": "object",
+        "description": "A booking.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The booking's id."
+          },
+          "status": {
+            "$ref": "#/components/schemas/BookingStatus"
+          },
+          "language": {
+            "type": "string",
+            "description": "The language the booking was made in."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The day."
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^[0-2][0-9]:[0-5][0-9]$",
+            "description": "The start on the shop's clock."
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "The shop's IANA time zone."
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The start."
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The end."
+          },
+          "minutes": {
+            "type": "integer",
+            "description": "The whole length."
+          },
+          "services": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookedService"
+            },
+            "description": "The services, in order."
+          },
+          "place": {
+            "$ref": "#/components/schemas/Place"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "calloutFee": {
+            "$ref": "#/components/schemas/Money",
+            "description": "0 when it is not a home visit."
+          },
+          "deposit": {
+            "$ref": "#/components/schemas/Money",
+            "description": "The deposit asked for online."
+          },
+          "depositPaid": {
+            "type": "boolean",
+            "description": "Whether the deposit was paid."
+          },
+          "balance": {
+            "$ref": "#/components/schemas/Money",
+            "description": "What is left to pay at the appointment."
+          },
+          "giftCard": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BookedGiftCard"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The gift card that pays part of it, or null."
+          },
+          "memberCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The member code used, or null."
+          },
+          "freeCancellationUntil": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Until when a cancellation is refunded."
+          },
+          "refundOnCancel": {
+            "type": "boolean",
+            "description": "Whether cancelling now refunds the deposit."
+          },
+          "cancellation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Cancellation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How it was cancelled, or null."
+          },
+          "cancelUrl": {
+            "type": "string",
+            "description": "The website's cancel page for this booking."
+          },
+          "calendarUrl": {
+            "type": "string",
+            "description": "The booking as a calendar file."
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "language",
+          "date",
+          "time",
+          "timeZone",
+          "startsAt",
+          "endsAt",
+          "minutes",
+          "services",
+          "place",
+          "total",
+          "calloutFee",
+          "deposit",
+          "depositPaid",
+          "balance",
+          "giftCard",
+          "memberCode",
+          "freeCancellationUntil",
+          "refundOnCancel",
+          "cancellation",
+          "cancelUrl",
+          "calendarUrl"
+        ],
+        "additionalProperties": false
+      },
+      "BookedService": {
+        "type": "object",
+        "description": "A booked service.",
+        "properties": {
+          "itemSlug": {
+            "type": "string",
+            "description": "An item's slug, as the catalogue gives it."
+          },
+          "itemName": {
+            "type": "string",
+            "description": "The item's name in the booking's language."
+          },
+          "minutes": {
+            "type": "integer",
+            "description": "Its length."
+          },
+          "price": {
+            "$ref": "#/components/schemas/Money",
+            "description": "What the customer pays for it."
+          }
+        },
+        "required": [
+          "itemSlug",
+          "itemName",
+          "minutes",
+          "price"
+        ],
+        "additionalProperties": false
+      },
+      "Place": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PlaceShop"
+          },
+          {
+            "$ref": "#/components/schemas/PlaceHome"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "shop": "#/components/schemas/PlaceShop",
+            "home": "#/components/schemas/PlaceHome"
+          }
+        },
+        "description": "Where the appointment is."
+      },
+      "PlaceShop": {
+        "type": "object",
+        "description": "At the shop.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "shop"
+            ],
+            "description": "Always shop."
+          },
+          "name": {
+            "type": "string",
+            "description": "The shop's name."
+          },
+          "address": {
+            "type": "string",
+            "description": "The shop's address on one line."
+          },
+          "position": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Position"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The shop on the map, or null."
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "address",
+          "position"
+        ],
+        "additionalProperties": false
+      },
+      "PlaceHome": {
+        "type": "object",
+        "description": "At the customer's address.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "home"
+            ],
+            "description": "Always home."
+          },
+          "street": {
+            "type": "string",
+            "description": "Street and number."
+          },
+          "city": {
+            "type": "string",
+            "description": "Town or city."
+          },
+          "postalCode": {
+            "type": "string",
+            "description": "Postal code."
+          },
+          "notes": {
+            "type": "string",
+            "description": "Directions; may be empty."
+          },
+          "position": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "distanceKm": {
+            "type": "number",
+            "description": "The distance from the shop."
+          }
+        },
+        "required": [
+          "kind",
+          "street",
+          "city",
+          "postalCode",
+          "notes",
+          "position",
+          "distanceKm"
+        ],
+        "additionalProperties": false
+      },
+      "BookedGiftCard": {
+        "type": "object",
+        "description": "A gift card used for a booking.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The card's code."
+          },
+          "value": {
+            "$ref": "#/components/schemas/Money",
+            "description": "What it pays of the booking."
+          }
+        },
+        "required": [
+          "code",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "Cancellation": {
+        "type": "object",
+        "description": "How a booking was cancelled.",
+        "properties": {
+          "at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When, or null."
+          },
+          "by": {
+            "$ref": "#/components/schemas/CancelledBy"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CancelReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the shop cancelled it, or null."
+          },
+          "refund": {
+            "$ref": "#/components/schemas/RefundStatus"
+          }
+        },
+        "required": [
+          "at",
+          "by",
+          "reason",
+          "refund"
+        ],
+        "additionalProperties": false
+      },
+      "CancelledBy": {
+        "type": "string",
+        "enum": [
+          "customer",
+          "owner",
+          "shop"
+        ],
+        "description": "customer, owner, or shop: when the payment came too late or the time was taken meanwhile."
+      },
+      "CancelReason": {
+        "type": "string",
+        "enum": [
+          "too_late",
+          "slot_lost",
+          "business",
+          "checkout_failed"
+        ],
+        "description": "too_late: the payment came after the hold. slot_lost: the time was taken. business: the owner cancelled. checkout_failed: no payment page."
+      },
+      "RefundStatus": {
+        "type": "string",
+        "enum": [
+          "none",
+          "pending",
+          "refunded",
+          "not_eligible",
+          "failed"
+        ],
+        "description": "none: nothing was paid. pending: being refunded. refunded. not_eligible: cancelled too late. failed: the shop must refund by hand."
+      },
+      "CancelRequest": {
+        "type": "object",
+        "description": "A cancellation.",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The booking's token."
+          },
+          "language": {
+            "type": "string",
+            "description": "The language for the texts of the answer, such as en or es; the shop's default language when it is missing or not one of the shop's."
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "additionalProperties": false
+      },
+      "BookingCancelled": {
+        "type": "object",
+        "description": "The cancelled booking.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The booking's id."
+          },
+          "status": {
+            "$ref": "#/components/schemas/BookingStatus"
+          },
+          "refund": {
+            "$ref": "#/components/schemas/Refund"
+          },
+          "giftCardConsumed": {
+            "type": "boolean",
+            "description": "Whether the gift card's session is used up by this late cancellation."
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "refund",
+          "giftCardConsumed"
+        ],
+        "additionalProperties": false
+      },
+      "Refund": {
+        "type": "object",
+        "description": "The deposit's refund.",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/RefundStatus"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money",
+            "description": "What is refunded; 0 when nothing is."
+          }
+        },
+        "required": [
+          "status",
+          "amount"
+        ],
+        "additionalProperties": false
+      },
+      "Money": {
+        "type": "object",
+        "description": "An amount of money. Clients show `text` and never format money themselves.",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "description": "In the currency's minor unit, such as cents for EUR.",
+            "format": "int64"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "The ISO 4217 code, such as EUR."
+          },
+          "text": {
+            "type": "string",
+            "description": "The amount written out for the asked language, such as 45,00 €."
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorAnswer": {
+        "type": "object",
+        "description": "What every refusal answers.",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorBody": {
+        "type": "object",
+        "description": "A refusal: a code for programs and a text for people.",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string",
+            "description": "The refusal in the asked language, ready to show to the customer or the staff member."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "ALREADY_CANCELLED",
+          "ALREADY_COMPLETED",
+          "CHECKOUT_FAILED",
+          "CLOSED_DAY",
+          "EMAIL_NOT_VERIFIED",
+          "FAILED",
+          "GIFT_CARD_INVALID",
+          "GIFT_CARD_IN_USE",
+          "GIFT_CARD_NOT_APPLICABLE",
+          "HOME_VISIT_INELIGIBLE",
+          "HOME_VISIT_TOO_SHORT",
+          "INVALID_DATE",
+          "INVALID_DURATION",
+          "INVALID_EMAIL",
+          "INVALID_FORMAT",
+          "MEMBER_CODE_INVALID",
+          "MISSING_FIELDS",
+          "MISSING_TOKEN",
+          "NOT_CONFIRMED",
+          "NOT_FOUND",
+          "NOT_OFFERED",
+          "OUTSIDE_AREA",
+          "OUTSIDE_HOURS",
+          "REFUSED",
+          "SLOT_TAKEN",
+          "TOO_LONG",
+          "TOO_MANY_REQUESTS",
+          "TOO_SOON",
+          "UNKNOWN_ITEM"
+        ],
+        "description": "The codes of this document's refusals. Each response names the codes it can carry (x-codes)."
+      }
+    },
+    "parameters": {
+      "language": {
+        "name": "language",
+        "in": "query",
+        "required": false,
+        "description": "The language for the texts of the answer; the shop's default language when it is missing or not one of the shop's.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "Catalogue": {
+    "title": "Nos prestations",
+    "metaTitle": "Prestations | {shop}",
+    "metaDescription": "Toutes les prestations proposées par {shop}, avec leurs prix.",
+    "categoryDescription": "{category} chez {shop} : prestations et prix.",
+    "breadcrumbs": "Fil d'Ariane",
+    "home": "Accueil",
+    "prices": "Prix",
+    "option": "Option",
+    "price": "Prix",
+    "related": "Vous aimerez aussi",
+    "bookTitle": "Réserver cette prestation",
+    "bookCta": "Réserver",
+    "askTitle": "Cette prestation vous intéresse ?",
+    "askCta": "Contactez-nous",
+    "giveCta": "L'offrir en cadeau"
+  }
+}

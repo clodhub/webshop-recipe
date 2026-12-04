@@ -1,0 +1,33 @@
+{
+  "Files": {
+    "title": "Files",
+    "intro": "Pictures and documents for the site's pages. A page shows a file by its address, such as /files/example-a1b2c3.png.",
+    "notConfigured": "File storage is not set up: give the server {variables} in the hosting's environment, then deploy again.",
+    "choose": "File to upload",
+    "accepted": "PNG, JPEG, WebP or PDF, at most {megabytes} MB.",
+    "acceptedHosted": "PNG, JPEG, WebP or PDF, at most {megabytes} MB: Netlify and Vercel refuse larger requests.",
+    "upload": "Upload",
+    "working": "Working…",
+    "uploaded": "{name} is uploaded.",
+    "deleteConfirm": "Delete {name}? Pages that show it will show nothing in its place.",
+    "deleted": "{name} is deleted.",
+    "empty": "No files yet.",
+    "details": "{size}, uploaded {when}",
+    "address": "Address:",
+    "delete": "Delete",
+    "pages": "Pages of files",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}",
+    "errors": {
+      "MISSING_FILE": "Choose a file first.",
+      "TOO_LARGE": "The file is larger than {megabytes} MB.",
+      "UNSUPPORTED_TYPE": "Only PNG, JPEG, WebP and PDF files can be uploaded.",
+      "TOO_MANY_UPLOADS": "You have uploaded 30 files in the last hour. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "NOT_CONFIGURED": "File storage is not set up.",
+      "NOT_FOUND": "The file is no longer there.",
+      "UNAUTHORIZED": "Sign in again to upload or delete files.",
+      "FAILED": "That did not work. Please try again."
+    }
+  }
+}

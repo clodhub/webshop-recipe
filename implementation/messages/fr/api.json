@@ -1,0 +1,22 @@
+{
+  "Api": {
+    "forbidden": "Seul le propriétaire peut faire cela.",
+    "invalidMonth": "Choisissez un mois, s'il vous plaît.",
+    "scheduleMissing": "Choisissez les horaires à appliquer, s'il vous plaît.",
+    "unknownSchedule": "Ces horaires n'existent pas. Choisissez-en d'autres, s'il vous plaît.",
+    "invalidDate": "Choisissez un jour, s'il vous plaît.",
+    "noServices": "Choisissez au moins une prestation, s'il vous plaît.",
+    "missingToken": "Le code secret manque. Utilisez le lien de votre e-mail, s'il vous plaît.",
+    "notConfirmed": "Cette réservation n'est pas encore confirmée. Elle prend fin d'elle-même si l'acompte n'est pas payé.",
+    "purchaseNotFound": "Nous n'avons pas trouvé cet achat.",
+    "memberNotFound": "Aucun membre n'a ce code.",
+    "paymentAction": "Choisissez de payer ou d'annuler, s'il vous plaît.",
+    "notSimulated": "Les paiements de ce site sont réels : ils ne peuvent pas être simulés.",
+    "paymentNotFound": "Nous n'avons pas trouvé ce paiement.",
+    "paymentExpired": "Cette page de paiement a expiré. Veuillez recommencer.",
+    "signInMissing": "Choisissez administrateur ou personnel et saisissez le code PIN, s'il vous plaît.",
+    "verificationNotConfigured": "La confirmation de l'adresse e-mail n'est pas encore configurée sur ce site.",
+    "redeemAmount": "Un montant ne peut être prélevé que sur une carte d'un montant, et il doit être supérieur à zéro.",
+    "balanceTooLow": "Il ne reste pas autant sur la carte."
+  }
+}

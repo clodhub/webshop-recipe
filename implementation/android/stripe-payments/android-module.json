@@ -1,0 +1,20 @@
+{
+  "spec": {
+    "platforms": ["android"],
+    "modules": {"android": "android/src/main/java"},
+    "tools": {"gradle": "9.5", "java": "26.0", "sdkmanager": "22.0"}
+  },
+  "artefacts": [
+    {"source": "gradle-dependencies.json", "destination": "components/stripe-payments/android/gradle-dependencies.json"},
+    {"source": "src/main/java/com/clodhub/payments/CheckoutPage.kt", "destination": "components/stripe-payments/android/src/main/java/com/clodhub/payments/CheckoutPage.kt"},
+    {"source": "src/main/java/com/clodhub/payments/PaymentSheetPresenter.kt", "destination": "components/stripe-payments/android/src/main/java/com/clodhub/payments/PaymentSheetPresenter.kt"},
+    {"source": "src/main/java/com/clodhub/payments/SimulatedPaymentSheet.kt", "destination": "components/stripe-payments/android/src/main/java/com/clodhub/payments/SimulatedPaymentSheet.kt"}
+  ],
+  "upstream": {
+    "manager": "gradle",
+    "declared": "gradle-dependencies.json",
+    "lock": "../dependency-locks/payments/app/gradle.lockfile",
+    "verification": "../dependency-locks/payments/gradle/verification-metadata.xml",
+    "shared": {"androidx.compose.ui:ui": "1.10.0", "androidx.compose.material3:material3": "1.4.0"}
+  }
+}

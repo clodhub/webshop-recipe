@@ -1,0 +1,19 @@
+{
+  "Catalogue": {
+    "title": "Our services",
+    "metaTitle": "Services | {shop}",
+    "metaDescription": "Every service {shop} offers, with prices.",
+    "categoryDescription": "{category} at {shop}: services and prices.",
+    "breadcrumbs": "Breadcrumbs",
+    "home": "Home",
+    "prices": "Prices",
+    "option": "Option",
+    "price": "Price",
+    "related": "You may also like",
+    "bookTitle": "Book this service",
+    "bookCta": "Book now",
+    "askTitle": "Interested?",
+    "askCta": "Ask us",
+    "giveCta": "Give it as a gift"
+  }
+}

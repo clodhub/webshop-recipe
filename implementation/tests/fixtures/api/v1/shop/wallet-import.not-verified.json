@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/wallet",
+    "body": {
+      "verificationToken": "YnV5ZXJAZXhhbXBsZS5jb20.1795601800.VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV4"
+    }
+  },
+  "status": 403,
+  "answer": {
+    "error": {
+      "code": "EMAIL_NOT_VERIFIED",
+      "message": "Please confirm your email address first."
+    }
+  }
+}

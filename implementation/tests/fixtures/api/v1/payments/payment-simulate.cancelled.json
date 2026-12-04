@@ -1,0 +1,14 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/payments/pi_sim_000000000000000000000002/simulate",
+    "body": {
+      "action": "cancel"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "id": "pi_sim_000000000000000000000002",
+    "status": "cancelled"
+  }
+}

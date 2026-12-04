@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/bookings",
+    "body": {
+      "name": "Sam Example",
+      "phone": "+34 600 000 001",
+      "email": "taken@example.com",
+      "language": "en",
+      "lines": [
+        {
+          "itemSlug": "example-service-1",
+          "minutes": 60
+        }
+      ],
+      "date": "2027-03-01",
+      "time": "09:00"
+    }
+  },
+  "status": 409,
+  "answer": {
+    "error": {
+      "code": "SLOT_TAKEN",
+      "message": "Someone else has just taken that time. Please choose another one."
+    }
+  }
+}

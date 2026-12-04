@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/bookings",
+    "body": {
+      "name": "Sam Example",
+      "phone": "+34 600 000 001",
+      "email": "closed@example.com",
+      "language": "es",
+      "lines": [
+        {
+          "itemSlug": "example-service-1",
+          "minutes": 60
+        }
+      ],
+      "date": "2027-03-07",
+      "time": "10:00"
+    }
+  },
+  "status": 400,
+  "answer": {
+    "error": {
+      "code": "CLOSED_DAY",
+      "message": "Ese día está cerrado. Elige otro día, por favor."
+    }
+  }
+}

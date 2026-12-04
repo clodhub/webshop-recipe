@@ -1,0 +1,11 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/bookings/6a1f00000000000000000006/calendar.ics",
+    "query": {
+      "token": "00000000-0000-4000-8000-000000000004"
+    }
+  },
+  "status": 200,
+  "answer": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//clodhub//webshop//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nBEGIN:VEVENT\r\nUID:6a1f00000000000000000006@www.example.com\r\nDTSTAMP:20261126T100000Z\r\nDTSTART:20270301T080000Z\r\nDTEND:20270301T090000Z\r\nSUMMARY:Example service 1 - Example Shop\r\nLOCATION:Example Shop\\, 1 Example Street\\, 00000 Example Town\r\nDESCRIPTION:Example service 1 (60 min)\r\nSTATUS:CONFIRMED\r\nSEQUENCE:0\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+}

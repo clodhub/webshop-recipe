@@ -1,0 +1,13 @@
+{
+  "Admin": {
+    "checking": "Comprobando el acceso…",
+    "adminPin": "PIN de administrador",
+    "staffPin": "PIN de personal",
+    "enter": "Entrar",
+    "pinWrong": "Ese PIN no es correcto.",
+    "pinNotConfigured": "Este sitio aún no tiene el acceso configurado. El propietario configura el PIN y el secreto de sesión en el entorno del servidor.",
+    "pinTooMany": "Demasiados PIN incorrectos desde aquí. Inténtalo de nuevo en {minutes} min.",
+    "pinFailed": "No se pudo iniciar sesión. Inténtalo de nuevo.",
+    "signOut": "Cerrar sesión"
+  }
+}

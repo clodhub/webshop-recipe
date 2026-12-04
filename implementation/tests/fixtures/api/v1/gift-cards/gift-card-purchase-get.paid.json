@@ -1,0 +1,39 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/gift-cards/purchases/6a1f00000000000000000001",
+    "query": {
+      "token": "00000000-0000-4000-8000-000000000001",
+      "language": "en"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "id": "6a1f00000000000000000001",
+    "status": "paid",
+    "expiresAt": "2026-11-27T10:00:00.000Z",
+    "cards": [
+      {
+        "code": "TEST-CODE-ABAB",
+        "kind": "amount",
+        "status": "issued",
+        "value": {
+          "amount": 5000,
+          "currency": "EUR",
+          "text": "€50"
+        },
+        "balance": {
+          "amount": 5000,
+          "currency": "EUR",
+          "text": "€50"
+        },
+        "item": null,
+        "pack": false,
+        "sessionsTotal": 1,
+        "sessionsUsed": 0,
+        "sessionsLeft": 1,
+        "expiresAt": "2027-11-26T10:00:00.000Z"
+      }
+    ]
+  }
+}

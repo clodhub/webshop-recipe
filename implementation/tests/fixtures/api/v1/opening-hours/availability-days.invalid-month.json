@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/availability/days",
+    "query": {
+      "month": "2027-13"
+    }
+  },
+  "status": 400,
+  "answer": {
+    "error": {
+      "code": "INVALID_MONTH",
+      "message": "Please choose a month."
+    }
+  }
+}

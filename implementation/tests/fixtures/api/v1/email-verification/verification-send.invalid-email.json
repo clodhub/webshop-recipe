@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/email-verifications",
+    "body": {
+      "email": "not an address",
+      "language": "en"
+    }
+  },
+  "status": 400,
+  "answer": {
+    "error": {
+      "code": "INVALID_EMAIL",
+      "message": "Please check your email address."
+    }
+  }
+}
