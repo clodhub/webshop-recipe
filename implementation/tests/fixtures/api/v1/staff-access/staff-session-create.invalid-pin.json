@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/staff/sessions",
+    "body": {
+      "role": "staff",
+      "pin": "975310"
+    }
+  },
+  "status": 401,
+  "answer": {
+    "error": {
+      "code": "INVALID_PIN",
+      "message": "That PIN is not right."
+    }
+  }
+}

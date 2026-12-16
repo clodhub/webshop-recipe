@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/gift-cards/purchases",
+    "body": {
+      "language": "en",
+      "gift": {
+        "kind": "pack",
+        "promotionId": "6a1f00000000000000000003",
+        "itemSlug": "example-service-1",
+        "minutes": 60
+      },
+      "buyer": {
+        "name": "Alex Buyer",
+        "email": "buyer@example.com"
+      }
+    }
+  },
+  "status": 201,
+  "answer": {
+    "purchase": {
+      "id": "6a1f00000000000000000004",
+      "token": "00000000-0000-4000-8000-000000000003"
+    },
+    "payment": {
+      "kind": "simulated",
+      "id": "cs_sim_000000000000000000000002"
+    }
+  }
+}

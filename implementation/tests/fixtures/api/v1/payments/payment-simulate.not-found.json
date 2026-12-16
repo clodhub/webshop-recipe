@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/payments/cs_sim_000000000000000000000003/simulate",
+    "body": {
+      "action": "pay"
+    }
+  },
+  "status": 404,
+  "answer": {
+    "error": {
+      "code": "NOT_FOUND",
+      "message": "We could not find this payment."
+    }
+  }
+}

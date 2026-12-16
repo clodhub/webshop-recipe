@@ -1,0 +1,13 @@
+{
+  "Admin": {
+    "checking": "Vérification de l'accès…",
+    "adminPin": "Code PIN administrateur",
+    "staffPin": "Code PIN du personnel",
+    "enter": "Valider",
+    "pinWrong": "Ce code PIN n'est pas correct.",
+    "pinNotConfigured": "La connexion n'est pas encore configurée pour ce site. Le propriétaire définit le code PIN et le secret de session dans l'environnement du serveur.",
+    "pinTooMany": "Trop de codes PIN erronés depuis cet appareil. Réessayez dans {minutes} min.",
+    "pinFailed": "La connexion a échoué. Veuillez réessayer.",
+    "signOut": "Se déconnecter"
+  }
+}

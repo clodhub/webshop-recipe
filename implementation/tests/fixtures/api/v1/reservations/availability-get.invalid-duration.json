@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/availability",
+    "query": {
+      "date": "2027-03-01",
+      "minutes": "5"
+    }
+  },
+  "status": 400,
+  "answer": {
+    "error": {
+      "code": "INVALID_DURATION",
+      "message": "This booking is too short or too long to book online. Please change the services."
+    }
+  }
+}

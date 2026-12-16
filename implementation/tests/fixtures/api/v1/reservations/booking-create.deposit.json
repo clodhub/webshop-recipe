@@ -1,0 +1,30 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/bookings",
+    "body": {
+      "name": "Sam Example",
+      "phone": "+34 600 000 001",
+      "email": "deposit@example.com",
+      "language": "en",
+      "lines": [
+        {
+          "itemSlug": "example-service-1",
+          "minutes": 60
+        }
+      ],
+      "date": "2027-03-01",
+      "time": "09:00"
+    }
+  },
+  "status": 201,
+  "answer": {
+    "id": "6a1f00000000000000000006",
+    "token": "00000000-0000-4000-8000-000000000004",
+    "status": "pending",
+    "payment": {
+      "kind": "simulated",
+      "id": "cs_sim_000000000000000000000004"
+    }
+  }
+}

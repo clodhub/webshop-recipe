@@ -1,0 +1,13 @@
+{
+  "Outbox": {
+    "menu": "Correos simulados",
+    "title": "Correos simulados",
+    "intro": "Este sitio aún no está en marcha, así que los correos se guardan aquí en lugar de enviarse. El más reciente aparece primero y la lista se vacía cuando se reinicia el servidor.",
+    "empty": "Todavía no hay correos.",
+    "failed": "No se han podido cargar los correos.",
+    "refresh": "Actualizar",
+    "to": "Para",
+    "links": "Enlaces de este correo",
+    "noLinks": "Sin enlaces."
+  }
+}

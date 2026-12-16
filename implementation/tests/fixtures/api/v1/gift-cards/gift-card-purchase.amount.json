@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/gift-cards/purchases",
+    "body": {
+      "language": "en",
+      "gift": {
+        "kind": "amount",
+        "amount": 5000
+      },
+      "buyer": {
+        "name": "Alex Buyer",
+        "email": "buyer@example.com"
+      },
+      "recipient": {
+        "name": "Jo Recipient",
+        "email": "recipient@example.com"
+      },
+      "message": "Enjoy"
+    }
+  },
+  "status": 201,
+  "answer": {
+    "purchase": {
+      "id": "6a1f00000000000000000001",
+      "token": "00000000-0000-4000-8000-000000000001"
+    },
+    "payment": {
+      "kind": "simulated",
+      "id": "cs_sim_000000000000000000000001"
+    }
+  }
+}

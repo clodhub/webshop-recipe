@@ -1,0 +1,28 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/bookings",
+    "body": {
+      "name": "Sam Example",
+      "phone": "+34 600 000 001",
+      "email": "treat@example.com",
+      "language": "en",
+      "lines": [
+        {
+          "itemSlug": "example-service-1",
+          "minutes": 60
+        }
+      ],
+      "date": "2027-03-04",
+      "time": "09:00",
+      "giftCardCode": "TEST-CODE-AEAB"
+    }
+  },
+  "status": 403,
+  "answer": {
+    "error": {
+      "code": "EMAIL_NOT_VERIFIED",
+      "message": "Please confirm your email address first."
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/staff/members/TEST-CODE-ADAB",
+    "headers": {
+      "Authorization": "Bearer 1795600000.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "code": "TEST-CODE-ADAB",
+    "status": "active",
+    "name": "Robin Example",
+    "expiresAt": "2027-11-26T10:00:00.000Z",
+    "plan": {
+      "title": "Friends",
+      "mode": "discount",
+      "discountPercent": 20,
+      "allItems": true,
+      "categories": [],
+      "items": [],
+      "prices": []
+    },
+    "email": "member@example.com",
+    "language": "en",
+    "planId": "6a1f00000000000000000005",
+    "issuedAt": "2026-11-26T10:00:00.000Z"
+  }
+}

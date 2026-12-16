@@ -1,0 +1,32 @@
+{
+  "shopName": "Example Shop",
+  "languages": [
+    "en"
+  ],
+  "defaultLanguage": "en",
+  "currency": "EUR",
+  "look": "sage",
+  "accentColour": "",
+  "icons": "lucide",
+  "forms": "radix",
+  "businessType": "LocalBusiness",
+  "booking": false,
+  "depositPercent": 50,
+  "freeCancellationHours": 24,
+  "leadDays": 1,
+  "homeVisits": false,
+  "giftCards": false,
+  "promotions": false,
+  "memberPricing": false,
+  "files": false,
+  "scale": "small",
+  "hosting": "own-hardware",
+  "siteAddress": "http://localhost:3000",
+  "database": "memory",
+  "calendar": "shop",
+  "live": false,
+  "contactEmail": "hello@example.com",
+  "phone": "",
+  "address": "",
+  "timeZone": "Europe/London"
+}

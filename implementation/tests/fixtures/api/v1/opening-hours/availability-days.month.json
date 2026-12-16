@@ -1,0 +1,144 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/availability/days",
+    "query": {
+      "month": "2027-03",
+      "minutes": "60"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "month": "2027-03",
+    "minutes": 60,
+    "timeZone": "Europe/Madrid",
+    "schedule": "regular",
+    "earliestDate": "2026-11-27",
+    "days": [
+      {
+        "date": "2027-03-01",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-02",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-03",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-04",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-05",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-06",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-07",
+        "status": "closed"
+      },
+      {
+        "date": "2027-03-08",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-09",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-10",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-11",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-12",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-13",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-14",
+        "status": "closed"
+      },
+      {
+        "date": "2027-03-15",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-16",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-17",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-18",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-19",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-20",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-21",
+        "status": "closed"
+      },
+      {
+        "date": "2027-03-22",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-23",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-24",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-25",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-26",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-27",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-28",
+        "status": "closed"
+      },
+      {
+        "date": "2027-03-29",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-30",
+        "status": "bookable"
+      },
+      {
+        "date": "2027-03-31",
+        "status": "bookable"
+      }
+    ]
+  }
+}

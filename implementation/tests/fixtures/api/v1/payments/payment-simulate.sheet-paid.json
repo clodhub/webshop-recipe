@@ -1,0 +1,14 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/payments/pi_sim_000000000000000000000003/simulate",
+    "body": {
+      "action": "pay"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "id": "pi_sim_000000000000000000000003",
+    "status": "paid"
+  }
+}
