@@ -1,0 +1,86 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/bookings/quote",
+    "body": {
+      "language": "en",
+      "lines": [
+        {
+          "itemSlug": "example-service-1",
+          "minutes": 60
+        }
+      ],
+      "date": "2027-03-01",
+      "time": "09:00"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "lines": [
+      {
+        "itemSlug": "example-service-1",
+        "itemName": "Example service 1",
+        "minutes": 60,
+        "listPrice": {
+          "amount": 5000,
+          "currency": "EUR",
+          "text": "€50"
+        },
+        "price": {
+          "amount": 5000,
+          "currency": "EUR",
+          "text": "€50"
+        },
+        "available": true
+      }
+    ],
+    "minutes": 60,
+    "subtotal": {
+      "amount": 5000,
+      "currency": "EUR",
+      "text": "€50"
+    },
+    "calloutFee": {
+      "amount": 0,
+      "currency": "EUR",
+      "text": "€0"
+    },
+    "total": {
+      "amount": 5000,
+      "currency": "EUR",
+      "text": "€50"
+    },
+    "member": {
+      "status": "none",
+      "saving": {
+        "amount": 0,
+        "currency": "EUR",
+        "text": "€0"
+      }
+    },
+    "giftCard": {
+      "status": "none",
+      "value": {
+        "amount": 0,
+        "currency": "EUR",
+        "text": "€0"
+      }
+    },
+    "deposit": {
+      "amount": 2500,
+      "currency": "EUR",
+      "text": "€25"
+    },
+    "balance": {
+      "amount": 2500,
+      "currency": "EUR",
+      "text": "€25"
+    },
+    "depositPercent": 50,
+    "homeVisit": {
+      "status": "none",
+      "distanceKm": null
+    },
+    "freeCancellationUntil": "2027-02-28T08:00:00.000Z"
+  }
+}

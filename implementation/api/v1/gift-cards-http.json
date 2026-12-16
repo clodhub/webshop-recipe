@@ -1,0 +1,1914 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "com.clodhub/gift-cards-http",
+    "version": "1.0.0",
+    "description": "Gift cards: what can be bought, buying one, a card's state, and the staff desk.",
+    "license": {
+      "name": "Apache-2.0",
+      "identifier": "Apache-2.0"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Where the web shop mounts its routes; another application may mount them elsewhere."
+    }
+  ],
+  "paths": {
+    "/gift-cards/options": {
+      "get": {
+        "operationId": "gift-card-options",
+        "summary": "What a gift card can be.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftCardOptions"
+                },
+                "examples": {
+                  "en": {
+                    "value": {
+                      "currency": "EUR",
+                      "minimum": {
+                        "amount": 3000,
+                        "currency": "EUR",
+                        "text": "€30"
+                      },
+                      "maximum": {
+                        "amount": 50000,
+                        "currency": "EUR",
+                        "text": "€500"
+                      },
+                      "amounts": [
+                        {
+                          "amount": 5000,
+                          "currency": "EUR",
+                          "text": "€50"
+                        },
+                        {
+                          "amount": 7500,
+                          "currency": "EUR",
+                          "text": "€75"
+                        },
+                        {
+                          "amount": 10000,
+                          "currency": "EUR",
+                          "text": "€100"
+                        },
+                        {
+                          "amount": 15000,
+                          "currency": "EUR",
+                          "text": "€150"
+                        }
+                      ],
+                      "validityDays": 365,
+                      "items": [
+                        {
+                          "itemSlug": "example-service-1",
+                          "title": "Example service 1",
+                          "category": "Example category 1",
+                          "options": [
+                            {
+                              "label": "30 minutes",
+                              "minutes": 30,
+                              "price": {
+                                "amount": 3000,
+                                "currency": "EUR",
+                                "text": "€30"
+                              }
+                            },
+                            {
+                              "label": "60 minutes",
+                              "minutes": 60,
+                              "price": {
+                                "amount": 5000,
+                                "currency": "EUR",
+                                "text": "€50"
+                              }
+                            },
+                            {
+                              "label": "90 minutes",
+                              "minutes": 90,
+                              "price": {
+                                "amount": 7000,
+                                "currency": "EUR",
+                                "text": "€70"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "itemSlug": "example-service-2",
+                          "title": "Example service 2",
+                          "category": "Example category 1",
+                          "options": [
+                            {
+                              "label": "45 minutes",
+                              "minutes": 45,
+                              "price": {
+                                "amount": 4000,
+                                "currency": "EUR",
+                                "text": "€40"
+                              }
+                            },
+                            {
+                              "label": "60 minutes",
+                              "minutes": 60,
+                              "price": {
+                                "amount": 5500,
+                                "currency": "EUR",
+                                "text": "€55"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "itemSlug": "example-service-3",
+                          "title": "Example service 3",
+                          "category": "Example category 1",
+                          "options": [
+                            {
+                              "label": "60 minutes",
+                              "minutes": 60,
+                              "price": {
+                                "amount": 6000,
+                                "currency": "EUR",
+                                "text": "€60"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "itemSlug": "example-service-4",
+                          "title": "Example service 4",
+                          "category": "Example category 2",
+                          "options": [
+                            {
+                              "label": "60 minutes",
+                              "minutes": 60,
+                              "price": {
+                                "amount": 4500,
+                                "currency": "EUR",
+                                "text": "€45"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "itemSlug": "example-service-5",
+                          "title": "Example service 5",
+                          "category": "Example category 2",
+                          "options": [
+                            {
+                              "label": "90 minutes",
+                              "minutes": 90,
+                              "price": {
+                                "amount": 8000,
+                                "currency": "EUR",
+                                "text": "€80"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "itemSlug": "example-service-6",
+                          "title": "Example service 6",
+                          "category": "Example category 3",
+                          "options": [
+                            {
+                              "label": "60 minutes",
+                              "minutes": 60,
+                              "price": {
+                                "amount": 6500,
+                                "currency": "EUR",
+                                "text": "€65"
+                              }
+                            },
+                            {
+                              "label": "90 minutes",
+                              "minutes": 90,
+                              "price": {
+                                "amount": 9000,
+                                "currency": "EUR",
+                                "text": "€90"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "itemSlug": "example-service-7",
+                          "title": "Example service 7",
+                          "category": "Example category 3",
+                          "options": [
+                            {
+                              "label": "30 minutes",
+                              "minutes": 30,
+                              "price": {
+                                "amount": 3500,
+                                "currency": "EUR",
+                                "text": "€35"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_OFFERED.",
+            "x-codes": [
+              "NOT_OFFERED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/gift-cards/purchases": {
+      "post": {
+        "operationId": "gift-card-purchase",
+        "summary": "Buy a gift card, or a promotion's pack.",
+        "description": "The buyer's address must be confirmed first (email-verification): an app sends the verificationToken, a browser has the cookie. The card is issued and emailed when the payment arrives. The payment is as for bookings: checkout or sheet on a live site, simulated while it is not. NOT_FOUND and INACTIVE name a pack's promotion.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseRequest"
+              },
+              "examples": {
+                "amount": {
+                  "value": {
+                    "language": "en",
+                    "gift": {
+                      "kind": "amount",
+                      "amount": 5000
+                    },
+                    "buyer": {
+                      "name": "Alex Buyer",
+                      "email": "buyer@example.com"
+                    },
+                    "recipient": {
+                      "name": "Jo Recipient",
+                      "email": "recipient@example.com"
+                    },
+                    "message": "Enjoy"
+                  }
+                },
+                "app-sheet": {
+                  "value": {
+                    "language": "en",
+                    "gift": {
+                      "kind": "amount",
+                      "amount": 5000
+                    },
+                    "buyer": {
+                      "name": "Alex Buyer",
+                      "email": "buyer@example.com"
+                    },
+                    "recipient": {
+                      "name": "Kim Friend",
+                      "email": "friend@example.com"
+                    },
+                    "message": "Enjoy",
+                    "verificationToken": "YnV5ZXJAZXhhbXBsZS5jb20.1795601800.VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV1",
+                    "payment": "sheet",
+                    "sheetApiVersion": "2020-08-27"
+                  }
+                },
+                "not-verified": {
+                  "value": {
+                    "language": "en",
+                    "gift": {
+                      "kind": "amount",
+                      "amount": 5000
+                    },
+                    "buyer": {
+                      "name": "Alex Buyer",
+                      "email": "buyer@example.com"
+                    },
+                    "recipient": {
+                      "name": "Jo Recipient",
+                      "email": "recipient@example.com"
+                    },
+                    "message": "Enjoy"
+                  }
+                },
+                "pack": {
+                  "value": {
+                    "language": "en",
+                    "gift": {
+                      "kind": "pack",
+                      "promotionId": "6a1f00000000000000000003",
+                      "itemSlug": "example-service-1",
+                      "minutes": 60
+                    },
+                    "buyer": {
+                      "name": "Alex Buyer",
+                      "email": "buyer@example.com"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Made.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseCreated"
+                },
+                "examples": {
+                  "amount": {
+                    "value": {
+                      "purchase": {
+                        "id": "6a1f00000000000000000001",
+                        "token": "00000000-0000-4000-8000-000000000001"
+                      },
+                      "payment": {
+                        "kind": "simulated",
+                        "id": "cs_sim_000000000000000000000001"
+                      }
+                    }
+                  },
+                  "app-sheet": {
+                    "value": {
+                      "purchase": {
+                        "id": "6a1f00000000000000000002",
+                        "token": "00000000-0000-4000-8000-000000000002"
+                      },
+                      "payment": {
+                        "kind": "simulated",
+                        "id": "pi_sim_000000000000000000000001"
+                      }
+                    }
+                  },
+                  "pack": {
+                    "value": {
+                      "purchase": {
+                        "id": "6a1f00000000000000000004",
+                        "token": "00000000-0000-4000-8000-000000000003"
+                      },
+                      "payment": {
+                        "kind": "simulated",
+                        "id": "cs_sim_000000000000000000000002"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request cannot be used. Codes: MISSING_FIELDS, INVALID_EMAIL, INVALID_AMOUNT, MISSING_ITEM, UNKNOWN_OPTION, UNKNOWN_ITEM, TOO_LONG, NOT_COVERED.",
+            "x-codes": [
+              "MISSING_FIELDS",
+              "INVALID_EMAIL",
+              "INVALID_AMOUNT",
+              "MISSING_ITEM",
+              "UNKNOWN_OPTION",
+              "UNKNOWN_ITEM",
+              "TOO_LONG",
+              "NOT_COVERED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The buyer's address is not confirmed. Codes: EMAIL_NOT_VERIFIED.",
+            "x-codes": [
+              "EMAIL_NOT_VERIFIED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "not-verified": {
+                    "value": {
+                      "error": {
+                        "code": "EMAIL_NOT_VERIFIED",
+                        "message": "Please confirm your email address first."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_OFFERED, NOT_FOUND, INACTIVE.",
+            "x-codes": [
+              "NOT_OFFERED",
+              "NOT_FOUND",
+              "INACTIVE"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: CHECKOUT_FAILED, FAILED.",
+            "x-codes": [
+              "CHECKOUT_FAILED",
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/gift-cards/purchases/{id}": {
+      "get": {
+        "operationId": "gift-card-purchase-get",
+        "summary": "A purchase and, once paid, its cards.",
+        "description": "With the token POST /gift-cards/purchases gave.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The purchase's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "description": "The purchase's token.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Purchase"
+                },
+                "examples": {
+                  "paid": {
+                    "value": {
+                      "id": "6a1f00000000000000000001",
+                      "status": "paid",
+                      "expiresAt": "2026-11-27T10:00:00.000Z",
+                      "cards": [
+                        {
+                          "code": "TEST-CODE-ABAB",
+                          "kind": "amount",
+                          "status": "issued",
+                          "value": {
+                            "amount": 5000,
+                            "currency": "EUR",
+                            "text": "€50"
+                          },
+                          "balance": {
+                            "amount": 5000,
+                            "currency": "EUR",
+                            "text": "€50"
+                          },
+                          "item": null,
+                          "pack": false,
+                          "sessionsTotal": 1,
+                          "sessionsUsed": 0,
+                          "sessionsLeft": 1,
+                          "expiresAt": "2027-11-26T10:00:00.000Z"
+                        }
+                      ]
+                    }
+                  },
+                  "pending": {
+                    "value": {
+                      "id": "6a1f00000000000000000001",
+                      "status": "pending",
+                      "expiresAt": "2026-11-27T10:00:00.000Z",
+                      "cards": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request cannot be used. Codes: MISSING_TOKEN.",
+            "x-codes": [
+              "MISSING_TOKEN"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_FOUND, NOT_OFFERED.",
+            "x-codes": [
+              "NOT_FOUND",
+              "NOT_OFFERED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "not-found": {
+                    "value": {
+                      "error": {
+                        "code": "NOT_FOUND",
+                        "message": "We could not find this purchase."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/gift-cards/{code}": {
+      "get": {
+        "operationId": "gift-card-get",
+        "summary": "A card, for its holder.",
+        "description": "Never who bought it or for whom.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "description": "The card's code.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftCard"
+                },
+                "examples": {
+                  "issued": {
+                    "value": {
+                      "code": "TEST-CODE-ABAB",
+                      "kind": "amount",
+                      "status": "issued",
+                      "value": {
+                        "amount": 5000,
+                        "currency": "EUR",
+                        "text": "€50"
+                      },
+                      "balance": {
+                        "amount": 5000,
+                        "currency": "EUR",
+                        "text": "€50"
+                      },
+                      "item": null,
+                      "pack": false,
+                      "sessionsTotal": 1,
+                      "sessionsUsed": 0,
+                      "sessionsLeft": 1,
+                      "expiresAt": "2027-11-26T10:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_FOUND, NOT_OFFERED.",
+            "x-codes": [
+              "NOT_FOUND",
+              "NOT_OFFERED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "not-found": {
+                    "value": {
+                      "error": {
+                        "code": "NOT_FOUND",
+                        "message": "No card has that code."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/gift-cards/{code}": {
+      "get": {
+        "operationId": "staff-gift-card-get",
+        "summary": "A card, for the desk.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "description": "The card's code.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/language"
+          }
+        ],
+        "security": [
+          {
+            "staff": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffGiftCard"
+                },
+                "examples": {
+                  "desk": {
+                    "value": {
+                      "code": "TEST-CODE-ABAB",
+                      "kind": "amount",
+                      "status": "issued",
+                      "value": {
+                        "amount": 5000,
+                        "currency": "EUR",
+                        "text": "€50"
+                      },
+                      "balance": {
+                        "amount": 5000,
+                        "currency": "EUR",
+                        "text": "€50"
+                      },
+                      "item": null,
+                      "pack": false,
+                      "sessionsTotal": 1,
+                      "sessionsUsed": 0,
+                      "sessionsLeft": 1,
+                      "expiresAt": "2027-11-26T10:00:00.000Z",
+                      "recipientName": "Jo Recipient",
+                      "senderName": "Alex Buyer",
+                      "issuedBy": "payment",
+                      "issuedAt": "2026-11-26T10:00:00.000Z",
+                      "redeemedAt": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended. Codes: UNAUTHORIZED.",
+            "x-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_FOUND, NOT_OFFERED.",
+            "x-codes": [
+              "NOT_FOUND",
+              "NOT_OFFERED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/gift-cards/{code}/redemptions": {
+      "post": {
+        "operationId": "staff-gift-card-redeem",
+        "summary": "Use a card at the desk: a session, or part of an amount card.",
+        "description": "A session of a service card or pack, or the amount asked for of an amount card (all that is left without one); the last session, or the last of the balance, uses the card up.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "description": "The card's code.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedemptionRequest"
+              },
+              "examples": {
+                "insufficient-balance": {
+                  "value": {
+                    "amount": 5000
+                  }
+                },
+                "invalid-amount": {
+                  "value": {
+                    "amount": 0
+                  }
+                },
+                "part": {
+                  "value": {
+                    "amount": 1000,
+                    "language": "en"
+                  }
+                },
+                "redeemed": {
+                  "value": {}
+                },
+                "unauthorized": {
+                  "value": {}
+                },
+                "used-up": {
+                  "value": {
+                    "language": "en"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "staff": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Redemption"
+                },
+                "examples": {
+                  "part": {
+                    "value": {
+                      "code": "TEST-CODE-ABAB",
+                      "sessionsUsed": 0,
+                      "sessionsTotal": 1,
+                      "sessionsLeft": 1,
+                      "fullyRedeemed": false,
+                      "taken": {
+                        "amount": 1000,
+                        "currency": "EUR",
+                        "text": "€10"
+                      },
+                      "balance": {
+                        "amount": 4000,
+                        "currency": "EUR",
+                        "text": "€40"
+                      }
+                    }
+                  },
+                  "used-up": {
+                    "value": {
+                      "code": "TEST-CODE-ABAB",
+                      "sessionsUsed": 1,
+                      "sessionsTotal": 1,
+                      "sessionsLeft": 0,
+                      "fullyRedeemed": true,
+                      "taken": {
+                        "amount": 4000,
+                        "currency": "EUR",
+                        "text": "€40"
+                      },
+                      "balance": {
+                        "amount": 0,
+                        "currency": "EUR",
+                        "text": "€0"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request cannot be used. Codes: INVALID_AMOUNT.",
+            "x-codes": [
+              "INVALID_AMOUNT"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "invalid-amount": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_AMOUNT",
+                        "message": "An amount can only be taken from a card worth an amount, and it must be more than zero."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended. Codes: UNAUTHORIZED.",
+            "x-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "unauthorized": {
+                    "value": {
+                      "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Please sign in again."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_FOUND, NOT_OFFERED.",
+            "x-codes": [
+              "NOT_FOUND",
+              "NOT_OFFERED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Already used up, or not that much left. Codes: REDEEMED, INSUFFICIENT_BALANCE.",
+            "x-codes": [
+              "REDEEMED",
+              "INSUFFICIENT_BALANCE"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "insufficient-balance": {
+                    "value": {
+                      "error": {
+                        "code": "INSUFFICIENT_BALANCE",
+                        "message": "The card does not have that much left."
+                      }
+                    }
+                  },
+                  "redeemed": {
+                    "value": {
+                      "error": {
+                        "code": "REDEEMED",
+                        "message": "This card has already been used."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "No longer usable. Codes: EXPIRED.",
+            "x-codes": [
+              "EXPIRED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GiftCardOptions": {
+        "type": "object",
+        "description": "What a gift card can be.",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "The cards' currency."
+          },
+          "minimum": {
+            "$ref": "#/components/schemas/Money",
+            "description": "The lowest amount."
+          },
+          "maximum": {
+            "$ref": "#/components/schemas/Money",
+            "description": "The highest amount."
+          },
+          "amounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Money"
+            },
+            "description": "Amounts to suggest."
+          },
+          "validityDays": {
+            "type": "integer",
+            "description": "How long a card lasts."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GiftItem"
+            },
+            "description": "Services a card can be for."
+          }
+        },
+        "required": [
+          "currency",
+          "minimum",
+          "maximum",
+          "amounts",
+          "validityDays",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "GiftItem": {
+        "type": "object",
+        "description": "A service a card can be for.",
+        "properties": {
+          "itemSlug": {
+            "type": "string",
+            "description": "An item's slug, as the catalogue gives it."
+          },
+          "title": {
+            "type": "string",
+            "description": "The item's name."
+          },
+          "category": {
+            "type": "string",
+            "description": "Its category's name."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceOption"
+            },
+            "description": "Its lengths and prices."
+          }
+        },
+        "required": [
+          "itemSlug",
+          "title",
+          "category",
+          "options"
+        ],
+        "additionalProperties": false
+      },
+      "PriceOption": {
+        "type": "object",
+        "description": "One length of an item and its price.",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The option's label in the asked language, such as 60 minutes."
+          },
+          "minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The length in minutes; null for an item sold without a length.",
+            "minimum": 1
+          },
+          "price": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "label",
+          "minutes",
+          "price"
+        ],
+        "additionalProperties": false
+      },
+      "PurchaseRequest": {
+        "type": "object",
+        "description": "A purchase.",
+        "properties": {
+          "language": {
+            "type": "string",
+            "description": "The language for the texts of the answer, such as en or es; the shop's default language when it is missing or not one of the shop's."
+          },
+          "gift": {
+            "$ref": "#/components/schemas/GiftChoice"
+          },
+          "buyer": {
+            "$ref": "#/components/schemas/Person",
+            "description": "Who pays; the address must be confirmed."
+          },
+          "recipient": {
+            "$ref": "#/components/schemas/Person",
+            "description": "Who receives the card; left out for a pack, which is the buyer's."
+          },
+          "message": {
+            "type": "string",
+            "description": "A message for the recipient."
+          },
+          "payment": {
+            "$ref": "#/components/schemas/PaymentChoice"
+          },
+          "sheetApiVersion": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(\\.[a-z]+)?$",
+            "description": "With payment sheet: the Stripe API version of the app's payment sheet SDK (its apiVersion, such as 2020-08-27), which the sheet's ephemeral key is made for. Required with sheet."
+          },
+          "verificationToken": {
+            "type": "string",
+            "description": "The token POST /email-verifications/confirm gave for the buyer's address, which an app sends; a browser holds the same token in a cookie."
+          }
+        },
+        "required": [
+          "gift",
+          "buyer"
+        ],
+        "additionalProperties": false
+      },
+      "GiftChoice": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/GiftAmount"
+          },
+          {
+            "$ref": "#/components/schemas/GiftItemChoice"
+          },
+          {
+            "$ref": "#/components/schemas/GiftPack"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "amount": "#/components/schemas/GiftAmount",
+            "item": "#/components/schemas/GiftItemChoice",
+            "pack": "#/components/schemas/GiftPack"
+          }
+        },
+        "description": "What is bought."
+      },
+      "GiftAmount": {
+        "type": "object",
+        "description": "An amount.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "amount"
+            ],
+            "description": "Always amount."
+          },
+          "amount": {
+            "type": "integer",
+            "description": "In the currency's minor unit.",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "kind",
+          "amount"
+        ],
+        "additionalProperties": false
+      },
+      "GiftItemChoice": {
+        "type": "object",
+        "description": "A service.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "item"
+            ],
+            "description": "Always item."
+          },
+          "itemSlug": {
+            "type": "string",
+            "description": "An item's slug, as the catalogue gives it."
+          },
+          "minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The option's length, or null for its only option."
+          }
+        },
+        "required": [
+          "kind",
+          "itemSlug",
+          "minutes"
+        ],
+        "additionalProperties": false
+      },
+      "GiftPack": {
+        "type": "object",
+        "description": "A promotion's pack of sessions of one service.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pack"
+            ],
+            "description": "Always pack."
+          },
+          "promotionId": {
+            "type": "string",
+            "description": "The promotion's id."
+          },
+          "itemSlug": {
+            "type": "string",
+            "description": "An item's slug, as the catalogue gives it."
+          },
+          "minutes": {
+            "type": "integer",
+            "description": "The option's length."
+          }
+        },
+        "required": [
+          "kind",
+          "promotionId",
+          "itemSlug",
+          "minutes"
+        ],
+        "additionalProperties": false
+      },
+      "Person": {
+        "type": "object",
+        "description": "A person.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name."
+          },
+          "email": {
+            "type": "string",
+            "description": "The email address."
+          }
+        },
+        "required": [
+          "name",
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentChoice": {
+        "type": "string",
+        "enum": [
+          "checkout",
+          "sheet"
+        ],
+        "description": "How the client pays: checkout opens the payment provider's page (the website, Windows); sheet is an app's native payment sheet, with sheetApiVersion, made only while GET /shop's payment.sheet is true (otherwise the payment is the provider's page)."
+      },
+      "PurchaseCreated": {
+        "type": "object",
+        "description": "The purchase started; the cards are issued and emailed when the payment arrives.",
+        "properties": {
+          "purchase": {
+            "$ref": "#/components/schemas/PurchaseReference",
+            "description": "How to find the purchase again: GET /gift-cards/purchases/{id}?token=."
+          },
+          "payment": {
+            "$ref": "#/components/schemas/Payment"
+          }
+        },
+        "required": [
+          "purchase",
+          "payment"
+        ],
+        "additionalProperties": false
+      },
+      "PurchaseReference": {
+        "type": "object",
+        "description": "How to find a purchase.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The purchase's id."
+          },
+          "token": {
+            "type": "string",
+            "description": "The purchase's token."
+          }
+        },
+        "required": [
+          "id",
+          "token"
+        ],
+        "additionalProperties": false
+      },
+      "Payment": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PaymentCheckout"
+          },
+          {
+            "$ref": "#/components/schemas/PaymentSheet"
+          },
+          {
+            "$ref": "#/components/schemas/PaymentSimulated"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "checkout": "#/components/schemas/PaymentCheckout",
+            "sheet": "#/components/schemas/PaymentSheet",
+            "simulated": "#/components/schemas/PaymentSimulated"
+          }
+        },
+        "description": "The payment to make. checkout: open url. sheet: present the payment sheet. simulated: the site is not live; settle it with POST /payments/{id}/simulate."
+      },
+      "PaymentCheckout": {
+        "type": "object",
+        "description": "The payment provider's page.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "checkout"
+            ],
+            "description": "Always checkout."
+          },
+          "url": {
+            "type": "string",
+            "description": "Open this address; the provider sends the customer back to the shop."
+          }
+        },
+        "required": [
+          "kind",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentSheet": {
+        "type": "object",
+        "description": "What an app's payment sheet needs (Stripe PaymentSheet).",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sheet"
+            ],
+            "description": "Always sheet."
+          },
+          "clientSecret": {
+            "type": "string",
+            "description": "The payment's client secret."
+          },
+          "customer": {
+            "type": "string",
+            "description": "The provider's customer id."
+          },
+          "ephemeralKey": {
+            "type": "string",
+            "description": "A short-lived key for that customer."
+          }
+        },
+        "required": [
+          "kind",
+          "clientSecret",
+          "customer",
+          "ephemeralKey"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentSimulated": {
+        "type": "object",
+        "description": "A payment of a site that is not live.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "simulated"
+            ],
+            "description": "Always simulated."
+          },
+          "id": {
+            "type": "string",
+            "description": "The simulated payment's id, for POST /payments/{id}/simulate."
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "Purchase": {
+        "type": "object",
+        "description": "A purchase.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The purchase's id."
+          },
+          "status": {
+            "$ref": "#/components/schemas/PurchaseStatus"
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the purchase's payment stops (or stopped) accepting money: 24 hours after it started on the payment provider's page; null for an app's payment sheet, which does not end."
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GiftCard"
+            },
+            "description": "The cards its payment issued; none before."
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "expiresAt",
+          "cards"
+        ],
+        "additionalProperties": false
+      },
+      "PurchaseStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "paid",
+          "expired"
+        ],
+        "description": "pending: not paid yet. paid: the cards are issued. expired: not paid before expiresAt (a payment that still arrives issues the cards and makes it paid)."
+      },
+      "GiftCard": {
+        "type": "object",
+        "description": "A card, as its holder sees it.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The card's code."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/GiftCardKind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/GiftCardState"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Money",
+            "description": "What the card is worth when issued: its amount, or the price of its service."
+          },
+          "balance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What is left on an amount card; null for a service card or pack, which keep sessions."
+          },
+          "item": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GiftCardItem"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The service the card is for, or null for an amount."
+          },
+          "pack": {
+            "type": "boolean",
+            "description": "Whether the card is a promotion's pack of sessions."
+          },
+          "sessionsTotal": {
+            "type": "integer",
+            "description": "Sessions on the card."
+          },
+          "sessionsUsed": {
+            "type": "integer",
+            "description": "Sessions used."
+          },
+          "sessionsLeft": {
+            "type": "integer",
+            "description": "Sessions left."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the card expires."
+          }
+        },
+        "required": [
+          "code",
+          "kind",
+          "status",
+          "value",
+          "balance",
+          "item",
+          "pack",
+          "sessionsTotal",
+          "sessionsUsed",
+          "sessionsLeft",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "GiftCardKind": {
+        "type": "string",
+        "enum": [
+          "amount",
+          "item"
+        ],
+        "description": "amount: worth an amount. item: one service, or a pack of sessions of it."
+      },
+      "GiftCardState": {
+        "type": "string",
+        "enum": [
+          "issued",
+          "redeemed",
+          "expired"
+        ],
+        "description": "issued: usable. redeemed: used up. expired."
+      },
+      "GiftCardItem": {
+        "type": "object",
+        "description": "The service a card is for.",
+        "properties": {
+          "itemSlug": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The item's slug, or null when it is no longer sold."
+          },
+          "name": {
+            "type": "string",
+            "description": "The service's name in the asked language."
+          },
+          "minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The option's length, or null."
+          }
+        },
+        "required": [
+          "itemSlug",
+          "name",
+          "minutes"
+        ],
+        "additionalProperties": false
+      },
+      "StaffGiftCard": {
+        "type": "object",
+        "description": "A card, as the desk sees it.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The card's code."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/GiftCardKind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/GiftCardState"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Money",
+            "description": "What the card is worth when issued: its amount, or the price of its service."
+          },
+          "balance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What is left on an amount card; null for a service card or pack, which keep sessions."
+          },
+          "item": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GiftCardItem"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The service the card is for, or null for an amount."
+          },
+          "pack": {
+            "type": "boolean",
+            "description": "Whether the card is a promotion's pack of sessions."
+          },
+          "sessionsTotal": {
+            "type": "integer",
+            "description": "Sessions on the card."
+          },
+          "sessionsUsed": {
+            "type": "integer",
+            "description": "Sessions used."
+          },
+          "sessionsLeft": {
+            "type": "integer",
+            "description": "Sessions left."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the card expires."
+          },
+          "recipientName": {
+            "type": "string",
+            "description": "Who it was for."
+          },
+          "senderName": {
+            "type": "string",
+            "description": "Who gave it."
+          },
+          "issuedBy": {
+            "$ref": "#/components/schemas/IssuedBy"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was issued."
+          },
+          "redeemedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it was used up, or null."
+          }
+        },
+        "required": [
+          "code",
+          "kind",
+          "status",
+          "value",
+          "balance",
+          "item",
+          "pack",
+          "sessionsTotal",
+          "sessionsUsed",
+          "sessionsLeft",
+          "expiresAt",
+          "recipientName",
+          "senderName",
+          "issuedBy",
+          "issuedAt",
+          "redeemedAt"
+        ],
+        "additionalProperties": false
+      },
+      "IssuedBy": {
+        "type": "string",
+        "enum": [
+          "payment",
+          "admin"
+        ],
+        "description": "payment: bought. admin: given by the shop."
+      },
+      "RedemptionRequest": {
+        "type": "object",
+        "description": "A use of the card.",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "description": "Part of an amount card's balance to take, in minor units; without it, a session of a service card or pack, or all that is left of an amount card.",
+            "format": "int64"
+          },
+          "language": {
+            "type": "string",
+            "description": "The language for the texts of the answer, such as en or es; the shop's default language when it is missing or not one of the shop's."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Redemption": {
+        "type": "object",
+        "description": "The card after the use.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The card's code."
+          },
+          "sessionsUsed": {
+            "type": "integer",
+            "description": "Sessions used."
+          },
+          "sessionsTotal": {
+            "type": "integer",
+            "description": "Sessions on the card."
+          },
+          "sessionsLeft": {
+            "type": "integer",
+            "description": "Sessions left."
+          },
+          "fullyRedeemed": {
+            "type": "boolean",
+            "description": "Whether the card is now used up."
+          },
+          "taken": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What was taken from an amount card; null for a service card or pack."
+          },
+          "balance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What is left on an amount card; null for a service card or pack."
+          }
+        },
+        "required": [
+          "code",
+          "sessionsUsed",
+          "sessionsTotal",
+          "sessionsLeft",
+          "fullyRedeemed",
+          "taken",
+          "balance"
+        ],
+        "additionalProperties": false
+      },
+      "Money": {
+        "type": "object",
+        "description": "An amount of money. Clients show `text` and never format money themselves.",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "description": "In the currency's minor unit, such as cents for EUR.",
+            "format": "int64"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "The ISO 4217 code, such as EUR."
+          },
+          "text": {
+            "type": "string",
+            "description": "The amount written out for the asked language, such as 45,00 €."
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorAnswer": {
+        "type": "object",
+        "description": "What every refusal answers.",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorBody": {
+        "type": "object",
+        "description": "A refusal: a code for programs and a text for people.",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string",
+            "description": "The refusal in the asked language, ready to show to the customer or the staff member."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "CHECKOUT_FAILED",
+          "EMAIL_NOT_VERIFIED",
+          "EXPIRED",
+          "FAILED",
+          "INACTIVE",
+          "INSUFFICIENT_BALANCE",
+          "INVALID_AMOUNT",
+          "INVALID_EMAIL",
+          "MISSING_FIELDS",
+          "MISSING_ITEM",
+          "MISSING_TOKEN",
+          "NOT_COVERED",
+          "NOT_FOUND",
+          "NOT_OFFERED",
+          "REDEEMED",
+          "TOO_LONG",
+          "UNAUTHORIZED",
+          "UNKNOWN_ITEM",
+          "UNKNOWN_OPTION"
+        ],
+        "description": "The codes of this document's refusals. Each response names the codes it can carry (x-codes)."
+      }
+    },
+    "parameters": {
+      "language": {
+        "name": "language",
+        "in": "query",
+        "required": false,
+        "description": "The language for the texts of the answer; the shop's default language when it is missing or not one of the shop's.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "securitySchemes": {
+      "staff": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The token POST /staff/sessions answers (staff-access); the shop's staff cookie also works in a browser."
+      }
+    }
+  }
+}

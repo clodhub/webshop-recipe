@@ -1,0 +1,73 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/promotions",
+    "query": {
+      "language": "es"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "promotions": [
+      {
+        "id": "6a1f00000000000000000003",
+        "title": "Cinco sesiones",
+        "conditions": "Five sessions, to be used within a year.",
+        "packSize": 5,
+        "discountPercent": 10,
+        "image": null,
+        "items": [
+          {
+            "itemSlug": "example-service-1",
+            "categorySlug": "example-category-1",
+            "name": "Servicio de ejemplo 1",
+            "options": [
+              {
+                "label": "30 minutos",
+                "minutes": 30,
+                "single": {
+                  "amount": 15000,
+                  "currency": "EUR",
+                  "text": "150 €"
+                },
+                "pack": {
+                  "amount": 13500,
+                  "currency": "EUR",
+                  "text": "135 €"
+                }
+              },
+              {
+                "label": "60 minutos",
+                "minutes": 60,
+                "single": {
+                  "amount": 25000,
+                  "currency": "EUR",
+                  "text": "250 €"
+                },
+                "pack": {
+                  "amount": 22500,
+                  "currency": "EUR",
+                  "text": "225 €"
+                }
+              },
+              {
+                "label": "90 minutos",
+                "minutes": 90,
+                "single": {
+                  "amount": 35000,
+                  "currency": "EUR",
+                  "text": "350 €"
+                },
+                "pack": {
+                  "amount": 31500,
+                  "currency": "EUR",
+                  "text": "315 €"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

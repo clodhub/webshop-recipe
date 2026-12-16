@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/email-verifications/confirm",
+    "body": {
+      "email": "buyer@example.com",
+      "code": "ZZZZZZ"
+    }
+  },
+  "status": 400,
+  "answer": {
+    "error": {
+      "code": "INVALID_CODE",
+      "message": "That code is not right, or it has expired."
+    }
+  }
+}

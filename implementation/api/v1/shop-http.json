@@ -1,0 +1,1216 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "com.clodhub/webshop-http",
+    "version": "1.0.0",
+    "description": "The web shop as a whole: what the shop is and offers, and the customer's wallet.",
+    "license": {
+      "name": "Apache-2.0",
+      "identifier": "Apache-2.0"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Where the web shop mounts its routes; another application may mount them elsewhere."
+    }
+  ],
+  "paths": {
+    "/shop": {
+      "get": {
+        "operationId": "shop-get",
+        "summary": "The shop.",
+        "description": "Carries an ETag; with If-None-Match the answer is 304 when nothing changed.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/language"
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "description": "The ETag of the copy the client keeps.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shop"
+                },
+                "examples": {
+                  "en": {
+                    "value": {
+                      "name": "Example Shop",
+                      "legalName": "Example Shop Ltd",
+                      "tagline": "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
+                      "description": "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+                      "siteAddress": "https://www.example.com",
+                      "contact": {
+                        "email": "hello@example.com",
+                        "phone": "+1 202 555 0123",
+                        "whatsapp": null
+                      },
+                      "address": {
+                        "street": "1 Example Street",
+                        "city": "Example Town",
+                        "postalCode": "00000",
+                        "region": null,
+                        "country": "ES",
+                        "text": "1 Example Street, 00000 Example Town"
+                      },
+                      "position": {
+                        "lat": 40.4168,
+                        "lng": -3.7038
+                      },
+                      "timeZone": "Europe/Madrid",
+                      "currency": "EUR",
+                      "defaultLanguage": "en",
+                      "languages": [
+                        "en",
+                        "fr",
+                        "de",
+                        "es"
+                      ],
+                      "openingHours": {
+                        "schedule": "regular",
+                        "name": "Regular hours",
+                        "text": "Mon–Fri: 09:00–13:00, 15:00–19:00 | Sat: 10:00–14:00 | Sun: closed",
+                        "days": [
+                          {
+                            "day": 0,
+                            "windows": [],
+                            "byAppointment": false
+                          },
+                          {
+                            "day": 1,
+                            "windows": [
+                              {
+                                "open": "09:00",
+                                "close": "13:00"
+                              },
+                              {
+                                "open": "15:00",
+                                "close": "19:00"
+                              }
+                            ],
+                            "byAppointment": false
+                          },
+                          {
+                            "day": 2,
+                            "windows": [
+                              {
+                                "open": "09:00",
+                                "close": "13:00"
+                              },
+                              {
+                                "open": "15:00",
+                                "close": "19:00"
+                              }
+                            ],
+                            "byAppointment": false
+                          },
+                          {
+                            "day": 3,
+                            "windows": [
+                              {
+                                "open": "09:00",
+                                "close": "13:00"
+                              },
+                              {
+                                "open": "15:00",
+                                "close": "19:00"
+                              }
+                            ],
+                            "byAppointment": false
+                          },
+                          {
+                            "day": 4,
+                            "windows": [
+                              {
+                                "open": "09:00",
+                                "close": "13:00"
+                              },
+                              {
+                                "open": "15:00",
+                                "close": "19:00"
+                              }
+                            ],
+                            "byAppointment": false
+                          },
+                          {
+                            "day": 5,
+                            "windows": [
+                              {
+                                "open": "09:00",
+                                "close": "13:00"
+                              },
+                              {
+                                "open": "15:00",
+                                "close": "19:00"
+                              }
+                            ],
+                            "byAppointment": false
+                          },
+                          {
+                            "day": 6,
+                            "windows": [
+                              {
+                                "open": "10:00",
+                                "close": "14:00"
+                              }
+                            ],
+                            "byAppointment": false
+                          }
+                        ],
+                        "updatedAt": null,
+                        "schedules": [
+                          {
+                            "id": "regular",
+                            "name": "Regular hours"
+                          },
+                          {
+                            "id": "quiet",
+                            "name": "Quiet season"
+                          }
+                        ]
+                      },
+                      "features": {
+                        "booking": true,
+                        "homeVisits": true,
+                        "giftCards": true,
+                        "promotions": true,
+                        "memberPricing": true
+                      },
+                      "booking": {
+                        "depositPercent": 50,
+                        "freeCancellationHours": 24,
+                        "leadDays": 1,
+                        "minimumMinutes": 15,
+                        "maximumMinutes": 360,
+                        "gapMinutes": 5,
+                        "maximumLines": 20,
+                        "homeVisits": {
+                          "radiusKm": 25,
+                          "calloutFee": {
+                            "amount": 5000,
+                            "currency": "EUR",
+                            "text": "€50"
+                          },
+                          "minimumMinutes": 60,
+                          "travelMinutes": 30,
+                          "items": [
+                            "example-service-1",
+                            "example-service-3"
+                          ],
+                          "geocoding": false
+                        }
+                      },
+                      "legal": [
+                        {
+                          "page": "cookies",
+                          "title": "Cookie policy",
+                          "url": "https://www.example.com/legal/cookies"
+                        },
+                        {
+                          "page": "legal-notice",
+                          "title": "Legal notice",
+                          "url": "https://www.example.com/legal/legal-notice"
+                        },
+                        {
+                          "page": "privacy",
+                          "title": "Privacy policy",
+                          "url": "https://www.example.com/legal/privacy"
+                        },
+                        {
+                          "page": "terms",
+                          "title": "Terms and conditions",
+                          "url": "https://www.example.com/legal/terms"
+                        }
+                      ],
+                      "live": false,
+                      "payment": {
+                        "provider": "stripe",
+                        "mode": "simulated",
+                        "sheet": true,
+                        "publishableKey": null,
+                        "applePay": false,
+                        "googlePay": false
+                      },
+                      "images": {
+                        "logo": "https://www.example.com/images/example/logo.png",
+                        "hero": "https://www.example.com/images/example/hero.png"
+                      },
+                      "contract": 1,
+                      "language": "en"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "Changes when the answer changes.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not changed since the ETag sent in If-None-Match."
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/wallet": {
+      "post": {
+        "operationId": "wallet-import",
+        "summary": "What a confirmed address has at the shop.",
+        "description": "For an app installed after the purchases: the bookings, cards, purchases and member codes of the address a verification token names, as customer-wallet items.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WalletRequest"
+              },
+              "examples": {
+                "items": {
+                  "value": {
+                    "verificationToken": "YnV5ZXJAZXhhbXBsZS5jb20.1795601800.VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV3",
+                    "language": "en"
+                  }
+                },
+                "not-verified": {
+                  "value": {
+                    "verificationToken": "YnV5ZXJAZXhhbXBsZS5jb20.1795601800.VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV4"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Wallet"
+                },
+                "examples": {
+                  "items": {
+                    "value": {
+                      "bookings": [
+                        {
+                          "id": "6a1f00000000000000000010",
+                          "secret": "00000000-0000-4000-8000-000000000008",
+                          "snapshot": "{\"id\":\"6a1f00000000000000000010\",\"status\":\"pending\",\"language\":\"en\",\"date\":\"2027-03-06\",\"time\":\"10:00\",\"timeZone\":\"Europe/Madrid\",\"startsAt\":\"2027-03-06T09:00:00.000Z\",\"endsAt\":\"2027-03-06T10:00:00.000Z\",\"minutes\":60,\"services\":[{\"itemSlug\":\"example-service-1\",\"itemName\":\"Example service 1\",\"minutes\":60,\"price\":{\"amount\":5000,\"currency\":\"EUR\",\"text\":\"€50\"}}],\"place\":{\"kind\":\"shop\",\"name\":\"Example Shop\",\"address\":\"1 Example Street, 00000 Example Town\",\"position\":{\"lat\":40.4168,\"lng\":-3.7038}},\"total\":{\"amount\":5000,\"currency\":\"EUR\",\"text\":\"€50\"},\"calloutFee\":{\"amount\":0,\"currency\":\"EUR\",\"text\":\"€0\"},\"deposit\":{\"amount\":2500,\"currency\":\"EUR\",\"text\":\"€25\"},\"depositPaid\":false,\"balance\":{\"amount\":2500,\"currency\":\"EUR\",\"text\":\"€25\"},\"giftCard\":null,\"memberCode\":null,\"freeCancellationUntil\":\"2027-03-05T09:00:00.000Z\",\"refundOnCancel\":false,\"cancellation\":null,\"cancelUrl\":\"https://www.example.com/reservations/cancel?token=00000000-0000-4000-8000-000000000008\",\"calendarUrl\":\"https://www.example.com/api/v1/bookings/6a1f00000000000000000010/calendar.ics?token=00000000-0000-4000-8000-000000000008\"}",
+                          "expiresAt": "2027-03-06T10:00:00.000Z"
+                        }
+                      ],
+                      "giftCards": [
+                        {
+                          "id": "TEST-CODE-AFAB",
+                          "secret": "TEST-CODE-AFAB",
+                          "snapshot": "{\"code\":\"TEST-CODE-AFAB\",\"kind\":\"amount\",\"status\":\"issued\",\"value\":{\"amount\":5000,\"currency\":\"EUR\",\"text\":\"€50\"},\"balance\":{\"amount\":5000,\"currency\":\"EUR\",\"text\":\"€50\"},\"item\":null,\"pack\":false,\"sessionsTotal\":1,\"sessionsUsed\":0,\"sessionsLeft\":1,\"expiresAt\":\"2027-11-26T10:00:00.000Z\"}",
+                          "expiresAt": "2027-11-26T10:00:00.000Z"
+                        }
+                      ],
+                      "giftCardPurchases": [
+                        {
+                          "id": "6a1f00000000000000000011",
+                          "secret": "00000000-0000-4000-8000-000000000009",
+                          "snapshot": "{\"id\":\"6a1f00000000000000000011\",\"status\":\"paid\",\"expiresAt\":\"2026-11-27T10:00:00.000Z\",\"cards\":[{\"code\":\"TEST-CODE-AFAB\",\"kind\":\"amount\",\"status\":\"issued\",\"value\":{\"amount\":5000,\"currency\":\"EUR\",\"text\":\"€50\"},\"balance\":{\"amount\":5000,\"currency\":\"EUR\",\"text\":\"€50\"},\"item\":null,\"pack\":false,\"sessionsTotal\":1,\"sessionsUsed\":0,\"sessionsLeft\":1,\"expiresAt\":\"2027-11-26T10:00:00.000Z\"}]}",
+                          "expiresAt": "2027-11-26T10:00:00.000Z"
+                        }
+                      ],
+                      "members": [
+                        {
+                          "id": "TEST-CODE-AGAB",
+                          "secret": "TEST-CODE-AGAB",
+                          "snapshot": "{\"code\":\"TEST-CODE-AGAB\",\"status\":\"active\",\"expiresAt\":\"2027-11-26T10:00:00.000Z\",\"plan\":{\"title\":\"Neighbours\",\"mode\":\"discount\",\"discountPercent\":10,\"allItems\":true,\"categories\":[],\"items\":[],\"prices\":[]}}",
+                          "expiresAt": "2027-11-26T10:00:00.000Z"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request cannot be used. Codes: MISSING_FIELDS.",
+            "x-codes": [
+              "MISSING_FIELDS"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The address is not confirmed, or its token has ended. Codes: EMAIL_NOT_VERIFIED.",
+            "x-codes": [
+              "EMAIL_NOT_VERIFIED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "not-verified": {
+                    "value": {
+                      "error": {
+                        "code": "EMAIL_NOT_VERIFIED",
+                        "message": "Please confirm your email address first."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_OFFERED.",
+            "x-codes": [
+              "NOT_OFFERED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not set up on this server. Codes: NOT_CONFIGURED.",
+            "x-codes": [
+              "NOT_CONFIGURED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Shop": {
+        "type": "object",
+        "description": "The shop.",
+        "properties": {
+          "contract": {
+            "type": "integer",
+            "description": "The shop API's major version: 1 for /api/v1."
+          },
+          "language": {
+            "type": "string",
+            "description": "The language of the texts."
+          },
+          "name": {
+            "type": "string",
+            "description": "The shop's name."
+          },
+          "legalName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The business's legal name, or null."
+          },
+          "tagline": {
+            "type": "string",
+            "description": "A line about the shop."
+          },
+          "description": {
+            "type": "string",
+            "description": "A paragraph about the shop."
+          },
+          "siteAddress": {
+            "type": "string",
+            "description": "The website's address."
+          },
+          "contact": {
+            "$ref": "#/components/schemas/Contact"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Address"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The shop's address, or null."
+          },
+          "position": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Position"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The shop on the map, or null."
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "The shop's IANA time zone; booking dates and times are on its clock."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "The prices' currency."
+          },
+          "defaultLanguage": {
+            "type": "string",
+            "description": "The language used when none is asked for."
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Every language the shop has texts in."
+          },
+          "openingHours": {
+            "$ref": "#/components/schemas/OpeningHours"
+          },
+          "features": {
+            "$ref": "#/components/schemas/Features"
+          },
+          "booking": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BookingRules"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The booking rules, or null without bookings."
+          },
+          "legal": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LegalPage"
+            },
+            "description": "The legal pages, to open in a browser."
+          },
+          "live": {
+            "type": "boolean",
+            "description": "false while payments and emails are simulated."
+          },
+          "payment": {
+            "$ref": "#/components/schemas/PaymentSetup"
+          },
+          "images": {
+            "$ref": "#/components/schemas/Images"
+          }
+        },
+        "required": [
+          "contract",
+          "language",
+          "name",
+          "legalName",
+          "tagline",
+          "description",
+          "siteAddress",
+          "contact",
+          "address",
+          "position",
+          "timeZone",
+          "currency",
+          "defaultLanguage",
+          "languages",
+          "openingHours",
+          "features",
+          "booking",
+          "legal",
+          "live",
+          "payment",
+          "images"
+        ],
+        "additionalProperties": false
+      },
+      "Contact": {
+        "type": "object",
+        "description": "How to reach the shop.",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email address."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Phone number, or null."
+          },
+          "whatsapp": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "WhatsApp number, or null."
+          }
+        },
+        "required": [
+          "email",
+          "phone",
+          "whatsapp"
+        ],
+        "additionalProperties": false
+      },
+      "Address": {
+        "type": "object",
+        "description": "The shop's address.",
+        "properties": {
+          "street": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Street and number."
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Town or city."
+          },
+          "postalCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Postal code."
+          },
+          "region": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Region."
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ISO country code."
+          },
+          "text": {
+            "type": "string",
+            "description": "The address on one line."
+          }
+        },
+        "required": [
+          "street",
+          "city",
+          "postalCode",
+          "region",
+          "country",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "Position": {
+        "type": "object",
+        "description": "A point on the map.",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "description": "Latitude in degrees."
+          },
+          "lng": {
+            "type": "number",
+            "description": "Longitude in degrees."
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "additionalProperties": false
+      },
+      "OpeningHours": {
+        "type": "object",
+        "description": "The opening hours in force.",
+        "properties": {
+          "schedule": {
+            "type": "string",
+            "description": "The id of the hours in force."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Their name, or null."
+          },
+          "text": {
+            "type": "string",
+            "description": "The hours in words."
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpeningDay"
+            },
+            "description": "Sunday (0) to Saturday (6)."
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the owner put them in force, or null for the default."
+          },
+          "schedules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleOption"
+            },
+            "description": "Every set of hours the owner can put in force (PUT /staff/schedule)."
+          }
+        },
+        "required": [
+          "schedule",
+          "name",
+          "text",
+          "days",
+          "updatedAt",
+          "schedules"
+        ],
+        "additionalProperties": false
+      },
+      "OpeningDay": {
+        "type": "object",
+        "description": "One day of the week.",
+        "properties": {
+          "day": {
+            "type": "integer",
+            "description": "0 Sunday to 6 Saturday.",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "windows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Window"
+            },
+            "description": "Opening windows, in order."
+          },
+          "byAppointment": {
+            "type": "boolean",
+            "description": "Closed for online bookings, open by arrangement."
+          }
+        },
+        "required": [
+          "day",
+          "windows",
+          "byAppointment"
+        ],
+        "additionalProperties": false
+      },
+      "Window": {
+        "type": "object",
+        "description": "An opening window.",
+        "properties": {
+          "open": {
+            "type": "string",
+            "pattern": "^[0-2][0-9]:[0-5][0-9]$",
+            "description": "Opens, HH:MM."
+          },
+          "close": {
+            "type": "string",
+            "pattern": "^[0-2][0-9]:[0-5][0-9]$",
+            "description": "Closes, HH:MM."
+          }
+        },
+        "required": [
+          "open",
+          "close"
+        ],
+        "additionalProperties": false
+      },
+      "ScheduleOption": {
+        "type": "object",
+        "description": "A set of opening hours.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its id."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Its name, or null."
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "Features": {
+        "type": "object",
+        "description": "What the shop offers.",
+        "properties": {
+          "booking": {
+            "type": "boolean",
+            "description": "Bookings."
+          },
+          "homeVisits": {
+            "type": "boolean",
+            "description": "Visits at the customer's home."
+          },
+          "giftCards": {
+            "type": "boolean",
+            "description": "Gift cards."
+          },
+          "promotions": {
+            "type": "boolean",
+            "description": "Promotions' packs."
+          },
+          "memberPricing": {
+            "type": "boolean",
+            "description": "Member prices."
+          }
+        },
+        "required": [
+          "booking",
+          "homeVisits",
+          "giftCards",
+          "promotions",
+          "memberPricing"
+        ],
+        "additionalProperties": false
+      },
+      "BookingRules": {
+        "type": "object",
+        "description": "How bookings work.",
+        "properties": {
+          "depositPercent": {
+            "type": "integer",
+            "description": "The share of the total paid online.",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "freeCancellationHours": {
+            "type": "integer",
+            "description": "Hours before the start until which a cancellation is refunded."
+          },
+          "leadDays": {
+            "type": "integer",
+            "description": "Days ahead a booking must be made."
+          },
+          "minimumMinutes": {
+            "type": "integer",
+            "description": "The shortest booking."
+          },
+          "maximumMinutes": {
+            "type": "integer",
+            "description": "The longest booking."
+          },
+          "gapMinutes": {
+            "type": "integer",
+            "description": "The break between two services of one booking, part of its length."
+          },
+          "maximumLines": {
+            "type": "integer",
+            "description": "Services in one booking at most."
+          },
+          "homeVisits": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HomeVisitRules"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Home visits, or null without them."
+          }
+        },
+        "required": [
+          "depositPercent",
+          "freeCancellationHours",
+          "leadDays",
+          "minimumMinutes",
+          "maximumMinutes",
+          "gapMinutes",
+          "maximumLines",
+          "homeVisits"
+        ],
+        "additionalProperties": false
+      },
+      "HomeVisitRules": {
+        "type": "object",
+        "description": "How home visits work.",
+        "properties": {
+          "radiusKm": {
+            "type": "number",
+            "description": "How far from the shop."
+          },
+          "calloutFee": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "minimumMinutes": {
+            "type": "integer",
+            "description": "The shortest home visit."
+          },
+          "travelMinutes": {
+            "type": "integer",
+            "description": "Travel time kept free before and after."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Slugs of the items done at home."
+          },
+          "geocoding": {
+            "type": "boolean",
+            "description": "Whether the server can find an address on the map (else the customer places the pin)."
+          }
+        },
+        "required": [
+          "radiusKm",
+          "calloutFee",
+          "minimumMinutes",
+          "travelMinutes",
+          "items",
+          "geocoding"
+        ],
+        "additionalProperties": false
+      },
+      "LegalPage": {
+        "type": "object",
+        "description": "A legal page.",
+        "properties": {
+          "page": {
+            "type": "string",
+            "description": "Its name, such as terms."
+          },
+          "title": {
+            "type": "string",
+            "description": "Its title."
+          },
+          "url": {
+            "type": "string",
+            "description": "Its address on the website."
+          }
+        },
+        "required": [
+          "page",
+          "title",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentSetup": {
+        "type": "object",
+        "description": "How the shop takes payments.",
+        "properties": {
+          "provider": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The payment provider, such as stripe; null when the shop takes no payments online."
+          },
+          "mode": {
+            "$ref": "#/components/schemas/PaymentMode"
+          },
+          "sheet": {
+            "type": "boolean",
+            "description": "Whether apps may pay with their native payment sheet (POST /bookings and gift card purchases with payment sheet): while the site is simulated (its simulated sheet), and on a live site once the publishable key is set."
+          },
+          "publishableKey": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The provider's publishable key the sheet needs; null while the site is simulated or the key is not set."
+          },
+          "applePay": {
+            "type": "boolean",
+            "description": "Whether the sheet offers Apple Pay."
+          },
+          "googlePay": {
+            "type": "boolean",
+            "description": "Whether the sheet offers Google Pay."
+          }
+        },
+        "required": [
+          "provider",
+          "mode",
+          "sheet",
+          "publishableKey",
+          "applePay",
+          "googlePay"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentMode": {
+        "type": "string",
+        "enum": [
+          "live",
+          "simulated"
+        ],
+        "description": "live or simulated."
+      },
+      "Images": {
+        "type": "object",
+        "description": "The shop's pictures.",
+        "properties": {
+          "logo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The logo's full address, or null."
+          },
+          "hero": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The main picture's full address, or null."
+          }
+        },
+        "required": [
+          "logo",
+          "hero"
+        ],
+        "additionalProperties": false
+      },
+      "WalletRequest": {
+        "type": "object",
+        "description": "A confirmed address.",
+        "properties": {
+          "verificationToken": {
+            "type": "string",
+            "description": "From email-verification (POST /email-verifications/confirm)."
+          },
+          "language": {
+            "type": "string",
+            "description": "The language for the texts of the answer, such as en or es; the shop's default language when it is missing or not one of the shop's."
+          }
+        },
+        "required": [
+          "verificationToken"
+        ],
+        "additionalProperties": false
+      },
+      "Wallet": {
+        "type": "object",
+        "description": "What a confirmed address has at the shop that still matters, each with the answer of its own route as customer-wallet keeps it.",
+        "properties": {
+          "bookings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WalletItem"
+            },
+            "description": "Bookings that have not ended, in every state: id is the booking's id, secret its token, snapshot GET /bookings/{id}'s answer, expiresAt its end."
+          },
+          "giftCards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WalletItem"
+            },
+            "description": "Cards the address bought or received that can still be used: id and secret are the card's code, snapshot GET /gift-cards/{code}'s answer, expiresAt the card's expiry."
+          },
+          "giftCardPurchases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WalletItem"
+            },
+            "description": "The address's purchases: id is the purchase's id, secret its token, snapshot GET /gift-cards/purchases/{id}'s answer, expiresAt the end of an unpaid one's checkout (null for an app's sheet) or the last end of a paid one's cards."
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WalletItem"
+            },
+            "description": "Active member codes: id and secret are the code, snapshot GET /members/{code}'s answer, expiresAt the code's expiry."
+          }
+        },
+        "required": [
+          "bookings",
+          "giftCards",
+          "giftCardPurchases",
+          "members"
+        ],
+        "additionalProperties": false
+      },
+      "WalletItem": {
+        "type": "object",
+        "description": "One thing the address has, in the form of a customer-wallet item.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The item's id within its kind."
+          },
+          "secret": {
+            "type": "string",
+            "description": "What its own route is read with."
+          },
+          "snapshot": {
+            "type": "string",
+            "description": "Its own route's answer in the language asked for, as JSON text."
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it stops mattering; null when it does not end by itself."
+          }
+        },
+        "required": [
+          "id",
+          "secret",
+          "snapshot",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "Money": {
+        "type": "object",
+        "description": "An amount of money. Clients show `text` and never format money themselves.",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "description": "In the currency's minor unit, such as cents for EUR.",
+            "format": "int64"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "The ISO 4217 code, such as EUR."
+          },
+          "text": {
+            "type": "string",
+            "description": "The amount written out for the asked language, such as 45,00 €."
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorAnswer": {
+        "type": "object",
+        "description": "What every refusal answers.",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorBody": {
+        "type": "object",
+        "description": "A refusal: a code for programs and a text for people.",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string",
+            "description": "The refusal in the asked language, ready to show to the customer or the staff member."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "EMAIL_NOT_VERIFIED",
+          "FAILED",
+          "MISSING_FIELDS",
+          "NOT_CONFIGURED",
+          "NOT_OFFERED"
+        ],
+        "description": "The codes of this document's refusals. Each response names the codes it can carry (x-codes)."
+      }
+    },
+    "parameters": {
+      "language": {
+        "name": "language",
+        "in": "query",
+        "required": false,
+        "description": "The language for the texts of the answer; the shop's default language when it is missing or not one of the shop's.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

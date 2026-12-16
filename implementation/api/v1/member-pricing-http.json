@@ -1,0 +1,541 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "com.clodhub/member-pricing-http",
+    "version": "2.0.0",
+    "description": "Member codes and the prices they give.",
+    "license": {
+      "name": "Apache-2.0",
+      "identifier": "Apache-2.0"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Where the web shop mounts its routes; another application may mount them elsewhere."
+    }
+  ],
+  "paths": {
+    "/members/{code}": {
+      "get": {
+        "operationId": "member-get",
+        "summary": "A member code, for its holder.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "description": "The member code.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                },
+                "examples": {
+                  "active": {
+                    "value": {
+                      "code": "TEST-CODE-ADAB",
+                      "status": "active",
+                      "expiresAt": "2027-11-26T10:00:00.000Z",
+                      "plan": {
+                        "title": "Amigos",
+                        "mode": "discount",
+                        "discountPercent": 20,
+                        "allItems": true,
+                        "categories": [],
+                        "items": [],
+                        "prices": []
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_FOUND, NOT_OFFERED.",
+            "x-codes": [
+              "NOT_FOUND",
+              "NOT_OFFERED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "not-found": {
+                    "value": {
+                      "error": {
+                        "code": "NOT_FOUND",
+                        "message": "No member has that code."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/staff/members/{code}": {
+      "get": {
+        "operationId": "staff-member-get",
+        "summary": "A member, for the desk.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "description": "The member code.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/language"
+          }
+        ],
+        "security": [
+          {
+            "staff": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffMember"
+                },
+                "examples": {
+                  "desk": {
+                    "value": {
+                      "code": "TEST-CODE-ADAB",
+                      "status": "active",
+                      "name": "Robin Example",
+                      "expiresAt": "2027-11-26T10:00:00.000Z",
+                      "plan": {
+                        "title": "Friends",
+                        "mode": "discount",
+                        "discountPercent": 20,
+                        "allItems": true,
+                        "categories": [],
+                        "items": [],
+                        "prices": []
+                      },
+                      "email": "member@example.com",
+                      "language": "en",
+                      "planId": "6a1f00000000000000000005",
+                      "issuedAt": "2026-11-26T10:00:00.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session has ended. Codes: UNAUTHORIZED.",
+            "x-codes": [
+              "UNAUTHORIZED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_FOUND, NOT_OFFERED.",
+            "x-codes": [
+              "NOT_FOUND",
+              "NOT_OFFERED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Member": {
+        "type": "object",
+        "description": "A member code, as its holder sees it: never the member's name or email address.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The member code."
+          },
+          "status": {
+            "$ref": "#/components/schemas/MemberStatus"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the code expires."
+          },
+          "plan": {
+            "$ref": "#/components/schemas/MemberPlan"
+          }
+        },
+        "required": [
+          "code",
+          "status",
+          "expiresAt",
+          "plan"
+        ],
+        "additionalProperties": false
+      },
+      "StaffMember": {
+        "type": "object",
+        "description": "A member, as the desk sees it.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The member code."
+          },
+          "status": {
+            "$ref": "#/components/schemas/MemberStatus"
+          },
+          "name": {
+            "type": "string",
+            "description": "The member's name."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the code expires."
+          },
+          "plan": {
+            "$ref": "#/components/schemas/MemberPlan"
+          },
+          "email": {
+            "type": "string",
+            "description": "The member's email address."
+          },
+          "language": {
+            "type": "string",
+            "description": "The member's language."
+          },
+          "planId": {
+            "type": "string",
+            "description": "The plan's id."
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the code was issued."
+          }
+        },
+        "required": [
+          "code",
+          "status",
+          "name",
+          "expiresAt",
+          "plan",
+          "email",
+          "language",
+          "planId",
+          "issuedAt"
+        ],
+        "additionalProperties": false
+      },
+      "MemberStatus": {
+        "type": "string",
+        "enum": [
+          "active",
+          "expired",
+          "revoked"
+        ],
+        "description": "active: usable. expired. revoked: withdrawn by the shop."
+      },
+      "MemberPlan": {
+        "type": "object",
+        "description": "A member plan's prices.",
+        "properties": {
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The plan's name, or null when the plan is gone."
+          },
+          "mode": {
+            "$ref": "#/components/schemas/PlanMode"
+          },
+          "discountPercent": {
+            "type": "integer",
+            "description": "The discount of discount and mixed plans; 0 otherwise.",
+            "minimum": 0,
+            "maximum": 99
+          },
+          "allItems": {
+            "type": "boolean",
+            "description": "Whether the discount covers every item."
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Names of the categories the discount covers."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Names of the items the discount covers."
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberPrice"
+            },
+            "description": "The plan's own prices of single items."
+          }
+        },
+        "required": [
+          "title",
+          "mode",
+          "discountPercent",
+          "allItems",
+          "categories",
+          "items",
+          "prices"
+        ],
+        "additionalProperties": false
+      },
+      "PlanMode": {
+        "type": "string",
+        "enum": [
+          "discount",
+          "custom",
+          "mixed"
+        ],
+        "description": "discount: a percentage off. custom: the plan's own prices. mixed: both."
+      },
+      "MemberPrice": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/MemberPriceFixed"
+          },
+          {
+            "$ref": "#/components/schemas/MemberPriceDiscount"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "fixed": "#/components/schemas/MemberPriceFixed",
+            "discount": "#/components/schemas/MemberPriceDiscount"
+          }
+        },
+        "description": "A plan's own price of one item."
+      },
+      "MemberPriceFixed": {
+        "type": "object",
+        "description": "A fixed price for one length.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "fixed"
+            ],
+            "description": "Always fixed."
+          },
+          "itemSlug": {
+            "type": "string",
+            "description": "An item's slug, as the catalogue gives it."
+          },
+          "name": {
+            "type": "string",
+            "description": "The item's name."
+          },
+          "minutes": {
+            "type": "integer",
+            "description": "The length."
+          },
+          "price": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "kind",
+          "itemSlug",
+          "name",
+          "minutes",
+          "price"
+        ],
+        "additionalProperties": false
+      },
+      "MemberPriceDiscount": {
+        "type": "object",
+        "description": "A discount of its own on one item.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "discount"
+            ],
+            "description": "Always discount."
+          },
+          "itemSlug": {
+            "type": "string",
+            "description": "An item's slug, as the catalogue gives it."
+          },
+          "name": {
+            "type": "string",
+            "description": "The item's name."
+          },
+          "discountPercent": {
+            "type": "integer",
+            "description": "The discount.",
+            "minimum": 1,
+            "maximum": 99
+          }
+        },
+        "required": [
+          "kind",
+          "itemSlug",
+          "name",
+          "discountPercent"
+        ],
+        "additionalProperties": false
+      },
+      "Money": {
+        "type": "object",
+        "description": "An amount of money. Clients show `text` and never format money themselves.",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "description": "In the currency's minor unit, such as cents for EUR.",
+            "format": "int64"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "The ISO 4217 code, such as EUR."
+          },
+          "text": {
+            "type": "string",
+            "description": "The amount written out for the asked language, such as 45,00 €."
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorAnswer": {
+        "type": "object",
+        "description": "What every refusal answers.",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorBody": {
+        "type": "object",
+        "description": "A refusal: a code for programs and a text for people.",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string",
+            "description": "The refusal in the asked language, ready to show to the customer or the staff member."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "FAILED",
+          "NOT_FOUND",
+          "NOT_OFFERED",
+          "UNAUTHORIZED"
+        ],
+        "description": "The codes of this document's refusals. Each response names the codes it can carry (x-codes)."
+      }
+    },
+    "parameters": {
+      "language": {
+        "name": "language",
+        "in": "query",
+        "required": false,
+        "description": "The language for the texts of the answer; the shop's default language when it is missing or not one of the shop's.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "securitySchemes": {
+      "staff": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The token POST /staff/sessions answers (staff-access); the shop's staff cookie also works in a browser."
+      }
+    }
+  }
+}

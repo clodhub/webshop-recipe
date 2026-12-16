@@ -1,0 +1,36 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/gift-cards/purchases",
+    "body": {
+      "language": "en",
+      "gift": {
+        "kind": "amount",
+        "amount": 5000
+      },
+      "buyer": {
+        "name": "Alex Buyer",
+        "email": "buyer@example.com"
+      },
+      "recipient": {
+        "name": "Kim Friend",
+        "email": "friend@example.com"
+      },
+      "message": "Enjoy",
+      "verificationToken": "YnV5ZXJAZXhhbXBsZS5jb20.1795601800.VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV1",
+      "payment": "sheet",
+      "sheetApiVersion": "2020-08-27"
+    }
+  },
+  "status": 201,
+  "answer": {
+    "purchase": {
+      "id": "6a1f00000000000000000002",
+      "token": "00000000-0000-4000-8000-000000000002"
+    },
+    "payment": {
+      "kind": "simulated",
+      "id": "pi_sim_000000000000000000000001"
+    }
+  }
+}

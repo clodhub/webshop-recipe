@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/gift-cards/TEST-CODE-ACAB"
+  },
+  "status": 404,
+  "answer": {
+    "error": {
+      "code": "NOT_FOUND",
+      "message": "No card has that code."
+    }
+  }
+}

@@ -1,0 +1,209 @@
+{
+  "_placeholder": "Example content: replace the values with the shop's own, then delete this field.",
+  "format": 1,
+  "name": "Example Shop",
+  "legalName": "Example Shop Ltd",
+  "tagline": {
+    "en": "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
+    "es": "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
+    "fr": "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
+    "de": "Lorem ipsum dolor sit amet, consectetur adipiscing elit"
+  },
+  "description": {
+    "en": "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+    "es": "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+    "fr": "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+    "de": "Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."
+  },
+  "email": "hello@example.com",
+  "phone": "+1 202 555 0123",
+  "whatsapp": "",
+  "address": {
+    "street": "1 Example Street",
+    "city": "Example Town",
+    "postalCode": "00000",
+    "region": "",
+    "country": "ES"
+  },
+  "geo": {
+    "lat": 40.4168,
+    "lng": -3.7038
+  },
+  "timeZone": "Europe/Madrid",
+  "priceRange": "€€",
+  "images": {
+    "logo": "/images/example/logo.png",
+    "hero": "/images/example/hero.png",
+    "heroAlt": {
+      "en": "An example picture",
+      "es": "Una imagen de ejemplo",
+      "fr": "Une image d'exemple",
+      "de": "Ein Beispielbild"
+    }
+  },
+  "featured": [
+    "example-service-1",
+    "example-service-2",
+    "example-service-4",
+    "example-service-6"
+  ],
+  "testimonials": [
+    {
+      "quote": {
+        "en": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt.",
+        "es": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt.",
+        "fr": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt.",
+        "de": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt."
+      },
+      "name": "A. Customer",
+      "rating": 5
+    },
+    {
+      "quote": {
+        "en": "Ut enim ad minim veniam, quis nostrud exercitation.",
+        "es": "Ut enim ad minim veniam, quis nostrud exercitation.",
+        "fr": "Ut enim ad minim veniam, quis nostrud exercitation.",
+        "de": "Ut enim ad minim veniam, quis nostrud exercitation."
+      },
+      "name": "B. Customer",
+      "rating": 5
+    },
+    {
+      "quote": {
+        "en": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.",
+        "es": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.",
+        "fr": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.",
+        "de": "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore."
+      },
+      "name": "C. Customer",
+      "rating": 5
+    }
+  ],
+  "hours": {
+    "timeZone": "Europe/Madrid",
+    "defaultSchedule": "regular",
+    "schedules": [
+      {
+        "id": "regular",
+        "name": {
+          "en": "Regular hours",
+          "es": "Horario habitual",
+          "fr": "Horaires habituels",
+          "de": "Reguläre Öffnungszeiten"
+        },
+        "hours": {
+          "0": [],
+          "1": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "2": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "3": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "4": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "5": [
+            {
+              "open": "09:00",
+              "close": "13:00"
+            },
+            {
+              "open": "15:00",
+              "close": "19:00"
+            }
+          ],
+          "6": [
+            {
+              "open": "10:00",
+              "close": "14:00"
+            }
+          ]
+        }
+      },
+      {
+        "id": "quiet",
+        "name": {
+          "en": "Quiet season",
+          "es": "Temporada tranquila",
+          "fr": "Saison calme",
+          "de": "Ruhige Saison"
+        },
+        "hours": {
+          "0": [],
+          "1": [
+            {
+              "open": "11:00",
+              "close": "18:00"
+            }
+          ],
+          "2": [
+            {
+              "open": "11:00",
+              "close": "18:00"
+            }
+          ],
+          "3": [],
+          "4": [
+            {
+              "open": "11:00",
+              "close": "18:00"
+            }
+          ],
+          "5": [
+            {
+              "open": "11:00",
+              "close": "18:00"
+            }
+          ],
+          "6": [
+            {
+              "open": "10:00",
+              "close": "14:00"
+            }
+          ]
+        },
+        "byAppointmentDays": [
+          3
+        ]
+      }
+    ]
+  },
+  "homeVisits": {
+    "items": [
+      "example-service-1",
+      "example-service-3"
+    ]
+  },
+  "social": []
+}

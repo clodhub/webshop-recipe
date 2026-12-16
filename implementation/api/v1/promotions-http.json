@@ -1,0 +1,348 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "com.clodhub/promotions-http",
+    "version": "1.0.0",
+    "description": "Promotions: packs of sessions of a service at a discount.",
+    "license": {
+      "name": "Apache-2.0",
+      "identifier": "Apache-2.0"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Where the web shop mounts its routes; another application may mount them elsewhere."
+    }
+  ],
+  "paths": {
+    "/promotions": {
+      "get": {
+        "operationId": "promotions-list",
+        "summary": "The promotions on now.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Promotions"
+                },
+                "examples": {
+                  "active": {
+                    "value": {
+                      "promotions": [
+                        {
+                          "id": "6a1f00000000000000000003",
+                          "title": "Cinco sesiones",
+                          "conditions": "Five sessions, to be used within a year.",
+                          "packSize": 5,
+                          "discountPercent": 10,
+                          "image": null,
+                          "items": [
+                            {
+                              "itemSlug": "example-service-1",
+                              "categorySlug": "example-category-1",
+                              "name": "Servicio de ejemplo 1",
+                              "options": [
+                                {
+                                  "label": "30 minutos",
+                                  "minutes": 30,
+                                  "single": {
+                                    "amount": 15000,
+                                    "currency": "EUR",
+                                    "text": "150 €"
+                                  },
+                                  "pack": {
+                                    "amount": 13500,
+                                    "currency": "EUR",
+                                    "text": "135 €"
+                                  }
+                                },
+                                {
+                                  "label": "60 minutos",
+                                  "minutes": 60,
+                                  "single": {
+                                    "amount": 25000,
+                                    "currency": "EUR",
+                                    "text": "250 €"
+                                  },
+                                  "pack": {
+                                    "amount": 22500,
+                                    "currency": "EUR",
+                                    "text": "225 €"
+                                  }
+                                },
+                                {
+                                  "label": "90 minutos",
+                                  "minutes": 90,
+                                  "single": {
+                                    "amount": 35000,
+                                    "currency": "EUR",
+                                    "text": "350 €"
+                                  },
+                                  "pack": {
+                                    "amount": 31500,
+                                    "currency": "EUR",
+                                    "text": "315 €"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_OFFERED.",
+            "x-codes": [
+              "NOT_OFFERED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Promotions": {
+        "type": "object",
+        "description": "The promotions on now, newest first.",
+        "properties": {
+          "promotions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Promotion"
+            },
+            "description": "Newest first."
+          }
+        },
+        "required": [
+          "promotions"
+        ],
+        "additionalProperties": false
+      },
+      "Promotion": {
+        "type": "object",
+        "description": "A promotion.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The promotion's id."
+          },
+          "title": {
+            "type": "string",
+            "description": "Its title."
+          },
+          "conditions": {
+            "type": "string",
+            "description": "Its conditions."
+          },
+          "packSize": {
+            "type": "integer",
+            "description": "Sessions in a pack.",
+            "minimum": 1
+          },
+          "discountPercent": {
+            "type": "integer",
+            "description": "The discount on the sessions.",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Its picture as a data: address, or null."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PromotionItem"
+            },
+            "description": "The services it covers."
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "conditions",
+          "packSize",
+          "discountPercent",
+          "image",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "PromotionItem": {
+        "type": "object",
+        "description": "A service in the promotion.",
+        "properties": {
+          "itemSlug": {
+            "type": "string",
+            "description": "An item's slug, as the catalogue gives it."
+          },
+          "categorySlug": {
+            "type": "string",
+            "description": "Its category."
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PackOption"
+            },
+            "description": "Its lengths, shortest first."
+          }
+        },
+        "required": [
+          "itemSlug",
+          "categorySlug",
+          "name",
+          "options"
+        ],
+        "additionalProperties": false
+      },
+      "PackOption": {
+        "type": "object",
+        "description": "One length of a covered service.",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The option's label."
+          },
+          "minutes": {
+            "type": "integer",
+            "description": "Its length.",
+            "minimum": 1
+          },
+          "single": {
+            "$ref": "#/components/schemas/Money",
+            "description": "That many sessions at the single price."
+          },
+          "pack": {
+            "$ref": "#/components/schemas/Money",
+            "description": "The pack's price."
+          }
+        },
+        "required": [
+          "label",
+          "minutes",
+          "single",
+          "pack"
+        ],
+        "additionalProperties": false
+      },
+      "Money": {
+        "type": "object",
+        "description": "An amount of money. Clients show `text` and never format money themselves.",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "description": "In the currency's minor unit, such as cents for EUR.",
+            "format": "int64"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "The ISO 4217 code, such as EUR."
+          },
+          "text": {
+            "type": "string",
+            "description": "The amount written out for the asked language, such as 45,00 €."
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorAnswer": {
+        "type": "object",
+        "description": "What every refusal answers.",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorBody": {
+        "type": "object",
+        "description": "A refusal: a code for programs and a text for people.",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string",
+            "description": "The refusal in the asked language, ready to show to the customer or the staff member."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "FAILED",
+          "NOT_OFFERED"
+        ],
+        "description": "The codes of this document's refusals. Each response names the codes it can carry (x-codes)."
+      }
+    },
+    "parameters": {
+      "language": {
+        "name": "language",
+        "in": "query",
+        "required": false,
+        "description": "The language for the texts of the answer; the shop's default language when it is missing or not one of the shop's.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

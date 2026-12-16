@@ -1,0 +1,50 @@
+{
+  "home-desktop.png": {
+    "caption": "The home page of Example Shop in the noir look, on a desktop screen",
+    "platform": "web"
+  },
+  "home-phone.png": {
+    "caption": "The same home page on a phone",
+    "platform": "web"
+  },
+  "category-desktop.png": {
+    "caption": "A category page: each service with a short description and its price",
+    "platform": "web"
+  },
+  "item-desktop.png": {
+    "caption": "A service page with its lengths and prices, and buttons to book it or give it as a gift",
+    "platform": "web"
+  },
+  "item-phone.png": {
+    "caption": "A service page on a phone",
+    "platform": "web"
+  },
+  "reserve-desktop.png": {
+    "caption": "Booking an appointment: choosing a day and one of its free times",
+    "platform": "web"
+  },
+  "reserve-phone.png": {
+    "caption": "Choosing a free time on a phone",
+    "platform": "web"
+  },
+  "gift-cards-desktop.png": {
+    "caption": "Buying a gift card: an amount to spend, or one service",
+    "platform": "web"
+  },
+  "gift-cards-phone.png": {
+    "caption": "Buying a gift card on a phone",
+    "platform": "web"
+  },
+  "promotions-desktop.png": {
+    "caption": "Promotions: packs of sessions at a discount, with the pack price of each length",
+    "platform": "web"
+  },
+  "admin-desktop.png": {
+    "caption": "The owner's opening hours page, signed in with the admin PIN: choosing which week of hours is in force",
+    "platform": "web"
+  },
+  "home-ivory-desktop.png": {
+    "caption": "The home page in the ivory look",
+    "platform": "web"
+  }
+}

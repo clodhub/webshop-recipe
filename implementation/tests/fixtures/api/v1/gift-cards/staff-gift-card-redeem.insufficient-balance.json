@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/staff/gift-cards/TEST-CODE-ABAB/redemptions",
+    "headers": {
+      "Authorization": "Bearer 1795600000.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1"
+    },
+    "body": {
+      "amount": 5000
+    }
+  },
+  "status": 409,
+  "answer": {
+    "error": {
+      "code": "INSUFFICIENT_BALANCE",
+      "message": "The card does not have that much left."
+    }
+  }
+}

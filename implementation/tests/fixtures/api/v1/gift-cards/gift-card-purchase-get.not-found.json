@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/gift-cards/purchases/6a1f00000000000000000001",
+    "query": {
+      "token": "not-the-token"
+    }
+  },
+  "status": 404,
+  "answer": {
+    "error": {
+      "code": "NOT_FOUND",
+      "message": "We could not find this purchase."
+    }
+  }
+}

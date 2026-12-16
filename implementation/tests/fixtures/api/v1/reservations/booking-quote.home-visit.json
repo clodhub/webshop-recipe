@@ -1,0 +1,88 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/bookings/quote",
+    "body": {
+      "language": "en",
+      "lines": [
+        {
+          "itemSlug": "example-service-1",
+          "minutes": 60
+        }
+      ],
+      "homeVisit": {
+        "lat": 40.4268,
+        "lng": -3.6838
+      }
+    }
+  },
+  "status": 200,
+  "answer": {
+    "lines": [
+      {
+        "itemSlug": "example-service-1",
+        "itemName": "Example service 1",
+        "minutes": 60,
+        "listPrice": {
+          "amount": 5000,
+          "currency": "EUR",
+          "text": "€50"
+        },
+        "price": {
+          "amount": 5000,
+          "currency": "EUR",
+          "text": "€50"
+        },
+        "available": true
+      }
+    ],
+    "minutes": 60,
+    "subtotal": {
+      "amount": 5000,
+      "currency": "EUR",
+      "text": "€50"
+    },
+    "calloutFee": {
+      "amount": 5000,
+      "currency": "EUR",
+      "text": "€50"
+    },
+    "total": {
+      "amount": 10000,
+      "currency": "EUR",
+      "text": "€100"
+    },
+    "member": {
+      "status": "none",
+      "saving": {
+        "amount": 0,
+        "currency": "EUR",
+        "text": "€0"
+      }
+    },
+    "giftCard": {
+      "status": "none",
+      "value": {
+        "amount": 0,
+        "currency": "EUR",
+        "text": "€0"
+      }
+    },
+    "deposit": {
+      "amount": 5000,
+      "currency": "EUR",
+      "text": "€50"
+    },
+    "balance": {
+      "amount": 5000,
+      "currency": "EUR",
+      "text": "€50"
+    },
+    "depositPercent": 50,
+    "homeVisit": {
+      "status": "inside",
+      "distanceKm": 2.0255369610088065
+    },
+    "freeCancellationUntil": null
+  }
+}

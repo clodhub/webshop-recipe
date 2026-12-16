@@ -1,0 +1,22 @@
+{
+  "Api": {
+    "forbidden": "Solo el propietario puede hacer esto.",
+    "invalidMonth": "Elige un mes, por favor.",
+    "scheduleMissing": "Elige el horario que quieres aplicar, por favor.",
+    "unknownSchedule": "Ese horario no existe. Elige otro, por favor.",
+    "invalidDate": "Elige un día, por favor.",
+    "noServices": "Elige al menos un servicio, por favor.",
+    "missingToken": "Falta el código secreto. Usa el enlace de tu correo, por favor.",
+    "notConfirmed": "Esta reserva aún no está confirmada. Se anula sola si no se paga el depósito.",
+    "purchaseNotFound": "No hemos encontrado esta compra.",
+    "memberNotFound": "Ningún socio tiene ese código.",
+    "paymentAction": "Elige pagar o cancelar, por favor.",
+    "notSimulated": "Los pagos de este sitio son reales, así que no se pueden simular.",
+    "paymentNotFound": "No hemos encontrado este pago.",
+    "paymentExpired": "Esta página de pago ha caducado. Vuelve a empezar, por favor.",
+    "signInMissing": "Elige administrador o personal e introduce el PIN, por favor.",
+    "verificationNotConfigured": "La confirmación del correo aún no está configurada en este sitio.",
+    "redeemAmount": "Solo se puede descontar un importe de una tarjeta de importe, y debe ser mayor que cero.",
+    "balanceTooLow": "A la tarjeta no le queda tanto saldo."
+  }
+}

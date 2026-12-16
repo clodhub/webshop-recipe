@@ -1,0 +1,45 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/wallet",
+    "body": {
+      "verificationToken": "YnV5ZXJAZXhhbXBsZS5jb20.1795601800.VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV3",
+      "language": "en"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "bookings": [
+      {
+        "id": "6a1f00000000000000000010",
+        "secret": "00000000-0000-4000-8000-000000000008",
+        "snapshot": "{\"id\":\"6a1f00000000000000000010\",\"status\":\"pending\",\"language\":\"en\",\"date\":\"2027-03-06\",\"time\":\"10:00\",\"timeZone\":\"Europe/Madrid\",\"startsAt\":\"2027-03-06T09:00:00.000Z\",\"endsAt\":\"2027-03-06T10:00:00.000Z\",\"minutes\":60,\"services\":[{\"itemSlug\":\"example-service-1\",\"itemName\":\"Example service 1\",\"minutes\":60,\"price\":{\"amount\":5000,\"currency\":\"EUR\",\"text\":\"€50\"}}],\"place\":{\"kind\":\"shop\",\"name\":\"Example Shop\",\"address\":\"1 Example Street, 00000 Example Town\",\"position\":{\"lat\":40.4168,\"lng\":-3.7038}},\"total\":{\"amount\":5000,\"currency\":\"EUR\",\"text\":\"€50\"},\"calloutFee\":{\"amount\":0,\"currency\":\"EUR\",\"text\":\"€0\"},\"deposit\":{\"amount\":2500,\"currency\":\"EUR\",\"text\":\"€25\"},\"depositPaid\":false,\"balance\":{\"amount\":2500,\"currency\":\"EUR\",\"text\":\"€25\"},\"giftCard\":null,\"memberCode\":null,\"freeCancellationUntil\":\"2027-03-05T09:00:00.000Z\",\"refundOnCancel\":false,\"cancellation\":null,\"cancelUrl\":\"https://www.example.com/reservations/cancel?token=00000000-0000-4000-8000-000000000008\",\"calendarUrl\":\"https://www.example.com/api/v1/bookings/6a1f00000000000000000010/calendar.ics?token=00000000-0000-4000-8000-000000000008\"}",
+        "expiresAt": "2027-03-06T10:00:00.000Z"
+      }
+    ],
+    "giftCards": [
+      {
+        "id": "TEST-CODE-AFAB",
+        "secret": "TEST-CODE-AFAB",
+        "snapshot": "{\"code\":\"TEST-CODE-AFAB\",\"kind\":\"amount\",\"status\":\"issued\",\"value\":{\"amount\":5000,\"currency\":\"EUR\",\"text\":\"€50\"},\"balance\":{\"amount\":5000,\"currency\":\"EUR\",\"text\":\"€50\"},\"item\":null,\"pack\":false,\"sessionsTotal\":1,\"sessionsUsed\":0,\"sessionsLeft\":1,\"expiresAt\":\"2027-11-26T10:00:00.000Z\"}",
+        "expiresAt": "2027-11-26T10:00:00.000Z"
+      }
+    ],
+    "giftCardPurchases": [
+      {
+        "id": "6a1f00000000000000000011",
+        "secret": "00000000-0000-4000-8000-000000000009",
+        "snapshot": "{\"id\":\"6a1f00000000000000000011\",\"status\":\"paid\",\"expiresAt\":\"2026-11-27T10:00:00.000Z\",\"cards\":[{\"code\":\"TEST-CODE-AFAB\",\"kind\":\"amount\",\"status\":\"issued\",\"value\":{\"amount\":5000,\"currency\":\"EUR\",\"text\":\"€50\"},\"balance\":{\"amount\":5000,\"currency\":\"EUR\",\"text\":\"€50\"},\"item\":null,\"pack\":false,\"sessionsTotal\":1,\"sessionsUsed\":0,\"sessionsLeft\":1,\"expiresAt\":\"2027-11-26T10:00:00.000Z\"}]}",
+        "expiresAt": "2027-11-26T10:00:00.000Z"
+      }
+    ],
+    "members": [
+      {
+        "id": "TEST-CODE-AGAB",
+        "secret": "TEST-CODE-AGAB",
+        "snapshot": "{\"code\":\"TEST-CODE-AGAB\",\"status\":\"active\",\"expiresAt\":\"2027-11-26T10:00:00.000Z\",\"plan\":{\"title\":\"Neighbours\",\"mode\":\"discount\",\"discountPercent\":10,\"allItems\":true,\"categories\":[],\"items\":[],\"prices\":[]}}",
+        "expiresAt": "2027-11-26T10:00:00.000Z"
+      }
+    ]
+  }
+}

@@ -1,0 +1,299 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "com.clodhub/payments-http",
+    "version": "1.0.0",
+    "description": "Settling a payment of a site that is not live, as a customer would on the provider's page.",
+    "license": {
+      "name": "Apache-2.0",
+      "identifier": "Apache-2.0"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Where the web shop mounts its routes; another application may mount them elsewhere."
+    }
+  ],
+  "paths": {
+    "/payments/{id}/simulate": {
+      "post": {
+        "operationId": "payment-simulate",
+        "summary": "Pay or abandon a simulated payment: a checkout, or an app's sheet payment.",
+        "description": "Paying takes the path of a real payment: the provider's signed event (a completed checkout, or a succeeded payment for a sheet) reaches what was bought.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The simulated payment's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulateRequest"
+              },
+              "examples": {
+                "cancelled": {
+                  "value": {
+                    "action": "cancel"
+                  }
+                },
+                "not-found": {
+                  "value": {
+                    "action": "pay"
+                  }
+                },
+                "paid": {
+                  "value": {
+                    "action": "pay"
+                  }
+                },
+                "sheet-paid": {
+                  "value": {
+                    "action": "pay"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulateResult"
+                },
+                "examples": {
+                  "cancelled": {
+                    "value": {
+                      "id": "pi_sim_000000000000000000000002",
+                      "status": "cancelled"
+                    }
+                  },
+                  "paid": {
+                    "value": {
+                      "id": "cs_sim_000000000000000000000004",
+                      "status": "paid"
+                    }
+                  },
+                  "sheet-paid": {
+                    "value": {
+                      "id": "pi_sim_000000000000000000000003",
+                      "status": "paid"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request cannot be used. Codes: MISSING_FIELDS.",
+            "x-codes": [
+              "MISSING_FIELDS"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or the feature is not offered. Codes: NOT_SIMULATED, NOT_FOUND.",
+            "x-codes": [
+              "NOT_SIMULATED",
+              "NOT_FOUND"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                },
+                "examples": {
+                  "not-found": {
+                    "value": {
+                      "error": {
+                        "code": "NOT_FOUND",
+                        "message": "We could not find this payment."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "No longer usable. Codes: EXPIRED.",
+            "x-codes": [
+              "EXPIRED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server could not do it. Codes: FAILED.",
+            "x-codes": [
+              "FAILED"
+            ],
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SimulateRequest": {
+        "type": "object",
+        "description": "What the customer does.",
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/SimulateAction"
+          },
+          "language": {
+            "type": "string",
+            "description": "The language for the texts of the answer, such as en or es; the shop's default language when it is missing or not one of the shop's."
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "SimulateAction": {
+        "type": "string",
+        "enum": [
+          "pay",
+          "cancel"
+        ],
+        "description": "pay or cancel."
+      },
+      "SimulateResult": {
+        "type": "object",
+        "description": "The payment after it.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The payment's id."
+          },
+          "status": {
+            "$ref": "#/components/schemas/SimulatedStatus"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "SimulatedStatus": {
+        "type": "string",
+        "enum": [
+          "paid",
+          "cancelled"
+        ],
+        "description": "paid or cancelled."
+      },
+      "Money": {
+        "type": "object",
+        "description": "An amount of money. Clients show `text` and never format money themselves.",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "description": "In the currency's minor unit, such as cents for EUR.",
+            "format": "int64"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "The ISO 4217 code, such as EUR."
+          },
+          "text": {
+            "type": "string",
+            "description": "The amount written out for the asked language, such as 45,00 €."
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorAnswer": {
+        "type": "object",
+        "description": "What every refusal answers.",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorBody": {
+        "type": "object",
+        "description": "A refusal: a code for programs and a text for people.",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string",
+            "description": "The refusal in the asked language, ready to show to the customer or the staff member."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "EXPIRED",
+          "FAILED",
+          "MISSING_FIELDS",
+          "NOT_FOUND",
+          "NOT_SIMULATED"
+        ],
+        "description": "The codes of this document's refusals. Each response names the codes it can carry (x-codes)."
+      }
+    },
+    "parameters": {
+      "language": {
+        "name": "language",
+        "in": "query",
+        "required": false,
+        "description": "The language for the texts of the answer; the shop's default language when it is missing or not one of the shop's.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/bookings/6a1f00000000000000000006/cancel",
+    "body": {
+      "token": "00000000-0000-4000-8000-000000000004",
+      "language": "en"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "id": "6a1f00000000000000000006",
+    "status": "cancelled",
+    "refund": {
+      "status": "refunded",
+      "amount": {
+        "amount": 2500,
+        "currency": "EUR",
+        "text": "€25"
+      }
+    },
+    "giftCardConsumed": false
+  }
+}

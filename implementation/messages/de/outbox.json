@@ -1,0 +1,13 @@
+{
+  "Outbox": {
+    "menu": "Simulierte E-Mails",
+    "title": "Simulierte E-Mails",
+    "intro": "Diese Website ist noch nicht live, daher werden E-Mails hier aufbewahrt, statt verschickt zu werden. Die neueste steht oben, und die Liste wird beim Neustart des Servers geleert.",
+    "empty": "Noch keine E-Mails.",
+    "failed": "Die E-Mails konnten nicht geladen werden.",
+    "refresh": "Aktualisieren",
+    "to": "An",
+    "links": "Links in dieser E-Mail",
+    "noLinks": "Keine Links."
+  }
+}

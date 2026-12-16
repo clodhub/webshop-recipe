@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/staff/schedule",
+    "headers": {
+      "Authorization": "Bearer 1795600000.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1"
+    },
+    "body": {
+      "schedule": "regular"
+    }
+  },
+  "status": 403,
+  "answer": {
+    "error": {
+      "code": "FORBIDDEN",
+      "message": "Only the owner can do this."
+    }
+  }
+}
