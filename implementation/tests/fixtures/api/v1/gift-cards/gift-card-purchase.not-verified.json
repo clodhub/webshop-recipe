@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/gift-cards/purchases",
+    "body": {
+      "language": "en",
+      "gift": {
+        "kind": "amount",
+        "amount": 5000
+      },
+      "buyer": {
+        "name": "Alex Buyer",
+        "email": "buyer@example.com"
+      },
+      "recipient": {
+        "name": "Jo Recipient",
+        "email": "recipient@example.com"
+      },
+      "message": "Enjoy"
+    }
+  },
+  "status": 403,
+  "answer": {
+    "error": {
+      "code": "EMAIL_NOT_VERIFIED",
+      "message": "Please confirm your email address first."
+    }
+  }
+}

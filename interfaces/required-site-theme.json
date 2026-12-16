@@ -1,0 +1,107 @@
+{
+  "openrpc": "1.3.2",
+  "info": {
+    "title": "com.clodhub/site-theme",
+    "version": "1.0.0",
+    "description": "A Tailwind CSS 3 adapter over general appearance variables. It owns no palettes, fonts, colour overrides or application settings."
+  },
+  "methods": [
+    {
+      "name": "cssVariables",
+      "description": "Copy general appearance variables and add the shop colour, radius and shadow names used by the Tailwind adapter.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "generalVariables",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/CssVariables"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/CssVariables"
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ],
+      "errors": [
+        {
+          "$ref": "#/components/errors/InvalidVariables"
+        }
+      ]
+    },
+    {
+      "name": "renderCss",
+      "description": "Render validated general variables and adapter names as a root stylesheet; reject rule-breaking values.",
+      "paramStructure": "by-position",
+      "params": [
+        {
+          "name": "generalVariables",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/CssVariables"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ],
+      "errors": [
+        {
+          "$ref": "#/components/errors/InvalidVariables"
+        }
+      ]
+    },
+    {
+      "name": "tailwindPreset",
+      "description": "A Tailwind CSS 3 preset reading the adapter's shop colours, fonts, corners and shadows.",
+      "paramStructure": "by-position",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {
+          "type": "object"
+        }
+      },
+      "tags": [
+        {
+          "name": "typescript"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "schemas": {
+      "CssVariables": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "Output of com.clodhub/theme 2.0.0 cssVariables(tokens), including --scheme."
+      }
+    },
+    "errors": {
+      "InvalidVariables": {
+        "code": -32020,
+        "message": "TypeError: missing or malformed general appearance variables"
+      }
+    }
+  },
+  "x-clodhub-modules": {
+    "web": "web/index.ts"
+  }
+}

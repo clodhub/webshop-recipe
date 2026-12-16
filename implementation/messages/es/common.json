@@ -1,0 +1,93 @@
+{
+  "Meta": {
+    "title": "{shop}"
+  },
+  "Common": {
+    "from": "Desde {price}",
+    "itemCount": "{count, plural, one {# servicio} other {# servicios}}",
+    "percentOff": "{percent}% de descuento",
+    "packOf": "Pack de {count}",
+    "stars": "{count} de 5 estrellas",
+    "byAppointment": "con cita previa",
+    "closed": "cerrado",
+    "notFoundTitle": "Página no encontrada",
+    "notFound": "La página que buscas no existe o se ha movido.",
+    "backHome": "Volver al inicio",
+    "loading": "Cargando…",
+    "error": "Algo ha fallado. Inténtalo de nuevo.",
+    "minutes": "{count} min",
+    "simulatedSite": "Este sitio es una prueba: sus pagos son simulados, así que no se paga nada y ninguna reserva ni tarjeta regalo hecha aquí es real."
+  },
+  "Header": {
+    "navigation": "Navegación principal",
+    "home": "Inicio",
+    "services": "Servicios",
+    "about": "Nosotros",
+    "giftCards": "Tarjetas regalo",
+    "promotions": "Promociones",
+    "book": "Reservar",
+    "bookings": "Reservas",
+    "manageSchedule": "Horario",
+    "managePromotions": "Gestionar promociones",
+    "manageMembers": "Precios de socios",
+    "createGift": "Crear un regalo",
+    "giftCardDesk": "Mostrador de tarjetas",
+    "manageFiles": "Archivos",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "staffNavigation": "Páginas del personal"
+  },
+  "Footer": {
+    "navigation": "Navegación",
+    "home": "Inicio",
+    "services": "Servicios",
+    "about": "Nosotros",
+    "giftCards": "Tarjetas regalo",
+    "promotions": "Promociones",
+    "book": "Reservar",
+    "legalTitle": "Legal",
+    "legal": {
+      "privacy": "Política de privacidad",
+      "terms": "Términos y condiciones",
+      "cookies": "Política de cookies",
+      "legal-notice": "Aviso legal"
+    },
+    "contact": "Contacto",
+    "copyright": "© {year} {shop}. Todos los derechos reservados."
+  },
+  "LanguageSwitcher": {
+    "label": "Idioma",
+    "en": "English",
+    "es": "Español",
+    "fr": "Français",
+    "de": "Deutsch"
+  },
+  "CatalogueSearch": {
+    "placeholder": "Buscar servicios",
+    "category": "Categoría",
+    "item": "Servicio",
+    "noResults": "No se ha encontrado nada"
+  },
+  "CookieConsent": {
+    "title": "Cookies",
+    "description": "Usamos cookies esenciales para que el sitio funcione. Con tu permiso también usamos cookies para entender cómo se usa el sitio.",
+    "policy": "Política de cookies",
+    "essential": "Esenciales (siempre activas)",
+    "category": {
+      "analytics": "Analíticas",
+      "marketing": "Marketing"
+    },
+    "acceptAll": "Aceptar todas",
+    "acceptSelected": "Aceptar selección",
+    "rejectAll": "Rechazar todas"
+  },
+  "SimulatedCheckout": {
+    "title": "Pago (simulado)",
+    "notice": "Este sitio aún no está en marcha, así que esta página sustituye a la del pago con tarjeta: no se pide ninguna tarjeta y no se mueve dinero.",
+    "total": "Total",
+    "pay": "Pagar (simulado)",
+    "cancel": "Cancelar",
+    "alreadyPaid": "Este pago ya está completado.",
+    "failed": "El pago simulado no se ha completado."
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/gift-cards/test-code-abab",
+    "query": {
+      "language": "en"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "code": "TEST-CODE-ABAB",
+    "kind": "amount",
+    "status": "issued",
+    "value": {
+      "amount": 5000,
+      "currency": "EUR",
+      "text": "€50"
+    },
+    "balance": {
+      "amount": 5000,
+      "currency": "EUR",
+      "text": "€50"
+    },
+    "item": null,
+    "pack": false,
+    "sessionsTotal": 1,
+    "sessionsUsed": 0,
+    "sessionsLeft": 1,
+    "expiresAt": "2027-11-26T10:00:00.000Z"
+  }
+}

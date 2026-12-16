@@ -1,0 +1,27 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/bookings",
+    "body": {
+      "name": "Sam Example",
+      "phone": "+34 600 000 001",
+      "email": "limit@example.com",
+      "language": "en",
+      "lines": [
+        {
+          "itemSlug": "example-service-1",
+          "minutes": 60
+        }
+      ],
+      "date": "2027-03-03",
+      "time": "09:00"
+    }
+  },
+  "status": 429,
+  "answer": {
+    "error": {
+      "code": "TOO_MANY_REQUESTS",
+      "message": "Too many bookings were made from your connection. Please try again in 60 min."
+    }
+  }
+}

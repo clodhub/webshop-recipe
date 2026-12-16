@@ -1,0 +1,19 @@
+{
+  "Catalogue": {
+    "title": "Nuestros servicios",
+    "metaTitle": "Servicios | {shop}",
+    "metaDescription": "Todos los servicios de {shop}, con precios.",
+    "categoryDescription": "{category} en {shop}: servicios y precios.",
+    "breadcrumbs": "Ruta de navegación",
+    "home": "Inicio",
+    "prices": "Precios",
+    "option": "Opción",
+    "price": "Precio",
+    "related": "También te puede gustar",
+    "bookTitle": "Reserva este servicio",
+    "bookCta": "Reservar",
+    "askTitle": "¿Te interesa?",
+    "askCta": "Pregúntanos",
+    "giveCta": "Regálalo"
+  }
+}

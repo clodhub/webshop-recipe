@@ -1,0 +1,22 @@
+import { assert, load } from "./runtime.mjs";
+import { variables } from "./fixture.mjs";
+
+const adapter = await load("web/index.ts");
+const input = variables(), original = structuredClone(input);
+const mapped = adapter.cssVariables(input);
+assert.equal(mapped["--colour-background"], input["--colour-surface-base"]);
+assert.equal(mapped["--colour-accent-rgb"], input["--colour-action-primary-rgb"]);
+assert.equal(mapped["--radius-md"], input["--radius-control"]);
+assert.equal(mapped["--font-heading"], input["--font-heading"]);
+assert.deepEqual(input, original);
+mapped["--colour-accent"] = "changed";
+assert.deepEqual(input, original);
+assert.ok(adapter.renderCss(input).includes("color-scheme: light;"));
+assert.ok(adapter.renderCss(input).includes("--colour-accent-rgb: 18 52 86;"));
+assert.equal(adapter.tailwindPreset().theme.extend.colors.shop.accent, "rgb(var(--colour-accent-rgb) / <alpha-value>)");
+const missing = variables();
+delete missing["--colour-action-primary"];
+assert.throws(() => adapter.cssVariables(missing), TypeError);
+assert.throws(() => adapter.renderCss({ ...input, "--font-heading": "serif; } body { display:none" }), TypeError);
+assert.throws(() => adapter.cssVariables({ ...input, "--scheme": "unknown" }), TypeError);
+console.log("General appearance to Tailwind mapping, isolation and invalid-input checks passed");

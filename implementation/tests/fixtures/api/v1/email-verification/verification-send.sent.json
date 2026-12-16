@@ -1,0 +1,14 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/email-verifications",
+    "body": {
+      "email": "BUYER@EXAMPLE.COM",
+      "language": "en"
+    }
+  },
+  "status": 200,
+  "answer": {
+    "email": "buyer@example.com"
+  }
+}
